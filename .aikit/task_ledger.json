@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1794940233.509904,
+    "updated_at": 1794940540.7326581,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -17,23 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "prod-verification",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'prod-verification' completed successfully.",
-      "status": "completed",
-      "timestamp": 1794905453.141362,
-      "timestamp_str": "2026-11-17 11:50:53",
-      "agent": "kilo:1",
-      "head": "9457b95446010638cee2041103672679c24f1eca",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "battle-music-fallback",
       "phase": "phase 2",
@@ -493,6 +476,24 @@
       "status": "in_progress",
       "timestamp": 1794940233.509904,
       "timestamp_str": "2026-11-17 21:30:33",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[5/5] Place screens centred; 8/8 gates; checklists: passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1794940540.7326581,
+      "timestamp_str": "2026-11-17 21:35:40",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
