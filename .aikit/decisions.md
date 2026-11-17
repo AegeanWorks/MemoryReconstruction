@@ -2250,3 +2250,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The user approved a more visual hub. The eight place buttons were text-only, while ten station sprites already ship in assets/sprites/props. Existing tests did not need to change.
 - **Decision**: Each place button shows its own station sprite (hearth, training, meditation, notice, vault, wellspring, bulwark, armory) beside a name and hint block, via STATION_ART in Screens.ts and appended styles.
 - **Consequences**: Places read as locations at 720p and 1080p; text still fits and the footer stays on screen; no sprite was added and no test was edited. Before and after hub screenshots reviewed.
+
+### ADR-078: Restore the hub badge and portrait sizes
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: In the Sanctuary hub, .building-art img (104px tall, higher specificity) overrode .building-badge (34px) and .building-portrait (40px), so each resident card's two corner circles grew to full facade height and piled over the building at 1080p and 720p.
+- **Decision**: Add .building-art img.building-badge and img.building-portrait rules at the declared 34px and 40px.
+- **Consequences**: Facades show cleanly with small portrait and prop badges in the corners at 1080p and 720p (screenshots before and after; the 720p capture waited for lazy images). No test changed.

@@ -4387,3 +4387,15 @@
 .station-button:focus-visible .station-icon {
   filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)) brightness(1.18);
 }
+
+/* `.building-art img` (the facade's 104px height) outranks the corner badge and portrait rules by
+   specificity, so on every hub size the two small circles grew to full facade height and piled over
+   the building. These selectors restore the sizes the base rules declare. */
+.building-art img.building-badge {
+  width: 34px;
+  height: 34px;
+}
+.building-art img.building-portrait {
+  width: 40px;
+  height: 40px;
+}
