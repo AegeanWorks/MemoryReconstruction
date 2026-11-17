@@ -4399,3 +4399,17 @@
   width: 40px;
   height: 40px;
 }
+
+/* Sanctuary hub: the sanctuary scene sat under a 78-95% black wash and never showed. The cards and
+   labels live in the upper two thirds, so the wash stays dense there and thins toward the bottom,
+   where the empty floor of the hub now shows the place itself. */
+.screen.sanctuary-hub {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 5, 12, 0.93) 0%,
+      rgba(6, 5, 12, 0.9) 55%,
+      rgba(6, 5, 12, 0.45) 100%
+    ),
+    url('/sprites/backgrounds/sanctuary.png') center bottom / cover no-repeat;
+}
