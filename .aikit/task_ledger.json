@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1794945531.9011486,
+    "updated_at": 1794945947.8816314,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -17,30 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "music-mix-quality",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Make battle music actually cut through, and prove it by measurement: measuring the rendered WAVs showed battle was darker than calm (lower zero-crossing rate and high-frequency change) because the bass ostinato and heartbeat drowned the white-noise percussion; Sanctuary's battle figure was one hit per bar at 76bpm and barely differed from calm. The percussion generator now high-passes its noise and adds an attack click, the kit is raised to 0.30, bass drops to 0.11, heartbeat to 0.10, a tick lands on every beat, battle smoothing drops from 0.28 to 0.55, and Sanctuary gets a real fight figure in both the synthesizer and the WebAudio arrangement. Failing-first: two brightness assertions covering all 16 biomes and the guardian theme.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1794918421.65397,
-      "timestamp_str": "2026-11-17 15:27:01",
-      "agent": "kilo:1",
-      "impact_assessment": {
-        "why": "The first battle tracks were a different file but not a sharper piece of music, so a fight read as a heavier pad rather than a driving track.",
-        "benefits": "Battle music measurably (1.28-2.23x brighter) and audibly cuts through, the Sanctuary fight floor has a real fight theme, and a regression that drowns the kit is caught by a test.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: the 16 battle WAVs are re-rendered.",
-        "mitigation": "A loudness-independent brightness metric measured across every biome, the guardian theme checked against every calm track, and the arrangement left consistent between the synthesizer and WebAudio."
-      },
-      "plan_digest": "f72d032e750511df3d4530f2272a9c695f389d2a6d3d73b49ba2d5c3e0fda915",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
     {
       "task_id": "music-mix-quality",
       "phase": "phase 4",
@@ -419,6 +395,24 @@
       "status": "in_progress",
       "timestamp": 1794945531.9011486,
       "timestamp_str": "2026-11-17 22:58:51",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[14/14] Training Yard place layout; 8/8 gates verified; checklists: passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1794945947.8816314,
+      "timestamp_str": "2026-11-17 23:05:47",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
