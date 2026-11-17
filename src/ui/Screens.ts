@@ -1930,7 +1930,7 @@ export function trainingScreen(
   });
   return h(
     'div',
-    { class: 'screen hub' },
+    { class: 'screen place-screen' },
     h('div', { class: 'heading' }, 'The Training Yard'),
     h(
       'div',

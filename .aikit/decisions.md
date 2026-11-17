@@ -2285,3 +2285,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Restore screen listed seven structures as text-only cards, although a station sprite named after each id (hearth, armory, infirmary, wellspring, watchtower, bulwark, vault) already ships.
 - **Decision**: Each restoration card shows its station sprite in the head row: grey and dimmed while unbuilt, full colour once restored (level above 0); names drop to 14px, no-wrap, so every title stays on one line beside the icon and level badge.
 - **Consequences**: The screen shows the sanctuary growing back; no asset or test changed. Verified with unbuilt and partly restored screenshots at 1280x720.
+
+### ADR-083: Training Yard uses the place-screen layout
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The Training Yard used the plain hub screen class: its content hugged the top with the lower 45 percent empty and no sanctuary backdrop, unlike the Reliquary, Cairn, Aspect Shrine and Meditation screens.
+- **Decision**: Change its screen class from 'screen hub' to 'screen place-screen', which centres safely and carries the sanctuary backdrop.
+- **Consequences**: The Training Yard matches the other places at 1280x720; no test referenced it. Before and after screenshots reviewed.
