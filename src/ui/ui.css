@@ -4300,3 +4300,20 @@
 .place-body {
   justify-content: center;
 }
+
+/* Codex: a sealed fragment is two sibling lines (the dots, then where to find it). They read as two
+   unrelated scraps, so the pair now shares one dashed rule, the sealed twin of a found fragment's
+   gold rule. */
+.memory .frag.sealed {
+  margin-top: 8px;
+  padding-left: 10px;
+  border-left: 1px dashed rgba(255, 255, 255, 0.28);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.4em;
+}
+.memory .frag.sealed + .frag-location {
+  margin-top: 0;
+  padding: 3px 0 1px 10px;
+  border-left: 1px dashed rgba(255, 255, 255, 0.28);
+}
