@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1794941452.3815277,
+    "updated_at": 1794943207.4940245,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -17,23 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "battle-music-fallback",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'battle-music-fallback' completed successfully.",
-      "status": "completed",
-      "timestamp": 1794909219.3178697,
-      "timestamp_str": "2026-11-17 12:53:39",
-      "agent": "kilo:1",
-      "head": "7bd81b56bd533fdc2301c5e5ef494ba4acbca608",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "synth-soundtrack",
       "phase": "phase 2",
@@ -478,6 +461,24 @@
       "status": "in_progress",
       "timestamp": 1794941452.3815277,
       "timestamp_str": "2026-11-17 21:50:52",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[8/8] Hub place icons; 8/8 gates; checklists: passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1794943207.4940245,
+      "timestamp_str": "2026-11-17 22:20:07",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
