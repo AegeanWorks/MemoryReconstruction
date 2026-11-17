@@ -1,79 +1,22 @@
 {
   "version": 1,
   "active_task": {
-    "task_id": "breakpoint-verification",
+    "task_id": "proper-game-audit",
     "last_phase": "phase 4",
-    "active_phase": 5,
-    "status": "completed",
-    "updated_at": 1794927194.0015645,
-    "owner": "kilo:1",
-    "started_by": "kilo:1",
+    "active_phase": 4,
+    "status": "in_progress",
+    "updated_at": 1794939268.0583053,
+    "owner": "claude-code:027ae79e",
+    "started_by": "claude-code:027ae79e",
     "continuations": [],
     "workspaces": [
       {
         "name": "MemoryReconstruction",
         "path": "projects/MemoryReconstruction"
       }
-    ],
-    "completed_at": 1794927306.9559026,
-    "completed_head": "2c35002ed23ab2bc1becfee4d384b5b19af27587",
-    "completed_tree": "e3bf14d6945de4dbb6cec2df16c7249f4495e2c5"
+    ]
   },
   "checkpoints": [
-    {
-      "task_id": "freeze-sources",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[1/1] Verified: Rime Chanter is a non-guardian species placed only on frost, crystal and storm sections; it freezes the walker on its pulse and the freeze lapses back to full speed. Frozen floors carry 6-13 ice patches and zero flame across eight seeds; an ice patch freezes then drains; ice never damages the walker. In Edge a Section 11 Frostbound Archive showed wall ice and floor patches, and standing on one set the HUD chip to Frozen. 1061 tests across 219 files, lint/typecheck/build clean.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "README.md",
-        "assets/data/enemies.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "docs/UI_REVIEW.md",
-        "src/data/enemies.json",
-        "src/sim/content.ts",
-        "src/sim/entities.ts",
-        "src/sim/world.ts",
-        "src/view/ActorView.ts",
-        "src/view/Effects.ts",
-        "tests/sim/enemy-archetypes.test.ts",
-        "docs/qa/cycle118-ice-floor.png",
-        "docs/qa/cycle118-ice-patch.png",
-        "tests/freezing-enemies.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1794904608.4783452,
-      "timestamp_str": "2026-11-17 11:36:48",
-      "agent": "kilo:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "freeze-sources",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'freeze-sources' completed successfully.",
-      "status": "completed",
-      "timestamp": 1794904682.810386,
-      "timestamp_str": "2026-11-17 11:38:02",
-      "agent": "kilo:1",
-      "head": "0b95510988276b03e93aa1b44b9cbc958c0d2443",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "prod-verification",
       "phase": "phase 2",
@@ -525,6 +468,48 @@
         ],
         "forced": false
       }
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 2",
+      "phase_num": 2,
+      "description": "[1/4] Playtest audit: capture before screenshots of every screen, rank defects",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1794938411.165542,
+      "timestamp_str": "2026-11-17 21:00:11",
+      "agent": "claude-code:027ae79e",
+      "impact_assessment": {
+        "why": "User asked to turn the game into something proper; scope is all areas, so a measured audit must precede edits",
+        "benefits": "Fixes are ranked by observed defects, each proven with before/after screenshots",
+        "risks": "contract: none in audit; dependency: Playwright is a dev-machine tool only; concurrency: dev server on port 5199; state: package-lock.json and .vite/ are pre-existing uncommitted files, left untouched",
+        "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
+      },
+      "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[2/4] Landscape-only rotate screen; 8/8 gates; checklists: passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1794939268.0583053,
+      "timestamp_str": "2026-11-17 21:14:28",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
     }
   ]
 }
