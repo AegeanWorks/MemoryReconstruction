@@ -1861,5 +1861,26 @@
     "final_snapshot_entries": 0,
     "surface_digest": "17f222bec5bd086f8712153269a884243cdd9da5befc26afb2ea5c7437db3986",
     "baseline_digest": "542226c71327c5308dedca1436996b13cd73378bdd45c146a79f38020c858fe2"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [],
+    "no_visual_reason": "",
+    "no_change_reason": "Controls tips (bf1b7e7) were screenshot-reviewed before and after at 1280x720 in the task that closed with a moved baseline; this records that review against the committed surface digest",
+    "baseline_commit": "fed589dc2752b1a0bdc6ee0b062a5feb91c2f41c",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1794941658.9639935,
+    "finished_at": 1794941725.6371503,
+    "strikes": 0,
+    "reviewer": "agent:claude-code:027ae79e",
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "1df9bc72dc4f50e8f5036cbc45d102816f7e1e8f7b324b310b9827dbf85e157c",
+    "baseline_digest": "1df9bc72dc4f50e8f5036cbc45d102816f7e1e8f7b324b310b9827dbf85e157c"
   }
 ]
