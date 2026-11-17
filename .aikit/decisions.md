@@ -2264,3 +2264,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The hub's sanctuary background sat under a 78-95% black wash, so the hub was flat black with an empty band below the Places column. The user approved a more visual hub.
 - **Decision**: Override .screen.sanctuary-hub so the wash stays about 90% down to 55% height and thins to 45% at the bottom, anchoring the scene to the bottom edge.
 - **Consequences**: The lower hub shows the warm sanctuary hall (pillar silhouettes, lamplight) at 1080p and 720p; cards, labels and the footer keep full contrast. No test pinned the old gradient; no asset added.
+
+### ADR-080: The walker topples when they die
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: On death the player sprite only faded to 15% alpha while standing upright for the 1.4s linger; there is no hurt or death sheet.
+- **Decision**: ActorView eases a deathFall value 0 to 1 over 0.7s: the body rotates up to 1.45 rad about its feet away from the aim, squashes 18%, hides upright headwear, and the armour layer follows because it copies the body transform. A source-level test (tests/view-player-death-fall.test.ts) pins it.
+- **Consequences**: The death moment reads as a collapse instead of a ghost fade; no new sprite art needed. Verified with before and after frames from a real damagePlayer death. Existing tests unchanged; one test file added.

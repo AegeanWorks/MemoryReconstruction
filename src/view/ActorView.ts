@@ -212,6 +212,8 @@ export class ActorView {
   private readonly labels: Array<{ text: Text; at: { x: number; y: number } }> = [];
   private labelsEnabled = true;
   private time = 0;
+  /** 0 while alive, easing to 1 as the dying walker topples. */
+  private deathFall = 0;
   /** The player's own strips, cut for the stance the mirror should copy. */
   private mirrorCache: { weapon: WeaponId; sheet: ActorSheet } | undefined;
   /** Per-mob copies, frozen to the stance each hollow self spawned with. */
@@ -472,11 +474,16 @@ export class ActorView {
     const swingDrive = p.action === 'attack' ? 1 - swingProgress : 0;
     const swingOffset = p.action === 'attack' ? swingDrive * 3 : 0;
     a.body.rotation = Math.max(-0.15, Math.min(0.15, lean));
+    // Death: the walker topples about their feet instead of only fading upright. The fall eases out
+    // over the first ~0.7s of the death linger and resets with the next life.
+    this.deathFall = p.action === 'dead' ? Math.min(1, this.deathFall + dt / 0.7) : 0;
+    const fall = 1 - (1 - this.deathFall) * (1 - this.deathFall);
+    if (this.deathFall > 0) a.body.rotation = (Math.cos(p.aim) < 0 ? 1 : -1) * fall * 1.45;
     a.flash.rotation = a.body.rotation;
 
     const breathe = p.action === 'idle' ? 1 + Math.sin(this.time * 3.5) * 0.025 : 1;
     const facing = Math.cos(p.aim) < 0 ? -1 : 1;
-    const squash = (p.action === 'dash' ? 0.88 : 1) * breathe;
+    const squash = (p.action === 'dash' ? 0.88 : 1) * breathe * (1 - 0.18 * fall);
     a.body.scale.set((a.baseScale * facing) / squash, a.baseScale * squash);
     const shadowStretch = p.action === 'dash' ? 1.22 : 1;
     a.shadow.scale.set(shadowStretch, p.action === 'dash' ? 0.72 : 1);
@@ -526,7 +533,7 @@ export class ActorView {
       layer.rotation = body.rotation;
       layer.alpha = body.alpha;
     }
-    this.drawHeadwear(looks.head);
+    this.drawHeadwear(p.action === 'dead' ? null : looks.head);
     const orb = this.trinketOrb;
     orb.visible = looks.trinket !== null && p.action !== 'dead';
     if (!looks.trinket) return;
