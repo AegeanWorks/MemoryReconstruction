@@ -330,6 +330,13 @@ export function hubScreen(opts: {
       h(
         'div',
         { class: 'rest-head' },
+        // Each structure's id is also its station sprite's name; unbuilt ones show dimmed.
+        h('img', {
+          class: 'rest-art',
+          src: assetUrl(`sprites/props/station_${def.id}.png`),
+          alt: '',
+          draggable: 'false',
+        }),
         h('span', { class: 'rest-name' }, def.name),
         h('span', { class: 'rest-level' }, `${level}/${def.maxLevel}`)
       ),

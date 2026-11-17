@@ -2278,3 +2278,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The player's only reaction to damage was a red tint and a knockback push; the sprite kept its exact shape, so hits lacked weight.
 - **Decision**: ActorView derives hurtImpact (0..1) from the 0.25s hurtFlash timer and multiplies the existing squash by (1 - 0.14 * hurtImpact), flattening and widening the walker for the quarter second after a blow. Not applied while falling over. Pinned by tests/view-player-hit-squash.test.ts.
 - **Consequences**: Damage reads as an impact without new art. Verified by a held-impact versus normal frame comparison at 4x. One test file added; existing tests unchanged.
+
+### ADR-082: Station sprites on the Restore cards, dim until restored
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The Restore screen listed seven structures as text-only cards, although a station sprite named after each id (hearth, armory, infirmary, wellspring, watchtower, bulwark, vault) already ships.
+- **Decision**: Each restoration card shows its station sprite in the head row: grey and dimmed while unbuilt, full colour once restored (level above 0); names drop to 14px, no-wrap, so every title stays on one line beside the icon and level badge.
+- **Consequences**: The screen shows the sanctuary growing back; no asset or test changed. Verified with unbuilt and partly restored screenshots at 1280x720.

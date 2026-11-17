@@ -4413,3 +4413,35 @@
     ),
     url('/sprites/backgrounds/sanctuary.png') center bottom / cover no-repeat;
 }
+
+/* Restore screen: every structure wears its own station sprite. An unbuilt one is dim and grey, a
+   restored one is in full colour, so the screen shows the sanctuary growing back. */
+.rest-head {
+  align-items: center;
+  gap: 6px;
+}
+.rest-head .rest-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  padding-right: 6px;
+}
+.rest-art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  filter: grayscale(1) brightness(0.55) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+  transition: filter 0.3s;
+}
+.restoration.lit .rest-art {
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
+.restoration:hover .rest-art {
+  filter: grayscale(0.4) brightness(0.8) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
+.restoration.lit:hover .rest-art {
+  filter: brightness(1.15) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
