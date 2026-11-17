@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1794944833.6361766,
+    "updated_at": 1794945531.9011486,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -17,23 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "music-url-fix",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'music-url-fix' completed successfully.",
-      "status": "completed",
-      "timestamp": 1794913426.3985476,
-      "timestamp_str": "2026-11-17 14:03:46",
-      "agent": "kilo:1",
-      "head": "9e06dc4c0edab323ff89dea0cc63b0b1c7f208a6",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
     {
       "task_id": "music-mix-quality",
       "phase": "phase 2",
@@ -418,6 +401,24 @@
       "status": "in_progress",
       "timestamp": 1794944833.6361766,
       "timestamp_str": "2026-11-17 22:47:13",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[13/13] Restore card art; 8/8 gates verified; checklists: passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1794945531.9011486,
+      "timestamp_str": "2026-11-17 22:58:51",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
