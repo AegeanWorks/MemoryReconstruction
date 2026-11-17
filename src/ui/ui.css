@@ -4484,3 +4484,23 @@
 .beast.guardian .beast-art {
   box-shadow: inset 0 0 0 1px rgba(255, 217, 138, 0.35);
 }
+
+/* Merchant stall: each ware wears its icon, with the text taking the space between it and the price. */
+.shop-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
+.shop-row .shop-copy {
+  flex: 1;
+}
+/* The chest sprite sits in a 96px frame with wide margins, so it needs a bigger draw to match. */
+.shop-icon[src*='memory_chest'] {
+  transform: scale(1.6);
+}
+.shop-row.sold .shop-icon {
+  filter: grayscale(1) brightness(0.7);
+}

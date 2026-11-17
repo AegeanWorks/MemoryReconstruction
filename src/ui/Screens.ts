@@ -97,6 +97,41 @@ function beastArt(id: string, seen: boolean): HTMLElement | null {
   );
 }
 
+/** A tiny inline SVG as an image URL, for the two stall items that have no sprite on disk. */
+function inlineIcon(body: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${body}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/** Bombs are a dark sphere with a lit fuse; traps are a spiked plate. */
+const BOMB_ICON = inlineIcon(
+  '<circle cx="15" cy="19" r="9" fill="#2b2a36" stroke="#8a86a0" stroke-width="1.5"/>' +
+    '<ellipse cx="12" cy="15.5" rx="3" ry="2" fill="#6a667c" opacity="0.7"/>' +
+    '<path d="M19 11 Q22 7 25 8" fill="none" stroke="#b88a4a" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="26" cy="7.5" r="2.4" fill="#ffb347"/><circle cx="26" cy="7.5" r="1.1" fill="#fff3c4"/>'
+);
+const TRAP_ICON = inlineIcon(
+  '<rect x="3" y="21" width="26" height="6" rx="1.5" fill="#2b2a36" stroke="#8a86a0" stroke-width="1.3"/>' +
+    '<path d="M6 21 L8.5 9 L11 21 M13.5 21 L16 7 L18.5 21 M21 21 L23.5 9 L26 21" fill="#c9c6d6" stroke="#8a86a0" stroke-width="1"/>' +
+    '<path d="M8.5 9 L8 12 H9 Z M16 7 L15.4 11 H16.6 Z M23.5 9 L23 12 H24 Z" fill="#e0523f"/>'
+);
+
+/** The icon beside each stall item: the flask sprites, the memory chest, and the two drawn above. */
+function shopIconUrl(id: ShopItemId): string {
+  switch (id) {
+    case 'health':
+      return assetUrl('sprites/ui/health.png');
+    case 'mana':
+      return assetUrl('sprites/ui/mana.png');
+    case 'bomb':
+      return BOMB_ICON;
+    case 'trap':
+      return TRAP_ICON;
+    default:
+      return assetUrl('sprites/props/memory_chest.png');
+  }
+}
+
 /** The existing station sprite each Sanctuary place wears on its hub button. */
 const STATION_ART: Readonly<Record<string, string>> = {
   restoration: 'hearth',
@@ -2497,6 +2532,7 @@ export function shopScreen(opts: {
     return h(
       'div',
       { class: `shop-row${item.sold ? ' sold' : ''}` },
+      h('img', { class: 'shop-icon', src: shopIconUrl(item.id), alt: '', draggable: 'false' }),
       h(
         'div',
         { class: 'shop-copy' },

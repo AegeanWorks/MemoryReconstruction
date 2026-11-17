@@ -2299,3 +2299,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: All 105 bestiary cards were text-only; the sealed ones were 105 identical 'Unknown enemy' blocks and the 'Where it waits' line read like a label missing its value. The user approved visual work; the compact-vitals and Memories-codex designs stay pinned.
 - **Decision**: Each card shows the first idle frame of the species' own sheet (found through sprite_atlas.json, cropped by a 400% image in a clipped 52px box): in colour when recorded, a black silhouette when sealed, guardians gold-edged. The expand line gets a chevron.
 - **Consequences**: A fresh save now shows a grid of distinct silhouettes, and recording a species reveals its art; works for both 384px and 768px sheets. Existing bestiary tests only check class names and still pass; no asset added.
+
+### ADR-085: Icons on the merchant stall
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The merchant stall listed five wares as text rows. Flask icons and a memory-chest sprite already ship; bombs and traps have no sprite on disk.
+- **Decision**: Each row shows an icon via shopIconUrl: health.png, mana.png, memory_chest.png (scaled 1.6x to match), and two small inline SVG data-URI icons for the bomb and trap bundles. Sold rows desaturate their icon.
+- **Consequences**: The stall reads as wares, not a list; no asset files added or changed; existing tests unaffected. Verified with before and after shop screenshots.
