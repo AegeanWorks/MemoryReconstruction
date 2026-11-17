@@ -2243,3 +2243,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Controls screen ended in one centred paragraph of about a dozen sentences (eight lines at 1280x720), which is hard to read.
 - **Decision**: Replace it with CONTROL_TIPS: three titled groups (In a fight, In the world, At home and on choices) with the same sentences as bullets, styled as three side-by-side cards; add a max-height 800px rule tightening the key rows so Back stays on screen.
 - **Consequences**: Same content, scannable; Back remains fully visible at 1280x720 (it clipped at the bottom edge before the tightening rule). Pinned controls tests untouched. Before and after screenshots reviewed.
+
+### ADR-077: Station sprites on the Sanctuary place buttons
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The user approved a more visual hub. The eight place buttons were text-only, while ten station sprites already ship in assets/sprites/props. Existing tests did not need to change.
+- **Decision**: Each place button shows its own station sprite (hearth, training, meditation, notice, vault, wellspring, bulwark, armory) beside a name and hint block, via STATION_ART in Screens.ts and appended styles.
+- **Consequences**: Places read as locations at 720p and 1080p; text still fits and the footer stays on screen; no sprite was added and no test was edited. Before and after hub screenshots reviewed.

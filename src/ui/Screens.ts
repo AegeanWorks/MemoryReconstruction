@@ -79,6 +79,18 @@ import { drawMap } from './Minimap';
 import { inventoryGrid, markSelected } from './InventoryGrid';
 import { reliquaryCaption } from './reliquary';
 
+/** The existing station sprite each Sanctuary place wears on its hub button. */
+const STATION_ART: Readonly<Record<string, string>> = {
+  restoration: 'hearth',
+  training: 'training',
+  meditation: 'meditation',
+  noticeboard: 'notice',
+  reliquary: 'vault',
+  cairn: 'wellspring',
+  aspect: 'bulwark',
+  reforge: 'armory',
+};
+
 /** How long a destructive button stays armed before it resets. */
 const CONFIRM_WINDOW_MS = 2600;
 
@@ -503,9 +515,27 @@ export function sanctuaryScreen(opts: {
   };
 
   const stations = SANCTUARY_STATIONS.map((station) => {
-    const el = button(station.name, () => stationActions[station.id]?.(), 'btn station-button');
+    const el = button('', () => stationActions[station.id]?.(), 'btn station-button');
     el.dataset.station = station.id;
-    el.append(h('span', { class: 'station-hint' }, station.hint));
+    const art = STATION_ART[station.id];
+    if (art) {
+      el.append(
+        h('img', {
+          class: 'station-icon',
+          src: assetUrl(`sprites/props/station_${art}.png`),
+          alt: '',
+          draggable: 'false',
+        })
+      );
+    }
+    el.append(
+      h(
+        'span',
+        { class: 'station-text' },
+        h('span', { class: 'station-name' }, station.name),
+        h('span', { class: 'station-hint' }, station.hint)
+      )
+    );
     return el;
   });
 

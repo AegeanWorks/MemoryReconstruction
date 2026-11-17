@@ -4361,3 +4361,29 @@
     font-size: 13px;
   }
 }
+
+/* Sanctuary places: each button wears its own station sprite beside the name and hint, so the hub's
+   lower half reads as a set of places rather than a list of labels. */
+.btn.station-button {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 8px;
+}
+.station-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
+.station-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.station-button:hover .station-icon,
+.station-button:focus-visible .station-icon {
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)) brightness(1.18);
+}
