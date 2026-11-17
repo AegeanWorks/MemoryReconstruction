@@ -2236,3 +2236,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: A sealed fragment renders as two sibling lines, the dots and its location, which read as unrelated scraps next to found fragments that carry a gold rule.
 - **Decision**: Append CSS giving .frag.sealed and the .frag-location after it one shared dashed left rule.
 - **Consequences**: Sealed entries read as one unit, the twin of a found entry; each entry is about 3px taller. Pinned sealed-opacity rule untouched. Before and after codex screenshots reviewed.
+
+### ADR-076: Split the Controls field notes into three scannable groups
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The Controls screen ended in one centred paragraph of about a dozen sentences (eight lines at 1280x720), which is hard to read.
+- **Decision**: Replace it with CONTROL_TIPS: three titled groups (In a fight, In the world, At home and on choices) with the same sentences as bullets, styled as three side-by-side cards; add a max-height 800px rule tightening the key rows so Back stays on screen.
+- **Consequences**: Same content, scannable; Back remains fully visible at 1280x720 (it clipped at the bottom edge before the tightening rule). Pinned controls tests untouched. Before and after screenshots reviewed.

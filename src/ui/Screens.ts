@@ -3102,6 +3102,35 @@ export function settingsScreen(
   );
 }
 
+/** Field notes under the key list, grouped so they can be scanned instead of read as one block. */
+const CONTROL_TIPS: ReadonlyArray<readonly [string, readonly string[]]> = [
+  [
+    'In a fight',
+    [
+      'Red shapes warn of an attack; dash through the edge for a Graze.',
+      'Three stances trade reach, width and speed; bosses leave relics.',
+      'Hollow selves and rime duellists fight like you: three-swing combos, closing dashes and thin bolts.',
+      'The Mirror of Self waits at the end of the road, wearing your stance.',
+    ],
+  ],
+  [
+    'In the world',
+    [
+      'Floor traps warn before they spring; pull the lever to disarm a room.',
+      'Barrels and bombs explode when struck, crates and urns spill shards, and a shattered memory crystal sears nearby echoes.',
+      'A blast lights nearby breakables, so clusters cook off in a chain.',
+      'Your own trap does not care whose feet find it.',
+    ],
+  ],
+  [
+    'At home and on choices',
+    [
+      'In the Sanctuary, structures rebuild with echoes, NPCs give tasks, the Training Yard sets your stance, the Meditation Stone grants a boon, and the Notice Board lists quests.',
+      'Upgrade cards ignore the swing click and double-clicks; a deliberate click or 1 / 2 / 3 takes a card, and R rerolls.',
+    ],
+  ],
+];
+
 export function controlsScreen(onBack: () => void): HTMLElement {
   const rows: Array<[string, string]> = [
     ['WASD / Arrows', 'Move (left stick)'],
@@ -3134,10 +3163,15 @@ export function controlsScreen(onBack: () => void): HTMLElement {
     ),
     h(
       'div',
-      { class: 'meta-line' },
-      [
-        'Red shapes warn of an attack, and floor traps warn before they spring — dash through the edge for a Graze, or pull the lever to disarm a room. Barrels and bombs explode when struck, crates and urns spill shards, and a shattered memory crystal sears nearby echoes. A blast lights nearby breakables, so clusters cook off in a chain. Your own trap does not care whose feet find it. Three stances trade reach, width and speed; bosses leave relics. Hollow selves and rime duellists fight like you: three-swing combos, closing dashes and thin bolts. The Mirror of Self waits at the end of the road, wearing your stance. In the Sanctuary, structures rebuild with echoes, NPCs give tasks, the Training Yard sets your stance, the Meditation Stone grants a boon, and the Notice Board lists quests. Upgrade cards ignore the swing click and double-clicks; a deliberate click or 1 / 2 / 3 takes a card, and R rerolls.',
-      ].join('')
+      { class: 'tips' },
+      ...CONTROL_TIPS.map(([title, lines]) =>
+        h(
+          'div',
+          { class: 'tip-group' },
+          h('div', { class: 'tip-title' }, title),
+          h('ul', {}, ...lines.map((line) => h('li', {}, line)))
+        )
+      )
     ),
     h('div', { class: 'menu' }, button('Back', onBack))
   );
