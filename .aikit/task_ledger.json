@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1794939268.0583053,
+    "updated_at": 1794939851.7246459,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -17,30 +17,6 @@
     ]
   },
   "checkpoints": [
-    {
-      "task_id": "prod-verification",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Verify the shipped artefact rather than only the dev server: run npm run build, preview dist on a separate port from a clean origin, and drive the title, hub, Set Out, a Section 1 run and the rage key. Records what the built bundle actually shows so a minification or asset-copy regression cannot slip through unnoticed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1794905374.391166,
-      "timestamp_str": "2026-11-17 11:49:34",
-      "agent": "kilo:1",
-      "impact_assessment": {
-        "why": "Every visual check so far ran against the Vite dev server, so the production artefact was unverified.",
-        "benefits": "The dist bundle is proven to boot and play, not just to compile.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
-        "mitigation": "A preview server on its own port, a clean origin so no saved run masks the hub, and 0 console errors as the bar."
-      },
-      "plan_digest": "5db60011a801c7ce2adca756f79519730b8fab12050e0f951a17a7515fe0df05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
     {
       "task_id": "prod-verification",
       "phase": "phase 4",
@@ -502,6 +478,24 @@
       "status": "in_progress",
       "timestamp": 1794939268.0583053,
       "timestamp_str": "2026-11-17 21:14:28",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[3/4] Desktop hub place hints; 8/8 gates; checklists: passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1794939851.7246459,
+      "timestamp_str": "2026-11-17 21:24:11",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
