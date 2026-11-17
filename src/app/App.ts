@@ -193,6 +193,13 @@ export class App {
     window.addEventListener('blur', () => {
       if (this.state === 'playing' && this.meta.settings.autoPause) this.pause();
     });
+    // Landscape only (G-002): index.html covers a portrait phone with a rotate screen; the run is
+    // paused behind it so nothing hits the player while the cover is up.
+    window
+      .matchMedia('(orientation: portrait) and (max-width: 820px)')
+      .addEventListener('change', (e) => {
+        if (e.matches && this.state === 'playing') this.pause();
+      });
   }
 
   start(): void {

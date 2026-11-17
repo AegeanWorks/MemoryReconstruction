@@ -2202,3 +2202,9 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Decision**: The percussion generator now high-passes its noise with a one-pole difference filter and adds a short attack click, so hits carry high-frequency energy instead of a soft thud. The battle mix drops the bass (0.16 to 0.11) and heartbeat (0.18 to 0.10), raises the kit (0.11 to 0.30), adds a quieter tick on every beat for a steady pulse, and smooths far less (`alpha` 0.28 to 0.55) so the kit stays crisp. Sanctuary's battle figure becomes a real one (96 bpm, `[0,2,0,3,0,2,4,3]`, hits on all four beats) in both the synthesizer table and the WebAudio arrangement. A new test measures brightness (mean absolute sample delta over mean level) and requires every battle track to be at least 1.15x its calm counterpart, with the guardian theme at least as sharp as any calm track.
 - **Consequences**: Battle music now measures and sounds like a fight in all sixteen biomes (measured ratios 1.28 to 2.23), and the guardian theme sits at the top. The same measurement catches a future regression where percussion is drowned or a render silently produces another pad. Tests: `music-synth` grows to 8 with the two brightness assertions.
 
+### ADR-071: Landscape-only play with a rotate screen
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The user ruled out a vertical phone game; a portrait layout would be unreviewed work. Before/after phone screenshots show the portrait HUD is cramped.
+- **Decision**: A portrait phone (portrait and max-width 820px) is covered by a rotate-your-device screen in index.html and the run auto-pauses behind it; no portrait layout is maintained. Recorded as guideline G-002.
+- **Consequences**: Portrait users cannot play until they rotate; landscape layouts are the only ones reviewed. Screenshots: portrait cover and landscape title at 844x390 verified.

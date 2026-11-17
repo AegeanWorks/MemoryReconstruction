@@ -33,6 +33,17 @@
     .loading-progress { width: 0%; height: 100%; background: linear-gradient(90deg, #ffd700, #ff8c00); 
       transition: width 0.3s ease; border-radius: 2px; }
     .loading-text { font-size: 0.9rem; color: #888; font-weight: 300; }
+    /* Landscape only: a portrait phone gets a rotate screen instead of a squeezed game. */
+    .rotate-screen { display: none; position: fixed; inset: 0; z-index: 1000;
+      flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem;
+      padding: 24px; text-align: center; background: #0a0a0f; }
+    .rotate-icon { width: 64px; height: 108px; border: 3px solid #ffd98a; border-radius: 12px;
+      animation: rotate-hint 2.4s ease-in-out infinite; }
+    .rotate-title { font-family: 'Cinzel', serif; font-size: 1.4rem; color: #ffd98a; letter-spacing: 0.08em; }
+    .rotate-text { font-size: 0.95rem; color: #b9b3c9; max-width: 22em; }
+    @keyframes rotate-hint { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    @media (orientation: portrait) and (max-width: 820px) { .rotate-screen { display: flex; } }
+    @media (prefers-reduced-motion: reduce) { .rotate-icon { animation: none; transform: rotate(-90deg); } }
   </style>
 </head>
 <body>
@@ -43,6 +54,11 @@
       <div class="loading-bar"><div class="loading-progress" id="loading-progress"></div></div>
       <div class="loading-text" id="loading-text">Initializing...</div>
     </div>
+  </div>
+  <div class="rotate-screen" id="rotate-screen" role="alert">
+    <div class="rotate-icon" aria-hidden="true"></div>
+    <div class="rotate-title">Turn your device sideways</div>
+    <div class="rotate-text">Memory Reconstruction is played in landscape. Rotate your phone to continue.</div>
   </div>
   <script type="module" src="/src/main.ts"></script>
 </body>
