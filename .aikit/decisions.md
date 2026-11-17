@@ -2292,3 +2292,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Training Yard used the plain hub screen class: its content hugged the top with the lower 45 percent empty and no sanctuary backdrop, unlike the Reliquary, Cairn, Aspect Shrine and Meditation screens.
 - **Decision**: Change its screen class from 'screen hub' to 'screen place-screen', which centres safely and carries the sanctuary backdrop.
 - **Consequences**: The Training Yard matches the other places at 1280x720; no test referenced it. Before and after screenshots reviewed.
+
+### ADR-084: Creature thumbnails and silhouettes in the Bestiary
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: All 105 bestiary cards were text-only; the sealed ones were 105 identical 'Unknown enemy' blocks and the 'Where it waits' line read like a label missing its value. The user approved visual work; the compact-vitals and Memories-codex designs stay pinned.
+- **Decision**: Each card shows the first idle frame of the species' own sheet (found through sprite_atlas.json, cropped by a 400% image in a clipped 52px box): in colour when recorded, a black silhouette when sealed, guardians gold-edged. The expand line gets a chevron.
+- **Consequences**: A fresh save now shows a grid of distinct silhouettes, and recording a species reveals its art; works for both 384px and 768px sheets. Existing bestiary tests only check class names and still pass; no asset added.

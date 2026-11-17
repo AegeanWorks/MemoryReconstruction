@@ -2,6 +2,7 @@
  * Full-screen menus. Each builder returns an element; `Screens` shows one at
  * a time on top of the HUD.
  */
+import spriteAtlas from '@data/sprite_atlas.json';
 import {
   CORE_MEMORIES,
   FLOOR_PLANS,
@@ -10,6 +11,7 @@ import {
   bestiaryEntries,
   bestiaryProgress,
   biomeInfo,
+  enemyDef,
   filterBestiary,
   fragmentHabitat,
   memoriesProgress,
@@ -78,6 +80,22 @@ import { assetUrl, button, h, relicIconUrl } from './dom';
 import { drawMap } from './Minimap';
 import { inventoryGrid, markSelected } from './InventoryGrid';
 import { reliquaryCaption } from './reliquary';
+
+/**
+ * A bestiary card's thumbnail: the first idle frame of the species' own sheet. Every sheet is a
+ * 4x4 grid, so the card crops it by scaling the image to 400% inside a clipped box.
+ */
+function beastArt(id: string, seen: boolean): HTMLElement | null {
+  const sheet = (spriteAtlas.enemies as Record<string, { texture: string } | undefined>)[
+    enemyDef(id).sprite
+  ];
+  if (!sheet) return null;
+  return h(
+    'span',
+    { class: `beast-art${seen ? '' : ' sealed'}`, 'aria-hidden': 'true' },
+    h('img', { src: assetUrl(sheet.texture), alt: '', draggable: 'false', loading: 'lazy' })
+  );
+}
 
 /** The existing station sprite each Sanctuary place wears on its hub button. */
 const STATION_ART: Readonly<Record<string, string>> = {
@@ -2908,6 +2926,7 @@ export function memoriesScreen(
         tabindex: '0',
         'aria-expanded': 'false',
       },
+      beastArt(entry.id, entry.seen),
       h(
         'div',
         { class: 'beast-head' },
@@ -2924,7 +2943,7 @@ export function memoriesScreen(
         { class: 'beast-desc' },
         entry.seen ? entry.description : 'Not yet encountered. The deep keeps its own records.'
       ),
-      h('div', { class: 'beast-more' }, 'Where it waits'),
+      h('div', { class: 'beast-more' }, 'Where it waits ▾'),
       detailBox
     );
     let opened = false;
