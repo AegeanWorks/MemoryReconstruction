@@ -2257,3 +2257,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: In the Sanctuary hub, .building-art img (104px tall, higher specificity) overrode .building-badge (34px) and .building-portrait (40px), so each resident card's two corner circles grew to full facade height and piled over the building at 1080p and 720p.
 - **Decision**: Add .building-art img.building-badge and img.building-portrait rules at the declared 34px and 40px.
 - **Consequences**: Facades show cleanly with small portrait and prop badges in the corners at 1080p and 720p (screenshots before and after; the 720p capture waited for lazy images). No test changed.
+
+### ADR-079: Let the sanctuary scene show at the bottom of the hub
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The hub's sanctuary background sat under a 78-95% black wash, so the hub was flat black with an empty band below the Places column. The user approved a more visual hub.
+- **Decision**: Override .screen.sanctuary-hub so the wash stays about 90% down to 55% height and thins to 45% at the bottom, anchoring the scene to the bottom edge.
+- **Consequences**: The lower hub shows the warm sanctuary hall (pillar silhouettes, lamplight) at 1080p and 720p; cards, labels and the footer keep full contrast. No test pinned the old gradient; no asset added.
