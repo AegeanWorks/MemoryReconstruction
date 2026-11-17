@@ -483,7 +483,11 @@ export class ActorView {
 
     const breathe = p.action === 'idle' ? 1 + Math.sin(this.time * 3.5) * 0.025 : 1;
     const facing = Math.cos(p.aim) < 0 ? -1 : 1;
-    const squash = (p.action === 'dash' ? 0.88 : 1) * breathe * (1 - 0.18 * fall);
+    // Hit impact: a 0.25s squash that flattens and widens the walker as the blow lands, then lets
+    // them spring back, so damage has weight beyond the red tint. Not while falling over.
+    const hurtImpact = p.action === 'dead' ? 0 : Math.max(0, Math.min(1, p.hurtFlash / 0.25));
+    const squash =
+      (p.action === 'dash' ? 0.88 : 1) * breathe * (1 - 0.18 * fall) * (1 - 0.14 * hurtImpact);
     a.body.scale.set((a.baseScale * facing) / squash, a.baseScale * squash);
     const shadowStretch = p.action === 'dash' ? 1.22 : 1;
     a.shadow.scale.set(shadowStretch, p.action === 'dash' ? 0.72 : 1);

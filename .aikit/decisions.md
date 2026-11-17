@@ -2271,3 +2271,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: On death the player sprite only faded to 15% alpha while standing upright for the 1.4s linger; there is no hurt or death sheet.
 - **Decision**: ActorView eases a deathFall value 0 to 1 over 0.7s: the body rotates up to 1.45 rad about its feet away from the aim, squashes 18%, hides upright headwear, and the armour layer follows because it copies the body transform. A source-level test (tests/view-player-death-fall.test.ts) pins it.
 - **Consequences**: The death moment reads as a collapse instead of a ghost fade; no new sprite art needed. Verified with before and after frames from a real damagePlayer death. Existing tests unchanged; one test file added.
+
+### ADR-081: A landed hit squashes the walker
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The player's only reaction to damage was a red tint and a knockback push; the sprite kept its exact shape, so hits lacked weight.
+- **Decision**: ActorView derives hurtImpact (0..1) from the 0.25s hurtFlash timer and multiplies the existing squash by (1 - 0.14 * hurtImpact), flattening and widening the walker for the quarter second after a blow. Not applied while falling over. Pinned by tests/view-player-hit-squash.test.ts.
+- **Consequences**: Damage reads as an impact without new art. Verified by a held-impact versus normal frame comparison at 4x. One test file added; existing tests unchanged.
