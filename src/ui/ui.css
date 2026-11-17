@@ -4288,3 +4288,9 @@
     display: block;
   }
 }
+
+/* While a boss bar is up its name, lore line and bar reach about 147px down at 720p, so the toasts
+   drop below them instead of printing over the guardian's health bar. */
+.boss-bar:not(.hidden) ~ .toasts {
+  top: max(16%, min(172px, 28vh));
+}

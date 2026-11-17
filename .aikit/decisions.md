@@ -2215,3 +2215,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The 820px-height squeeze rule hid every Sanctuary place's one-line hint, leaving plain buttons and about 120px of empty space at 1280x720.
 - **Decision**: A min-width 1180px and min-height 700px rule re-shows .station-hint after the squeeze rule.
 - **Consequences**: Each of the eight places says what it does at 720p and above; Set Out and the footer stay on screen. Verified with before and after hub screenshots.
+
+### ADR-073: Drop toasts below an active boss bar
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: At 1280x720 a toast started at y=140 while the boss bar and lore line ended at y=147, so tutorial toasts printed over the guardian's health bar. A test pins the base toast offset.
+- **Decision**: An additive rule .boss-bar:not(.hidden) ~ .toasts lowers the toasts to max(16%, min(172px, 28vh)); the pinned base rule is untouched.
+- **Consequences**: Measured at 720p: toast top 140px to 167px against a boss bar bottom of 147px (7px overlap to 20px gap). Non-boss rooms are unchanged.
