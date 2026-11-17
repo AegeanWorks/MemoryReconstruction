@@ -10,3 +10,4 @@ without modifying or quarantining that file; older versions migrate when a migra
 
 ## Rules
 - **G-001** (user): Do not ask a human for UI review; an agent reviews the running UI and records itself as reviewer.
+- **G-002** (user): Landscape only: the game is never designed, laid out or tested for portrait phones. In portrait it shows a rotate-your-device screen and pauses; no portrait layout work.
