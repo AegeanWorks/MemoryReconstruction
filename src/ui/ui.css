@@ -4281,3 +4281,10 @@
 .rage-tint.hidden {
   display: none;
 }
+/* Desktop hub: the 720p-820p squeeze rule hid each place's one-line hint, yet the Places column has
+   room to spare on a wide screen. Keep the hints there so a place says what it does. */
+@media (min-width: 1180px) and (min-height: 700px) {
+  .station-hint {
+    display: block;
+  }
+}

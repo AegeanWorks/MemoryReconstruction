@@ -2208,3 +2208,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The user ruled out a vertical phone game; a portrait layout would be unreviewed work. Before/after phone screenshots show the portrait HUD is cramped.
 - **Decision**: A portrait phone (portrait and max-width 820px) is covered by a rotate-your-device screen in index.html and the run auto-pauses behind it; no portrait layout is maintained. Recorded as guideline G-002.
 - **Consequences**: Portrait users cannot play until they rotate; landscape layouts are the only ones reviewed. Screenshots: portrait cover and landscape title at 844x390 verified.
+
+### ADR-072: Show place hints on desktop hubs
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: The 820px-height squeeze rule hid every Sanctuary place's one-line hint, leaving plain buttons and about 120px of empty space at 1280x720.
+- **Decision**: A min-width 1180px and min-height 700px rule re-shows .station-hint after the squeeze rule.
+- **Consequences**: Each of the eight places says what it does at 720p and above; Set Out and the footer stay on screen. Verified with before and after hub screenshots.
