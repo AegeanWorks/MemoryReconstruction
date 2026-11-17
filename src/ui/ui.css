@@ -4294,3 +4294,9 @@
 .boss-bar:not(.hidden) ~ .toasts {
   top: max(16%, min(172px, 28vh));
 }
+
+/* The place columns (240px + 18px + up to 460px) are narrower than the 760px box, so they hugged the
+   left edge and sat off-centre under the centred title. */
+.place-body {
+  justify-content: center;
+}

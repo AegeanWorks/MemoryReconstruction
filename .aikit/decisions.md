@@ -2222,3 +2222,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: At 1280x720 a toast started at y=140 while the boss bar and lore line ended at y=147, so tutorial toasts printed over the guardian's health bar. A test pins the base toast offset.
 - **Decision**: An additive rule .boss-bar:not(.hidden) ~ .toasts lowers the toasts to max(16%, min(172px, 28vh)); the pinned base rule is untouched.
 - **Consequences**: Measured at 720p: toast top 140px to 167px against a boss bar bottom of 147px (7px overlap to 20px gap). Non-boss rooms are unchanged.
+
+### ADR-074: Centre the place screens' two-column body
+- **Date**: 2026-11-17
+- **Status**: Accepted
+- **Context**: On the Reliquary, Cairn, Aspect Shrine and similar place screens the 240px art card and 460px content column total 718px inside a 760px box and hugged its left edge, so they sat about 21px left of the centred title at 1280x720.
+- **Decision**: Add justify-content: center to .place-body.
+- **Consequences**: Reliquary content now spans 281-999px, centred on 640, under the centred title. Measured and screenshotted before and after.
