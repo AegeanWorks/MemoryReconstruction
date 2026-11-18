@@ -2334,3 +2334,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: At 1920x1080 the guardian's one-line lore text floated over a wall banner and bright brick and was hard to read.
 - **Decision**: Append a .boss-lore rule: fit-content width, 2px 14px padding, 999px radius, dark translucent background. The base rule that boss-lore.test.ts looks for is untouched.
 - **Consequences**: The line reads clearly on any wall; the bar grows about 4px, still clear of the boss-aware toast offset. Verified with a 1080p crop before and after.
+
+### ADR-090: Keyhole mark on sealed codex fragments
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The Memories codex showed a sealed fragment as bare dots plus a location line. The vitals-panel tests are worded as a deliberate keep-original decision, so that design stays; the codex can be improved additively.
+- **Decision**: Append a .memory .frag.sealed::before rule drawing a small inline-SVG keyhole before the dots. The pinned sealed opacity rule and class names are unchanged, so no test is edited.
+- **Consequences**: A locked memory reads as locked at a glance. Modest by design; full silhouette cards would need new art. Verified with a codex screenshot.
