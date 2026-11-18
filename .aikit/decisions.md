@@ -2467,3 +2467,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Locked and unlocked feat chips looked like two unrelated styles.
 - **Decision**: Add the outline diamond to locked chips in the dim ink token.
 - **Consequences**: CSS only; pinned by ui-feats-locked-mark.test.ts; passes the contrast floor.
+
+### ADR-109: README covers the sanctuary warming and combat feel
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: README lagged ADR-101 to ADR-108: breathing residents, restoration glow, dash buffer, landing, collapse, feat marks.
+- **Decision**: Fold each into the existing Sanctuary, Combat and feel bullets; no new sections.
+- **Consequences**: README 30.2k of the 37.5k budget; docs only.
