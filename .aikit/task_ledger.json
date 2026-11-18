@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795009747.8564675,
+    "updated_at": 1795010007.2855825,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -163,24 +163,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[21/21] Codex keyhole marks; 8/8 gates verified; checklists: passed",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1794983785.7119908,
-      "timestamp_str": "2026-11-18 09:36:25",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -413,6 +395,24 @@
       "status": "in_progress",
       "timestamp": 1795009747.8564675,
       "timestamp_str": "2026-11-18 16:49:07",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "Dash press buffers for an imminent charge (ADR-103); 8/8 gates",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795010007.2855825,
+      "timestamp_str": "2026-11-18 16:53:27",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
