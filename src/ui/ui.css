@@ -4650,3 +4650,18 @@
     height: 44px;
   }
 }
+
+/* Resident rooms: the wall lamp's glow (pale blue in the Barracks, lilac in the Archive) sits right
+   behind the room title, and gold on that glow washes out. A tight dark halo gives the letters their
+   own edge on any room colour. */
+.st-title {
+  text-shadow:
+    0 0 2px #000,
+    0 1px 3px #000,
+    0 2px 8px rgba(0, 0, 0, 0.95),
+    0 0 20px rgba(0, 0, 0, 0.85);
+  display: inline-block;
+  padding: 1px 20px 2px;
+  border-radius: 999px;
+  background: rgba(8, 6, 16, 0.6);
+}

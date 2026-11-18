@@ -2362,3 +2362,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The upgrade choice cards were 210px wide on every screen, small and sparse on 1080p-class displays for the most consequential decision in a run.
 - **Decision**: A min-height 900px media rule enlarges the cards to 262px by 290px with a 26px gap, larger name (24px), description (16px), rarity, stacks and emblem. Base rules pinned by ui-card-alignment and others are untouched.
 - **Consequences**: Cards read comfortably at 1080p; the 720p layout is identical (compared at both sizes). No test edited.
+
+### ADR-094: A dark backing behind resident room titles
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: In the Archive and Barracks the wall lamp's glow sits right behind the room title, so gold text washed out on lilac and pale blue. A text-shadow halo alone barely helped.
+- **Decision**: Append a .st-title rule with a layered dark text-shadow plus an inline-block 999px pill with a 60% dark background.
+- **Consequences**: Titles read cleanly in every room at 1080p (before/after crops of the Archive and Barracks). No test pinned it; no test edited.
