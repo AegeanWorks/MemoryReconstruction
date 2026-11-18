@@ -614,7 +614,10 @@ export function sanctuaryScreen(opts: {
 
   return h(
     'div',
-    { class: 'screen sanctuary-hub' },
+    {
+      class: 'screen sanctuary-hub',
+      style: `--restored:${(restored / TOTAL_RESTORATION_LEVELS).toFixed(3)}`,
+    },
     h(
       'div',
       { class: 'hub-head' },

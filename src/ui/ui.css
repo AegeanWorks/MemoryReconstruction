@@ -4746,3 +4746,37 @@
 .building-art img.building-badge {
   animation: hub-breathe 5.6s ease-in-out infinite reverse;
 }
+
+/* Sanctuary hub: the place warms as it is restored. `--restored` (0 to 1) is the share of restoration
+   levels bought; a hearth glow rises from the floor with it, so a bare sanctuary is cold and a rebuilt
+   one is lit. It is the first layer of the ember stack above, so that stack is restated here with the
+   glow on top and a keyframe list that moves only the two ember layers. */
+.screen.sanctuary-hub {
+  background:
+    radial-gradient(
+      ellipse 70% 38% at 50% 100%,
+      rgba(255, 170, 80, calc(0.04 + var(--restored, 0) * 0.34)) 0%,
+      rgba(255, 130, 60, calc(var(--restored, 0) * 0.1)) 45%,
+      transparent 75%
+    ),
+    radial-gradient(circle, rgba(255, 196, 110, 0.55) 0 1.5px, transparent 2.5px) 0 0 / 190px 230px,
+    radial-gradient(circle, rgba(255, 220, 160, 0.4) 0 1px, transparent 2px) 60px 90px / 140px 170px,
+    linear-gradient(
+      180deg,
+      rgba(6, 5, 12, 0.93) 0%,
+      rgba(6, 5, 12, 0.9) 55%,
+      rgba(6, 5, 12, 0.45) 100%
+    ),
+    url('/sprites/backgrounds/sanctuary.png') center bottom / cover no-repeat;
+  animation: hub-embers-lit 40s linear infinite;
+}
+@keyframes hub-embers-lit {
+  to {
+    background-position:
+      0 0,
+      40px -230px,
+      20px -170px,
+      0 0,
+      center bottom;
+  }
+}

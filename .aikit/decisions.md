@@ -2432,3 +2432,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: A dash pressed a few frames before a charge refilled was denied and dropped, which read as unresponsive.
 - **Decision**: When the charge refills within the 0.18s dash buffer, hold the press instead of denying it; keep the buffered press until the window decays.
 - **Consequences**: Sim change in player.ts only; a press with no charge in reach is still denied; pinned by tests/sim/dash-buffer.test.ts.
+
+### ADR-104: Sanctuary hub warms with restoration
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The hub looked the same at 0 and 12 restored levels, so rebuilding showed nowhere on the scene.
+- **Decision**: Pass the restored share to the hub as --restored and scale a hearth glow from the floor with it, restating the ember stack with matching keyframes.
+- **Consequences**: CSS plus one style attribute; pinned by ui-hub-restored-glow.test.ts; embers keep their reduced-motion override.

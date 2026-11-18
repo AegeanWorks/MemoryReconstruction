@@ -1,0 +1,29 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const screens = readFileSync(join(__dirname, '../src/ui/Screens.ts'), 'utf8');
+const css = readFileSync(join(__dirname, '../src/ui/ui.css'), 'utf8');
+
+describe('the sanctuary hub warms as it is restored', () => {
+  it('hands the restored share to the hub as --restored', () => {
+    expect(screens).toContain("class: 'screen sanctuary-hub'");
+    expect(screens).toContain('--restored:${(restored / TOTAL_RESTORATION_LEVELS).toFixed(3)}');
+  });
+
+  const start = css.indexOf('hub-embers-lit 40s');
+  const rule = css.slice(css.lastIndexOf('.screen.sanctuary-hub {', start), start);
+  const frames = css.slice(css.indexOf('@keyframes hub-embers-lit'));
+
+  it('scales a floor glow with --restored and keeps both ember layers under it', () => {
+    expect(rule).toContain('var(--restored, 0)');
+    expect(rule).toContain('190px 230px');
+    expect(rule).toContain('140px 170px');
+    expect(rule).toContain('/sprites/backgrounds/sanctuary.png');
+  });
+
+  it('animates one position per layer, so no layer is dragged out of place', () => {
+    const positions = frames.slice(frames.indexOf('background-position:'), frames.indexOf(';'));
+    expect(positions.split(',').length).toBe(5);
+  });
+});
