@@ -2474,3 +2474,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: README lagged ADR-101 to ADR-108: breathing residents, restoration glow, dash buffer, landing, collapse, feat marks.
 - **Decision**: Fold each into the existing Sanctuary, Combat and feel bullets; no new sections.
 - **Consequences**: README 30.2k of the 37.5k budget; docs only.
+
+### ADR-110: Restore station shows progress
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The Restore button's hint never changed, so the hub did not say how much was rebuilt.
+- **Decision**: Prefix it with restored/total, and read 'Every structure stands again.' when complete.
+- **Consequences**: UI string only; other stations unchanged; pinned by ui-station-restore-progress.test.ts.

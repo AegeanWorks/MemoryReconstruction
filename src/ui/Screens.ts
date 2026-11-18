@@ -132,6 +132,13 @@ function shopIconUrl(id: ShopItemId): string {
   }
 }
 
+/** The Restore station reports how far the rebuilding has come; every other station keeps its line. */
+function stationHint(id: string, hint: string, restored: number): string {
+  if (id !== 'restoration') return hint;
+  if (restored >= TOTAL_RESTORATION_LEVELS) return 'Every structure stands again.';
+  return `${restored}/${TOTAL_RESTORATION_LEVELS} restored. ${hint}`;
+}
+
 /** The existing station sprite each Sanctuary place wears on its hub button. */
 const STATION_ART: Readonly<Record<string, string>> = {
   restoration: 'hearth',
@@ -596,7 +603,7 @@ export function sanctuaryScreen(opts: {
         'span',
         { class: 'station-text' },
         h('span', { class: 'station-name' }, station.name),
-        h('span', { class: 'station-hint' }, station.hint)
+        h('span', { class: 'station-hint' }, stationHint(station.id, station.hint, restored))
       )
     );
     return el;
