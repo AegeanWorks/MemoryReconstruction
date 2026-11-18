@@ -42,4 +42,10 @@ describe('the sanctuary hub warms as it is restored', () => {
     expect(rule).toContain('box-shadow: inset');
     expect(rule).not.toContain('background');
   });
+
+  it('lets the restoration bar glow with --restored as an outer shadow, not a clipped fill', () => {
+    const at = css.lastIndexOf('.rest-progress {');
+    const rule = css.slice(at, css.indexOf('}', at));
+    expect(rule).toContain('box-shadow: 0 0 calc(var(--restored, 0)');
+  });
 });

@@ -4820,3 +4820,9 @@
   vertical-align: 1px;
   color: var(--ink-dim);
 }
+
+/* The restoration bar burns as it fills: an outer glow (the bar clips its own contents, so it is a
+   shadow on the track) scaled by the same `--restored` share as the hub floor and the hearth. */
+.rest-progress {
+  box-shadow: 0 0 calc(var(--restored, 0) * 14px) rgba(255, 170, 80, calc(var(--restored, 0) * 0.65));
+}

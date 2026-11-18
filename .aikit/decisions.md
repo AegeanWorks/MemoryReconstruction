@@ -2481,3 +2481,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Restore button's hint never changed, so the hub did not say how much was rebuilt.
 - **Decision**: Prefix it with restored/total, and read 'Every structure stands again.' when complete.
 - **Consequences**: UI string only; other stations unchanged; pinned by ui-station-restore-progress.test.ts.
+
+### ADR-111: Restoration bar glows with progress
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The hub floor and hearth warmed with restoration but the progress bar itself stayed flat.
+- **Decision**: Give the bar track an outer glow scaled by --restored.
+- **Consequences**: CSS only; shadow because the bar clips its fill; pinned by ui-hub-restored-glow.test.ts.
