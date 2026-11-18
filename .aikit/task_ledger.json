@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1794978750.2347276,
+    "updated_at": 1794979547.2989254,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -163,24 +163,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[5/5] Place screens centred; 8/8 gates; checklists: passed",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1794940540.7326581,
-      "timestamp_str": "2026-11-17 21:35:40",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -413,6 +395,24 @@
       "status": "in_progress",
       "timestamp": 1794978750.2347276,
       "timestamp_str": "2026-11-18 08:12:30",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[18/18] Set Out backdrop; 8/8 gates verified; checklists: passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1794979547.2989254,
+      "timestamp_str": "2026-11-18 08:25:47",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
