@@ -3912,6 +3912,10 @@
   .doll-orb {
     animation: none;
   }
+  .building-art img.building-portrait,
+  .building-art img.building-badge {
+    animation: none;
+  }
   .save-indicator {
     transition: none;
   }
@@ -4717,4 +4721,28 @@
   box-shadow:
     0 0 14px rgba(255, 196, 110, 0.16),
     inset 0 0 16px rgba(255, 196, 110, 0.06);
+}
+
+/* Sanctuary hub: residents breathe. Each portrait rises a pixel or two on a slow loop, staggered by
+   card so the row never moves in unison, and the building badges drift opposite. */
+@keyframes hub-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.building-art img.building-portrait {
+  animation: hub-breathe 4.2s ease-in-out infinite;
+}
+.building-card:nth-child(2n) .building-art img.building-portrait {
+  animation-delay: -1.4s;
+}
+.building-card:nth-child(3n) .building-art img.building-portrait {
+  animation-delay: -2.8s;
+}
+.building-art img.building-badge {
+  animation: hub-breathe 5.6s ease-in-out infinite reverse;
 }

@@ -2411,3 +2411,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: After the resident cards gained a hover glow, the eight Places buttons beside them only brightened their icon.
 - **Decision**: Append a .btn.station-button hover and focus-visible rule with the same gold edge and warm glow.
 - **Consequences**: The hub answers the pointer consistently. Colour and light only; no test pinned it. Verified with a hovered-button capture.
+
+### ADR-101: Sanctuary residents breathe
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The hub residents and building badges were static, so the sanctuary read as a menu.
+- **Decision**: Add a slow staggered 2px idle breath to resident portraits and an opposite drift to badges; disabled under reduced motion.
+- **Consequences**: CSS only, no sim change; additive rules after the pinned base rules.
