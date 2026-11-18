@@ -160,6 +160,9 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     } else if (p.dashCharges >= 1) {
       arena.run.stats.onboarding |= 4;
       startDash(arena, len > 1e-6 ? moveX : Math.cos(p.aim), len > 1e-6 ? moveY : Math.sin(p.aim));
+    } else if (p.dashCharges + DASH_BUFFER / s.dashRecharge >= 1) {
+      // A charge that refills inside the buffer window is not a miss: hold the press for it.
+      p.dashBuffer = DASH_BUFFER;
     } else {
       arena.emit({ type: 'actionDenied', action: 'dash' });
     }
@@ -182,7 +185,6 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       updateDash(arena, dt);
       return;
     }
-    p.dashBuffer = 0;
   }
 
   if ((input.bolt || p.boltBuffer > 0) && !staggered) {

@@ -2425,3 +2425,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: A dash ended with no recovery, so the stop felt weightless.
 - **Decision**: Crouch the walker 12% for 0.14s when a dash ends, skipped on death.
 - **Consequences**: View-only; no sim change; pinned by view-player-dash-landing.test.ts.
+
+### ADR-103: Dash press buffers for a charge about to refill
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: A dash pressed a few frames before a charge refilled was denied and dropped, which read as unresponsive.
+- **Decision**: When the charge refills within the 0.18s dash buffer, hold the press instead of denying it; keep the buffered press until the window decays.
+- **Consequences**: Sim change in player.ts only; a press with no charge in reach is still denied; pinned by tests/sim/dash-buffer.test.ts.

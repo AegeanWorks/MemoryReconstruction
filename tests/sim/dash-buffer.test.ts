@@ -29,3 +29,26 @@ describe('dash input buffering', () => {
     expect(restored?.player.dashBuffer).toBe(0);
   });
 });
+
+describe('a dash pressed just before a charge refills', () => {
+  it('waits for the charge instead of being denied', () => {
+    const world = new World(createRun(7, []));
+    const p = world.player;
+    world.enemies.length = 0;
+    p.dashCharges = 1 - 0.05 / p.stats.dashRecharge;
+    const events = world.step({ ...NO_INPUT, dash: true, moveX: 1 }, DT);
+    expect(events.map((e) => e.type)).not.toContain('actionDenied');
+    for (let i = 0; i < 10; i++) world.step({ ...NO_INPUT, moveX: 1 }, DT);
+    expect(p.dashTime).toBeGreaterThan(0);
+  });
+
+  it('still denies a press with no charge in sight', () => {
+    const world = new World(createRun(7, []));
+    const p = world.player;
+    world.enemies.length = 0;
+    p.dashCharges = 0;
+    const events = world.step({ ...NO_INPUT, dash: true, moveX: 1 }, DT);
+    expect(events.map((e) => e.type)).toContain('actionDenied');
+    expect(p.dashBuffer).toBe(0);
+  });
+});
