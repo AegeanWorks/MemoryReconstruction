@@ -4709,3 +4709,12 @@
 .building-card:focus-within .building-art img:first-child {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)) brightness(1.18);
 }
+
+/* Places buttons match the resident cards: a warm glow under the pointer or keyboard focus. */
+.btn.station-button:hover,
+.btn.station-button:focus-visible {
+  border-color: rgba(255, 217, 138, 0.5);
+  box-shadow:
+    0 0 14px rgba(255, 196, 110, 0.16),
+    inset 0 0 16px rgba(255, 196, 110, 0.06);
+}

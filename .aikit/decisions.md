@@ -2404,3 +2404,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The hub's resident cards had a gold border and a 1px lift on hover but the facade did not respond, and keyboard focus had no equivalent.
 - **Decision**: Append rules giving .building-card a warm glow plus a brighter facade on :hover and :focus-within; colour and light only, so reduced-motion behaviour is unchanged.
 - **Consequences**: The live card reads clearly for mouse and keyboard users. No test pinned it; none edited. Verified with a hovered-card capture at 1080p.
+
+### ADR-100: Places buttons glow on hover and focus like the resident cards
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: After the resident cards gained a hover glow, the eight Places buttons beside them only brightened their icon.
+- **Decision**: Append a .btn.station-button hover and focus-visible rule with the same gold edge and warm glow.
+- **Consequences**: The hub answers the pointer consistently. Colour and light only; no test pinned it. Verified with a hovered-button capture.
