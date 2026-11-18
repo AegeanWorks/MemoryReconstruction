@@ -4560,3 +4560,49 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 14'%3E%3Ccircle cx='5.5' cy='4.6' r='3.4' fill='none' stroke='%23b9b3c9' stroke-width='1.4'/%3E%3Cpath d='M5.5 6.2v6.3M5.5 9.4h2M5.5 11.6h1.6' stroke='%23b9b3c9' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")
     center / contain no-repeat;
 }
+
+/* Hub header scene: the walker (the player's idle sheet, four 64px frames stepped by CSS) beside the
+   title and the hearth they rest at. Decorative only; still under reduced motion. */
+.hub-head {
+  position: relative;
+}
+.hub-walker,
+.hub-hearth {
+  position: absolute;
+  top: 2px;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.hub-walker {
+  left: calc(50% - 250px);
+  width: 64px;
+  height: 64px;
+  background-size: 256px 64px;
+  background-repeat: no-repeat;
+  animation: hub-walker-idle 0.9s steps(4) infinite;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
+.hub-hearth {
+  left: calc(50% + 190px);
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+}
+@keyframes hub-walker-idle {
+  to {
+    background-position-x: -256px;
+  }
+}
+/* Only where the header has room: at 720p-class heights the ledger sits right under the title and
+   the figures would cover it. */
+.hub-walker,
+.hub-hearth {
+  display: none;
+}
+@media (min-width: 1180px) and (min-height: 900px) {
+  .hub-walker,
+  .hub-hearth {
+    display: block;
+    top: 12px;
+  }
+}

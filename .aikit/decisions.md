@@ -2341,3 +2341,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Memories codex showed a sealed fragment as bare dots plus a location line. The vitals-panel tests are worded as a deliberate keep-original decision, so that design stays; the codex can be improved additively.
 - **Decision**: Append a .memory .frag.sealed::before rule drawing a small inline-SVG keyhole before the dots. The pinned sealed opacity rule and class names are unchanged, so no test is edited.
 - **Consequences**: A locked memory reads as locked at a glance. Modest by design; full silhouette cards would need new art. Verified with a codex screenshot.
+
+### ADR-091: A walker and a hearth beside the hub title
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The user approved a more visual hub. The header was text only, though the walker's idle sheet and the hearth sprite already ship. A first attempt overlapped the ledger at 720p and, still, at 1080p.
+- **Decision**: Add decorative hub-walker (the player's idle sheet, four 64px frames stepped by CSS) and hub-hearth elements either side of the title, shown only at min-width 1180px and min-height 900px, positioned 12px from the header top so their feet sit at the title baseline.
+- **Consequences**: The hub header shows the walker idling beside a hearth on 1080p-class screens; 720p-class layouts are unchanged (hidden). Verified with a 1080p header crop after two adjustments. No test edited; no asset added.

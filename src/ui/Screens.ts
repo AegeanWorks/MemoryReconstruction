@@ -618,6 +618,18 @@ export function sanctuaryScreen(opts: {
     h(
       'div',
       { class: 'hub-head' },
+      // Scenery either side of the title: the walker idling, and the hearth they rest beside.
+      h('span', {
+        class: 'hub-walker',
+        'aria-hidden': 'true',
+        style: `background-image:url(${assetUrl('sprites/player/idle.png')})`,
+      }),
+      h('img', {
+        class: 'hub-hearth',
+        src: assetUrl('sprites/props/station_hearth.png'),
+        alt: '',
+        draggable: 'false',
+      }),
       h('div', { class: 'subtitle' }, 'Between Expeditions'),
       h('div', { class: 'title small' }, 'The Sanctuary'),
       h(
