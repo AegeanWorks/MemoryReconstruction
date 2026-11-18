@@ -4617,3 +4617,36 @@
     font-size: 13px;
   }
 }
+
+/* Level-up and wayfarer cards: the choice is the most important decision in a run, and at 210px the
+   cards are small on a 1080p-class screen. Tall screens get roomier cards with larger type. */
+@media (min-height: 900px) {
+  .cards {
+    gap: 26px;
+  }
+  .card {
+    width: 262px;
+    min-height: 290px;
+    padding: 28px 22px;
+  }
+  .card .name {
+    font-size: 24px;
+  }
+  .card .rarity {
+    font-size: 12px;
+  }
+  .card .desc {
+    font-size: 16px;
+  }
+  .card .stacks {
+    font-size: 13px;
+  }
+  .card-emblem {
+    width: 60px;
+    height: 60px;
+  }
+  .card-emblem-icon {
+    width: 44px;
+    height: 44px;
+  }
+}

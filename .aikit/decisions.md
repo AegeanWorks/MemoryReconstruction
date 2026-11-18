@@ -2355,3 +2355,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: At 1920x1080 the three Controls note cards used 11.5px text with much unused height, which was small to read.
 - **Decision**: A min-height 900px media rule raises the note list to 13px with 4px spacing and the group titles to 13px; the 720p rules are unchanged.
 - **Consequences**: Notes read comfortably at 1080p; the 720p layout still fits with Back visible (compared before and after at both sizes). No test edited.
+
+### ADR-093: Roomier level-up cards on tall screens
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The upgrade choice cards were 210px wide on every screen, small and sparse on 1080p-class displays for the most consequential decision in a run.
+- **Decision**: A min-height 900px media rule enlarges the cards to 262px by 290px with a 26px gap, larger name (24px), description (16px), rarity, stacks and emblem. Base rules pinned by ui-card-alignment and others are untouched.
+- **Consequences**: Cards read comfortably at 1080p; the 720p layout is identical (compared at both sizes). No test edited.
