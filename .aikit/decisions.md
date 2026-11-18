@@ -2383,3 +2383,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: In the quest log the daily mark and weekly contract are direct children of the screen, so they sized to their content and came out two different widths, misaligned with the 720px list below.
 - **Decision**: Append .screen.quest-log > .quest-card { box-sizing: border-box; width: min(720px, 92vw) }; the pinned .quest-card base rule is untouched.
 - **Consequences**: One clean page edge; verified with a before and after 1080p crop. No test edited.
+
+### ADR-097: A steady ground behind the title screen tagline
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: At 1920x1080 the live sanctuary backdrop put bright crystals and a lantern under the title tagline, so part of 'Walk the shattered world' was hard to read.
+- **Decision**: Scope a rule to .screen.clear > .title + .subtitle (the tagline only) giving it a dark translucent pill and a text shadow; the shared .subtitle rule is untouched.
+- **Consequences**: The tagline reads on any backdrop; verified with a true 1080p crop (an earlier capture of mine was accidentally 720p). No test edited.

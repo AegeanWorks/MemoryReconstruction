@@ -4683,3 +4683,12 @@
   box-sizing: border-box;
   width: min(720px, 92vw);
 }
+
+/* Title screen tagline: the live sanctuary scene behind it has bright crystals and lamps that landed
+   under the words at 1080p ("the shattered" was lost). A soft dark pill gives it a steady ground. */
+.screen.clear > .title + .subtitle {
+  padding: 3px 22px;
+  border-radius: 999px;
+  background: rgba(8, 6, 16, 0.55);
+  text-shadow: 0 1px 3px #000;
+}
