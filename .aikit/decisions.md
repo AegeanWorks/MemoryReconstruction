@@ -2460,3 +2460,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: A dying enemy only rose 8px and faded, so kills lacked weight.
 - **Decision**: Spread x by 20% and flatten y by 35% over the 0.5s death.
 - **Consequences**: View-only; pinned by view-enemy-death-collapse.test.ts.
+
+### ADR-108: Locked feats wear an empty diamond
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: Locked and unlocked feat chips looked like two unrelated styles.
+- **Decision**: Add the outline diamond to locked chips in the dim ink token.
+- **Consequences**: CSS only; pinned by ui-feats-locked-mark.test.ts; passes the contrast floor.
