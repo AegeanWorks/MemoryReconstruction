@@ -2369,3 +2369,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: In the Archive and Barracks the wall lamp's glow sits right behind the room title, so gold text washed out on lilac and pale blue. A text-shadow halo alone barely helped.
 - **Decision**: Append a .st-title rule with a layered dark text-shadow plus an inline-block 999px pill with a 60% dark background.
 - **Consequences**: Titles read cleanly in every room at 1080p (before/after crops of the Archive and Barracks). No test pinned it; no test edited.
+
+### ADR-095: Larger pause summary rows on tall screens
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The pause summary used 12px rows in a 640px panel; on a 1080p screen they read small beside the 48px buttons.
+- **Decision**: A min-height 900px rule raises the rows to 14px with a little more spacing and the echo chip to 12px; the 720p rules are unchanged.
+- **Consequences**: The pause summary reads comfortably at 1080p. No test pinned .pause-panel; none edited. Before and after 1080p captures reviewed.

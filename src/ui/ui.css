@@ -4665,3 +4665,14 @@
   border-radius: 999px;
   background: rgba(8, 6, 16, 0.6);
 }
+
+/* Pause summary: 12px rows suit a 720p window but are small in a roomy panel on a tall screen. */
+@media (min-height: 900px) {
+  .panel.pause-panel .stats {
+    font-size: 14px;
+    gap: 4px 22px;
+  }
+  .pause-panel .echo-chip {
+    font-size: 12px;
+  }
+}
