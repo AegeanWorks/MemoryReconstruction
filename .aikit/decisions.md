@@ -2306,3 +2306,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The merchant stall listed five wares as text rows. Flask icons and a memory-chest sprite already ship; bombs and traps have no sprite on disk.
 - **Decision**: Each row shows an icon via shopIconUrl: health.png, mana.png, memory_chest.png (scaled 1.6x to match), and two small inline SVG data-URI icons for the bomb and trap bundles. Sold rows desaturate their icon.
 - **Consequences**: The stall reads as wares, not a list; no asset files added or changed; existing tests unaffected. Verified with before and after shop screenshots.
+
+### ADR-086: Drifting embers on the Sanctuary hub
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The user approved a more visual hub. After the scene glow, the hub was still static.
+- **Decision**: Two tiled radial-dot layers are added to the hub background and their position is animated over 40s (hub-embers). The reduced-motion rule joins the existing shared prefers-reduced-motion block, because tests/ui-title-style.test.ts reads the last such block in the file.
+- **Consequences**: The hub shows slow warm embers; cards and text are unobstructed (screenshot reviewed, animation confirmed by computed position changing between frames); reduced-motion users get none. No test edited.

@@ -3902,6 +3902,7 @@
   .title,
   .title-menu .btn.primary,
   .heading.dead,
+  .screen.sanctuary-hub,
   .stats-panel .stats > * {
     animation: none;
   }
@@ -4503,4 +4504,29 @@
 }
 .shop-row.sold .shop-icon {
   filter: grayscale(1) brightness(0.7);
+}
+
+/* Sanctuary hub: a slow drift of warm embers over the scene (a second, tiled background layer whose
+   position is animated), so the hub is alive while the player plans. Off under reduced motion. */
+.screen.sanctuary-hub {
+  background:
+    radial-gradient(circle, rgba(255, 196, 110, 0.55) 0 1.5px, transparent 2.5px) 0 0 / 190px 230px,
+    radial-gradient(circle, rgba(255, 220, 160, 0.4) 0 1px, transparent 2px) 60px 90px / 140px 170px,
+    linear-gradient(
+      180deg,
+      rgba(6, 5, 12, 0.93) 0%,
+      rgba(6, 5, 12, 0.9) 55%,
+      rgba(6, 5, 12, 0.45) 100%
+    ),
+    url('/sprites/backgrounds/sanctuary.png') center bottom / cover no-repeat;
+  animation: hub-embers 40s linear infinite;
+}
+@keyframes hub-embers {
+  to {
+    background-position:
+      40px -230px,
+      20px -170px,
+      0 0,
+      center bottom;
+  }
 }
