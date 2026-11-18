@@ -2348,3 +2348,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The user approved a more visual hub. The header was text only, though the walker's idle sheet and the hearth sprite already ship. A first attempt overlapped the ledger at 720p and, still, at 1080p.
 - **Decision**: Add decorative hub-walker (the player's idle sheet, four 64px frames stepped by CSS) and hub-hearth elements either side of the title, shown only at min-width 1180px and min-height 900px, positioned 12px from the header top so their feet sit at the title baseline.
 - **Consequences**: The hub header shows the walker idling beside a hearth on 1080p-class screens; 720p-class layouts are unchanged (hidden). Verified with a 1080p header crop after two adjustments. No test edited; no asset added.
+
+### ADR-092: Larger Controls field notes on tall screens
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: At 1920x1080 the three Controls note cards used 11.5px text with much unused height, which was small to read.
+- **Decision**: A min-height 900px media rule raises the note list to 13px with 4px spacing and the group titles to 13px; the 720p rules are unchanged.
+- **Consequences**: Notes read comfortably at 1080p; the 720p layout still fits with Back visible (compared before and after at both sizes). No test edited.

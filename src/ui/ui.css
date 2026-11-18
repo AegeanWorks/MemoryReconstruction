@@ -4606,3 +4606,14 @@
     top: 12px;
   }
 }
+
+/* Controls field notes: 11.5px is right for a 720p window but small on a tall one with room to spare. */
+@media (min-height: 900px) {
+  .tip-group ul {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .tip-title {
+    font-size: 13px;
+  }
+}
