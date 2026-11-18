@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795025041.93054,
+    "updated_at": 1795025224.7743914,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -163,24 +163,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[24/24] Roomier level-up cards on tall screens; 8/8 gates verified; checklists: passed",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1794988203.3824165,
-      "timestamp_str": "2026-11-18 10:50:03",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -413,6 +395,24 @@
       "status": "in_progress",
       "timestamp": 1795025041.93054,
       "timestamp_str": "2026-11-18 21:04:01",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "Restore screen warms with restoration (ADR-106); 8/8 gates",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795025224.7743914,
+      "timestamp_str": "2026-11-18 21:07:04",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
