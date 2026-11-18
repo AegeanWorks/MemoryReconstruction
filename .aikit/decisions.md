@@ -2453,3 +2453,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The hub glow tracked restoration but the Restore screen, where levels are bought, stayed cold.
 - **Decision**: Pass --restored to the Restore screen and add an inset floor glow as a box-shadow, leaving its background alone.
 - **Consequences**: CSS and one style attribute; pinned by ui-hub-restored-glow.test.ts.
+
+### ADR-107: Slain enemies collapse
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: A dying enemy only rose 8px and faded, so kills lacked weight.
+- **Decision**: Spread x by 20% and flatten y by 35% over the 0.5s death.
+- **Consequences**: View-only; pinned by view-enemy-death-collapse.test.ts.

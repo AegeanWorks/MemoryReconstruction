@@ -817,18 +817,23 @@ export class ActorView {
     // Impact: a landed blow (flash is 0.1s) flattens and widens the body for a beat, so hits have
     // weight beyond the white flash. Not while dying, which has its own fade.
     const impact = e.state === 'dying' ? 0 : Math.max(0, Math.min(1, e.flash / 0.1));
+    // Collapse: over the 0.5s death a slain body sags, flattening by 35% and spreading by 20%, so a
+    // kill reads as a thing falling apart rather than a sprite fading.
+    const collapse = e.state === 'dying' ? Math.max(0, Math.min(1, 1 - e.stateTime / 0.5)) : 0;
     a.body.scale.set(
       (a.baseScale *
         facing *
         grow *
         (windup ? 1.08 : staggered ? 0.94 : 1 + lunge * 0.5) *
-        (1 + 0.1 * impact)) /
+        (1 + 0.1 * impact) *
+        (1 + 0.2 * collapse)) /
         breathe,
       a.baseScale *
         grow *
         (1 + bob) *
         (windup ? 0.92 : staggered ? 1.06 : 1 - lunge * 0.2) *
         (1 - 0.1 * impact) *
+        (1 - 0.35 * collapse) *
         breathe
     );
     // Kinetic knockback recoil tilt away from the impact vector
