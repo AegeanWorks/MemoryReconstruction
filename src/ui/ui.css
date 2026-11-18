@@ -3913,7 +3913,8 @@
     animation: none;
   }
   .building-art img.building-portrait,
-  .building-art img.building-badge {
+  .building-art img.building-badge,
+  .screen.sanctuary-hub .hub-hearth {
     animation: none;
   }
   .save-indicator {
@@ -4778,5 +4779,28 @@
       20px -170px,
       0 0,
       center bottom;
+  }
+}
+
+/* The header hearth burns with the sanctuary: its halo grows and warms with `--restored`, matching the
+   floor glow, and a slow flicker keeps it alive. */
+.screen.sanctuary-hub .hub-hearth {
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6))
+    drop-shadow(
+      0 0 calc(3px + var(--restored, 0) * 10px) rgba(255, 170, 80, calc(0.15 + var(--restored, 0) * 0.85))
+    )
+    drop-shadow(0 0 calc(var(--restored, 0) * 26px) rgba(255, 140, 50, calc(var(--restored, 0) * 0.7)));
+  animation: hub-hearth-flicker 3.4s ease-in-out infinite;
+}
+@keyframes hub-hearth-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.86;
+  }
+  70% {
+    opacity: 0.96;
   }
 }

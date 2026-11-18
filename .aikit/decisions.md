@@ -2439,3 +2439,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The hub looked the same at 0 and 12 restored levels, so rebuilding showed nowhere on the scene.
 - **Decision**: Pass the restored share to the hub as --restored and scale a hearth glow from the floor with it, restating the ember stack with matching keyframes.
 - **Consequences**: CSS plus one style attribute; pinned by ui-hub-restored-glow.test.ts; embers keep their reduced-motion override.
+
+### ADR-105: Header hearth burns with restoration
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The hub floor glow now tracks restoration, but the hearth icon in the header stayed flat.
+- **Decision**: Scale the hearth halo with --restored and add a slow flicker, off under reduced motion.
+- **Consequences**: CSS only; pinned by ui-hub-restored-glow.test.ts.

@@ -26,4 +26,11 @@ describe('the sanctuary hub warms as it is restored', () => {
     const positions = frames.slice(frames.indexOf('background-position:'), frames.indexOf(';'));
     expect(positions.split(',').length).toBe(5);
   });
+
+  it('lets the header hearth burn brighter with --restored, and rest under reduced motion', () => {
+    const at = css.lastIndexOf('.screen.sanctuary-hub .hub-hearth {');
+    expect(css.slice(at, at + 700)).toContain('var(--restored, 0)');
+    const calm = css.indexOf('.screen.sanctuary-hub .hub-hearth');
+    expect(css.slice(calm, calm + 60).replace(/\s+/g, ' ')).toContain('{ animation: none;');
+  });
 });
