@@ -2488,3 +2488,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The hub floor and hearth warmed with restoration but the progress bar itself stayed flat.
 - **Decision**: Give the bar track an outer glow scaled by --restored.
 - **Consequences**: CSS only; shadow because the bar clips its fill; pinned by ui-hub-restored-glow.test.ts.
+
+### ADR-112: Restore station icon glows with progress
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The Restore button carried the progress text but its hearth icon stayed flat beside a glowing hub.
+- **Decision**: Give the icon a drop-shadow halo scaled by --restored.
+- **Consequences**: CSS only; pinned by ui-hub-restored-glow.test.ts.

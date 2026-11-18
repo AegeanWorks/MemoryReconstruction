@@ -4826,3 +4826,9 @@
 .rest-progress {
   box-shadow: 0 0 calc(var(--restored, 0) * 14px) rgba(255, 170, 80, calc(var(--restored, 0) * 0.65));
 }
+
+/* The Restore station's hearth icon carries the Sanctuary's progress: its halo grows with `--restored`,
+   so the button that spends echoes also shows what they have bought. */
+.screen.sanctuary-hub .station-button[data-station='restoration'] .station-icon {
+  filter: drop-shadow(0 0 calc(var(--restored, 0) * 9px) rgba(255, 170, 80, calc(var(--restored, 0) * 0.9)));
+}

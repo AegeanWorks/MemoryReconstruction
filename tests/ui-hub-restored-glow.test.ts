@@ -48,4 +48,10 @@ describe('the sanctuary hub warms as it is restored', () => {
     const rule = css.slice(at, css.indexOf('}', at));
     expect(rule).toContain('box-shadow: 0 0 calc(var(--restored, 0)');
   });
+
+  it('lets the Restore station icon carry a halo scaled by --restored', () => {
+    const at = css.lastIndexOf("[data-station='restoration'] .station-icon {");
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(at, css.indexOf('}', at))).toContain('drop-shadow(0 0 calc(var(--restored, 0)');
+  });
 });
