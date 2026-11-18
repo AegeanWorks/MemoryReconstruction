@@ -2320,3 +2320,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Set Out was a flat black screen, while the screens around it (hub, Restore, place screens) carry the sanctuary scene.
 - **Decision**: Append a .screen.hub.set-out rule with the same dark-washed sanctuary backdrop; the pinned Set Out layout rules in media blocks are untouched.
 - **Consequences**: Arches and pillars show faintly behind the panel; contrast of the checkpoint list is unchanged. No test edited. Before and after screenshots reviewed.
+
+### ADR-088: A warmer loading screen
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The loading screen is the first thing seen on every cold start (several seconds on slow GPUs) and was the plainest screen: a title, a bar and a line of grey text.
+- **Decision**: Add a warm radial glow behind the logo, a one-line tagline matching the title screen, and a slow brightness pulse on the progress bar (off under prefers-reduced-motion), all in index.html.
+- **Consequences**: The load screen matches the title screen's tone; no test pinned it; no asset added. Verified with a screenshot of the live loading state.
