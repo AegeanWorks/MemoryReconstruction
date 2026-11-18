@@ -2397,3 +2397,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Enemies flashed white on a hit and tilted on knockback, but kept their exact shape, unlike the walker who now squashes on damage.
 - **Decision**: ActorView derives impact (0..1) from the 0.1s enemy flash timer and scales x by (1 + 0.1 * impact) and y by (1 - 0.1 * impact), skipped while dying. Pinned by tests/view-enemy-hit-squash.test.ts.
 - **Consequences**: Blows read as impacts on every species with no new art. Verified by a held-impact versus idle comparison at 4x. One test added; the existing enemy view tests still pass.
+
+### ADR-099: Resident cards glow and brighten on hover and focus
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The hub's resident cards had a gold border and a 1px lift on hover but the facade did not respond, and keyboard focus had no equivalent.
+- **Decision**: Append rules giving .building-card a warm glow plus a brighter facade on :hover and :focus-within; colour and light only, so reduced-motion behaviour is unchanged.
+- **Consequences**: The live card reads clearly for mouse and keyboard users. No test pinned it; none edited. Verified with a hovered-card capture at 1080p.

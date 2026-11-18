@@ -4692,3 +4692,20 @@
   background: rgba(8, 6, 16, 0.55);
   text-shadow: 0 1px 3px #000;
 }
+
+/* Resident cards answer the pointer: a warm glow around the card and a brighter facade, so the card
+   under the cursor reads as the live one. Colour and light only, so it is safe under reduced motion. */
+.building-card:hover,
+.building-card:focus-within {
+  border-color: rgba(255, 217, 138, 0.5);
+  box-shadow:
+    0 0 18px rgba(255, 196, 110, 0.16),
+    inset 0 0 22px rgba(255, 196, 110, 0.06);
+}
+.building-card .building-art img:first-child {
+  transition: filter 0.2s;
+}
+.building-card:hover .building-art img:first-child,
+.building-card:focus-within .building-art img:first-child {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)) brightness(1.18);
+}
