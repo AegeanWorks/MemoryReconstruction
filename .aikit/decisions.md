@@ -2418,3 +2418,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The hub residents and building badges were static, so the sanctuary read as a menu.
 - **Decision**: Add a slow staggered 2px idle breath to resident portraits and an opposite drift to badges; disabled under reduced motion.
 - **Consequences**: CSS only, no sim change; additive rules after the pinned base rules.
+
+### ADR-102: Dash landing squash
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: A dash ended with no recovery, so the stop felt weightless.
+- **Decision**: Crouch the walker 12% for 0.14s when a dash ends, skipped on death.
+- **Consequences**: View-only; no sim change; pinned by view-player-dash-landing.test.ts.

@@ -214,6 +214,8 @@ export class ActorView {
   private time = 0;
   /** 0 while alive, easing to 1 as the dying walker topples. */
   private deathFall = 0;
+  private dashLanding = 0;
+  private wasDashing = false;
   /** The player's own strips, cut for the stance the mirror should copy. */
   private mirrorCache: { weapon: WeaponId; sheet: ActorSheet } | undefined;
   /** Per-mob copies, frozen to the stance each hollow self spawned with. */
@@ -486,8 +488,16 @@ export class ActorView {
     // Hit impact: a 0.25s squash that flattens and widens the walker as the blow lands, then lets
     // them spring back, so damage has weight beyond the red tint. Not while falling over.
     const hurtImpact = p.action === 'dead' ? 0 : Math.max(0, Math.min(1, p.hurtFlash / 0.25));
+    // Dash landing: the instant a dash ends the walker drops into a 0.14s crouch that springs back.
+    if (this.wasDashing && p.action !== 'dash' && p.action !== 'dead') this.dashLanding = 1;
+    this.wasDashing = p.action === 'dash';
+    this.dashLanding = Math.max(0, this.dashLanding - dt / 0.14);
     const squash =
-      (p.action === 'dash' ? 0.88 : 1) * breathe * (1 - 0.18 * fall) * (1 - 0.14 * hurtImpact);
+      (p.action === 'dash' ? 0.88 : 1) *
+      breathe *
+      (1 - 0.18 * fall) *
+      (1 - 0.14 * hurtImpact) *
+      (1 - 0.12 * this.dashLanding);
     a.body.scale.set((a.baseScale * facing) / squash, a.baseScale * squash);
     const shadowStretch = p.action === 'dash' ? 1.22 : 1;
     a.shadow.scale.set(shadowStretch, p.action === 'dash' ? 0.72 : 1);
