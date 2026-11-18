@@ -2390,3 +2390,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: At 1920x1080 the live sanctuary backdrop put bright crystals and a lantern under the title tagline, so part of 'Walk the shattered world' was hard to read.
 - **Decision**: Scope a rule to .screen.clear > .title + .subtitle (the tagline only) giving it a dark translucent pill and a text shadow; the shared .subtitle rule is untouched.
 - **Consequences**: The tagline reads on any backdrop; verified with a true 1080p crop (an earlier capture of mine was accidentally 720p). No test edited.
+
+### ADR-098: A landed hit squashes the enemy
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: Enemies flashed white on a hit and tilted on knockback, but kept their exact shape, unlike the walker who now squashes on damage.
+- **Decision**: ActorView derives impact (0..1) from the 0.1s enemy flash timer and scales x by (1 + 0.1 * impact) and y by (1 - 0.1 * impact), skipped while dying. Pinned by tests/view-enemy-hit-squash.test.ts.
+- **Consequences**: Blows read as impacts on every species with no new art. Verified by a held-impact versus idle comparison at 4x. One test added; the existing enemy view tests still pass.
