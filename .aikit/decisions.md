@@ -2327,3 +2327,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The loading screen is the first thing seen on every cold start (several seconds on slow GPUs) and was the plainest screen: a title, a bar and a line of grey text.
 - **Decision**: Add a warm radial glow behind the logo, a one-line tagline matching the title screen, and a slow brightness pulse on the progress bar (off under prefers-reduced-motion), all in index.html.
 - **Consequences**: The load screen matches the title screen's tone; no test pinned it; no asset added. Verified with a screenshot of the live loading state.
+
+### ADR-089: A steady ground behind the boss lore line
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: At 1920x1080 the guardian's one-line lore text floated over a wall banner and bright brick and was hard to read.
+- **Decision**: Append a .boss-lore rule: fit-content width, 2px 14px padding, 999px radius, dark translucent background. The base rule that boss-lore.test.ts looks for is untouched.
+- **Consequences**: The line reads clearly on any wall; the bar grows about 4px, still clear of the boss-aware toast offset. Verified with a 1080p crop before and after.

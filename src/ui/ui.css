@@ -4538,3 +4538,12 @@
     linear-gradient(180deg, rgba(6, 5, 12, 0.88), rgba(6, 5, 12, 0.94)),
     url('/sprites/backgrounds/sanctuary.png') center / cover no-repeat;
 }
+
+/* The guardian's lore line floats over whatever wall the camera shows (banners, bright brick), so at
+   1080p it was hard to read. A dark pill behind the text gives it a steady ground. */
+.boss-lore {
+  width: fit-content;
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: rgba(12, 5, 12, 0.78);
+}
