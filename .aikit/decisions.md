@@ -2313,3 +2313,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The user approved a more visual hub. After the scene glow, the hub was still static.
 - **Decision**: Two tiled radial-dot layers are added to the hub background and their position is animated over 40s (hub-embers). The reduced-motion rule joins the existing shared prefers-reduced-motion block, because tests/ui-title-style.test.ts reads the last such block in the file.
 - **Consequences**: The hub shows slow warm embers; cards and text are unobstructed (screenshot reviewed, animation confirmed by computed position changing between frames); reduced-motion users get none. No test edited.
+
+### ADR-087: Sanctuary backdrop on the Set Out screen
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: Set Out was a flat black screen, while the screens around it (hub, Restore, place screens) carry the sanctuary scene.
+- **Decision**: Append a .screen.hub.set-out rule with the same dark-washed sanctuary backdrop; the pinned Set Out layout rules in media blocks are untouched.
+- **Consequences**: Arches and pillars show faintly behind the panel; contrast of the checkpoint list is unchanged. No test edited. Before and after screenshots reviewed.

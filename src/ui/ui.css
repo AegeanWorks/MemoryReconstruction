@@ -4530,3 +4530,11 @@
       center bottom;
   }
 }
+
+/* Set Out was a flat black screen between two scenic ones; it takes the same sanctuary backdrop as
+   the place screens, kept dark enough for the checkpoint list to stay legible. */
+.screen.hub.set-out {
+  background:
+    linear-gradient(180deg, rgba(6, 5, 12, 0.88), rgba(6, 5, 12, 0.94)),
+    url('/sprites/backgrounds/sanctuary.png') center / cover no-repeat;
+}
