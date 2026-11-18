@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795001906.5509882,
+    "updated_at": 1795002863.5823019,
     "owner": "claude-code:027ae79e",
     "started_by": "claude-code:027ae79e",
     "continuations": [],
@@ -163,24 +163,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[17/17] Hub ember drift; 8/8 gates verified; checklists: passed",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1794978750.2347276,
-      "timestamp_str": "2026-11-18 08:12:30",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -413,6 +395,24 @@
       "status": "in_progress",
       "timestamp": 1795001906.5509882,
       "timestamp_str": "2026-11-18 14:38:26",
+      "agent": "claude-code:027ae79e",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[31/31] Places hover glow; 8/8 gates verified; checklists: passed",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795002863.5823019,
+      "timestamp_str": "2026-11-18 14:54:23",
       "agent": "claude-code:027ae79e",
       "checklists": "passed",
       "workspaces": [
