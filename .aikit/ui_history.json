@@ -2549,5 +2549,27 @@
     "final_snapshot_entries": 0,
     "surface_digest": "8d764ba7ae4c7efaaada1400a8f2854487221f76dcdc106baa57e75a52eee49a",
     "baseline_digest": "0502561e2d6422337c3f2114908d9bc9970cf672d2c3d0aed400347c08046411"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      "src/ui/ui.css"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "83e1478ce1a495909382b8befc198370f04bf84b",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795025751.081553,
+    "finished_at": 1795025909.552651,
+    "strikes": 2,
+    "reviewer": "claude",
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "24f4e055a6da7d12a5a2cd578401dc68bf3c0c01ae0dbf3969ac140f7d1549f9",
+    "baseline_digest": "8d764ba7ae4c7efaaada1400a8f2854487221f76dcdc106baa57e75a52eee49a"
   }
 ]

@@ -14,7 +14,7 @@
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`8` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`288` file(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`289` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 
@@ -25,7 +25,7 @@
 ### [`scripts/audit_commit_ranges.py`](scripts/audit_commit_ranges.py)
 > *Generate the cumulative commit-range inventory used by the audit.*
 
-**Size**: `139` lines (`5215` bytes)
+**Size**: `139` lines
 
 **Functions:**
 - `def git(*args)` - *Run a git command in the project root with a hard timeout.*
@@ -39,7 +39,7 @@
 ### [`scripts/generate_art_assets.py`](scripts/generate_art_assets.py)
 > *Generate the Memory Reconstruction art set.*
 
-**Size**: `3893` lines (`211167` bytes)
+**Size**: `3893` lines
 
 **Functions:**
 - `def rgba(color, alpha)`
@@ -99,7 +99,7 @@
 ### [`scripts/generate_graphics.py`](scripts/generate_graphics.py)
 > *Generate graph visualizations for Memory Reconstruction game.*
 
-**Size**: `103` lines (`3770` bytes)
+**Size**: `103` lines
 
 **Functions:**
 - `def create_graph(path, category, index, size)` - *Create a network graph visualization with nodes and edges.*
@@ -110,7 +110,7 @@
 ### [`scripts/generate_music.py`](scripts/generate_music.py)
 > *Render the game's soundtrack through the Muse project.*
 
-**Size**: `159` lines (`5820` bytes)
+**Size**: `159` lines
 
 **Functions:**
 - `def fail(why, reason, fix)`
@@ -125,7 +125,7 @@
 ### [`scripts/generate_proper_graphics.py`](scripts/generate_proper_graphics.py)
 > *Generate proper 2.5D-style sprites for Memory Reconstruction game.*
 
-**Size**: `280` lines (`10540` bytes)
+**Size**: `280` lines
 
 **Functions:**
 - `def draw_gradient(draw, size, colors)`
@@ -142,7 +142,7 @@
 ### [`scripts/generate_relic_icons.py`](scripts/generate_relic_icons.py)
 > *Draw one icon per relic in src/data/equipment.json into assets/sprites/ui/relic_<id>.png,*
 
-**Size**: `427` lines (`22124` bytes)
+**Size**: `427` lines
 
 **Functions:**
 - `def _diagonal_blade(d, tip, hilt, half_width, fill, edge, guard, grip, pommel)` - *A straight blade from hilt to tip with a crossguard, grip and pommel.*
@@ -184,7 +184,7 @@
 ### [`scripts/resize_sprites.py`](scripts/resize_sprites.py)
 > *Resize every PNG sprite under a folder to 256x256 in place.*
 
-**Size**: `31` lines (`1055` bytes)
+**Size**: `31` lines
 
 **Functions:**
 - `def main(argv)`
@@ -194,7 +194,7 @@
 ### [`scripts/synthesize_music.py`](scripts/synthesize_music.py)
 > *Synthesize the game's soundtrack locally, with no provider keys.*
 
-**Size**: `302` lines (`12090` bytes)
+**Size**: `302` lines
 
 **Functions:**
 - `def beat_seconds(bpm)`
