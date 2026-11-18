@@ -2376,3 +2376,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The pause summary used 12px rows in a 640px panel; on a 1080p screen they read small beside the 48px buttons.
 - **Decision**: A min-height 900px rule raises the rows to 14px with a little more spacing and the echo chip to 12px; the 720p rules are unchanged.
 - **Consequences**: The pause summary reads comfortably at 1080p. No test pinned .pause-panel; none edited. Before and after 1080p captures reviewed.
+
+### ADR-096: Quest log daily and weekly cards share the list width
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: In the quest log the daily mark and weekly contract are direct children of the screen, so they sized to their content and came out two different widths, misaligned with the 720px list below.
+- **Decision**: Append .screen.quest-log > .quest-card { box-sizing: border-box; width: min(720px, 92vw) }; the pinned .quest-card base rule is untouched.
+- **Consequences**: One clean page edge; verified with a before and after 1080p crop. No test edited.

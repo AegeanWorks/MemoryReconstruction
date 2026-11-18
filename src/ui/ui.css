@@ -4676,3 +4676,10 @@
     font-size: 12px;
   }
 }
+
+/* Quest log: the daily mark and weekly contract sit directly on the screen, so they shrank to their
+   own text and came out two different widths. They take the list's 720px so the page has one edge. */
+.screen.quest-log > .quest-card {
+  box-sizing: border-box;
+  width: min(720px, 92vw);
+}
