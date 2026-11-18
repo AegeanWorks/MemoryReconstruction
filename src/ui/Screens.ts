@@ -410,7 +410,10 @@ export function hubScreen(opts: {
       !saved || opts.meta.echoes < opts.restCost || saved.health >= saved.maxHealth;
   return h(
     'div',
-    { class: 'screen clear hub' },
+    {
+      class: 'screen clear hub',
+      style: `--restored:${(restored / TOTAL_RESTORATION_LEVELS).toFixed(3)}`,
+    },
     h('div', { class: 'subtitle' }, 'Between Expeditions'),
     h('div', { class: 'title small' }, 'The Sanctuary'),
     h('div', { class: 'subtitle' }, 'Rest here. What you carry back rebuilds this place.'),

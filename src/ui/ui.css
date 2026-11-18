@@ -4804,3 +4804,9 @@
     opacity: 0.96;
   }
 }
+
+/* Restore screen: the same warmth as the hub, as an inset glow along the floor. It is a shadow, not a
+   background, so the screen's own backdrop is untouched. */
+.screen.clear.hub[style*='--restored'] {
+  box-shadow: inset 0 -200px 220px -140px rgba(255, 160, 70, calc(var(--restored, 0) * 0.32));
+}

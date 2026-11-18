@@ -33,4 +33,13 @@ describe('the sanctuary hub warms as it is restored', () => {
     const calm = css.indexOf('.screen.sanctuary-hub .hub-hearth');
     expect(css.slice(calm, calm + 60).replace(/\s+/g, ' ')).toContain('{ animation: none;');
   });
+
+  it('gives the Restore screen the same --restored value and a floor glow that is a shadow', () => {
+    expect(screens).toContain("class: 'screen clear hub',");
+    const at = css.lastIndexOf(".screen.clear.hub[style*='--restored']");
+    expect(at).toBeGreaterThan(-1);
+    const rule = css.slice(at, at + 200);
+    expect(rule).toContain('box-shadow: inset');
+    expect(rule).not.toContain('background');
+  });
 });

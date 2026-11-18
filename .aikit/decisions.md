@@ -2446,3 +2446,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The hub floor glow now tracks restoration, but the hearth icon in the header stayed flat.
 - **Decision**: Scale the hearth halo with --restored and add a slow flicker, off under reduced motion.
 - **Consequences**: CSS only; pinned by ui-hub-restored-glow.test.ts.
+
+### ADR-106: Restore screen warms with restoration
+- **Date**: 2026-11-18
+- **Status**: Accepted
+- **Context**: The hub glow tracked restoration but the Restore screen, where levels are bought, stayed cold.
+- **Decision**: Pass --restored to the Restore screen and add an inset floor glow as a box-shadow, leaving its background alone.
+- **Consequences**: CSS and one style attribute; pinned by ui-hub-restored-glow.test.ts.
