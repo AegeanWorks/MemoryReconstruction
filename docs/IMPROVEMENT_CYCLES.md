@@ -4778,3 +4778,41 @@ appeared in the residents' tasks. Every size reported 0 horizontal overflow and 
 `docs/qa/bp-hub-768x1024.png`, `bp-hub-1440x900.png`, `bp-bestiary-768x1024.png`, `bp-bestiary-1440x900.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 125 - Control alignment, an overlay that leaked the HUD, and phone-landscape labels
+### FIND
+A playtest sweep at 844x390, 768x720, 1280x720, 1440x900 and 1920x1080 measured every screen programmatically instead of
+eyeballing it, and found three defects an earlier visual pass had missed because it compared pixels and not boxes.
+1. On the hub, each resident card stacked name, role, blurb, wants chip and Enter. Card height therefore followed the
+   longest blurb, and The Hearth's three-line description pushed its chip and Enter button about 45px below the other
+   five, so the ENTER row read as a staircase. With a save carrying Past Expeditions plus all twelve feats the hub also
+   ran 756px tall in a 720px window, hiding the footer behind a scroll.
+2. Opening the in-run Quest Log with `J` left the live HUD on screen, so the floor vitals, level bar and kit text showed
+   through the semi-transparent quest cards. `App.ts` hid the HUD for `paused`, `map`, `choice` and `inventory`; the
+   `quests` overlay was missing from that list, although the README already promised a HUD that clears behind menus.
+3. At 844x390, a phone held sideways, every past-run entry measured 147-180px of content inside a 114-124px box and cut
+   "Replay" mid-word, and the eight Places buttons stayed in four 106px columns, leaving about 32px for a name after the
+   44px icon, so "Restore the Sanctuary" and "Meditation Stone" were cut.
+### IMPLEMENT
+- `src/ui/ui.css`: `.building-copy` takes `flex: 1` and `.building-badges` `margin-top: auto`, pinning every wants chip and
+  Enter button to one shared foot; a new `(min-width: 1180px) and (max-height: 744px)` block trims the facade strip,
+  hub padding, card padding and station padding so a loaded hub fits 720p whole.
+- `src/app/App.ts`: `quests` joins the dungeon overlay states that dim the HUD.
+- `src/ui/ui.css`: `.history-entry` takes `flex: none` so an entry keeps its intrinsic width and the short-screen row
+  scrolls as designed; the two-column station breakpoint widens from `(max-width: 820px)` to
+  `(max-width: 820px), (max-height: 520px)`.
+- Tests: `tests/ui-hub-cards-align.test.ts`, `tests/ui-history-entry-width.test.ts` and `tests/ui-station-labels.test.ts`
+  pin the three CSS contracts, and `tests/ui-quest-log-hud.test.ts` pins the overlay list and its dungeon-only scope.
+- Also kept from the same sweep: `tests/sim/reachability.test.ts`, a flood fill proving every non-vault room and the boss
+  stay reachable from the start room across all ten layouts, four depths and three seeds. Vaults are exempt because a
+  lever opens them.
+### RECORD
+All six Enter buttons and wants chips now share one baseline at 1080p, 900p and 720p; the loaded hub fits 1280x720 with
+no scroll (footer at 708px) while 768p and up keep their previous spacing. The journal sits on a clean backdrop. At
+844x390 every history entry measures exactly its scroll width and all eight station names fit, while 768x720, 1440x900
+and 1920x1080 keep the four-column station row unchanged. 1111 tests pass, lint/typecheck/build clean, 8/8 project gates
+pass. Screenshots `docs/qa/cycle125-hub-cards-before-1280x720.png`, `cycle125-hub-cards-after-1280x720.png`,
+`cycle125-questlog-before-1280x720.png`, `cycle125-questlog-after-1280x720.png`,
+`cycle125-hub-landscape-before-844x390.png`, `cycle125-hub-landscape-after-844x390.png`.
+### Gate results
+See the task summary.
