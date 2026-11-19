@@ -2883,5 +2883,45 @@
     "final_snapshot_entries": 0,
     "surface_digest": "ad436d6a258325dc73cbef4bc34e5fd393b85330312787de82ac0dd5a69cd7b3",
     "baseline_digest": "f8405f3e0765cf330a70e30491419e402f95d8fa5ff3401cc94c559b2ea250bf"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/ui.css",
+      "tests/ui-station-labels-band.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "333b4766af039dc93410b12152f95c08730a8800",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795115181.7373593,
+    "finished_at": 1795116495.9215484,
+    "strikes": 0,
+    "reviewer": "kilo (agent UI review, hub width sweep 860-1280px)",
+    "review": {
+      "reviewer": "kilo (agent UI review, hub width sweep 860-1280px)",
+      "surface": "app",
+      "surface_digest": "927e06f866be50f72574c993a5c78c14a63fe19be0fb3cbf7ee53c9b5d05f4a6",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795116495.92155
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-station-labels-band.test.ts",
+        "reason": "Regression pin: the 821-1080px band uses two station columns so the longest names fit"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "927e06f866be50f72574c993a5c78c14a63fe19be0fb3cbf7ee53c9b5d05f4a6",
+    "baseline_digest": "ad436d6a258325dc73cbef4bc34e5fd393b85330312787de82ac0dd5a69cd7b3"
   }
 ]
