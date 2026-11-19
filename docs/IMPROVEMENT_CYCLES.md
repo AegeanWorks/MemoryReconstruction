@@ -4948,3 +4948,27 @@ returns at 1081px still unclipped, and 1280px is unchanged. Gates green. Screens
 `docs/qa/cycle131-stations-before-900x768.png` and `cycle131-stations-after-900x768.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 132 - Verification sweep: in-run overlays, short windows, keyboard and the shipped build
+### FIND
+Four untested axes were measured and none produced a defect.
+- In-run overlays (map, relic bag, quest log, pause) at 900, 1024 and 1280 wide: no clipped text and no horizontal
+  overflow. The bag panel sits at its own cap (568px) and scrolls its 752px of content, which is the intended behaviour
+  after ADR-119.
+- Short desktop windows (1280x600, 1280x640, 1280x700, 1440x640, 1440x720, 1920x700): no clipped station names or
+  text at any height, and the hub scrolls rather than clipping when it cannot fit. The only HUD element that reported an
+  overlap with the vitals plate was `.prompt`, which is an empty placeholder at `opacity: 0` at every height measured, so
+  it is not a defect.
+- Keyboard operability of the hub: twenty-two Tab presses walked Enter, Replay and every station button in order with a
+  visible 2px cyan focus ring and a gold glow on each focused control. The buttons that did not receive focus are simply
+  later in the order than the presses taken.
+- The production artifact, which no earlier pass had loaded: `npm run preview` serves the built bundle, the title screen
+  and hub render with zero broken images, and a run starts from "Begin the descent" into Section 1 with the full HUD
+  drawing over the canvas.
+### IMPLEMENT
+No source change. This cycle records what was verified so later passes do not repeat it.
+### RECORD
+Zero findings. The in-run overlay and short-window sweeps confirm the layout work from ADR-113 through ADR-120 holds
+outside the widths those fixes were measured at.
+### Gate results
+See the task summary.

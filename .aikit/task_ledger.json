@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795116636.6268258,
+    "updated_at": 1795118048.4448643,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795123836.6268258,
+    "lease_until": 1795125248.4448643,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,24 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "Locked feats wear an empty diamond (ADR-108); 8/8 gates",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795026120.8204112,
-      "timestamp_str": "2026-11-18 21:22:00",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -478,6 +460,26 @@
       "status": "in_progress",
       "timestamp": 1795116636.6268258,
       "timestamp_str": "2026-11-19 22:30:36",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[42/42] Verification sweep, zero new defects (Cycle 132): measured four untested axes. In-run overlays (map, relic bag, quest log, pause) at 900/1024/1280 wide show no clipped text or horizontal overflow, with the bag panel at its 568px cap scrolling 752px of content per ADR-119. Short desktop windows (1280x600/640/700, 1440x640/720, 1920x700) show no clipped station names or text, and the hub scrolls instead of clipping; the only reported overlap was .prompt, which is an empty opacity:0 placeholder at every height. Keyboard operability: 22 Tab presses walked Enter, Replay and all eight station buttons with a visible 2px cyan focus ring. And the production artifact no pass had loaded: npm run preview serves the built bundle, title and hub render with zero broken images, and Begin the descent starts Section 1 with the full HUD drawing over the canvas. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795118048.4448643,
+      "timestamp_str": "2026-11-19 22:54:08",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
