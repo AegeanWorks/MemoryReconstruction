@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795067713.9504883,
+    "updated_at": 1795070785.3834805,
     "owner": "kilo:1f247de1",
     "started_by": "claude-code:027ae79e",
     "continuations": [
@@ -169,24 +169,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[32/32] README documents the visible hub, animation and 1080p changes; 8/8 gates verified; checklists: passed",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795004890.1309664,
-      "timestamp_str": "2026-11-18 15:28:10",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -435,6 +417,31 @@
         }
       ],
       "continued_from": "claude-code:027ae79e"
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[34/34] In-run journal clears the HUD (ADR-114): the 'quests' state joins the dungeon overlay dim list, so opening the Quest Log with J no longer shows the floor vitals, level bar and kit text through the quest cards. Also keeps a floor-connectivity guard, tests/sim/reachability.test.ts, which floods the grid from the start room over all ten layouts at four depths and three seeds and asserts every non-vault room and the boss stay reachable (vaults are sealed behind a lever by design). 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "tests/sim/reachability.test.ts",
+        "tests/ui-quest-log-hud.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795070785.3834805,
+      "timestamp_str": "2026-11-19 09:46:25",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
     }
   ]
 }

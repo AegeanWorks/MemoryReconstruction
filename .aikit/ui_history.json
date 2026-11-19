@@ -2676,5 +2676,47 @@
     "final_snapshot_entries": 0,
     "surface_digest": "706f640068c6c1f2189ed7259c91bf1f8d164a32eb1202befc2fe5aff019fea4",
     "baseline_digest": "7c0ac0806eb64568925a8c6443ba7ab96cf7729f33a7b317b1691563910a2440"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      "src/app/App.ts",
+      "tests/sim/reachability.test.ts",
+      "tests/ui-quest-log-hud.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "8f5a67f664bbcc3ec0f3ff117e785a047759ba8b",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795069487.9555397,
+    "finished_at": 1795070580.669504,
+    "strikes": 0,
+    "reviewer": "kilo (agent UI review, 1280x720 before/after captures)",
+    "review": {
+      "reviewer": "kilo (agent UI review, 1280x720 before/after captures)",
+      "surface": "app",
+      "surface_digest": "882b99a2d069ba0c9b6dafa9651686557e8f3275d18b05cf39832a30406a7843",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795070580.6695065
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/reachability.test.ts",
+        "reason": "Regression guard proving every non-vault room and the boss stay reachable from the start"
+      },
+      {
+        "path": "tests/ui-quest-log-hud.test.ts",
+        "reason": "Regression pin: the J-opened journal hides the live HUD like map, pause, choice and inventory"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "882b99a2d069ba0c9b6dafa9651686557e8f3275d18b05cf39832a30406a7843",
+    "baseline_digest": "706f640068c6c1f2189ed7259c91bf1f8d164a32eb1202befc2fe5aff019fea4"
   }
 ]
