@@ -2335,6 +2335,7 @@
 }
 .building-copy {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
   min-height: 62px;
@@ -2995,11 +2996,13 @@
 .shop-copy {
   min-width: 0;
 }
+/* Resident blurbs and relic requests differ in length; the badge row and the
+   Enter button pin to the card foot so the six controls share one baseline. */
 .building-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: auto;
 }
 .building-badges .quest-badge {
   margin-top: 0;
@@ -3492,6 +3495,31 @@
   }
   .building-art img {
     height: 56px;
+  }
+}
+
+/* 720p with a loaded save (past expeditions plus a full feats ladder) still ran
+   ~36px past the fold, hiding the footer. The art strip shrinks to a badge and
+   the paddings tighten so the whole hub, footer included, fits with no scroll. */
+@media (min-width: 1180px) and (max-height: 744px) {
+  .screen.sanctuary-hub {
+    padding: 6px 12px;
+    gap: 4px;
+  }
+  .building-art {
+    height: 40px;
+  }
+  .building-art img {
+    height: 36px;
+  }
+  .building-card {
+    padding: 5px 6px;
+  }
+  .btn.station-button {
+    padding: 6px 10px;
+  }
+  .hub-lower {
+    gap: 10px;
   }
 }
 

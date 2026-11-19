@@ -2495,3 +2495,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Restore button carried the progress text but its hearth icon stayed flat beside a glowing hub.
 - **Decision**: Give the icon a drop-shadow halo scaled by --restored.
 - **Consequences**: CSS only; pinned by ui-hub-restored-glow.test.ts.
+
+### ADR-113: Resident card controls share one baseline, and a loaded hub fits 720p
+- **Date**: 2026-11-19
+- **Status**: Accepted
+- **Context**: Two defects in the Sanctuary hub, both visible at 1280x720 and 1920x1080. First, the six resident cards stack name, role, blurb, badges and Enter in a flex column, so card height followed the longest blurb: The Hearth's three-line description pushed its wants chip and Enter button ~45px below the other five, and the ENTER row read as a staircase. Second, with a save that carries a Past Expeditions row plus the full feats ladder, the hub ran 756px tall in a 720px window, so the footer and part of the Places column sat behind a scroll.
+- **Decision**: `.building-copy` takes `flex: 1` and `.building-badges` takes `margin-top: auto`, so the copy column absorbs the slack and every card's badge row and Enter button pin to a common foot regardless of blurb length. A new `@media (min-width: 1180px) and (max-height: 744px)` block shrinks the facade strip to 40px, tightens the hub padding and gap, the card padding, the station button padding and the Places/Expedition gap. Nothing is hidden and no copy is clamped; the art merely scales down at 720p.
+- **Consequences**: All six Enter buttons and wants chips line up at 1080p and 900p with full art, and the loaded hub fits 1280x720 with no scroll (footer at 708px) while 768p and up keep their previous spacing. Pinned by `tests/ui-hub-cards-align.test.ts` (2) for the flex baseline and the compact block; the existing hub layout, requests, short and wide-art suites stay green. Screenshots: before and after at 1280x720, plus 900p and 1080p.
