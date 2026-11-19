@@ -4903,3 +4903,27 @@ reachable after scrolling the screen. At 1280x720 the panel reaches its full 533
 content internally, so desktop is unchanged. Gates green.
 ### Gate results
 See the task summary.
+
+## Cycle 130 - Verification sweep: residents, checkpoint retry, saves and frame time
+### FIND
+The interior surfaces that no earlier pass had exercised were walked end to end, and none produced a new defect:
+- The six resident rooms (Archive, Forge, Garden House, Barracks, Lamp House, Hearth) all enter from their hub cards as
+  walkable sanctuary rooms and return through pause to the hub, with no clipped text anywhere in the HUD.
+- The death recap at a checkpoint section offers exactly the documented three choices (Return to Sanctuary, Retry from
+  Section 4, Start from the Beginning), and retrying restores the section with full health and a freshly generated
+  floor. `checkpointForDepth` rounds down correctly for non-checkpoint depths and is already pinned by `hub.test.ts`.
+- A save round trip through a real section entrance restored depth, seed, level, xp, shards, potions and the upgrade
+  table exactly, confirming the documented "saved at each section's entrance" rule rather than a checkpoint bug.
+- The README's numeric claims all hold against the data: twenty-seven sections, four Echo Trials, ten checkpoint start
+  points, 105 enemies, twenty-seven upgrades, twelve feats, forty fragments, twelve cores, thirty-three music tracks.
+- The four relic sets each resolve three distinct, existing pieces in three different slots with no piece shared between
+  sets, so every set is completable.
+- Frame time in a loaded combat room is a locked 16.7ms median and p95 both with no enemies and with fourteen spawned
+  enemies, with zero frames over 33ms.
+### IMPLEMENT
+No source change. This cycle records what was verified so later passes do not repeat it.
+### RECORD
+Zero findings. The only changes in the surrounding work were ADR-118's lore guard and ADR-119's bag height fix, both
+already covered by their own cycles.
+### Gate results
+See the task summary.

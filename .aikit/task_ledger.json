@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795109827.8269377,
+    "updated_at": 1795113391.3581176,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795117027.8269377,
+    "lease_until": 1795120591.3581176,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,24 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "Restore screen warms with restoration (ADR-106); 8/8 gates",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795025224.7743914,
-      "timestamp_str": "2026-11-18 21:07:04",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -469,6 +451,26 @@
       "status": "in_progress",
       "timestamp": 1795109827.8269377,
       "timestamp_str": "2026-11-19 20:37:07",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[40/40] Verification sweep, zero new defects (Cycle 130): walked the six resident rooms (all enter as walkable sanctuary rooms and return cleanly, no clipped text); exercised the death recap at a checkpoint section (three documented choices, retry restores depth with full health and a fresh floor, and checkpointForDepth rounds down correctly per hub.test.ts); round-tripped a save through a real section entrance (depth, seed, level, xp, shards, potions and upgrades restored exactly, matching the documented section-entrance save rule); checked every README numeric claim against the data (27 sections, 4 echo trials, 10 checkpoints, 105 enemies, 27 upgrades, 12 feats, 40 fragments, 12 cores, 33 tracks); verified all four relic sets resolve three distinct existing pieces in distinct slots with no sharing; and measured frame time in a loaded combat room (16.7ms median and p95 with 0 and with 14 enemies, zero frames over 33ms). 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795113391.3581176,
+      "timestamp_str": "2026-11-19 21:36:31",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
