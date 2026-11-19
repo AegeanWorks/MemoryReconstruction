@@ -4882,3 +4882,24 @@ depth 1, biome ruins to forest, with a fresh seed, eight rooms and a fragment qu
 fragments (38 remaining). Unit-only change; gates green.
 ### Gate results
 See the task summary.
+
+## Cycle 129 - A full relic bag was cut to a slit on a short screen
+### FIND
+Filling the bag to its twenty-slot cap and opening it at 844x390 showed a 151px panel against 838px of bag grid and paper
+doll: the doll and most slots were cut, and the screen reported no overflow, so nothing hinted that content was hidden.
+The bag declares its own max-height: min(74vh, 600px) and overflow-y: auto, but as a flex child of the screen it was
+additionally flex-shrunk below that cap. This is the same failure ADR-116 fixed for the victory panel, in a second place.
+The same pass also exercised a save round-trip through a real section entrance: depth, seed, level, xp, shards, potions
+and the upgrade table all restored exactly, and the separation between run-level and section-entry state behaved as
+README:103 documents.
+### IMPLEMENT
+- src/ui/ui.css: flex: none on .gear-panel, keeping its own cap and internal scroll. The panel grows to its
+  declared cap and the screen becomes the outer scroll surface, matching .panel.stats-panel and .panel.pause-panel.
+- tests/ui-gear-panel-tall.test.ts: three assertions pinning flex: none, the retained cap and overflow, and parity
+  with the other capped panels.
+### RECORD
+At 844x390 the bag now stands at its 289px cap, showing the stat chips, worn slots and the start of the doll; Close is
+reachable after scrolling the screen. At 1280x720 the panel reaches its full 533px cap and still scrolls its 838px of
+content internally, so desktop is unchanged. Gates green.
+### Gate results
+See the task summary.

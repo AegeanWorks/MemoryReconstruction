@@ -1786,8 +1786,14 @@
 }
 
 /* ----- Relics ----- */
+/* The bag's own cap (74vh) is the intended scroll box, but as a flex child of
+   the screen it was also flex-shrunk: at 844x390 it stood 151px against 838px
+   of slots and doll, so the bag was a slit with the screen itself reporting no
+   overflow. flex:none holds the cap and lets the screen scroll as one surface;
+   the panel still scrolls its own overflow, so the Close button stays reachable. */
 .gear-panel {
   display: grid;
+  flex: none;
   gap: 6px;
   width: min(680px, 92vw);
   max-height: min(74vh, 600px);
