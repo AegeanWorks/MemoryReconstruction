@@ -5,7 +5,7 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795070785.3834805,
+    "updated_at": 1795086848.0894978,
     "owner": "kilo:1f247de1",
     "started_by": "claude-code:027ae79e",
     "continuations": [
@@ -169,24 +169,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "Sanctuary residents breathe (ADR-101): staggered idle drift on hub portraits and badges; 8/8 gates",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795009503.9063253,
-      "timestamp_str": "2026-11-18 16:45:03",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -434,6 +416,32 @@
       "status": "in_progress",
       "timestamp": 1795070785.3834805,
       "timestamp_str": "2026-11-19 09:46:25",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[35/35] Phone-landscape hub labels stay whole (ADR-115): .history-entry gets flex:none so past runs keep their Replay labels (each entry was squeezed to ~114px inside 147-180px of content at 844x390), and the two-column station breakpoint widens to (max-width: 820px), (max-height: 520px) so eight 106px station buttons no longer cut names like 'Restore the Sanctuary' and 'Meditation Stone'. Verified at 844x390 (0 overflow, 0 clipped names, all 6 history entries intact), with 1024x768, 1440x900 and 1920x1080 keeping the four-column row unchanged. 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "README.md",
+        "src/ui/ui.css",
+        "tests/ui-history-entry-width.test.ts",
+        "tests/ui-station-labels.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795086848.0894978,
+      "timestamp_str": "2026-11-19 14:14:08",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [

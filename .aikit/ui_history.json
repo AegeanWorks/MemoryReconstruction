@@ -2718,5 +2718,50 @@
     "final_snapshot_entries": 0,
     "surface_digest": "882b99a2d069ba0c9b6dafa9651686557e8f3275d18b05cf39832a30406a7843",
     "baseline_digest": "706f640068c6c1f2189ed7259c91bf1f8d164a32eb1202befc2fe5aff019fea4"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "src/ui/ui.css",
+      "tests/ui-history-entry-width.test.ts",
+      "tests/ui-station-labels.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "68c2577c83c51a5571171ff1ea9cd0aaa526b32d",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795084728.944809,
+    "finished_at": 1795086634.2569532,
+    "strikes": 1,
+    "reviewer": "kilo (agent UI review at 844x390, 1024x768, 1440x900)",
+    "review": {
+      "reviewer": "kilo (agent UI review at 844x390, 1024x768, 1440x900)",
+      "surface": "app",
+      "surface_digest": "2b53067a3e010a52411a10b2966de36b74da95ea5134b03aaf79935645ac9921",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795086634.2569563
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-history-entry-width.test.ts",
+        "reason": "Regression pin: past-run entries keep intrinsic width so Replay labels never clip"
+      },
+      {
+        "path": "tests/ui-station-labels.test.ts",
+        "reason": "Regression pin: short screens drop the station row to two columns so labels do not clip"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "2b53067a3e010a52411a10b2966de36b74da95ea5134b03aaf79935645ac9921",
+    "baseline_digest": "882b99a2d069ba0c9b6dafa9651686557e8f3275d18b05cf39832a30406a7843"
   }
 ]
