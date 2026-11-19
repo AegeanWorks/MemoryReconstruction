@@ -4836,3 +4836,26 @@ the fix. All 1115 tests pass, lint/typecheck/build clean, 8/8 project gates pass
 `docs/qa/cycle126-victory-before-844x390.png` and `cycle126-victory-after-844x390.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 127 - Touch landscape: the buttons sat on the minimap
+### FIND
+The README promises a touch layer and HUD that keep clear of each other, so the touch layout was audited the same way as
+the hub: by measuring every control's box instead of comparing pixels. Under `(pointer: coarse)` at 844x390 and 667x375
+the ten-button cluster, anchored above the aim stick, rose into the top-right minimap and put FLASK and MANA on top of
+it. At 667x375 the field manual also ran under the bottom-centre vitals plate and clipped against the MENU button in the
+utility rail: `minimap x buttons`, `vitals x tip` and `tip x utility` all overlapped. Every touch target was already at
+least 40px, so the problem was placement, not size.
+### IMPLEMENT
+- `src/ui/ui.css`: a new `(pointer: coarse) and (max-height: 460px)` block. The minimap scales to 0.62; the cluster
+  compacts to 40px buttons with a 6px gap and sits slightly closer to the sticks; the field manual moves to
+  `left: 64px` beside the rail and takes `max-width: min(260px, calc(50vw - 200px))` so it stops before the vitals.
+  The compact rule is scoped to `.touch-buttons .touch-btn`, so the utility rail keeps 44px targets.
+- `tests/ui-touch-landscape.test.ts`: three assertions pinning the minimap scale, the cluster-only compaction with the
+  rail exempt, and the manual offset.
+### RECORD
+After the fix both landscape sizes report no overlapping pair at all, the utility rail stays 44x44, the cluster is
+40x40, and the manual text is unclipped. Portrait keeps the existing `--touch-bottom: 196px` layout, and a fine-pointer
+desktop re-checked from a fresh browser context keeps the touch layer at `display: none`. 1118 tests pass, 8/8 project
+gates pass. Screenshots `docs/qa/cycle127-touch-before-667x375.png` and `cycle127-touch-after-667x375.png`.
+### Gate results
+See the task summary.

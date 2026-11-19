@@ -3944,6 +3944,33 @@
   }
 }
 
+/* Touch landscape on a short screen (667x375 and 844x390 measured). The right
+   column runs out of height: the minimap owns the top-right corner and the
+   ten-button cluster is anchored above the aim stick, so its top row rose into
+   the minimap and FLASK and MANA sat on it. The minimap shrinks, the cluster
+   compacts to 40px buttons (in the cluster only, so the utility rail keeps its
+   44px targets), and the field manual moves right of the rail and stops short
+   of the vitals plate. */
+@media (pointer: coarse) and (max-height: 460px) {
+  .hud-map {
+    transform: scale(0.62);
+  }
+  .touch-buttons {
+    bottom: calc(var(--touch-bottom, 16px) + 118px + var(--safe-bottom));
+    grid-template-columns: repeat(4, 40px);
+    gap: 6px;
+  }
+  .touch-buttons .touch-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 10px;
+  }
+  .hint.checklist {
+    left: calc(64px + var(--safe-left));
+    max-width: min(260px, calc(50vw - 200px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .title,
   .title-menu .btn.primary,
