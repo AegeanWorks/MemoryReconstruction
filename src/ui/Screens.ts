@@ -3262,6 +3262,8 @@ export function controlsScreen(onBack: () => void): HTMLElement {
     ['I', 'Relics and supplies: equip, swap, discard'],
     ['G / T', 'Throw a bomb / place a trap (hurts everyone)'],
     ['V', 'Stance weapon art (7s cooldown)'],
+    ['X', 'Rage stance: frenzy hits hardest but breaks when struck; berserker holds (touch: Rage)'],
+    ['Pause → Quests', 'Open the quest log (also the Notice Board)'],
     ['Tab / M', 'Map (Back)'],
     ['Esc / P', 'Pause (Start)'],
   ];

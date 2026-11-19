@@ -133,7 +133,9 @@ export class Input {
     if (e.code === 'Tab' || e.code === 'KeyM') this.onMenu('map');
     if (e.code === 'Enter') this.onMenu('confirm');
     if (e.code === 'KeyI') this.onMenu('inventory');
-    if (e.code === 'KeyJ') this.onMenu('quests');
+    // J is the strike key during play (see KEYS.attack), so opening the journal
+    // with it mid-run hijacked every keyboard attack. The journal opens from
+    // the pause menu's Quests button instead; above, J still closes it.
   }
 
   /** Drops held state, e.g. when the window loses focus or a menu opens. */

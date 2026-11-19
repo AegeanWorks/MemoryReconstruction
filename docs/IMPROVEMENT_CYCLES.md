@@ -4972,3 +4972,28 @@ Zero findings. The in-run overlay and short-window sweeps confirm the layout wor
 outside the widths those fixes were measured at.
 ### Gate results
 See the task summary.
+
+## Cycle 133 - J was both the strike key and the journal key
+### FIND
+Reading the input map against the Controls screen turned up a binding conflict rather than a layout bug. `Input.ts`
+processed `KeyJ` twice in its in-play branch: once as the strike latch and once as `onMenu('quests')`. Verified live in a
+running expedition, pressing J opened the Quest Log and the keyboard could not strike at all. The Controls screen
+documented J as "Left click / J Strike", so the in-game reference and the behaviour contradicted each other, and the
+existing gate test asserted that J both attacked and routed quests while a screen was open, which concealed it. Two
+documentation gaps sat beside the conflict: the rage stance on X is in the key map, is a touch button and is documented
+in the README, but had no Controls row, and nothing on that screen said how to open the journal once J was busy.
+### IMPLEMENT
+- `src/input/Input.ts`: remove the in-play `onMenu('quests')` for J; the screen-open branch still routes it, so J closes
+  an open journal and otherwise always strikes.
+- `src/ui/Screens.ts`: add a Controls row for X (frenzy breaks when struck, berserker holds) and a "Pause → Quests" row
+  for the journal.
+- `README.md`: correct the three places that advertised J as the journal key (the feature line, the QoL line and the key
+  table now say Pause → Quests).
+- `tests/input-journal-key.test.ts`: six assertions covering the strike, the still-working close, the untouched menu
+  keys and the three Controls rows.
+### RECORD
+In a live run J now strikes and opens nothing. The Controls screen shows both new rows and still lists J under Strike.
+Pause → Quests reaches the journal, and so do the Notice Board and the touch Quests button. Gates green. Screenshot
+`docs/qa/cycle133-controls-after-1280x720.png`.
+### Gate results
+See the task summary.
