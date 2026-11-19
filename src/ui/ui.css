@@ -2416,7 +2416,11 @@
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   }
 }
-@media (max-width: 820px) {
+/* Narrow tablets, and phone landscape (tall enough to skip the rotate gate but
+   short in height): four 106px station buttons left ~32px for the name, so
+   labels like "Restore the Sanctuary" were cut mid-word. Two columns give the
+   name room again. */
+@media (max-width: 820px), (max-height: 520px) {
   .hub-lower {
     grid-template-columns: 1fr;
   }
@@ -2632,8 +2636,12 @@
   background: rgba(255, 255, 255, 0.015);
   opacity: 0.7;
 }
+/* A past-run entry holds a label plus its Replay button. On short screens the
+   row scrolls instead of wrapping, so the entry must keep its intrinsic width;
+   without `flex: none` it was squeezed to ~114px and the Replay label was cut. */
 .history-entry {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
 }
