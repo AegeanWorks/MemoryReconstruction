@@ -4816,3 +4816,23 @@ pass. Screenshots `docs/qa/cycle125-hub-cards-before-1280x720.png`, `cycle125-hu
 `cycle125-hub-landscape-before-844x390.png`, `cycle125-hub-landscape-after-844x390.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 126 - Victory and death stat tables cut off on a short screen
+### FIND
+On the victory screen at 844x390 the stats table was sliced mid-row: "Rooms cleared" was cut and the remaining rows were
+unreachable. The screen reported zero overflow, which hid the cause. The panel is a flex child of the screen's column and
+was flex-shrunk to 108px against 316px of rows, so its own `overflow-y: auto` trapped the table in a slit with no visible
+scroll affordance; `.panel`'s `max-height: 70vh` (273px) also capped it once the squeeze was removed.
+### IMPLEMENT
+- `src/ui/ui.css`: a two-class `.panel.stats-panel` rule with `flex: none`, `max-height: none` and `overflow: visible`,
+  mirroring the existing `.panel.pause-panel` treatment. The two-class selector matters: a bare `.stats-panel` rule ties
+  `.panel` on specificity, so `max-height` lost and the panel still capped at 273px.
+- `tests/ui-stats-panel-tall.test.ts`: four assertions pinning `flex: none`, the height/overflow pair, the cascade
+  position against `.panel`, and parity with the pause panel.
+### RECORD
+At 844x390 the panel now stands 318px, shows every row and clips nothing, while the screen scrolls as one 598px surface.
+At 1280x720 nothing changed (panel 318px, no scroll). The death screen shares the same markup and class, so it inherits
+the fix. All 1115 tests pass, lint/typecheck/build clean, 8/8 project gates pass. Screenshots
+`docs/qa/cycle126-victory-before-844x390.png` and `cycle126-victory-after-844x390.png`.
+### Gate results
+See the task summary.

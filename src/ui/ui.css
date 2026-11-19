@@ -2188,6 +2188,16 @@
   max-height: none;
   overflow: visible;
 }
+/* The victory and death screens are flex columns, so the stat panel shrank to
+   whatever height was left: at 844x390 it stood 108px tall against 316px of
+   rows and cut "Rooms cleared" mid-line with no scroll affordance. The two-class
+   selector clears `.panel`'s max-height, so it keeps its natural height and the
+   screen scrolls as one surface, like the pause panel. */
+.panel.stats-panel {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
 @media (max-width: 1120px) {
   .hud-map {
     right: calc(10px + var(--safe-right));
