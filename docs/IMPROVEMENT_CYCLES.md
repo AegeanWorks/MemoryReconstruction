@@ -4859,3 +4859,26 @@ desktop re-checked from a fresh browser context keeps the touch layer at `displa
 gates pass. Screenshots `docs/qa/cycle127-touch-before-667x375.png` and `cycle127-touch-after-667x375.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 128 - The lore codex gets a data integrity guard
+### FIND
+The Memories screen reads forty fragments grouped into twelve core memories, and nothing tested that data. A core naming a
+fragment id that no longer exists, a fragment no core claims, or a fragment whose location is not a real biome would each
+break the codex silently: a permanently sealed entry, a sealed line with no habitat hint, or a 40/40 that can never be
+reached. A hand audit showed the data is currently consistent, and the 
+eward marker turned out to be documented legacy
+data, not a missing mechanic.
+### IMPLEMENT
+- tests/sim/lore-integrity.test.ts: nine assertions on fragment id uniqueness and text, habitat resolution, core to
+  fragment resolution with no duplicate or orphan claim, completedCoreFor firing only on the final fragment and
+  ignoring foreign fragments, fragmentsForFloor awarding each unowned fragment once with the local biome first, and
+  memoriesProgress counting fragments, cores and completion.
+- Repaired three older ADR lines whose backticked identifiers had been mangled into control characters by an earlier
+  editing pass (addTile, boon:<id> and armorTextures.ts).
+### RECORD
+All nine assertions pass on the current data, so the codex ships complete and reachable. The same pass verified a real
+portal transition in the browser: clearing the depth-0 guardian spawned the portal, and using it advanced the run to
+depth 1, biome ruins to forest, with a fresh seed, eight rooms and a fragment queue rebuilt from the two recovered
+fragments (38 remaining). Unit-only change; gates green.
+### Gate results
+See the task summary.
