@@ -2843,5 +2843,45 @@
     "final_snapshot_entries": 0,
     "surface_digest": "f8405f3e0765cf330a70e30491419e402f95d8fa5ff3401cc94c559b2ea250bf",
     "baseline_digest": "398040abe9ee2e7b3ce7a6159ea47b8c4c3121cc3787476b6d5bdf4d7890fbf5"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/ui.css",
+      "tests/ui-gear-panel-tall.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "6787964f4e239b3c1b38169b3247cb7b90d31776",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795109085.601041,
+    "finished_at": 1795109729.1574447,
+    "strikes": 0,
+    "reviewer": "kilo (agent UI review, full bag at 844x390 and 1280x720)",
+    "review": {
+      "reviewer": "kilo (agent UI review, full bag at 844x390 and 1280x720)",
+      "surface": "app",
+      "surface_digest": "ad436d6a258325dc73cbef4bc34e5fd393b85330312787de82ac0dd5a69cd7b3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795109729.1574476
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-gear-panel-tall.test.ts",
+        "reason": "Regression pin: the relic bag panel keeps its capped height on short screens instead of flex-shrinking to a slit"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "ad436d6a258325dc73cbef4bc34e5fd393b85330312787de82ac0dd5a69cd7b3",
+    "baseline_digest": "f8405f3e0765cf330a70e30491419e402f95d8fa5ff3401cc94c559b2ea250bf"
   }
 ]

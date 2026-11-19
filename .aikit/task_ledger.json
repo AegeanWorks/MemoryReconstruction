@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795106929.8526363,
+    "updated_at": 1795109827.8269377,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795114129.8526363,
+    "lease_until": 1795117027.8269377,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,24 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "Header hearth burns with restoration (ADR-105); 8/8 gates",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795025041.93054,
-      "timestamp_str": "2026-11-18 21:04:01",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -462,6 +444,31 @@
       "status": "in_progress",
       "timestamp": 1795106929.8526363,
       "timestamp_str": "2026-11-19 19:48:49",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[39/39] The relic bag holds its capped height on short screens (ADR-119): with a full twenty-slot inventory at 844x390 the .gear-panel stood 151px against 838px of bag grid and paper doll (doll and most slots cut, screen reporting no overflow), because it is a flex child of the screen and was flex-shrunk below its own min(74vh,600px) cap - the same class ADR-116 fixed for the victory panel. flex:none keeps the cap and the internal scroll, so it now stands at 289px and the screen scrolls as the outer surface while Close stays reachable. At 1280x720 the panel reaches its full 533px cap with the 838px of content scrolling internally, unchanged from before. Also verified in this pass: a real save round-trip through a section entrance restores depth, seed, level, xp, shards, potions and the upgrade table exactly, and a full portal transition advances depth/biome with the fragment queue rebuilt. 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/ui.css",
+        "tests/ui-gear-panel-tall.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795109827.8269377,
+      "timestamp_str": "2026-11-19 20:37:07",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
