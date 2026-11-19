@@ -16,10 +16,7 @@ describe('the Notice Board and the in-game quest UI', () => {
     expect(screens).toContain('questChapterLabel');
   });
 
-  it('opens the journal in-game with J and from a touch button', () => {
-    const input = read('../src/input/Input.ts');
-    expect(input).toContain("'quests'");
-    expect(input).toContain("e.code === 'KeyJ'");
+  it('reaches the journal from the pause menu and the touch button', () => {
     const app = read('../src/app/App.ts');
     expect(app).toContain('showQuestOverlay');
     expect(app).toContain('showNoticeBoard');
@@ -27,6 +24,8 @@ describe('the Notice Board and the in-game quest UI', () => {
     const touch = read('../src/ui/TouchControls.ts');
     expect(touch).toContain("'Quests'");
     expect(touch).toContain("menu('quests')");
+    // J is the strike key during play; input-journal-key.test.ts owns that
+    // behaviour, so this file no longer claims J opens the journal.
   });
 
   it('shows bonus tiers and a weekly contract in the journal', () => {

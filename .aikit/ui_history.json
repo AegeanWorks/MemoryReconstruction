@@ -2965,5 +2965,42 @@
     "final_snapshot_entries": 0,
     "surface_digest": "1e288ee667bb9f45e868968b721ac415649e7db95fc99b9a5a93d3c7a8e1282d",
     "baseline_digest": "927e06f866be50f72574c993a5c78c14a63fe19be0fb3cbf7ee53c9b5d05f4a6"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      "src/app/App.ts",
+      "tests/ui-quest-board.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "09139b90fb7041c93034926e70b704231299b575",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795126782.1755362,
+    "finished_at": 1795126846.5323322,
+    "strikes": 0,
+    "reviewer": "kilo (agent review: stale J comments corrected after ADR-121)",
+    "review": {
+      "reviewer": "kilo (agent review: stale J comments corrected after ADR-121)",
+      "surface": "app",
+      "surface_digest": "aa28c0ea40a273eec225b13a2b3cc658610367582379c56b4f7d5272a490a738",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795126846.5323348
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-quest-board.test.ts",
+        "reason": "Test name and assertions no longer claim J opens the journal"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "aa28c0ea40a273eec225b13a2b3cc658610367582379c56b4f7d5272a490a738",
+    "baseline_digest": "1e288ee667bb9f45e868968b721ac415649e7db95fc99b9a5a93d3c7a8e1282d"
   }
 ]

@@ -228,8 +228,9 @@ export class App {
           this.state === 'map' ||
           this.state === 'choice' ||
           this.state === 'inventory' ||
-          // The journal opens over a live run with J; without this the floor
-          // level bar shows through the quest cards.
+          // The journal opens over a live run from the pause menu or the touch
+          // Quests button; without this the floor level bar shows through the
+          // quest cards.
           this.state === 'quests')
     );
     // Sanctuary station labels must not bleed through full-screen menus.
@@ -795,7 +796,7 @@ export class App {
     return `Tracking · ${quest.name} · ${Math.min(progress, quest.target)}/${quest.target}`;
   }
 
-  /** The quest journal; `overlay` opens it in the middle of a run with J. */
+  /** The quest journal; `overlay` opens it in the middle of a run from the pause menu. */
   private showQuestLog(back: () => void, overlay = false): void {
     if (overlay) {
       this.state = 'quests';
