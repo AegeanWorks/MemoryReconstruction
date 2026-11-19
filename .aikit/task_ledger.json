@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795118048.4448643,
+    "updated_at": 1795121576.1542773,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795125248.4448643,
+    "lease_until": 1795128776.1542773,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,24 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "README covers ADR-101 to 108; 8/8 gates",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795026213.7452135,
-      "timestamp_str": "2026-11-18 21:23:33",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -480,6 +462,33 @@
       "status": "in_progress",
       "timestamp": 1795118048.4448643,
       "timestamp_str": "2026-11-19 22:54:08",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[43/43] J is the strike key, so it no longer opens the journal (ADR-121): Input.ts bound KeyJ twice in the in-play branch - once as the strike latch and once as onMenu('quests') - so pressing J in a live run opened the Quest Log and the keyboard could not strike at all, while the Controls screen documented J as Strike. Removed the in-play quests route (the screen-open branch still closes the journal), added Controls rows for the rage stance on X and for Pause -> Quests, and corrected the three README places that advertised J as the journal key. Journal remains reachable from Pause > Quests, the Notice Board and the touch Quests button. Live run confirms J now strikes and opens nothing. Pinned by tests/input-journal-key.test.ts (6). 1140 tests pass; 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/input/Input.ts",
+        "src/ui/Screens.ts",
+        "tests/input-journal-key.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795121576.1542773,
+      "timestamp_str": "2026-11-19 23:52:56",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [

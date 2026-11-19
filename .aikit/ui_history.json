@@ -2923,5 +2923,47 @@
     "final_snapshot_entries": 0,
     "surface_digest": "927e06f866be50f72574c993a5c78c14a63fe19be0fb3cbf7ee53c9b5d05f4a6",
     "baseline_digest": "ad436d6a258325dc73cbef4bc34e5fd393b85330312787de82ac0dd5a69cd7b3"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/input/Input.ts",
+      "src/ui/Screens.ts",
+      "tests/input-journal-key.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "8d522e40de4fa131ea2a4e5c33cd77f3b71b49af",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795121292.7715826,
+    "finished_at": 1795121442.0605981,
+    "strikes": 0,
+    "reviewer": "kilo (agent review: live run confirms J strikes; Controls rows captured)",
+    "review": {
+      "reviewer": "kilo (agent review: live run confirms J strikes; Controls rows captured)",
+      "surface": "app",
+      "surface_digest": "1e288ee667bb9f45e868968b721ac415649e7db95fc99b9a5a93d3c7a8e1282d",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795121442.0606012
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/input-journal-key.test.ts",
+        "reason": "Regression pin: J strikes without opening the journal, and Controls documents X and the journal path"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "1e288ee667bb9f45e868968b721ac415649e7db95fc99b9a5a93d3c7a8e1282d",
+    "baseline_digest": "927e06f866be50f72574c993a5c78c14a63fe19be0fb3cbf7ee53c9b5d05f4a6"
   }
 ]
