@@ -2803,5 +2803,45 @@
     "final_snapshot_entries": 0,
     "surface_digest": "398040abe9ee2e7b3ce7a6159ea47b8c4c3121cc3787476b6d5bdf4d7890fbf5",
     "baseline_digest": "2b53067a3e010a52411a10b2966de36b74da95ea5134b03aaf79935645ac9921"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/ui.css",
+      "tests/ui-touch-landscape.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "25c11903019c4c5dbd80fd61e8b38a94d40afe01",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795096770.021249,
+    "finished_at": 1795098518.875599,
+    "strikes": 0,
+    "reviewer": "kilo (agent UI review, touch landscape 667x375 and 844x390)",
+    "review": {
+      "reviewer": "kilo (agent UI review, touch landscape 667x375 and 844x390)",
+      "surface": "app",
+      "surface_digest": "f8405f3e0765cf330a70e30491419e402f95d8fa5ff3401cc94c559b2ea250bf",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795098518.8756013
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-touch-landscape.test.ts",
+        "reason": "Regression pin: touch landscape keeps the minimap clear of the button cluster and the manual clear of the vitals and utility rail"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "f8405f3e0765cf330a70e30491419e402f95d8fa5ff3401cc94c559b2ea250bf",
+    "baseline_digest": "398040abe9ee2e7b3ce7a6159ea47b8c4c3121cc3787476b6d5bdf4d7890fbf5"
   }
 ]

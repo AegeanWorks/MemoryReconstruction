@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795093576.3560972,
+    "updated_at": 1795098772.7882411,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795100776.3560972,
+    "lease_until": 1795105972.7882411,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,24 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "Dash press buffers for an imminent charge (ADR-103); 8/8 gates",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795010007.2855825,
-      "timestamp_str": "2026-11-18 16:53:27",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -450,6 +432,31 @@
       "status": "in_progress",
       "timestamp": 1795093576.3560972,
       "timestamp_str": "2026-11-19 16:06:16",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[37/37] Touch landscape keeps the minimap, cluster and manual apart (ADR-117): under (pointer: coarse) at 844x390 and 667x375 the ten-button cluster rose into the top-right minimap (FLASK and MANA on top of it), and at 667x375 the field manual ran under the vitals plate and clipped the MENU button. A new (pointer: coarse) and (max-height: 460px) block scales the minimap to 0.62, compacts only the cluster to 40px buttons, and moves the manual to left:64px with max-width min(260px, 50vw-200px). Both sizes now report zero overlapping pairs, the utility rail keeps 44px targets, and a fine-pointer desktop keeps the touch layer hidden. Also swept in this pass: title, prologue, saves, controls, memories, settings at 1280x720 and 844x390, plus combat HUD and boss bar. 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/ui.css",
+        "tests/ui-touch-landscape.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795098772.7882411,
+      "timestamp_str": "2026-11-19 17:32:52",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
