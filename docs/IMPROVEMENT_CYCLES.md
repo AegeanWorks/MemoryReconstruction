@@ -4997,3 +4997,26 @@ Pause → Quests reaches the journal, and so do the Notice Board and the touch Q
 `docs/qa/cycle133-controls-after-1280x720.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 134 - Every documented key was exercised in a live run
+### FIND
+The J conflict in Cycle 133 showed that a binding can be documented and still not work, so the whole keymap was
+exercised against a live expedition rather than trusted from the Controls text. Ten bindings were measured by their
+effects on player state, not by whether a handler fired.
+### IMPLEMENT
+No source change. This cycle records the measurements so a future regression is recognizable.
+### RECORD
+Zero findings after the J fix:
+- Space sets `dashTime` to 0.05 and `invulnerable` to 0.14, so the dash and its brief i-frames are real.
+- Left click sets `swingTime` to 0.15; J sets it to 0.13 and opens no screen, confirming the Cycle 133 fix in play.
+- Right click and K both fire the bolt and move mana (60 to 43 and 47 to 32 respectively), and K's bolt grants
+  `invulnerable` 0.1.
+- Q heals 50 to 95 and spends a potion (3 to 2); R restores mana 16 to 57 and spends the mana flask (1 to 0).
+- 1 / 2 / 3 cycle sword, spear and greatsword in both directions.
+- G spends a bomb (2 to 1) and T spends a trap (1 to 0).
+- V starts the weapon art, leaving `artCooldown` at 6.25 of its 7s.
+- X cycles none to frenzy (x1.60) to berserker (x1.35) and back, with the HUD chip and the red edge tint appearing and
+  clearing with the stance.
+- Tab, M, I, Esc and P open and close the map, relic bag and pause; J closes the journal once it is open.
+### Gate results
+See the task summary.
