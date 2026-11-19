@@ -4927,3 +4927,24 @@ Zero findings. The only changes in the surrounding work were ADR-118's lore guar
 already covered by their own cycles.
 ### Gate results
 See the task summary.
+
+## Cycle 131 - Station names were cut in the 821-1080px band
+### FIND
+A width sweep of the hub between the phone breakpoint and the desktop layout found the Places grid's four station
+columns too narrow for the names. Because the button places the icon beside the label, each name got roughly 46px at
+900px wide: six of the eight overflowed (worst, "Meditation Stone", by 33px) and two still overflowed at 1000-1024px.
+Four columns only stop clipping at about 1080px, and this band is where the hub is tightest because the feats strip and
+the past-expeditions strip both scroll along its right edge. The feats and history strips themselves were checked and
+are genuinely scrollable with a styled scrollbar, so they were left alone.
+### IMPLEMENT
+- `src/ui/ui.css`: a band rule, `(min-width: 821px) and (max-width: 1080px)`, dropping the station row to two columns.
+  It deliberately leaves `.hub-lower` untouched, so the Places and Expedition panels stay side by side and only the
+  station grid changes.
+- `tests/ui-station-labels-band.test.ts`: four assertions covering the band's two columns, that the band does not touch
+  `.hub-lower`, that wide desktops keep four columns, and that the phone rule survives.
+### RECORD
+Every station name fits at 860, 900, 1000, 1024 and 1079px with the two-panel layout preserved; the four-column row
+returns at 1081px still unclipped, and 1280px is unchanged. Gates green. Screenshots
+`docs/qa/cycle131-stations-before-900x768.png` and `cycle131-stations-after-900x768.png`.
+### Gate results
+See the task summary.

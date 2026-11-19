@@ -2445,6 +2445,17 @@
   }
 }
 
+/* Above the phone breakpoint the four station columns are still narrow: with the
+   icon beside the name, each row gave the label about 46px at 900px wide and six
+   of the eight names overflowed ("Meditation Stone" by 33px); at 1024px two still
+   did. Two columns carry the name until four columns are wide enough (~1080px),
+   while the two-panel hub-lower layout stays as it is. */
+@media (min-width: 821px) and (max-width: 1080px) {
+  .station-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-height: 720px) {
   .screen.sanctuary-hub {
     padding: 14px 20px;
