@@ -5,10 +5,16 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795027376.5536833,
-    "owner": "claude-code:027ae79e",
+    "updated_at": 1795067713.9504883,
+    "owner": "kilo:1f247de1",
     "started_by": "claude-code:027ae79e",
-    "continuations": [],
+    "continuations": [
+      {
+        "agent": "kilo:1f247de1",
+        "from": "claude-code:027ae79e",
+        "at": 1795067713.9504883
+      }
+    ],
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -163,24 +169,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[31/31] Places hover glow; 8/8 gates verified; checklists: passed",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795002863.5823019,
-      "timestamp_str": "2026-11-18 14:54:23",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -421,6 +409,32 @@
           "path": "projects/MemoryReconstruction"
         }
       ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[33/33] Resident cards share one control baseline and a loaded hub fits 720p (ADR-113): .building-copy flex:1 plus .building-badges margin-top:auto pins all six wants chips and Enter buttons to a common foot, and a (min-width 1180px, max-height 744px) block trims the facade strip and paddings so a save with past expeditions plus the full feats ladder fits 1280x720 with no scroll (footer at 708px). Before and after captures at 1280x720, plus 1440x900 and 1920x1080. 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "README.md",
+        "src/ui/ui.css",
+        "tests/ui-hub-cards-align.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795067713.9504883,
+      "timestamp_str": "2026-11-19 08:55:13",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ],
+      "continued_from": "claude-code:027ae79e"
     }
   ]
 }

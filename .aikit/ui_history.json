@@ -2637,5 +2637,44 @@
     "final_snapshot_entries": 0,
     "surface_digest": "7c0ac0806eb64568925a8c6443ba7ab96cf7729f33a7b317b1691563910a2440",
     "baseline_digest": "e192ef974910e70b4c0c1f606667ccd136df54d4adcecfd9c2d71acb428a70ac"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "README.md",
+      "src/ui/ui.css",
+      "tests/ui-hub-cards-align.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "0fde31c25bfb6459581b73d26f03e641c7d223ac",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795066714.1524677,
+    "finished_at": 1795067572.6906533,
+    "strikes": 1,
+    "reviewer": "kilo (agent UI review, 1280x720 / 1440x900 / 1920x1080 captures)",
+    "review": {
+      "reviewer": "kilo (agent UI review, 1280x720 / 1440x900 / 1920x1080 captures)",
+      "surface": "app",
+      "surface_digest": "706f640068c6c1f2189ed7259c91bf1f8d164a32eb1202befc2fe5aff019fea4",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795067572.690656
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-hub-cards-align.test.ts",
+        "reason": "New regression test pinning resident card badges and Enter buttons to one baseline"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "706f640068c6c1f2189ed7259c91bf1f8d164a32eb1202befc2fe5aff019fea4",
+    "baseline_digest": "7c0ac0806eb64568925a8c6443ba7ab96cf7729f33a7b317b1691563910a2440"
   }
 ]
