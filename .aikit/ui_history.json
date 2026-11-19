@@ -2763,5 +2763,45 @@
     "final_snapshot_entries": 0,
     "surface_digest": "2b53067a3e010a52411a10b2966de36b74da95ea5134b03aaf79935645ac9921",
     "baseline_digest": "882b99a2d069ba0c9b6dafa9651686557e8f3275d18b05cf39832a30406a7843"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/ui.css",
+      "tests/ui-stats-panel-tall.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "fab789d85a7d243d568f6a55f68da5b416e52bd9",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795091007.3706467,
+    "finished_at": 1795093276.9777856,
+    "strikes": 2,
+    "reviewer": "kilo (agent UI review, victory at 844x390 and 1280x720)",
+    "review": {
+      "reviewer": "kilo (agent UI review, victory at 844x390 and 1280x720)",
+      "surface": "app",
+      "surface_digest": "398040abe9ee2e7b3ce7a6159ea47b8c4c3121cc3787476b6d5bdf4d7890fbf5",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795093276.9777884
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-stats-panel-tall.test.ts",
+        "reason": "Regression pin: victory and death stat panels stop flex-shrinking into a slit on short screens"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "398040abe9ee2e7b3ce7a6159ea47b8c4c3121cc3787476b6d5bdf4d7890fbf5",
+    "baseline_digest": "2b53067a3e010a52411a10b2966de36b74da95ea5134b03aaf79935645ac9921"
   }
 ]

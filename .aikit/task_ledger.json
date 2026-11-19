@@ -5,8 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795086848.0894978,
+    "updated_at": 1795093576.3560972,
     "owner": "kilo:1f247de1",
+    "lease_until": 1795100776.3560972,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -169,24 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "Dash landing squash (ADR-102); 8/8 gates",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795009747.8564675,
-      "timestamp_str": "2026-11-18 16:49:07",
-      "agent": "claude-code:027ae79e",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -442,6 +425,31 @@
       "status": "in_progress",
       "timestamp": 1795086848.0894978,
       "timestamp_str": "2026-11-19 14:14:08",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[36/36] Victory and death stat panels keep every row on short screens (ADR-116): .panel.stats-panel gets flex:none, max-height:none and overflow:visible via a two-class selector (a bare .stats-panel ties .panel on specificity, so max-height still capped at 273px). At 844x390 the panel stood 108px against 316px of rows and cut 'Rooms cleared' mid-line with no scroll affordance even though the screen reported zero overflow; it now stands 318px, clips nothing, and the screen scrolls as one 598px surface. At 1280x720 nothing changed. Death shares the same markup, so it inherits the fix. Also verified in this pass: victory and death summaries, the level-up choice screen at 1280x720 and 844x390, boss bar vs toasts spacing at 720p, and the map/relic/settings/pause overlays. 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/ui.css",
+        "tests/ui-stats-panel-tall.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795093576.3560972,
+      "timestamp_str": "2026-11-19 16:06:16",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
