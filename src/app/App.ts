@@ -227,7 +227,10 @@ export class App {
         (this.state === 'paused' ||
           this.state === 'map' ||
           this.state === 'choice' ||
-          this.state === 'inventory')
+          this.state === 'inventory' ||
+          // The journal opens over a live run with J; without this the floor
+          // level bar shows through the quest cards.
+          this.state === 'quests')
     );
     // Sanctuary station labels must not bleed through full-screen menus.
     this.renderer.setLabelsVisible(
