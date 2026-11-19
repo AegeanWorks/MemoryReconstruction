@@ -5020,3 +5020,21 @@ Zero findings after the J fix:
 - Tab, M, I, Esc and P open and close the map, relic bag and pause; J closes the journal once it is open.
 ### Gate results
 See the task summary.
+
+## Cycle 135 - The README undercounted the map layouts
+### FIND
+Checking the README's structural claims against the code, the feature list said "Eight map layouts" and named eight, while
+`MapLayout` declares ten and `FLOOR_PLANS` uses all ten. The missing two are real layouts with real episodes on them:
+`atoll` carries The Sunken Tideways and The Salt Orchard, and `spire` (one long vertical ward with drill cells jutting off
+alternating sides) carries The Howling Spire and The Thunder Vault. `docs-claims.test.ts` pinned every other count -
+sections, trials, biomes, enemies, bosses, upgrades, fragments, cores, the place cap, the Cairn and the Reforge - but
+never the layouts, which is why the drift survived.
+### IMPLEMENT
+- `README.md`: state ten map layouts and name the atolls and spires beside the other eight.
+- `tests/docs-claims.test.ts`: derive the layout count from `FLOOR_PLANS`, assert it is ten, require the prose to state it,
+  and require the atoll and spire prose so the late layouts cannot drop out again.
+### RECORD
+The README now matches the data and the four episode sections that use the late layouts are discoverable from the feature
+list. Gates green.
+### Gate results
+See the task summary.

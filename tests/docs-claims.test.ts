@@ -112,6 +112,17 @@ describe('README counts match the data', () => {
     );
   });
 
+  it('states the map layout count from the floor plans', () => {
+    const layouts = new Set(FLOOR_PLANS.map((plan) => plan.layout));
+    expect(layouts.size).toBe(10);
+    expect(readme).toContain(`**${capitalise(words(layouts.size))} map layouts`);
+    // The two late layouts are easy to leave out of the prose, so name them.
+    expect(layouts.has('atoll')).toBe(true);
+    expect(layouts.has('spire')).toBe(true);
+    expect(readme).toContain('atolls');
+    expect(readme).toContain('spires');
+  });
+
   it('states the sanctuary place cap and the Cairn and Reforge numbers', () => {
     expect(readme).toContain(`capped at exactly ${words(SANCTUARY_STATIONS.length)} places`);
     expect(readme).toContain(
