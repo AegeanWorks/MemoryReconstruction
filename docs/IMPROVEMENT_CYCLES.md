@@ -5038,3 +5038,30 @@ The README now matches the data and the four episode sections that use the late 
 list. Gates green.
 ### Gate results
 See the task summary.
+
+## Cycle 136 - Verification sweep: structural counts, relic requests and the soundtrack
+### FIND
+After the layout undercount in Cycle 135, every remaining structural claim was checked against the code and data, and the
+audio chain was checked end to end for the first time. No defect surfaced.
+- Worn slots and bag: `EQUIPMENT_SLOTS` holds exactly five (weapon, armor, trinket, head, cape) and `INVENTORY_SLOTS` is
+  20, matching "Five worn slots, a twenty-slot carried bag".
+- Room interiors: the dispatch lists seven patterns (pillars, scatter, open, colonnade, alcoves, chicane and a broken
+  ring), and `RoomShape` has four (rect, rounded, octagon, cave), matching "seven interior patterns" and "four room
+  shapes".
+- Waves: both the colosseum branch and the normal branch cap at 10, matching "up to ten waves", and the hidden-total
+  branch emits "Wave N" while the shown branch emits "Wave N of M".
+- Relic requests: all six residents request a real relic in a real slot (Choir Glaive, Void Cleaver, Bog Crown, Colossus
+  Plate, Tide Lens, Emberfang) and the names match what the hub cards print. `rollEquipment` draws from the whole pool by
+  rarity, so every requested relic is obtainable, and `restrictTo` turned out to be a weapon-compatibility rule that is
+  enforced rather than a loot-source gate.
+- Soundtrack: the manifest's 33 ids, `src/data/music.json`'s 33 ids and the 33 files in `assets/music` are the same set
+  with no gaps or orphans; all 33 are distinct files rather than copies; every one of the sixteen biomes has both an
+  ambient and a battle track plus the shared boss theme; and the documented `python scripts/synthesize_music.py --verify`
+  reports "33/33 tracks playable". The 8-second length of the shipped loops is deliberate - the README calls them short
+  loops and the 45-second figure lives only in the generation manifest.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero findings.
+### Gate results
+See the task summary.
