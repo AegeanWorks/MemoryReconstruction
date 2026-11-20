@@ -5415,3 +5415,28 @@ The live HUD reads `Rooms 0/3 · Chest ○ · Full clear for bonus · optional: 
 to earn the bonus, and the bonus itself is unchanged. Tests pass; gates green.
 ### Gate results
 See the task summary.
+
+## Cycle 152 - Every number printed in UI copy matches its constant
+### FIND
+Cycle 151 showed that a HUD label can promise more than the rule delivers, so every concrete number in player-facing copy
+was checked against the constant that implements it.
+| Copy | Where | Constant | Match |
+| --- | --- | --- | --- |
+| "Stance weapon art (7s cooldown)" | Controls | `ART_COOLDOWN = 7` | yes |
+| "Ranks add +12% to the relic's numeric mods" | Reforge | `REFORGE_STEP = 0.12` | yes |
+| "claim within 30m for +50%" | Quest board | `RUSH_WINDOW_MS = 30 * 60 * 1000`, `rewardEchoes * 0.5` | yes |
+| "Sharper Intent +18% melee damage" | Meditation Stone | `edge.apply` multiplies `meleeDamage` by `1.18` | yes |
+| "+35% incoming" | Nightmare tooltip | `incoming = 1.35` in `damagePlayer` | yes |
+| "tougher hides" | Nightmare tooltip | enemy health `* 1.25` | yes |
+| "more elites" | Nightmare tooltip | elite chance `+ 0.08` | yes |
+| "near death" | Comeback feat | clutch threshold `maxHealth * 0.3` | yes |
+The in-run kit line was confirmed live as well, not just read: it showed `Spear [1-3] - Art ready [V] - Bomb x2/4 [G] -
+Trap x1/3 [T]`, and mutating bombs to 1, traps to 0 and `artCooldown` to 3.4 updated it to `Art 2.9s - Bomb x1/4 - Trap
+x0/3` within one refresh.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The one mismatch this axis had (the floor-bonus checklist) was fixed in Cycle 151; everything else the game
+tells the player is numerically true.
+### Gate results
+See the task summary.
