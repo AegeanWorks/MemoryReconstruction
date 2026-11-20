@@ -5479,3 +5479,21 @@ No source change.
 Zero defects. The shrine names its price, refuses rather than partially charging, and delivers all three stated rewards.
 ### Gate results
 See the task summary.
+
+## Cycle 155 - The merchant never takes shards for a refused sale
+### FIND
+The stall is the last priced interaction, and its edge cases are the ones that annoy players: a full rack, a sold line, an
+empty purse. Driven directly through `shopStock` and `buyFromShop` on a controlled run:
+- Full flask rack: buying a healing draught with the potion rack already at max returned `false`, left the purse at 500 and
+  did not change the potion count - refused before charging.
+- Normal purchase: the bomb bundle cost exactly its quoted 40 (500 to 460) and granted two bombs.
+- Sold line: buying the same bundle again returned `false` and charged nothing, so a sold line cannot be bought twice.
+- Empty purse: with 5 shards a 40-shard trap bundle was refused and the 5 were untouched.
+- Section scaling: the same five lines priced at 24/30/40/40/110 in section 1 and 54/65/80/80/220 at depth 5, matching the
+  quoted +6/+7/+8/+8/+22 per section in the stock table.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Every refusal path returns before any deduction, and every success charges the displayed price.
+### Gate results
+See the task summary.

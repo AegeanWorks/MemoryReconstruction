@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795207746.2523944,
+    "updated_at": 1795209473.6767051,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795214946.2523944,
+    "lease_until": 1795216673.6767051,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[50/50] The other four echo sinks all pay out, zero defects (Cycle 141): Cairn - three offerings at 20 each (5000->4940), the button disappears at three so a fourth cannot be banked, and a run from that save began with 135 shards (3x45) with offerings reset to 0. Reforge - the ladder ran 30/60/100 echoes for ranks 1/2/3 (5000->4810) and the button disappeared at rank 3; an empty vault shows 'Nothing to reforge yet.' instead of a dead button. Training Yard - the current stance shows a disabled 'Equipped', choosing another moves it, and the next run started with weapon spear instead of sword. Meditation Stone - a boon cost 20 echoes, set meta.boon vitality and reported 'Steady Breath rests in you.'; the next run started at 160 max health (hearth 2 + boon) and the boon was consumed. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795160000.8980122,
-      "timestamp_str": "2026-11-20 10:33:20",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -455,6 +435,26 @@
       "status": "in_progress",
       "timestamp": 1795207746.2523944,
       "timestamp_str": "2026-11-20 23:49:06",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[64/64] The merchant never takes shards for a refused sale, zero defects (Cycle 155): the stall is the last priced interaction and its edge cases are the ones that annoy players. Driven through shopStock and buyFromShop: a full flask rack refused the healing draught (returned false, purse unchanged at 500, potion count unchanged); a normal bomb bundle cost exactly its quoted 40 (500->460) and granted two bombs; buying the same sold line again returned false and charged nothing; with 5 shards a 40-shard trap bundle was refused and the 5 were untouched; and section scaling priced the five lines at 24/30/40/40/110 in section 1 and 54/65/80/80/220 at depth 5, matching the quoted +6/+7/+8/+8/+22 per section. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795209473.6767051,
+      "timestamp_str": "2026-11-21 00:17:53",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
