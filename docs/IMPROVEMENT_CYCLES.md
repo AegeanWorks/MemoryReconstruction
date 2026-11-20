@@ -5154,3 +5154,25 @@ Zero defects. Two of my own probe mistakes were corrected mid-pass: the station 
 sanctuary walk mode offers "Back to the Sanctuary" - both earlier loops had silently stalled on the wrong label.
 ### Gate results
 See the task summary.
+
+## Cycle 141 - The other four echo sinks all pay out
+### FIND
+Cycle 140 verified the Hearth. The remaining four ways to spend echoes were untested, and each is a potential dead end if
+its purchase does not reach the next expedition.
+- Cairn: three offerings cost 20 each (5000 to 4940); at three the "Leave an offering" button disappears, so a fourth
+  cannot be banked. A run started from that save began with 135 shards (3 x 45) and the banked offerings reset to 0.
+- Reforge: with one vault relic the ladder ran 30, 60 then 100 echoes for ranks 1, 2 and 3 (5000 to 4810), and at rank 3
+  the reforge button disappeared. With an empty vault the panel says "Nothing to reforge yet." rather than showing a
+  dead button.
+- Training Yard: the current stance shows a disabled "Equipped"; choosing another moved the disabled state to it, and the
+  next expedition started with `weapon: spear` instead of the default sword.
+- Meditation Stone: a boon cost 20 echoes (5000 to 4980), set `meta.boon: 'vitality'` and the panel reported "Steady
+  Breath rests in you."; the next expedition started at 160 max health (hearth 2 plus the boon's vitality) and the boon
+  was consumed (`meta.boon` back to null).
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Every echo sink either pays out on the next run or closes itself at its cap; none leaves a button that can
+be pressed for nothing.
+### Gate results
+See the task summary.
