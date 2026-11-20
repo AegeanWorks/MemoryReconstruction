@@ -5065,3 +5065,19 @@ No source change.
 Zero findings.
 ### Gate results
 See the task summary.
+
+## Cycle 137 - The ISO-week key had no boundary test
+### FIND
+The weekly contract resets with the ISO week, and `weeklyKey` implements the standard Thursday-shift algorithm, but the
+only test asserted the shape and that Monday equals Wednesday while the next Monday differs. That leaves the hard part
+unchecked: ISO weeks belong to the year that owns their Thursday, so 2025-12-29 keys into 2026-W01 while 2027-01-01 keys
+into 2026-W53. Probing thirteen known boundary dates, the implementation turned out to be correct on all of them,
+including both 53-week years (2020 and 2026) and the four transitions that cross a year. The behaviour was right but
+nothing would have caught a future rewrite breaking it.
+### IMPLEMENT
+- `tests/sim/weekly-contract.test.ts`: a new case pinning thirteen ISO-8601 boundary dates across 2019-2027, covering
+  the 2020-W53 and 2026-W53 fifty-three-week years and the December-to-January handovers in both directions.
+### RECORD
+All thirteen match. No source change.
+### Gate results
+See the task summary.

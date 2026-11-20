@@ -13,6 +13,33 @@ describe('weekly contracts', () => {
     expect(weeklyKey(monday)).not.toBe(weeklyKey(nextMonday));
   });
 
+  it('matches ISO-8601 across year boundaries, including 53-week years', () => {
+    // ISO weeks belong to the year that owns their Thursday, so the last days of
+    // December can key into the next year and the first days of January into the
+    // previous one. 2026 starts on a Thursday, so it has 53 weeks.
+    const local = (y: number, m: number, d: number): string => weeklyKey(new Date(y, m - 1, d, 12));
+    const cases: Array<[number, number, number, string]> = [
+      [2024, 12, 29, '2024-W52'],
+      [2024, 12, 30, '2025-W01'],
+      [2020, 12, 31, '2020-W53'],
+      [2021, 1, 1, '2020-W53'],
+      [2019, 12, 30, '2020-W01'],
+      [2025, 12, 28, '2025-W52'],
+      [2025, 12, 29, '2026-W01'],
+      [2026, 1, 1, '2026-W01'],
+      [2026, 1, 4, '2026-W01'],
+      [2026, 1, 5, '2026-W02'],
+      [2026, 12, 31, '2026-W53'],
+      [2027, 1, 1, '2026-W53'],
+      [2027, 1, 4, '2027-W01'],
+    ];
+    const wrong = cases
+      .map(([y, m, d, want]) => ({ day: `${y}-${m}-${d}`, want, got: local(y, m, d) }))
+      .filter(({ want, got }) => got !== want)
+      .map(({ day, want, got }) => `${day}: want ${want}, got ${got}`);
+    expect(wrong).toEqual([]);
+  });
+
   it('is deterministic for a key and offers forty kills for eight hundred echoes', () => {
     const a = weeklyBounty('2026-W47');
     const b = weeklyBounty('2026-W47');
