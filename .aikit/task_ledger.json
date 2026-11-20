@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795211067.676218,
+    "updated_at": 1795211999.6399207,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795218267.676218,
+    "lease_until": 1795219199.6399207,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[53/53] All 27 sections cleared in one run through to the finale, zero defects (Cycle 144): cleared the guardian and took the portal at every depth in one continuous run. Every section advanced its depth and swapped biome and guardian; every one produced a portal; sections 6/12/18/21 are the four boss-only Echo Trial arenas (Frozen Choir, The Nameless, The Mirror of Self, The Drowned Court, each 1 room) matching the README, while the other named sections (8/15/20/23/24/25) keep 10-14 rooms. Depth 26 (section 27, The First Remembering, first_memory) cleared the run into the victory screen reporting 'Section reached 27'. Return to Sanctuary landed on the hub with everything banked: 6036 echoes, 30 fragments, best depth 27, Restored 2/12, and 4 past-expedition entries. The run first looked stalled at section 21 but that was a probe timing artifact (E pressed 350ms after teleport, before interaction range settled); with 500ms it advanced - sixth false positive of the session. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795188835.467382,
-      "timestamp_str": "2026-11-20 18:33:55",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -455,6 +435,26 @@
       "status": "in_progress",
       "timestamp": 1795211067.676218,
       "timestamp_str": "2026-11-21 00:44:27",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[67/67] A mid-run save keeps every mutable field, uids included, zero defects (Cycle 158): the loader is fuzz-tested and the section checkpoint round-trip was verified in Cycle 139, but the stateful equipment fields had never crossed a real save and reload, and a dropped or renumbered uid would silently break equipping. A live run was given deliberately awkward state - three worn relics with distinct uids, one carried relic, the Frenzy rage stance, two stacked upgrades, and specific resource counts - then saved and reloaded via the title's Continue. Everything came back identical: choir_staff uid 111, crystal_mail uid 112, mire_talisman uid 113, carried void_shroud uid 114, rage frenzy, upgrades {vitality:2, edge:3}, shards 321, bombs 3, traps 2, bossKills 2. No uid renumbered and nothing dropped. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795211999.6399207,
+      "timestamp_str": "2026-11-21 00:59:59",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [

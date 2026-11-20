@@ -5531,3 +5531,21 @@ No source change.
 Zero defects. Every cap holds, overflow becomes value, and the bag never exceeds twenty held relics.
 ### Gate results
 See the task summary.
+
+## Cycle 158 - A mid-run save keeps every mutable field, uids included
+### FIND
+The loader is fuzz-tested and the section checkpoint round-trip was verified in Cycle 139, but the stateful equipment fields
+had never been carried across a real save and reload, and a dropped or renumbered uid would silently break equipping. So a
+live run was given deliberately awkward state - a full worn set of three relics with distinct uids, one carried relic, the
+Frenzy rage stance, two stacked upgrades, and specific shard/bomb/trap counts - then saved and reloaded through the title's
+Continue.
+Every field came back identical: weapon `choir_staff` uid 111, armor `crystal_mail` uid 112, trinket `mire_talisman` uid
+113, the carried `void_shroud` uid 114, `rage: 'frenzy'`, upgrades `{vitality: 2, edge: 3}`, shards 321, bombs 3, traps 2
+and the run's `bossKills: 2`. No uid was renumbered and nothing was dropped.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. A mid-run save carries the whole mutable equip/rage/upgrade surface, not just the counters the earlier
+round-trip confirmed.
+### Gate results
+See the task summary.
