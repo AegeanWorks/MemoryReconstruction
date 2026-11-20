@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795206835.1532881,
+    "updated_at": 1795207746.2523944,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795214035.1532881,
+    "lease_until": 1795214946.2523944,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[49/49] The restoration loop verified end to end, zero defects (Cycle 140): all eight Places panels (Restore, Training, Meditation, Notice Board, Reliquary, Cairn, Aspect, Reforge) show no clipped text or buttons at 860 wide, the narrowest supported desktop width, with only the known 3px scrollbar rounding on Restore and Notice Board. Purchase: buying the Hearth cost 20 echoes (5000->4980), wrote restorations {hearth:1}, moved the header from Restored 0/12 to 1/12 and persisted both values. Payoff: RESTORATIONS maps the Hearth to vitality, and a fresh expedition started with player.upgrades {vitality:1}, max health 120 instead of 100, at full health - a real free starting upgrade. Cap: the Hearth's second level replaced its button with a disabled 'Fully restored' while the other six stayed buyable. Two probe mistakes of my own corrected mid-pass: station panels use different back labels (Restore says 'Back to the Sanctuary', others 'Back') and the in-run pause offers 'Abandon Run' rather than 'Back to the Sanctuary', which had silently stalled two earlier loops. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795159296.2944138,
-      "timestamp_str": "2026-11-20 10:21:36",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -455,6 +435,26 @@
       "status": "in_progress",
       "timestamp": 1795206835.1532881,
       "timestamp_str": "2026-11-20 23:33:55",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[63/63] The shrine refuses you before it charges you, zero defects (Cycle 154): applying the Cycle 153 quoted-equals-charged rule to the well. Refusal path: with 10 shards against a cost of 25 nothing was deducted (still 10), the shrine stayed unused, no choice queued, and the toast read 'The well asks for 25 shards' - the exact price, so a short purse costs nothing. Purchase path: with 100 shards the cost came off precisely (100->75), the shrine marked used, a shrine choice queued with 3 options, health rose 56->126 on a 140 max (the 50% heal), and potions refilled 0->3/3. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795207746.2523944,
+      "timestamp_str": "2026-11-20 23:49:06",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [

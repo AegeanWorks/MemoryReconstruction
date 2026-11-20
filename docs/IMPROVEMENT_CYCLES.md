@@ -5464,3 +5464,18 @@ because the start room still held real ones. Clearing the interactable list fixe
 session.
 ### Gate results
 See the task summary.
+
+## Cycle 154 - The shrine refuses you before it charges you
+### FIND
+The well (shrine) is the other interaction that states a price before it acts, so the same "quoted equals charged" rule from
+Cycle 153 was applied to it. On a controlled run with all other interactables cleared:
+- Refusal: with 10 shards against a cost of 25, nothing was deducted (still 10), the shrine stayed unused, no choice was
+  queued and the toast read "The well asks for 25 shards" - the exact price. A short purse costs nothing.
+- Purchase: with 100 shards the cost came off precisely (100 to 75), the shrine marked used, a `shrine` choice was queued
+  with three options, health rose from 56 to 126 on a 140 maximum (the 50% heal), and potions refilled from 0 to 3 of 3.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The shrine names its price, refuses rather than partially charging, and delivers all three stated rewards.
+### Gate results
+See the task summary.
