@@ -5081,3 +5081,26 @@ nothing would have caught a future rewrite breaking it.
 All thirteen match. No source change.
 ### Gate results
 See the task summary.
+
+## Cycle 138 - First-run experience and content reachability
+### FIND
+Every earlier pass ran against a save with history behind it, so the brand-new-player path had never been exercised, and
+two content-completeness claims had never been checked against the data.
+- Cleared local and session storage and booted fresh: the title shows Enter the Sanctuary, a disabled Continue, Memories
+  0/40, Prologue, Saves, Settings and Controls; the hub shows Restored 0/12, six resident cards each with a wants badge
+  (Choir Glaive, Void Cleaver, Bog Crown, Colossus Plate, Tide Lens, Emberfang), eight stations, and FEATS 0/12 with all
+  twelve chips present and locked. No past-expedition strip exists because there are no runs yet, which is correct.
+  Set Out offers Begin at Section 1 and the daily card reads Daily Descent with today's date. Zero console errors and
+  zero page errors across the whole path.
+- Bestiary reachability: all 105 enemy definitions are referenced from the floor-plan rosters, bosses or summon lists, so
+  the "x / 105 recorded" target can actually be completed.
+- Biome coverage: all sixteen defined biomes appear across the twenty-seven sections (void four times, seven biomes
+  twice, eight once), so no biome is dead content and no plan names a biome that does not exist.
+- Daily modifier: selection is deterministic by calendar ordinal, `settleDaily` treats a same-day repeat as idempotent
+  rather than a second streak day, and `dailySeed` is only ever fed `dailyKey`.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero findings.
+### Gate results
+See the task summary.

@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795155180.5728693,
+    "updated_at": 1795156161.9304006,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795162380.5728693,
+    "lease_until": 1795163361.9304006,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -176,32 +176,6 @@
           "path": "projects/MemoryReconstruction"
         }
       ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[33/33] Resident cards share one control baseline and a loaded hub fits 720p (ADR-113): .building-copy flex:1 plus .building-badges margin-top:auto pins all six wants chips and Enter buttons to a common foot, and a (min-width 1180px, max-height 744px) block trims the facade strip and paddings so a save with past expeditions plus the full feats ladder fits 1280x720 with no scroll (footer at 708px). Before and after captures at 1280x720, plus 1440x900 and 1920x1080. 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "README.md",
-        "src/ui/ui.css",
-        "tests/ui-hub-cards-align.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795067713.9504883,
-      "timestamp_str": "2026-11-19 08:55:13",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ],
-      "continued_from": "claude-code:027ae79e"
     },
     {
       "task_id": "proper-game-audit",
@@ -496,6 +470,26 @@
       "status": "in_progress",
       "timestamp": 1795155180.5728693,
       "timestamp_str": "2026-11-20 09:13:00",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[47/47] First-run experience and content reachability, zero new defects (Cycle 138): every earlier pass used a save with history, so the brand-new-player path was untested. Cleared local and session storage and booted fresh - title shows a disabled Continue and Memories 0/40; hub shows Restored 0/12, six resident cards with wants badges (Choir Glaive, Void Cleaver, Bog Crown, Colossus Plate, Tide Lens, Emberfang), eight stations, FEATS 0/12 with all twelve chips locked and no past-expedition strip; Set Out offers Section 1 plus the Daily Descent card for 2026-11-20. Zero console and page errors across the path. Also verified all 105 enemy defs are referenced from rosters/bosses/summons so the bestiary can complete, all sixteen biomes appear across the 27 sections with none unused and none undefined, and the daily modifier is deterministic by calendar ordinal with settleDaily treating a same-day repeat idempotently. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795156161.9304006,
+      "timestamp_str": "2026-11-20 09:29:21",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
