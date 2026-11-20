@@ -5091,7 +5091,9 @@ two content-completeness claims had never been checked against the data.
   (Choir Glaive, Void Cleaver, Bog Crown, Colossus Plate, Tide Lens, Emberfang), eight stations, and FEATS 0/12 with all
   twelve chips present and locked. No past-expedition strip exists because there are no runs yet, which is correct.
   Set Out offers Begin at Section 1 and the daily card reads Daily Descent with today's date. Zero console errors and
-  zero page errors across the whole path.
+  zero page errors across the whole path. Correction (Cycle 139): this pass read the Set Out screen while the Prologue
+  was still on top, so its attempt to start a run never happened; the run path itself is verified in Cycle 139, where
+  Enter the Sanctuary leads to the Prologue and "Begin the descent" into a live Section 1.
 - Bestiary reachability: all 105 enemy definitions are referenced from the floor-plan rosters, bosses or summon lists, so
   the "x / 105 recorded" target can actually be completed.
 - Biome coverage: all sixteen defined biomes appear across the twenty-seven sections (void four times, seven biomes
@@ -5102,5 +5104,29 @@ two content-completeness claims had never been checked against the data.
 No source change.
 ### RECORD
 Zero findings.
+### Gate results
+See the task summary.
+
+## Cycle 139 - Reroll, upgrade picks and the two-press abandon, and two probe errors corrected
+### FIND
+Three player-facing behaviours around the upgrade screen and the destructive pause action were measured with explicit
+state assertions, and one earlier claim was retracted.
+- A brand-new save does not drop straight into the hub-and-Set-Out flow: Enter the Sanctuary lands on the **Prologue**,
+  whose "Begin the descent" starts Section 1. Cycle 138 read the Set Out screen underneath that overlay and its attempt
+  to start a run never took effect, so its record now carries a correction and this cycle verifies the real path (state
+  playing, mode dungeon, ruins, depth 0, 100 HP, 3 potions, 1 flask, 7 rooms, zero console and page errors).
+- Reroll on the upgrade screen shares R with the in-run mana flask. Verified they do not collide: R on the choice screen
+  spent 20 shards (60 to 40), replaced all three options and left the flask count at 2; with 0 shards it spent nothing,
+  showed "Reroll needs 20 shards" and kept the same options; auto-repeat is ignored in the screen's own handler.
+- Upgrade picks record on `run.player.upgrades` (not a top-level `run.upgrades`, which does not exist - an earlier probe
+  read the wrong field and wrongly implied upgrade persistence was unverified). Picking Vitality moved that map from
+  `{bolt_power: 1}` to `{bolt_power: 1, vitality: 1}` and raised max health from 100 to 120 through `refreshStats`.
+- Two-press Abandon Run is safe: the first click only relabels the button to "Confirm abandon" while the run stays alive
+  (state paused, world present, depth unchanged); the second click returns to the hub, drops the world and clears the
+  saved run.
+### IMPLEMENT
+No source change. Cycle 138's record was corrected in place.
+### RECORD
+Zero defects. Two measurement errors of my own were found and fixed in the record.
 ### Gate results
 See the task summary.
