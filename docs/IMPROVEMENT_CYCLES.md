@@ -5378,3 +5378,20 @@ windup-to-strike cycle; pinning the enemy to `chase` and logging per frame showe
 session.
 ### Gate results
 See the task summary.
+
+## Cycle 150 - The player's i-frames behave exactly as the constants say
+### FIND
+Cycle 149 proved enemies cannot hurt without a windup. The other half of the fairness contract is that a hit cannot be
+chained into a stunlock and that a dash actually protects. All three invariants hold against the source constants:
+- A 50-damage hit took the walker from 1000 to 950 and set `invulnerable` to 0.75, exactly `HURT_IFRAMES`.
+- A second 50-damage hit applied immediately afterwards was ignored - health stayed 950 - so one blow cannot be followed by
+  another in the same instant.
+- After the 0.75s window elapsed, the next hit landed normally (950 to 900), so immunity expires rather than persisting.
+- With `dashTime` and invulnerability both active, a 50-damage hit did nothing: health stayed 1000, confirming the dash
+  window protects for real rather than only looking like it does.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The fairness contract is now verified from both sides - telegraphed damage in, i-frame protection out.
+### Gate results
+See the task summary.

@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795195455.7381268,
+    "updated_at": 1795197582.0895605,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795202655.7381268,
+    "lease_until": 1795204782.0895605,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,29 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[45/45] README states ten map layouts, not eight (ADR-122): the feature list named eight layouts, but MapLayout declares ten and FLOOR_PLANS uses all ten - atoll carries The Sunken Tideways and The Salt Orchard, and spire (one long vertical ward with drill cells jutting off alternating sides) carries The Howling Spire and The Thunder Vault. docs-claims.test.ts pinned every other count but never the layouts. Fixed the README to state ten and name the atolls and spires, and added a docs-claims assertion that derives the count from FLOOR_PLANS, asserts ten, requires the prose to state it, and requires both late layouts to be named so they cannot drop out again. 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/decisions.md",
-        "README.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "tests/docs-claims.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795124146.7126422,
-      "timestamp_str": "2026-11-20 00:35:46",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -451,6 +428,26 @@
       "status": "in_progress",
       "timestamp": 1795195455.7381268,
       "timestamp_str": "2026-11-20 20:24:15",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[59/59] The player's i-frames behave exactly as the constants say (Cycle 150): the other half of the fairness contract after Cycle 149. A 50-damage hit took the walker 1000->950 and set invulnerable to 0.75, exactly HURT_IFRAMES; a second hit applied immediately after was ignored (health stayed 950), so one blow cannot chain into a stunlock; after the 0.75s window elapsed the next hit landed normally (950->900), so immunity expires; and with dashTime plus invulnerability active a 50-damage hit did nothing (health stayed 1000), confirming the dash window protects for real. Zero defects - the fairness contract is now verified from both sides. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795197582.0895605,
+      "timestamp_str": "2026-11-20 20:59:42",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
