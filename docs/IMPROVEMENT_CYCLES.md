@@ -5356,3 +5356,25 @@ No source change.
 Zero defects. The loader is fuzz-hardened and the writer degrades safely with a visible, accessible warning.
 ### Gate results
 See the task summary.
+
+## Cycle 149 - Contact alone never hurts; only a completed windup does
+### FIND
+`enemies.ts` opens by promising "no contact damage; only telegraphed attacks hurt", which is the fairness contract the whole
+combat loop depends on, and nothing had tested it.
+- Structurally, all eight `arena.damagePlayer` call sites sit inside just two functions, `attack` and `launch` - the strike
+  resolution and the projectile spawn that follow a windup. No movement, contact or pursuit path can reach a damage call.
+  The trailing `true` argument turned out to be the graze flag, not a telegraph guard, so the safety comes from where the
+  calls live rather than from a parameter.
+- Behaviourally, a scavenger was pinned overlapping the walker for two seconds. It passed through spawning, chase, windup
+  and attack. Across every windup sample (380ms of windup for this enemy) the walker took exactly 0 damage; the first 12
+  landed only when the state became `attack`. Repeating this with six roster enemies produced damage only after each one
+  completed a windup and entered `recover`.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The fairness contract holds both structurally and in play. Cycle note: the first probe looked like contact
+damage was happening (81 damage across six enemies) because each one-second sample was long enough to include a full
+windup-to-strike cycle; pinning the enemy to `chase` and logging per frame showed it cleanly. Tenth probe artifact of the
+session.
+### Gate results
+See the task summary.

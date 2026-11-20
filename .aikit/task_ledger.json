@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795194691.4646244,
+    "updated_at": 1795195455.7381268,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795201891.4646244,
+    "lease_until": 1795202655.7381268,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[44/44] Every documented key exercised in a live run, zero new defects after the J fix (Cycle 134): measured ten bindings by their effects on player state instead of trusting the Controls text. Space sets dashTime 0.05 with invulnerable 0.14; LMB sets swingTime 0.15 and J sets 0.13 opening no screen (confirming ADR-121 in play); RMB and K fire bolts and spend mana (60->43, 47->32) with K granting invulnerable 0.1; Q heals 50->95 and spends a potion, R restores mana 16->57 and spends the flask; 1/2/3 cycle sword, spear and greatsword both ways; G and T spend a bomb and a trap; V leaves artCooldown at 6.25 of 7s; X cycles none -> frenzy x1.60 -> berserker x1.35 -> none with the HUD chip and red tint tracking it; Tab/M/I/Esc/P open and close map, relics and pause. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795122739.6874573,
-      "timestamp_str": "2026-11-20 00:12:19",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -451,6 +431,26 @@
       "status": "in_progress",
       "timestamp": 1795194691.4646244,
       "timestamp_str": "2026-11-20 20:11:31",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[58/58] Contact alone never hurts; only a completed windup does (Cycle 149): enemies.ts promises 'no contact damage; only telegraphed attacks hurt' and nothing had tested it. Structurally all eight arena.damagePlayer sites sit inside just attack and launch - the strike resolution and projectile spawn after a windup - so no movement or contact path can reach a damage call; the trailing true argument is the graze flag, not a telegraph guard. Behaviourally, a scavenger pinned overlapping the walker for 2s passed spawning -> chase -> windup -> attack with exactly 0 damage across all 380ms of windup, first 12 landing only when state became attack; six roster enemies behaved the same, damaging only after completing a windup and entering recover. First probe looked like contact damage (81 across six) because each 1s sample included a full windup-to-strike cycle - tenth probe artifact. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795195455.7381268,
+      "timestamp_str": "2026-11-20 20:24:15",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
