@@ -5267,3 +5267,26 @@ cleared; the probe simply pressed E 350ms after teleporting the walker, before t
 a 500ms settle and it advanced immediately. A probe timing artifact, not a defect - the sixth of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 145 - Every setting reaches the game, including the difficulty numbers
+### FIND
+The Settings screen claims eight controls, and a control that saves but changes nothing is worse than no control. All
+eight were exercised and each one is wired:
+- The screen renders three volume sliders and four checkboxes beside the difficulty buttons, and every control opens
+  showing the stored value rather than a default (sliders at 80/50/80, all four boxes checked, Normal pressed).
+- Changing all eight wrote them through to `meta.settings` and to storage in one step: volumes to 0.15, all four
+  toggles false, difficulty `nightmare`.
+- After a full reload the screen showed exactly that state - boxes unchecked, sliders at 15, Nightmare pressed - so the
+  controls round-trip rather than resetting.
+- Difficulty reaches the simulation with the scaling its tooltips advertise. Measured on a controlled run (enemies
+  cleared, `damageReduction` pinned to 0, 100 damage applied through `damagePlayer`): story took 70, normal 100 and
+  nightmare 135, matching the 0.7 / 1.0 / 1.35 factors in `world.ts` and the "+35% incoming" tooltip.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Cycle note: the first difficulty measurement read 67 (story), 96 (normal) and 149 (nightmare), which did not match the
+code. That was the probe, not the game - the player still carried equipment damage reduction and nearby enemies landed
+extra hits during the sample window. Re-measured in a controlled state the numbers are exactly 70, 100 and 135. Seventh
+probe artifact of the session.
+### Gate results
+See the task summary.
