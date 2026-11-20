@@ -1189,6 +1189,8 @@ describe('trust and the friends share', () => {
     expect(third.gift).toBeDefined();
     expect(third.vault).toContain(third.gift);
     expect(third.trustGifted).toEqual(['smith']);
+    // The gift must be new: never a relic the walker already owned.
+    expect(third.vault.filter((id) => id === third.gift)).toHaveLength(1);
     // One per resident: the next claim brings no second gift.
     const fourth = applyQuestClaim(
       {
@@ -1202,6 +1204,25 @@ describe('trust and the friends share', () => {
       quest
     );
     expect(fourth.gift).toBeUndefined();
+  });
+
+  it('skips the parting gift when the walker already owns every relic', () => {
+    const quest = questDef('edges')!;
+    const all = EQUIPMENT.map((def) => def.id);
+    const settled = applyQuestClaim(
+      {
+        echoes: 0,
+        vault: [...all],
+        trust: { smith: 2 },
+        trustGifted: [],
+        quests: { accepted: ['edges'], claimed: [], acceptedAt: {} },
+      },
+      'smith',
+      quest
+    );
+    expect(settled.gift).toBeUndefined();
+    expect(settled.vault).toHaveLength(all.length);
+    expect(new Set(settled.vault).size).toBe(settled.vault.length);
   });
 });
 

@@ -5197,3 +5197,21 @@ No source change.
 Zero defects. The board, the tracker, the claim gate and the reward all agree with each other.
 ### Gate results
 See the task summary.
+
+## Cycle 143 - Trust gifts cannot duplicate a relic
+### FIND
+The claim payout in Cycle 142 raised the Archivist to one heart, and trust feeds a second reward path: the parting gift
+at three hearts. Reading `maybeTrustGift` suggested a duplicate bug - it picks the first relic whose id is *not* already in
+the vault, which would hand over a relic the player owns but has not vaulted. Probing the function directly showed the
+suspicion was wrong: with `choir_staff` owned, the gift was `echo_dagger` and the vault grew from one relic to two with no
+duplicate. The genuinely under-tested case was the opposite extreme - a walker who owns all twenty-eight relics - and there
+the gift is correctly `undefined` with the vault unchanged and no duplicate entries.
+The existing test only asserted that a parting gift is defined and contained in the vault; it never asserted the gift was
+new, so a future change to the selection rule could start minting duplicates silently.
+### IMPLEMENT
+- `tests/sim/systems.test.ts`: assert the gifted relic appears exactly once in the vault, and add a case where every relic
+  is already owned - no gift, unchanged vault size, no duplicate ids.
+### RECORD
+Zero defects in the shipped code; the gap was in the test. The gift path is now pinned at both ends.
+### Gate results
+See the task summary.

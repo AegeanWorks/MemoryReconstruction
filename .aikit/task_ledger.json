@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795178007.62214,
+    "updated_at": 1795182896.8483605,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795185207.62214,
+    "lease_until": 1795190096.8483605,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,29 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[38/38] The lore codex gets a data integrity guard (ADR-118): tests/sim/lore-integrity.test.ts adds 9 assertions over the forty fragments and twelve cores - unique ids with real text, a real biome habitat for every fragment, every core reference resolving with no fragment claimed twice or orphaned, completedCoreFor firing only on a core's final fragment and ignoring foreign ones, fragmentsForFloor awarding each unowned fragment once with the local biome first, and memoriesProgress counting fragments, cores and completion. Data passes as-is, so the codex ships complete and reachable. Also verified a real portal transition in the browser: the depth-0 guardian clear spawned the portal, and using it advanced to depth 1, ruins to forest, fresh seed, eight rooms, fragment queue rebuilt from the 2 recovered (38 left). Repaired three older ADR lines whose backticked identifiers had been mangled into control characters. 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "tests/sim/lore-integrity.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795106929.8526363,
-      "timestamp_str": "2026-11-19 19:48:49",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -469,6 +446,27 @@
       "status": "in_progress",
       "timestamp": 1795178007.62214,
       "timestamp_str": "2026-11-20 15:33:27",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[52/52] Trust gifts cannot duplicate a relic (Cycle 143): reading maybeTrustGift suggested it could hand over a relic the player owns but has not vaulted, so it was probed directly. The suspicion was wrong - with choir_staff owned the gift was echo_dagger and the vault grew 1->2 with no duplicate - and the opposite extreme also holds: with all 28 relics owned the gift is undefined, the vault is unchanged and there are no duplicate ids. The real gap was test coverage: the existing assertion only checked the gift is defined and contained in the vault, never that it is new, so a change to the selection rule could have started minting duplicates silently. Added an exactly-once assertion and a full-vault case to tests/sim/systems.test.ts (81 tests pass). 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md",
+        "tests/sim/systems.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795182896.8483605,
+      "timestamp_str": "2026-11-20 16:54:56",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
