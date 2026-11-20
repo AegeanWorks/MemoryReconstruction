@@ -5609,3 +5609,24 @@ No source change.
 Zero defects. Recording, de-duplication, completion detection and the one-time reward all behave as the code intends.
 ### Gate results
 See the task summary.
+
+## Cycle 162 - A keyboard player could not reach the last feat
+### FIND
+Measuring the hub at 1024x768 showed the feats strip is 1114px wide inside a 998px panel, leaving its twelfth feat
+("Victor") off-screen. The panel did scroll, but it had no `tabindex` (`tabIndex: -1`), so it could not take focus: a mouse
+could drag it and a trackpad could swipe it, while a keyboard-only player had no route to the hidden entry at all. The
+past-expeditions strip shares the same component and the same gap. Everything else about the hub's keyboard support was
+sound - 22 Tab presses reach every button with a visible ring - which made this hole stand out.
+### IMPLEMENT
+- `src/ui/Screens.ts`: both strips now carry `tabindex="0"`, `role="region"` and an `aria-label` ("Feats" and "Past
+  expeditions").
+- `src/ui/ui.css`: a separate `.panel.feats-panel:focus-visible` rule draws the same 2px cyan ring. It is deliberately not
+  merged into the `.btn, .card, .gear-row.clickable` rule, because `tests/ui-focus-visible.test.ts` pins that exact
+  selector list and a comment inside it broke the match - the first attempt did precisely that and was caught.
+- `tests/ui-scroll-regions.test.ts`: two assertions covering the tabindex and region role on both strips and the ring rule.
+### RECORD
+Focused with a real key press, the strip draws its cyan ring and ArrowRight scrolls it from 0 to 113px; at maximum scroll
+"Victor - 1/1" is fully inside the panel. The pre-existing focus test passes unchanged. Screenshot
+`docs/qa/cycle162-feats-focus-1024x768.png`.
+### Gate results
+See the task summary.

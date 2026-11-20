@@ -3428,6 +3428,13 @@
   outline-offset: 2px;
 }
 
+/* The feats and past-expedition strips scroll horizontally on a narrow hub, so
+   they are keyboard focusable; a focus ring shows where the arrow keys will act. */
+.panel.feats-panel:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Screens appear instead of fading; entrances and loops that only exist for flavour are off.
      Toasts, the lore card and the floor banner keep their timing (they must still disappear), so

@@ -3044,5 +3044,49 @@
     "final_snapshot_entries": 0,
     "surface_digest": "2019baa6c978e7639eb7513e390663d00ade5d80d7bb57208427415731ea6655",
     "baseline_digest": "aa28c0ea40a273eec225b13a2b3cc658610367582379c56b4f7d5272a490a738"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "tests/ui-scroll-regions.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "f0dd3e0582b09ac4bc4c83f6862392183a4201ec",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795215408.0627813,
+    "finished_at": 1795216220.5053518,
+    "strikes": 2,
+    "reviewer": "kilo (agent UI review: focus ring and scroll captured at 1024x768)",
+    "review": {
+      "reviewer": "kilo (agent UI review: focus ring and scroll captured at 1024x768)",
+      "surface": "app",
+      "surface_digest": "a5786b145baeb8bb186a8f25676de5752e860bd4af369e8cb2384eb46f938a04",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795216220.5053542,
+      "scoped_paths": [
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-scroll-regions.test.ts"
+      ],
+      "scoped_digest": "05b8abab2e2510d4e62efc9dd82c939c462f364df2e50bf3a865f1a7827878c1"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-scroll-regions.test.ts",
+        "reason": "Regression pin: the horizontally scrolling feats and history strips are keyboard focusable"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "a5786b145baeb8bb186a8f25676de5752e860bd4af369e8cb2384eb46f938a04",
+    "baseline_digest": "2019baa6c978e7639eb7513e390663d00ade5d80d7bb57208427415731ea6655"
   }
 ]

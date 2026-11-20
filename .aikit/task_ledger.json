@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795214729.7165296,
+    "updated_at": 1795216677.0724645,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795221929.7165296,
+    "lease_until": 1795223877.0724645,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[57/57] A failed save is survivable and visible, zero defects (Cycle 148): save fuzz tests already prove the loader survives 3000 mutated runs and metas, so this pass attacked the write path in the live game by replacing Storage.prototype.setItem with a thrower. saveMeta and saveRun returned false without throwing into the frame loop; the game stayed playing with its world intact and raised no page errors. The failure is announced rather than silent: the save indicator showed 'Could not save: browser storage may be full or blocked' with its failed class, role=status and aria-live=polite, reaching sighted and screen-reader players and staying up longer than the success note. Restoring real storage flipped the same indicator back to 'Saved' with the failed class removed, so one bad write does not wedge it. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795194691.4646244,
-      "timestamp_str": "2026-11-20 20:11:31",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -454,6 +434,33 @@
       "status": "in_progress",
       "timestamp": 1795214729.7165296,
       "timestamp_str": "2026-11-21 01:45:29",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[71/71] A keyboard player could not reach the last feat (ADR-125): at 1024x768 the feats strip is 1114px wide inside a 998px panel, leaving the twelfth feat (Victor) off-screen; the panel scrolled but had no tabindex, so a keyboard-only player had no route to it (mouse drag and trackpad swipe worked). The past-expeditions strip shared the gap. Both strips now carry tabindex=0, role=region and an aria-label, and a separate .panel.feats-panel:focus-visible rule draws the same 2px cyan ring - deliberately not merged into the .btn/.card/.gear-row rule because ui-focus-visible.test.ts pins that exact selector list, which my first attempt broke and the suite caught. Focused with a real key press, ArrowRight scrolls the strip 0->113px and Victor 1/1 sits fully inside at max scroll. Pinned by tests/ui-scroll-regions.test.ts (2). 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "docs/qa/cycle162-feats-focus-1024x768.png",
+        "tests/ui-scroll-regions.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795216677.0724645,
+      "timestamp_str": "2026-11-21 02:17:57",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [

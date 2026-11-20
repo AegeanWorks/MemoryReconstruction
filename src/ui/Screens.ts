@@ -684,7 +684,12 @@ export function sanctuaryScreen(opts: {
     h('div', { class: 'section-label' }, `Feats · ${meta.feats.length}/${FEATS.length}`),
     h(
       'div',
-      { class: 'panel feats-panel' },
+      {
+        class: 'panel feats-panel',
+        tabindex: '0',
+        role: 'region',
+        'aria-label': 'Feats',
+      },
       ...FEATS.map((feat) => {
         if (meta.feats.includes(feat.id))
           return h('span', { class: 'feat unlocked', title: feat.text }, feat.name);
@@ -713,7 +718,12 @@ export function sanctuaryScreen(opts: {
     meta.runHistory.length > 1
       ? h(
           'div',
-          { class: 'panel feats-panel' },
+          {
+            class: 'panel feats-panel',
+            tabindex: '0',
+            role: 'region',
+            'aria-label': 'Past expeditions',
+          },
           h('div', { class: 'gear-name' }, 'Past expeditions'),
           ...[...meta.runHistory]
             .slice(-8)
