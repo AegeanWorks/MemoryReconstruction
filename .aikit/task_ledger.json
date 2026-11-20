@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795209473.6767051,
+    "updated_at": 1795210434.551162,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795216673.6767051,
+    "lease_until": 1795217634.551162,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[51/51] The quest loop verified from accept to reward, zero defects (Cycle 142): the Notice Board shows six notices (one chapter per resident) with Accept/Track/Visit; accepting the Archivist task wrote quests.accepted ['names'] and Track set trackedQuest 'names'; the HUD tracker read 'Tracking - Names in the Index - 0/4' while short and the note flipped to 'Ready to claim' at 4 fragments with Track becoming Untrack; 'Claim with the giver' routes to the resident rather than paying in place, and on the Archivist page a 'Claim the reward' button appeared at 4/4; claiming paid +60 echoes plus a +30 rush bonus (4980->5070), set trust {archivist:1}, recorded claimed ['names'], cleared the tracker and advanced to the next chapter with tribute cost doubling 100->200. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795178007.62214,
-      "timestamp_str": "2026-11-20 15:33:27",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -455,6 +435,27 @@
       "status": "in_progress",
       "timestamp": 1795209473.6767051,
       "timestamp_str": "2026-11-21 00:17:53",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[65/65] The tribute ladder is priced at every heart (Cycle 156): tribute was the last priced interaction and the only one whose cost escalates with progress (tributeCost = 100 x (trust + 1)), but the existing test only bought the first heart and checked the unaffordable/maxed refusals - the ladder itself, which the resident page quotes, was never asserted. Added a case pinning tributeCost at 100/200/300/400, the second heart costing 200 (1000->800, trust 1->2), the third costing 300 (1000->700, trust 2->3), and the boundary where 299 echoes cannot buy the third heart but 999 can. Code review also confirmed the page only offers the button when meta.echoes >= tributeCost(trust), so an unaffordable tribute cannot be shown then refused. 82 systems tests pass; 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md",
+        "tests/sim/systems.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795210434.551162,
+      "timestamp_str": "2026-11-21 00:33:54",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [

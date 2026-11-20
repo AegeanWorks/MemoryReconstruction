@@ -7,6 +7,7 @@ import { dailyModifier } from '../../src/save/SaveStore';
 import {
   applyQuestClaim,
   applyTribute,
+  tributeCost,
   bountyForDay,
   claimDailyBounty,
   dailyBounty,
@@ -1170,6 +1171,22 @@ describe('trust and the friends share', () => {
     expect(broke).toBeUndefined();
     const maxed = applyTribute({ ...base, trust: { smith: 3 } }, 'smith');
     expect(maxed).toBeUndefined();
+  });
+
+  it('prices each heart higher than the last', () => {
+    // tributeCost is 100 x (trust + 1): the page quotes it, so the ladder has to
+    // hold at every step, not just the first.
+    expect([0, 1, 2, 3].map(tributeCost)).toEqual([100, 200, 300, 400]);
+    const wallet = { echoes: 1000, vault: [], trust: {}, trustGifted: [] };
+    const second = applyTribute({ ...wallet, trust: { smith: 1 } }, 'smith')!;
+    expect(second.echoes).toBe(800);
+    expect(second.trust).toEqual({ smith: 2 });
+    const third = applyTribute({ ...wallet, trust: { smith: 2 } }, 'smith')!;
+    expect(third.echoes).toBe(700);
+    expect(third.trust).toEqual({ smith: 3 });
+    // 699 is one short of the third heart's 300 relative to a 999 purse.
+    expect(applyTribute({ ...wallet, echoes: 999, trust: { smith: 2 } }, 'smith')).toBeDefined();
+    expect(applyTribute({ ...wallet, echoes: 299, trust: { smith: 2 } }, 'smith')).toBeUndefined();
   });
 
   it('hands a one-time parting gift at full trust', () => {

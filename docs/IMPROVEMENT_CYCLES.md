@@ -5497,3 +5497,20 @@ No source change.
 Zero defects. Every refusal path returns before any deduction, and every success charges the displayed price.
 ### Gate results
 See the task summary.
+
+## Cycle 156 - The tribute ladder is priced at every heart
+### FIND
+Tribute was the last priced interaction and the only one whose cost escalates with progress: `tributeCost` is
+`100 * (trust + 1)`, so the resident page quotes 100, then 200, then 300 for the three hearts. The existing test only
+bought the first heart (500 to 400) and checked the unaffordable and already-maxed refusals, so the ladder itself - the
+part the page quotes - had never been asserted. Code review also confirmed the page only offers the button when the
+purse covers it (`App.ts` passes `tributeCost(trust)` only when `meta.echoes >= cost`), so an unaffordable tribute cannot
+be shown and then refused.
+### IMPLEMENT
+- `tests/sim/systems.test.ts`: a case pinning `tributeCost` at all four values (100/200/300/400), the second heart
+  costing 200 (1000 to 800, trust 1 to 2) and the third costing 300 (1000 to 700, trust 2 to 3), plus the boundary
+  where 299 echoes cannot buy the third heart but 999 can.
+### RECORD
+Zero defects. The ladder matches its formula at every heart and the affordability boundary is exact.
+### Gate results
+See the task summary.
