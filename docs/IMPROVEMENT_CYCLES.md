@@ -5514,3 +5514,20 @@ be shown and then refused.
 Zero defects. The ladder matches its formula at every heart and the affordability boundary is exact.
 ### Gate results
 See the task summary.
+
+## Cycle 157 - Nothing overflows a cap, and nothing is lost when it would
+### FIND
+Caps that can be exceeded are a cheap way to break a game's economy, so every capped resource was driven to its limit and
+then fed surplus on a controlled run:
+- Potions stayed at 3/3, bombs at 4/4 and traps at 3/3 with four extra of each dropped on the walker - no overflow.
+- Surplus was not wasted. The twelve excess pickups converted to 24 shards (2 each, the documented overflow conversion),
+  every pickup was collected (`leftovers: 0`) and none was left orbiting, so a full rack never leaves clutter on the floor.
+- The bag held its budget exactly: with empty equipment and an empty bag, 24 relics dropped at once left `inventory` at 20
+  (the `INVENTORY_SLOTS` budget), auto-equipped the first into the empty weapon slot, and left no pickup on the floor -
+  the overflow was sold rather than dropped or silently discarded.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Every cap holds, overflow becomes value, and the bag never exceeds twenty held relics.
+### Gate results
+See the task summary.
