@@ -3088,5 +3088,49 @@
     "final_snapshot_entries": 0,
     "surface_digest": "a5786b145baeb8bb186a8f25676de5752e860bd4af369e8cb2384eb46f938a04",
     "baseline_digest": "2019baa6c978e7639eb7513e390663d00ade5d80d7bb57208427415731ea6655"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "tests/ui-scroll-regions.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "e5c9938c2d0aa19f308ec8d06afdfb5c5fb26ef4",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795217352.9768536,
+    "finished_at": 1795217782.1597881,
+    "strikes": 0,
+    "reviewer": "kilo (agent UI review: codex scrolled to its last cores at 1024x768)",
+    "review": {
+      "reviewer": "kilo (agent UI review: codex scrolled to its last cores at 1024x768)",
+      "surface": "app",
+      "surface_digest": "33096c4dcfef11b23e16e4ec60da6db00e01297afc1b5205d0d04ee801040070",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795217782.159791,
+      "scoped_paths": [
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-scroll-regions.test.ts"
+      ],
+      "scoped_digest": "2a0e61ae1483c87532866d83eed15ca25e3facc51335fbad57ece3e09b3d071c"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-scroll-regions.test.ts",
+        "reason": "Extend the keyboard scroll-region pin to the codex and bestiary panels"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "33096c4dcfef11b23e16e4ec60da6db00e01297afc1b5205d0d04ee801040070",
+    "baseline_digest": "a5786b145baeb8bb186a8f25676de5752e860bd4af369e8cb2384eb46f938a04"
   }
 ]

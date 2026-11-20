@@ -5630,3 +5630,24 @@ Focused with a real key press, the strip draws its cyan ring and ArrowRight scro
 `docs/qa/cycle162-feats-focus-1024x768.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 163 - The lore codex could not be scrolled from the keyboard
+### FIND
+Cycle 162 fixed one scroll region, so every scrollable element in the UI was audited at 1024x768 to find the rest. That
+separated a non-issue from a real bug. The screen containers scroll vertically too, but they are fine: Tab reaches their
+buttons and the browser brings the focused control into view - measured on the Notice Board, where tabbing moved the
+screen from 0 to 505. The codex is different because its panel holds 2220px of lore inside 514px with nothing focusable
+in it at all, so the same reasoning does not apply. Measured directly: six PageDown presses and twenty Tab presses left
+`scrollTop` at 0, meaning a keyboard-only player could read only the first 514px of forty fragments. The bestiary tab
+shares the container and the defect.
+### IMPLEMENT
+- `src/ui/Screens.ts`: both codex panels take `tabindex="0"`, `role="region"` and an `aria-label` ("Memory fragments",
+  "Bestiary").
+- `src/ui/ui.css`: a separate `.panel.codex-panel:focus-visible` rule for the cyan ring. My first attempt put a comment
+  between two selectors and broke `ui-focus-visible.test.ts`, the same trap as ADR-125; it is two rules now.
+- `tests/ui-scroll-regions.test.ts`: a third assertion covering both codex panels and their ring rule.
+### RECORD
+Focused, the codex draws its ring and PageDown reaches 1695 of its 1706px, showing "The First Remembering" and "The
+Gilded Ledger" at the bottom. Screenshot `docs/qa/cycle163-codex-scrolled-1024x768.png`.
+### Gate results
+See the task summary.

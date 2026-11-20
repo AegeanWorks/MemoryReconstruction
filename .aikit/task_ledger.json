@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795216677.0724645,
+    "updated_at": 1795218306.142787,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795223877.0724645,
+    "lease_until": 1795225506.142787,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[58/58] Contact alone never hurts; only a completed windup does (Cycle 149): enemies.ts promises 'no contact damage; only telegraphed attacks hurt' and nothing had tested it. Structurally all eight arena.damagePlayer sites sit inside just attack and launch - the strike resolution and projectile spawn after a windup - so no movement or contact path can reach a damage call; the trailing true argument is the graze flag, not a telegraph guard. Behaviourally, a scavenger pinned overlapping the walker for 2s passed spawning -> chase -> windup -> attack with exactly 0 damage across all 380ms of windup, first 12 landing only when state became attack; six roster enemies behaved the same, damaging only after completing a windup and entering recover. First probe looked like contact damage (81 across six) because each 1s sample included a full windup-to-strike cycle - tenth probe artifact. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795195455.7381268,
-      "timestamp_str": "2026-11-20 20:24:15",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -461,6 +441,32 @@
       "status": "in_progress",
       "timestamp": 1795216677.0724645,
       "timestamp_str": "2026-11-21 02:17:57",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[72/72] The lore codex can be scrolled from the keyboard (ADR-126): Cycle 162 fixed one scroll region, so every scrollable element was audited at 1024x768. That separated a non-issue from a real bug - screen containers scroll vertically but are fine because Tab reaches their buttons and the browser scrolls the focused control into view (Notice Board moved 0->505 while tabbing). The codex differs: its panel holds 2220px of lore inside 514px with nothing focusable inside, and six PageDowns plus twenty Tabs left scrollTop at 0, so a keyboard-only player could read only the first 514px of forty fragments; the bestiary tab shares the container. Both codex panels now take tabindex=0, role=region and an aria-label, with a separate .panel.codex-panel:focus-visible ring rule (my first attempt put a comment between selectors and broke ui-focus-visible.test.ts again - same trap as ADR-125). Focused, PageDown now reaches 1695 of 1706px showing the last cores. Pinned by tests/ui-scroll-regions.test.ts (3). 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-scroll-regions.test.ts",
+        "docs/qa/cycle163-codex-scrolled-1024x768.png"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795218306.142787,
+      "timestamp_str": "2026-11-21 02:45:06",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [

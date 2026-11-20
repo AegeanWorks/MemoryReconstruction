@@ -34,4 +34,16 @@ describe('hub scroll regions', () => {
   it('draws a focus ring on a focused strip', () => {
     expect(css).toMatch(/\.panel\.feats-panel:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--cyan\)/);
   });
+
+  it('makes the codex and bestiary panels focusable so their lists can be scrolled', () => {
+    const codex = screens.match(/class: 'panel codex-panel[^']*',[\s\S]{0,160}?\},/g) ?? [];
+    expect(codex.length).toBeGreaterThanOrEqual(2);
+    for (const block of codex) {
+      expect(block).toMatch(/tabindex:\s*'0'/);
+      expect(block).toMatch(/role:\s*'region'/);
+    }
+    expect(screens).toContain("'aria-label': 'Memory fragments'");
+    expect(screens).toContain("'aria-label': 'Bestiary'");
+    expect(css).toMatch(/\.panel\.codex-panel:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--cyan\)/);
+  });
 });

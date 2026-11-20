@@ -2976,7 +2976,12 @@ export function memoriesScreen(
   const progress = bestiaryProgress(bestiary);
   const memoriesPanel = h(
     'div',
-    { class: 'panel codex-panel' },
+    {
+      class: 'panel codex-panel',
+      tabindex: '0',
+      role: 'region',
+      'aria-label': 'Memory fragments',
+    },
     h(
       'div',
       { class: 'meta-line' },
@@ -3079,7 +3084,12 @@ export function memoriesScreen(
   filterButtons[0].classList.add('active');
   const bestiaryPanel = h(
     'div',
-    { class: 'panel codex-panel bestiary-panel hidden' },
+    {
+      class: 'panel codex-panel bestiary-panel hidden',
+      tabindex: '0',
+      role: 'region',
+      'aria-label': 'Bestiary',
+    },
     h(
       'div',
       { class: 'meta-line' },
