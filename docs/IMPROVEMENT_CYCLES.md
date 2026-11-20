@@ -5440,3 +5440,27 @@ Zero defects. The one mismatch this axis had (the floor-bonus checklist) was fix
 tells the player is numerically true.
 ### Gate results
 See the task summary.
+
+## Cycle 153 - The sealed cache charges exactly what it warns about
+### FIND
+The cache is the one push-your-luck interaction in the game, and its toast states the price up front - "Break it (E) for
+double loot - it will cost blood and company." Nothing had tested that the price charged is the price quoted. Exercised
+on a fresh run with every other interactable cleared so the press could only hit the cache:
+- First touch: `armed` became true, health stayed at 1000, no enemies spawned and `used` stayed false. Walking away after
+  the warning costs nothing, which is what the copy promises.
+- Second touch: `used` became true, health fell from 1000 to exactly 800 - a 200 loss, which is the `cacheHealthCost` of
+  0.2 applied to a 1000 max health - and the loot was granted (a common trinket was auto-equipped).
+- Company: two enemies spawned, both flagged `elite`, and the elite hit point pool measured 1.5x a normally spawned enemy
+  of the same type (72 versus 48 for the rubble slinger), matching the `* 1.5` in the spawn loop.
+- Fairness: both collectors entered `windup` rather than striking on spawn, so the ambush still respects the telegraphed
+  damage rule verified in Cycle 149.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The quoted price, the double loot, the ambush size and the elite scaling all match the code exactly.
+Cycle note: two earlier probes of this mechanic misfired for probe reasons - a 60ms gap between presses was shorter than
+the interact cooldown so the second press was swallowed, and later a press landed on a different nearby interactable
+because the start room still held real ones. Clearing the interactable list fixed both. Eleventh probe artifact of the
+session.
+### Gate results
+See the task summary.
