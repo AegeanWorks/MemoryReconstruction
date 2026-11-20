@@ -5336,3 +5336,23 @@ Zero defects. Cycle note: an early probe mutated `wavesLeft` and expected the ob
 because waves are announced as toasts instead. Ninth probe artifact of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 148 - A failed save is survivable and visible
+### FIND
+Storage can fail at any moment - a full quota, a blocked third-party context, private mode - and the worst outcome is a
+game that keeps playing while losing progress silently. Save fuzz tests already prove the loader survives 3000 mutated
+runs and metas, so this pass attacked the write path in the live game by replacing `Storage.prototype.setItem` with a
+thrower.
+- The write did not throw into the frame loop: `saveMeta` and `saveRun` returned `false`, the game stayed in state
+  `playing` with its world intact, and no page errors were raised.
+- The failure is announced, not silent. The save indicator showed "Could not save: browser storage may be full or blocked"
+  with its `failed` class, `role="status"` and `aria-live="polite"`, so it reaches both sighted and screen-reader players
+  and stays up longer than the success note.
+- Recovery is clean: restoring real storage and writing again flipped the same indicator to "Saved" with the `failed`
+  class removed, so one bad write does not wedge the indicator in a failure state.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The loader is fuzz-hardened and the writer degrades safely with a visible, accessible warning.
+### Gate results
+See the task summary.
