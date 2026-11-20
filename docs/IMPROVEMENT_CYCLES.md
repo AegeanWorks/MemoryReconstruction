@@ -5570,3 +5570,22 @@ Cycle note: the first swap probe returned `false` and looked like a lost-relic b
 job, since `void_cleaver` needs the greatsword stance. Twelfth probe artifact of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 160 - Coverage confirmation: relic sets and stance locks were already pinned
+### FIND
+Two remaining equipment promises were probed and both turned out to be covered already, so this cycle records the check
+rather than inventing work.
+- Relic sets: a three-state probe confirmed the escalation exactly - one worn piece activates nothing, two give the
+  two-piece block (`ashforged` grants `meleeDamage: 6`), and three add the three-piece on top (`critMultiplier: 0.25`
+  alongside the melee bonus). Reading the suite afterwards, `tests/item-sets.test.ts` already pins the activation
+  threshold, the worn count, the aggregate mods, the item-sheet line and the bag chip.
+- Stance-locked relics: `tests/weapon-locked-relics.test.ts` already pins that locked relics leave the live set while
+  staying in their slots, withhold their mods until the stance matches, refuse to equip under the wrong stance, and
+  recompute stats when the stance changes.
+### IMPLEMENT
+No source change. The throwaway probe file was deleted rather than committed, since the same assertions already exist.
+### RECORD
+Zero defects and zero new coverage needed. Behaviour confirmed independently, then cross-checked against the suite to
+avoid adding a duplicate test.
+### Gate results
+See the task summary.

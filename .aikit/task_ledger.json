@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795212984.721371,
+    "updated_at": 1795213852.3800306,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795220184.721371,
+    "lease_until": 1795221052.3800306,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,27 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[55/55] All twelve feats award and none can be farmed (Cycle 146): evaluateFeats is pure and called from recordRun, so it was driven directly with a run satisfying every condition at once (section 15, 600 lifetime kills, 5 guardians, 1 floor restored, 1 colosseum, resonance 12, 30 grazes, 4 surges, 3 clutch kills, a win). All twelve awarded in one settlement and lastRun.feats matched; re-settling produced the identical set with no duplicates, confirming the set-union anti-farm guard. The three feats the existing case could not reach (Abyss Walker at section 15, Slayer at 500 lifetime kills, Victor on a win) are now pinned in tests/save.test.ts across their boundaries (section 2 vs 15, 499 vs 500 kills, loss vs win). 13 save tests pass. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md",
-        "tests/save.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795192920.786955,
-      "timestamp_str": "2026-11-20 19:42:00",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -455,6 +434,26 @@
       "status": "in_progress",
       "timestamp": 1795212984.721371,
       "timestamp_str": "2026-11-21 01:16:24",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[69/69] Coverage confirmation: relic sets and stance locks were already pinned (Cycle 160): two remaining equipment promises were probed and both were already covered, so this cycle records the check rather than inventing work. Relic sets: a three-state probe confirmed one worn piece activates nothing, two give the two-piece block (ashforged grants meleeDamage 6) and three add the three-piece on top (critMultiplier 0.25) - and tests/item-sets.test.ts already pins the threshold, count, aggregate mods, item-sheet line and bag chip. Stance-locked relics: tests/weapon-locked-relics.test.ts already pins that locked relics leave the live set while staying in slots, withhold mods until the stance matches, refuse to equip under the wrong stance, and recompute on stance change. The throwaway probe file was deleted rather than committed since the assertions already exist. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795213852.3800306,
+      "timestamp_str": "2026-11-21 01:30:52",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
