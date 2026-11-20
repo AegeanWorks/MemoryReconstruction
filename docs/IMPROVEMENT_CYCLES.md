@@ -5130,3 +5130,27 @@ No source change. Cycle 138's record was corrected in place.
 Zero defects. Two measurement errors of my own were found and fixed in the record.
 ### Gate results
 See the task summary.
+
+## Cycle 140 - The restoration loop, end to end
+### FIND
+The game is named after its progression loop, and no pass had ever run it through from purchase to payoff. Exercised on a
+save with restored structures banked, the whole chain holds:
+- Screens: all eight Places panels (Restore, Training Yard, Meditation Stone, Notice Board, Reliquary, Cairn, Aspect
+  Shrine, Reforge) show no clipped text or buttons at 860 wide, the narrowest desktop width the hub supports after the
+  phone breakpoint. The only measured horizontal delta is the known 3px scrollbar-gutter rounding on Restore and Notice
+  Board, which paints nothing outside the screen.
+- Purchase: with 5000 echoes, buying the Hearth cost 20 (echoes 5000 to 4980), wrote `restorations {hearth: 1}`, moved
+  the header from "Restored 0/12" to "Restored 1/12", and persisted both values to storage.
+- Payoff: `RESTORATIONS` maps the Hearth to the `vitality` upgrade, and a fresh expedition on that save started with
+  `player.upgrades {vitality: 1}`, max health 120 instead of 100, and full health, so a restoration is a real free
+  starting upgrade rather than a cosmetic counter.
+- Cap: buying the Hearth's second and final level replaced its button with a disabled "Fully restored" while the other
+  six structures stayed buyable, so a maxed structure cannot be bought twice.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Two of my own probe mistakes were corrected mid-pass: the station panels do not share a back label
+(Restore says "Back to the Sanctuary", the others say "Back"), and the in-run pause menu offers "Abandon Run" where the
+sanctuary walk mode offers "Back to the Sanctuary" - both earlier loops had silently stalled on the wrong label.
+### Gate results
+See the task summary.

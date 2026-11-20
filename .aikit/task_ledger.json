@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795157875.6663725,
+    "updated_at": 1795159296.2944138,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795165075.6663725,
+    "lease_until": 1795166496.2944138,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,32 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[35/35] Phone-landscape hub labels stay whole (ADR-115): .history-entry gets flex:none so past runs keep their Replay labels (each entry was squeezed to ~114px inside 147-180px of content at 844x390), and the two-column station breakpoint widens to (max-width: 820px), (max-height: 520px) so eight 106px station buttons no longer cut names like 'Restore the Sanctuary' and 'Meditation Stone'. Verified at 844x390 (0 overflow, 0 clipped names, all 6 history entries intact), with 1024x768, 1440x900 and 1920x1080 keeping the four-column row unchanged. 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "README.md",
-        "src/ui/ui.css",
-        "tests/ui-history-entry-width.test.ts",
-        "tests/ui-station-labels.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795086848.0894978,
-      "timestamp_str": "2026-11-19 14:14:08",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -485,6 +459,26 @@
       "status": "in_progress",
       "timestamp": 1795157875.6663725,
       "timestamp_str": "2026-11-20 09:57:55",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[49/49] The restoration loop verified end to end, zero defects (Cycle 140): all eight Places panels (Restore, Training, Meditation, Notice Board, Reliquary, Cairn, Aspect, Reforge) show no clipped text or buttons at 860 wide, the narrowest supported desktop width, with only the known 3px scrollbar rounding on Restore and Notice Board. Purchase: buying the Hearth cost 20 echoes (5000->4980), wrote restorations {hearth:1}, moved the header from Restored 0/12 to 1/12 and persisted both values. Payoff: RESTORATIONS maps the Hearth to vitality, and a fresh expedition started with player.upgrades {vitality:1}, max health 120 instead of 100, at full health - a real free starting upgrade. Cap: the Hearth's second level replaced its button with a disabled 'Fully restored' while the other six stayed buyable. Two probe mistakes of my own corrected mid-pass: station panels use different back labels (Restore says 'Back to the Sanctuary', others 'Back') and the in-run pause offers 'Abandon Run' rather than 'Back to the Sanctuary', which had silently stalled two earlier loops. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795159296.2944138,
+      "timestamp_str": "2026-11-20 10:21:36",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
