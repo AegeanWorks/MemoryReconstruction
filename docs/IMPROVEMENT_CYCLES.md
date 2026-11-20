@@ -5589,3 +5589,23 @@ Zero defects and zero new coverage needed. Behaviour confirmed independently, th
 avoid adding a duplicate test.
 ### Gate results
 See the task summary.
+
+## Cycle 161 - The bestiary records, completes and pays its reward exactly once
+### FIND
+All 105 species were confirmed spawnable in Cycle 138, but nothing had verified that a kill actually records the species or
+that completion pays. The progress maths were already unit-tested in `tests/bestiary-depth.test.ts`, so this pass exercised
+the App-level kill path in a live run:
+- First kill of a species added it to `meta.bestiary` and set `bestiaryKills[species]` to 1, with the "Bestiary -
+  Scavenger recorded" toast.
+- A second kill of the same species left `meta.bestiary` at one entry - no duplicate - and raised the kill count to 2.
+- Completion: seeded with the 104 real ids from `enemies.json` and a purse of 500, killing the final species took the
+  bestiary to 105, raised the purse to 1500 (exactly +1000), set `codexReward` true and fired both the species toast and
+  "Bestiary complete - every species recorded (+1000 echoes)".
+- Idempotence: another kill afterwards left the purse at 1500 and the reward flag true, so the completion bonus cannot be
+  farmed.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Recording, de-duplication, completion detection and the one-time reward all behave as the code intends.
+### Gate results
+See the task summary.

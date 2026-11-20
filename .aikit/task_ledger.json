@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795213852.3800306,
+    "updated_at": 1795214729.7165296,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795221052.3800306,
+    "lease_until": 1795221929.7165296,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[56/56] The in-run HUD tracks the simulation live, zero defects (Cycle 147): a HUD that renders once and goes stale would be a visible defect in the busiest part of the game. Measured each element against player and run state: vitals rendered 140/140 and 60/60, then read 100/140 one frame after a 40-damage hit; setting level 7 changed the line to 'Level 7'; the objectives tally moved from 'Rooms 0/3' to 'Rooms 1/3' the moment a combat room cleared through the 0.2s refresh. The floor line is deliberately static within a floor (section plus biome), with waves surfaced as 'Wave N of M' notices verified in Cycle 132 - division of labour, not staleness. Also reviewed the music system's existing coverage (per-biome and mode selection, guardian theme, ext preference, crossfade, procedural fallback, arrangement) rather than re-probing it. Probe artifact nine: mutating wavesLeft does not change the objectives line because waves are toast notices. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795193765.1455073,
-      "timestamp_str": "2026-11-20 19:56:05",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -454,6 +434,26 @@
       "status": "in_progress",
       "timestamp": 1795213852.3800306,
       "timestamp_str": "2026-11-21 01:30:52",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[70/70] The bestiary records, completes and pays its reward exactly once, zero defects (Cycle 161): all 105 species were confirmed spawnable in Cycle 138, but nothing had verified that a kill records the species or that completion pays; the progress maths were already unit-tested in bestiary-depth.test.ts, so this pass exercised the App-level kill path live. First kill of a species added it to meta.bestiary and set bestiaryKills to 1 with the recorded toast; a second kill of the same species left bestiary at one entry (no duplicate) and raised the count to 2; seeding the 104 real ids from enemies.json with a purse of 500, killing the final species took the bestiary to 105, raised the purse to 1500 (exactly +1000), set codexReward true and fired both toasts; and another kill afterwards left the purse at 1500 with the flag true, so the bonus cannot be farmed. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795214729.7165296,
+      "timestamp_str": "2026-11-21 01:45:29",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
