@@ -5176,3 +5176,24 @@ Zero defects. Every echo sink either pays out on the next run or closes itself a
 be pressed for nothing.
 ### Gate results
 See the task summary.
+
+## Cycle 142 - The quest loop, accept to reward
+### FIND
+Quests are a headline feature and the chain from accepting to being paid had never been run. Exercised against the
+Notice Board and the resident's own page, it holds end to end:
+- Board: six notices, one chapter each for the six residents, each with Accept, Track and Visit actions. Accepting the
+  Archivist's task wrote `quests.accepted: ["names"]` and Track set `meta.trackedQuest: "names"`.
+- Tracker: the HUD line read "Tracking · Names in the Index · 0/4" while short of the target, and the note showed "Ready
+  to claim" once four fragments were present, with Track becoming Untrack.
+- Claim routing: "Claim with the giver" on the board navigates to the resident rather than paying out in place, so the
+  Notice Board cannot short-circuit the fiction. On the Archivist's page the line read 4/4 and a "Claim the reward" button
+  appeared alongside the tribute and relic-request actions.
+- Payout: claiming paid +60 echoes with a +30 rush bonus (4980 to 5070), raised trust to `{archivist: 1}`, recorded
+  `quests.claimed: ["names"]`, cleared the tracker, and advanced the resident to the next chapter ("Accept the task") with
+  the tribute cost doubling from 100 to 200.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The board, the tracker, the claim gate and the reward all agree with each other.
+### Gate results
+See the task summary.
