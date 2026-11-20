@@ -5549,3 +5549,24 @@ Zero defects. A mid-run save carries the whole mutable equip/rage/upgrade surfac
 round-trip confirmed.
 ### Gate results
 See the task summary.
+
+## Cycle 159 - A swap never loses a relic, and a mismatched stance never consumes one
+### FIND
+Cycle 158 proved equipment survives a reload, but the bag operations themselves - equip, swap, unequip, discard, sell - had
+never been driven. A swap that dropped the displaced relic would silently cost the player a piece. Exercised on a live
+run through `equipItem`, `unequip`, `discardItem` and `sellItem`:
+- Swap: with the spear stance and a staff in the bag, equipping the staff returned true, put the staff in the weapon slot
+  and returned the previous `rusted_edge` to the bag, leaving the bag at the same size with both pieces accounted for.
+- Unequip: returned true, cleared the weapon slot and put the staff back in the bag.
+- Sell: returned the price (8 for a common) and credited exactly that many shards, removing the relic.
+- Discard: removed the named relic and nothing else, and an unknown uid was refused by equip, discard and sell alike.
+- Stance restriction: `void_cleaver` under the sword stance was refused (returned false), stayed in the bag and left the
+  equipped weapon unchanged - so the restriction rejects rather than consuming.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Every bag operation preserves count and identity, and a refused equip is side-effect free.
+Cycle note: the first swap probe returned `false` and looked like a lost-relic bug; it was the stance restriction doing its
+job, since `void_cleaver` needs the greatsword stance. Twelfth probe artifact of the session.
+### Gate results
+See the task summary.

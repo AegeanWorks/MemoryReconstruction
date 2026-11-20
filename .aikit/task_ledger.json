@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795211999.6399207,
+    "updated_at": 1795212984.721371,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795219199.6399207,
+    "lease_until": 1795220184.721371,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[54/54] Every setting reaches the game, zero defects (Cycle 145): the Settings screen renders 3 volume sliders and 4 checkboxes beside the difficulty buttons, and each opens showing the stored value (80/50/80, all boxes checked, Normal pressed). Changing all eight wrote through to meta.settings and storage in one step (volumes 0.15, all toggles false, difficulty nightmare), and after a full reload the screen showed exactly that state. Difficulty reaches the sim with the advertised scaling: on a controlled run (enemies cleared, damageReduction zeroed, 100 damage via damagePlayer) story took 70, normal 100 and nightmare 135, matching the 0.7/1.0/1.35 factors and the '+35% incoming' tooltip. First measurement read 67/96/149 because the player still had equipment damage reduction and enemies landed extra hits - probe artifact, seventh of the session, re-measured cleanly. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795191489.507186,
-      "timestamp_str": "2026-11-20 19:18:09",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -455,6 +435,26 @@
       "status": "in_progress",
       "timestamp": 1795211999.6399207,
       "timestamp_str": "2026-11-21 00:59:59",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[68/68] A swap never loses a relic and a mismatched stance never consumes one, zero defects (Cycle 159): Cycle 158 proved equipment survives a reload, but equip/swap/unequip/discard/sell had never been driven. On a live run: swapping a staff in under the spear stance returned true, equipped it and returned the previous rusted_edge to the bag (same bag size, both pieces accounted for); unequip cleared the slot and returned the staff; sell returned the price (8 for a common) and credited exactly 8 shards, removing the relic; discard removed only the named relic; an unknown uid was refused by equip, discard and sell alike; and void_cleaver under the sword stance was refused (false), stayed in the bag and left the equipped weapon unchanged. First swap probe returned false and looked like a lost-relic bug but was the stance restriction - twelfth probe artifact. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795212984.721371,
+      "timestamp_str": "2026-11-21 01:16:24",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
