@@ -417,14 +417,21 @@ export class Hud {
   }
 }
 
-/** One line of optional-objective progress for the HUD. */
-function objectiveLine(world: World): string {
+/**
+ * One line of optional-objective progress for the HUD. Only rooms and the chest
+ * gate the floor bonus; the well and archive are optional stops, so they are
+ * listed as extras rather than as part of the clear requirement the trailing
+ * label names.
+ */
+export function objectiveLine(world: World): string {
   const goal = world.floorObjectives();
   if (goal.claimed) return 'Floor restored · bonus claimed';
   const parts = [`Rooms ${goal.roomsCleared}/${goal.roomsTotal}`];
   if (goal.chestFound) parts.push(`Chest ${goal.chestUsed ? '✓' : '○'}`);
-  if (goal.wellFound) parts.push(`Well ${goal.wellUsed ? '✓' : '○'}`);
-  if (goal.archiveFound) parts.push(`Archive ${goal.archiveUsed ? '✓' : '○'}`);
+  const extras: string[] = [];
+  if (goal.wellFound && !goal.wellUsed) extras.push('Well ○');
+  if (goal.archiveFound && !goal.archiveUsed) extras.push('Archive ○');
   parts.push(goal.complete ? 'Bonus ready' : 'Full clear for bonus');
+  if (extras.length > 0) parts.push(`optional: ${extras.join(' ')}`);
   return parts.join('  ·  ');
 }

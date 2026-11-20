@@ -3002,5 +3002,47 @@
     "final_snapshot_entries": 0,
     "surface_digest": "aa28c0ea40a273eec225b13a2b3cc658610367582379c56b4f7d5272a490a738",
     "baseline_digest": "1e288ee667bb9f45e868968b721ac415649e7db95fc99b9a5a93d3c7a8e1282d"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      "src/ui/Hud.ts",
+      "tests/ui-objective-line.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "1ed23dbff3b05eaa09695686d3789aafd34cb73c",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795201793.339502,
+    "finished_at": 1795201894.9818282,
+    "strikes": 0,
+    "reviewer": "kilo (agent UI review: objective line captured live at 1280x720)",
+    "review": {
+      "reviewer": "kilo (agent UI review: objective line captured live at 1280x720)",
+      "surface": "app",
+      "surface_digest": "2019baa6c978e7639eb7513e390663d00ade5d80d7bb57208427415731ea6655",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795201894.9818318,
+      "scoped_paths": [
+        "src/ui/Hud.ts",
+        "tests/ui-objective-line.test.ts"
+      ],
+      "scoped_digest": "3f568cd1445e7a3dfbe24d581e5ef3c19c0c206b9706e430e57bc7491e99c1c5"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-objective-line.test.ts",
+        "reason": "Regression pin: the objective line names only rooms and the chest as gating the floor bonus"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "2019baa6c978e7639eb7513e390663d00ade5d80d7bb57208427415731ea6655",
+    "baseline_digest": "aa28c0ea40a273eec225b13a2b3cc658610367582379c56b4f7d5272a490a738"
   }
 ]

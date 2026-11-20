@@ -5395,3 +5395,23 @@ No source change.
 Zero defects. The fairness contract is now verified from both sides - telegraphed damage in, i-frame protection out.
 ### Gate results
 See the task summary.
+
+## Cycle 151 - The floor bonus checklist promised more than the rule required
+### FIND
+The HUD printed `Rooms 2/4 · Chest ○ · Well ○ · Archive ○ · Full clear for bonus`, which reads as four requirements.
+`floorObjectives().complete` only requires every combat room cleared and the chest opened; the well (shrine) and archive
+are optional stops, and the archive is a lore page a player may deliberately skip for role-play reasons. Driving the live
+world with every room cleared and the chest used, but **the well and archive both unused**, `complete` came back `true`
+and the bonus paid, taking `floorsRestored` from 0 to 1. The award rule was correct; the label was the part that lied.
+### IMPLEMENT
+- `src/ui/Hud.ts`: `objectiveLine` keeps rooms and the chest as the gating pair and now appends an unused well and archive
+  as a separate `optional:` tail, which drops each entry as it is used and disappears entirely when both are done.
+  Exported so the wording is testable.
+- `tests/ui-objective-line.test.ts`: five assertions covering the gating pair, the optional tail being separated and
+  ordered after the gating phrase, each extra dropping when used, the bonus-ready wording, and the claimed line.
+### RECORD
+The live HUD reads `Rooms 0/3 · Chest ○ · Full clear for bonus · optional: Well ○ Archive ○`, then
+`... · optional: Archive ○` after the well, then no optional tail at all. Players are no longer told to do optional work
+to earn the bonus, and the bonus itself is unchanged. Tests pass; gates green.
+### Gate results
+See the task summary.
