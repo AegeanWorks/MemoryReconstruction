@@ -205,6 +205,23 @@ describe('SaveStore', () => {
     expect(recordRun(meta, run, true).victories).toBe(1);
   });
 
+  it('unlocks the three deep and lifetime feats the run-level test leaves out', () => {
+    // Abyss Walker keys off section 15, Slayer off 500 lifetime kills and Victor
+    // off a win, so each needs a run shaped differently from the mixed case above.
+    const deep = createRun(9, []);
+    deep.depth = 14;
+    expect(recordRun(defaultMeta(), deep, false).feats).toContain('abyss_walker');
+
+    const shallow = createRun(9, []);
+    shallow.depth = 1;
+    expect(recordRun(defaultMeta(), shallow, false).feats).not.toContain('abyss_walker');
+    expect(recordRun({ ...defaultMeta(), kills: 499 }, shallow, false).feats).not.toContain('slayer');
+    expect(recordRun({ ...defaultMeta(), kills: 500 }, shallow, false).feats).toContain('slayer');
+
+    expect(recordRun(defaultMeta(), shallow, false).feats).not.toContain('victor');
+    expect(recordRun(defaultMeta(), shallow, true).feats).toContain('victor');
+  });
+
   it('unlocks feats, records a best score and keeps the daily streak', () => {
     const run = createRun(3, []);
     run.depth = 7;

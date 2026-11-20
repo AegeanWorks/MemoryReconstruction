@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795191489.507186,
+    "updated_at": 1795192920.786955,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795198689.507186,
+    "lease_until": 1795200120.786955,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,31 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[41/41] Station names stay whole from 821px to 1080px (ADR-120): a width sweep showed the Places grid's four station columns give each label about 46px at 900px wide because the button puts the icon beside the name, so six of eight names overflowed at 860-900px (Meditation Stone by 33px) and two still did at 1000-1024px; four columns only stop clipping near 1080px. A new (min-width: 821px) and (max-width: 1080px) band rule drops the station row to two columns without touching .hub-lower, so Places and Expedition stay side by side. Verified at 860/900/1000/1024/1079 (zero clipped names, two-panel layout intact) and at 1081/1280 (four columns, still unclipped). Also confirmed the feats and past-expeditions strips are genuinely scrollable with a styled scrollbar, so they are not defects. 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/ui.css",
-        "tests/ui-station-labels-band.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795116636.6268258,
-      "timestamp_str": "2026-11-19 22:30:36",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -462,6 +437,27 @@
       "status": "in_progress",
       "timestamp": 1795191489.507186,
       "timestamp_str": "2026-11-20 19:18:09",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[55/55] All twelve feats award and none can be farmed (Cycle 146): evaluateFeats is pure and called from recordRun, so it was driven directly with a run satisfying every condition at once (section 15, 600 lifetime kills, 5 guardians, 1 floor restored, 1 colosseum, resonance 12, 30 grazes, 4 surges, 3 clutch kills, a win). All twelve awarded in one settlement and lastRun.feats matched; re-settling produced the identical set with no duplicates, confirming the set-union anti-farm guard. The three feats the existing case could not reach (Abyss Walker at section 15, Slayer at 500 lifetime kills, Victor on a win) are now pinned in tests/save.test.ts across their boundaries (section 2 vs 15, 499 vs 500 kills, loss vs win). 13 save tests pass. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md",
+        "tests/save.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795192920.786955,
+      "timestamp_str": "2026-11-20 19:42:00",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [

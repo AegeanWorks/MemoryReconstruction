@@ -5290,3 +5290,26 @@ extra hits during the sample window. Re-measured in a controlled state the numbe
 probe artifact of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 146 - All twelve feats award, and none can be farmed
+### FIND
+The hub advertises twelve feats and the README promises each unlocks exactly once, but only nine had ever been asserted and
+none had been exercised through the real settlement. `evaluateFeats` is a pure predicate pass called from `recordRun`, so
+it was driven directly with a run shaped to satisfy every condition at once (section 15, 600 lifetime kills, five
+guardians, one floor restored, one colosseum, resonance 12, 30 grazes, 4 surges, 3 clutch kills, a win).
+All twelve awarded in that one settlement - First Steps, Delver, Abyss Walker, Slayer, Executioner, Restorer, Colosseum
+Champion, Flow Master, Ghost, Surge Rider, Comeback and Victor - and `lastRun.feats` recorded the same list.
+Re-settling the same run produced the identical set with no duplicates, confirming the documented set-union guard against
+farming.
+The three untested feats were the ones the existing case could not reach: Abyss Walker needs section 15 where that test
+stopped at section 8, Slayer needs 500 *lifetime* kills rather than per-run, and Victor needs a win.
+### IMPLEMENT
+- `tests/save.test.ts`: a case pinning Abyss Walker at section 15 (and not at section 2), Slayer at 499 versus 500
+  lifetime kills, and Victor on a loss versus a win.
+### RECORD
+Zero defects. All twelve feats are reachable and non-farmable. Cycle note: my first attempt to trigger the settlement by
+zeroing health and stamping `action = 'dead'` left the game playing, because death is detected from real damage in the
+combat path rather than from those fields; the pure settlement function was the correct seam to test. Eighth probe
+artifact of the session.
+### Gate results
+See the task summary.
