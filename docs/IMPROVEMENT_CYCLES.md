@@ -5313,3 +5313,26 @@ combat path rather than from those fields; the pure settlement function was the 
 artifact of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 147 - The in-run HUD tracks the simulation live
+### FIND
+A HUD that renders once and then goes stale would be a visible defect in the busiest part of the game, and no pass had
+checked that its elements follow the simulation. Measuring each element against player and run state while playing:
+- Vitals: health 140/140 and mana 60/60 rendered on entry; after a 40-damage hit the line read 100/140 within one frame,
+  so the bar and numbers follow real damage.
+- Level: setting the player to level 7 changed the vitals line to "Level 7".
+- Objectives: the tally read "Rooms 0/3 - Chest - Well - Archive - Full clear for bonus" and moved to "Rooms 1/3" the
+  moment a combat room was cleared, via the 0.2s objective refresh.
+- Floor line: "Section 1 - Forgotten Ruins" is deliberately static within a floor - it names the section and biome only,
+  while room waves are surfaced as "Wave N of M" notices (verified in Cycle 132). Not a staleness bug, just a division of
+  labour between the two elements.
+- Audio: the music system already has strong coverage (track selection per biome and mode, the shared guardian theme,
+  ogg/mp3/wav preference, crossfade, procedural fallback when a file is absent, and arrangement tests), so it was read
+  rather than re-probed.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Cycle note: an early probe mutated `wavesLeft` and expected the objectives line to change; it does not
+because waves are announced as toasts instead. Ninth probe artifact of the session.
+### Gate results
+See the task summary.
