@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795197582.0895605,
+    "updated_at": 1795203332.0173078,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795204782.0895605,
+    "lease_until": 1795210532.0173078,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,24 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[46/46] ISO-week key pinned at its year boundaries (ADR-123): weeklyKey uses the Thursday-shift algorithm, and the only test asserted the shape plus Monday-equals-Wednesday/next-Monday-differs, leaving ISO year ownership unchecked. Probed thirteen known boundary dates across 2019-2027 - both 53-week years (2020, 2026) and the December-January handovers in both directions (2025-12-29 -> 2026-W01, 2027-01-01 -> 2026-W53, 2019-12-30 -> 2020-W01, 2021-01-01 -> 2020-W53) - and the implementation returned the correct key for all thirteen, so no source change was needed. Kept the probe as a permanent case in tests/sim/weekly-contract.test.ts. Also verified dailySeed is only fed dailyKey and isNextDay parses both keys as UTC dates. 8/8 gates passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795155180.5728693,
-      "timestamp_str": "2026-11-20 09:13:00",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -448,6 +430,31 @@
       "status": "in_progress",
       "timestamp": 1795197582.0895605,
       "timestamp_str": "2026-11-20 20:59:42",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[60/60] The objective line no longer promises more than the bonus requires (ADR-124): the HUD printed 'Rooms 2/4 - Chest - Well - Archive - Full clear for bonus', reading as four requirements, but floorObjectives().complete only needs every combat room cleared and the chest opened. Verified live with all rooms cleared and the chest used but well and archive both unused: complete was true and the bonus paid (floorsRestored 0->1). Kept the rule and fixed the wording: objectiveLine now appends unused well/archive as a separate 'optional:' tail that drops each as used and vanishes when both are done, and is exported so the wording can be pinned. Live HUD reads 'Rooms 0/3 - Chest - Full clear for bonus - optional: Well Archive', then '... - optional: Archive' after the well, then no tail. Pinned by tests/ui-objective-line.test.ts (5). 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Hud.ts",
+        "tests/ui-objective-line.test.ts"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795203332.0173078,
+      "timestamp_str": "2026-11-20 22:35:32",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
