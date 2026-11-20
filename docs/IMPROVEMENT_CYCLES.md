@@ -5215,3 +5215,55 @@ new, so a future change to the selection rule could start minting duplicates sil
 Zero defects in the shipped code; the gap was in the test. The gift path is now pinned at both ends.
 ### Gate results
 See the task summary.
+
+## Cycle 144 - All twenty-seven sections cleared in one run, through to the finale
+### FIND
+Earlier passes verified single floor transitions and forced a victory at the last section, but the campaign had never been
+walked end to end, so a break in the middle would have gone unnoticed. The guardian's room was cleared and its portal
+taken at every depth in one continuous run:
+| Section | Biome | Guardian | Episode | Rooms |
+| --- | --- | --- | --- | --- |
+| 1 | ruins | guardian | - | 7 |
+| 2 | forest | spirit | - | 8 |
+| 3 | caves | crystal_golem | - | 9 |
+| 4 | crystal | crystal_guardian | - | 13 |
+| 5 | ash | cinder_warden | - | 10 |
+| 6 | frost | choir_hierophant | **Echo Trial: The Frozen Choir** | 1 |
+| 7 | foundry | clockwork_regent | - | 10 |
+| 8 | tide | drowned_blademaster | The Sunken Tideways | 13 |
+| 9 | abyss | leviathan | - | 10 |
+| 10 | void | forgotten | - | 11 |
+| 11 | frost | frost_warden | - | 14 |
+| 12 | void | hollow_behemoth | **Echo Trial: The Nameless** | 1 |
+| 13 | mire | mire_sovereign | - | 12 |
+| 14 | bloom | thorn_matriarch | - | 12 |
+| 15 | storm | storm_warlord | The Howling Spire | 10 |
+| 16 | hive | hive_queen | - | 13 |
+| 17 | catacomb | bone_tyrant | - | 12 |
+| 18 | void | mirror_self | **Echo Trial: The Mirror of Self** | 1 |
+| 19 | ruins | dread_champion | Echo Arena: The Sunken Colosseum | 13 |
+| 20 | ash | ruin_warlord | The Obsidian Ramparts | 14 |
+| 21 | tide | abyssal_revenant | **Echo Trial: The Drowned Court** | 1 |
+| 22 | foundry | reliquary_warden | The Gilded Reliquary | 14 |
+| 23 | bloom | salt_orchard_hydra | The Salt Orchard | 13 |
+| 24 | hive | chitin_sovereign | The Chitin Vault | 13 |
+| 25 | storm | storm_sovereign | The Thunder Vault | 10 |
+| 26 | sanctuary | keeper | - | 5 |
+| 27 | void | first_memory | The First Remembering | 5 |
+Every section advanced its depth and swapped in the next biome and guardian, every one produced a portal after its
+guardian fell, and the last cleared the run into the victory screen ("The World Remembers - The First Memory is
+remembered. The world begins again.") reporting "Section reached 27 - The First Remembering".
+Exactly four sections are boss-only single-arena trials (6, 12, 18 and 21), matching the README's "four boss-only Echo
+Trial episodes ... one huge arena each". The other named sections (8, 15, 20, 23, 24 and 25) keep full room counts of ten
+to fourteen, so a section having a name does not make it a trial; only the four `Echo Trial:` arenas collapse to one room.
+"Return to Sanctuary" then landed on the hub with everything banked: 6,036 echoes, 30 fragments recovered, best depth
+27, Restored 2/12 kept, and four past-expedition entries in the new run history.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The campaign is completable end to end and its rewards land in the meta save.
+Cycle note: the run first appeared to stall at section 21 (The Drowned Court). The portal was present and the room
+cleared; the probe simply pressed E 350ms after teleporting the walker, before the interaction range settled. Retried with
+a 500ms settle and it advanced immediately. A probe timing artifact, not a defect - the sixth of the session.
+### Gate results
+See the task summary.
