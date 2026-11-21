@@ -5770,3 +5770,25 @@ Cycle note: the first numbers looked like a 15% overshoot until the modifier was
 of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 170 - The vault lever is real, and it earns the exemption my reachability test makes
+### FIND
+`tests/sim/reachability.test.ts` exempts vaults from "every room is reachable" on the grounds that they are sealed behind a
+lever. That exemption was a trust assumption - nothing tested that a vault is actually sealed, or that pulling the lever
+opens it. Verified in the simulation:
+- On a depth-3 floor that holds one, the vault starts `sealed` with 216 hidden tiles and all three doorway tiles are
+  `Wall`, so the floor genuinely has no way in. The exemption is correct.
+- `openVault` clears `sealed`, drops `secretTiles`, and restores every doorway tile from `Wall` to `Door`, so the room
+  becomes a real, enterable room.
+- A second `openVault` call is a no-op, because the guard returns early once `sealed` is false - it cannot re-disturb a
+  revealed room.
+### IMPLEMENT
+- `tests/sim/vault-lever.test.ts`: three assertions covering the sealed doorway, the opening, and the idempotent second
+  call. This mechanic had no test at all before.
+### RECORD
+All three pass, and the full suite is 1157 tests across 240 files. The reachability exemption is now backed by evidence
+rather than assumption.
+Cycle note: the probe took four attempts because `createRun(seed, fragments, difficulty)` takes difficulty third, not
+depth - passing `3` there left every floor at depth 0 with no vault on it at all. Fourteenth probe artifact of the session.
+### Gate results
+See the task summary.
