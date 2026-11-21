@@ -6197,3 +6197,24 @@ No source change. The committed harness already guards both invariants; this pas
 Zero defects. Level generation holds across 3240 floors, against the 240 the committed harness samples.
 ### Gate results
 See the task summary.
+
+## Cycle 190 - Transient effects are reclaimed, not accumulated
+### FIND
+A leak in the world's transient arrays would slow the game over a long session and no short-burst test would show it, so the
+accumulation axis was measured directly.
+- Over 6000 steps (100 simulated seconds) of random play inside a combat room, `projectiles` and `blasts` both returned to
+  **0**, while `pickups` settled at 5 and `enemies` at 4. Nothing grew without bound. That session stalled after about
+  1500 steps because the walker was kept invulnerable and the random input did not finish the room, so it does not prove much
+  about sustained combat - but it does show the arrays do not creep.
+- The blast path was then stress-tested deliberately: 400 blasts spawned at once, all expiring inside a 24px radius, and
+  after 400 idle steps the array was back to **0**, with projectiles also 0. The cleanup is real, not incidental.
+### IMPLEMENT
+No source change. `world-input-fuzz.test.ts` already exercises blasts and projectiles continuously, so a separate guard
+would overlap existing coverage.
+### RECORD
+Zero defects. Transient world state returns to baseline rather than accumulating.
+Cycle note: my first growth probe read all zeros because I left the walker in the empty start room where nothing spawns, and
+PowerShell mangled an inline Python patch twice more before I rewrote the file with the write tool. Thirty-first and
+thirty-second probe corrections.
+### Gate results
+See the task summary.
