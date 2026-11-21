@@ -5870,3 +5870,24 @@ Two checks on the tests added this session.
 Both files pass, warm and cold; 8/8 gates pass.
 ### Gate results
 See the task summary.
+
+## Cycle 175 - Elite health and size were never tested, only their damage
+### FIND
+Elite spawns escalate through a run, and the stat profile is health x1.6, damage x1.3 and radius x1.15. Only the damage
+factor had coverage - `difficulty-ramp.test.ts` asserts the `(elite ? 1.3 : 1)` term - while the health and radius
+multipliers were untested.
+Measuring the factory directly over all 105 enemies, with identical inputs differing only in the flag:
+- Health is exactly `Math.round(normal * 1.6)` for every creature.
+- Damage is exactly `Math.round(normal * 1.3)`. My first assertion demanded a ratio of 1.3 and failed at 1.286 for the
+  cinder wisp, because damage is an integer: 21 x 1.3 = 27.3, rounded to 27, and 27/21 = 1.286. The rounding is correct;
+  the assertion was wrong to expect a fractional ratio.
+- Radius is exactly 1.15x and the flag itself is set.
+### IMPLEMENT
+- `tests/sim/elite-scaling.test.ts`: three assertions sweeping every enemy id, comparing against the same rounding the
+  code applies rather than an ideal ratio.
+### RECORD
+All three pass across all 105 enemies; typecheck and lint are clean; 8/8 gates pass.
+Cycle note: the first probe spawned enemies and set `.elite` afterwards, which does nothing because the stats are computed
+at construction - a mutation-after-the-fact mistake, the sixteenth of the session.
+### Gate results
+See the task summary.
