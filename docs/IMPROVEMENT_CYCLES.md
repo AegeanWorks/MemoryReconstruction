@@ -6110,3 +6110,26 @@ Zero defects. The status system is covered for enemies, for the player, and for 
 claims about it are accurate.
 ### Gate results
 See the task summary.
+
+## Cycle 186 - The README's named creatures, the wall gap and bestiary reachability all hold
+### FIND
+Applied the "two things that should agree" method to three cross-references that had not been compared before.
+- **README-named creatures**: line 81 calls out eighteen late-game species by display name and attributes a signature attack
+  to each. All eighteen exist in `enemies.json`, and each behaviour matches its description - prism lancer is `laser_warden`,
+  quake colossus is `stomper`, brine charger is `charger`, mire warden is `slow_aura`, bog spitter is `mud_spitter`,
+  ossuary chanter and hive oracle are `wall_warden`, and the rest line up the same way. No claim is attached to a creature
+  that does not exist or does not behave as described.
+- **The wall gap**: the README promises a bolt wall "with a dodge gap". `wallGapIndex` is derived from the enemy id and used
+  by both the telegraph and the fired curtain, with a comment stating they can never disagree. `tests/sim/wall-gap.test.ts`
+  already pins the offsets, that the gap is always a real two-bolt window inside the array, the centre formula, and the
+  spread of centres across ids.
+- **Bestiary reachability**: the codex advertises 105 species, so every one must be spawnable. `enemyHabitats` is computed
+  straight from `FLOOR_PLANS` rosters and bosses rather than from a separate lore field, and
+  `tests/bestiary-habitats.test.ts` asserts no species has zero habitats. The 105 target is therefore reachable by
+  construction, not just by intent.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. All three cross-references are sound and two are already test-pinned.
+### Gate results
+See the task summary.
