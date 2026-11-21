@@ -3176,5 +3176,35 @@
     "final_snapshot_entries": 0,
     "surface_digest": "7fb2d0fb275cf5efac7309ba1e982affa0658143ee705e94c5ce8241dd9aaa07",
     "baseline_digest": "33096c4dcfef11b23e16e4ec60da6db00e01297afc1b5205d0d04ee801040070"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [],
+    "no_visual_reason": "",
+    "no_change_reason": "Sim-only counter coercion; verified the full suite and reviewed that no visual surface changed",
+    "baseline_commit": "5ca4e993c583428bd6da2b8d9339108405c79242",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795280183.7748897,
+    "finished_at": 1795280374.0631087,
+    "strikes": 0,
+    "reviewer": "kilo (agent review)",
+    "review": {
+      "reviewer": "kilo (agent review)",
+      "surface": "app",
+      "surface_digest": "950526012e856db2c359fe34b573d14d9de7d748a25c9cd75aef0e33a7b9a000",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795280374.0631123
+    },
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "950526012e856db2c359fe34b573d14d9de7d748a25c9cd75aef0e33a7b9a000",
+    "baseline_digest": "950526012e856db2c359fe34b573d14d9de7d748a25c9cd75aef0e33a7b9a000"
   }
 ]

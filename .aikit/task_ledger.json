@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795252578.503976,
+    "updated_at": 1795279957.6390815,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795259778.503976,
+    "lease_until": 1795287157.6390815,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[64/64] The merchant never takes shards for a refused sale, zero defects (Cycle 155): the stall is the last priced interaction and its edge cases are the ones that annoy players. Driven through shopStock and buyFromShop: a full flask rack refused the healing draught (returned false, purse unchanged at 500, potion count unchanged); a normal bomb bundle cost exactly its quoted 40 (500->460) and granted two bombs; buying the same sold line again returned false and charged nothing; with 5 shards a 40-shard trap bundle was refused and the 5 were untouched; and section scaling priced the five lines at 24/30/40/40/110 in section 1 and 54/65/80/80/220 at depth 5, matching the quoted +6/+7/+8/+8/+22 per section. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795209473.6767051,
-      "timestamp_str": "2026-11-21 00:17:53",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -468,6 +448,24 @@
       "status": "in_progress",
       "timestamp": 1795252578.503976,
       "timestamp_str": "2026-11-21 12:16:18",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[86/86] A corrupted save could turn the run timer into an ever-growing string (ADR-131): instead of sampling more invariants, I ran the world fuzz harness far harder - 4000 mutated saves across story, normal and nightmare, where the committed test samples 400 on normal only. That found a real defect: 6 of 2538 built runs ended with a non-finite stats.elapsed, the same two seeds failing on every difficulty. Cause: run.stats.elapsed ??= 0 only fills null/undefined, so a save carrying [] or {} passed through and elapsed += dt concatenated - [] grew by a step-time every frame, {} became '[object Object]0.0166...'. Twelve other counters shared the hole and feed the recap, feat checks and score. Added a counter() helper (finite and non-negative, else 0) for all thirteen stats, plus a save test restoring array/object/NaN/negative counters. Heavy probe fell from 6 failures to 0; 1179 tests pass; 8/8 gates passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795279957.6390815,
+      "timestamp_str": "2026-11-21 19:52:37",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
