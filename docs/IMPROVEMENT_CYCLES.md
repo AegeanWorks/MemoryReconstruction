@@ -5980,3 +5980,29 @@ reopens it and returns before the stalker clock increments. Pre-empting those tw
 probe correction, and the first defect found in several cycles.
 ### Gate results
 See the task summary.
+
+## Cycle 180 - Three more spawn paths let the elite flag disagree with the stats
+### FIND
+ADR-128 fixed the stalker by pinning its elite roll, which raised the obvious question: the other five places that set `.elite`
+after spawning have the same shape. Reading all of them found four defects in three forms.
+- **Cache collectors** forced `elite = true` and multiplied health by 1.5 on top of a spawn that may already have rolled
+  elite. Across sixteen seeds the same collector was **2.82x** or **4.50x** its base health, both values appearing - the
+  stalker bug verbatim.
+- **Mimic chest** and **ambush wave** forced `elite = true` without touching stats, so an enemy promised as "an elite of
+  this section" could keep ordinary health and damage while still paying elite rewards.
+- **Memory storm** set `elite = i === 0`, which on a member that had rolled elite **cleared the flag and kept the 1.6x
+  stats**: it fought like an elite and paid like a normal creature. That is the same bug running backwards.
+The arena/boss site was the one correct case: it spawns with `asBoss = true`, which skips the elite roll entirely.
+### IMPLEMENT
+- `src/sim/world.ts`: every path now pins the flag at spawn through `eliteOverride` - mimic and ambush `true`, collectors
+  `false` plus their deliberate 1.5x and an explicit flag, memory storm `i === 0`.
+- `tests/sim/elite-flag-consistency.test.ts`: three assertions - collectors uniform and flagged across sixteen seeds, a
+  mimic waking with elite health, and a forced storm where a member is elite exactly when its stats are.
+### RECORD
+Collectors now read a single 2.82x with the flag set, and both other paths agree with themselves. All 1174 tests pass;
+typecheck clean; 8/8 gates pass.
+Cycle note: my first collector test reused a roster of one, which caps a storm at a single member and made a `> 1` check
+unreachable; and my own first patch silently dropped the collector's `elite = true`, which the probe caught as `elite:
+false`. Twenty-second and twenty-third probe corrections.
+### Gate results
+See the task summary.

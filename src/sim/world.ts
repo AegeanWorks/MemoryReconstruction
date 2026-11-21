@@ -1158,9 +1158,18 @@ export class World implements Arena {
       target.used = true;
       if (target.mimic) {
         // Surprise: the chest was a mimic. It wakes as an elite of this section.
-        const enemy = this.spawnEnemy(this.rng.pick(this.plan.roster), target.x, target.y, -1);
+        // Pin the flag at spawn: setting it afterwards left the stats on the
+        // section's roll, so an 'elite' mimic could be an ordinary creature.
+        const enemy = this.spawnEnemy(
+          this.rng.pick(this.plan.roster),
+          target.x,
+          target.y,
+          -1,
+          false,
+          1,
+          true
+        );
         enemy.state = 'chase';
-        enemy.elite = true;
         this.emit({ type: 'notice', text: 'The chest was a mimic!' });
         this.emit({ type: 'shake', strength: 8 });
         return;
@@ -1193,15 +1202,21 @@ export class World implements Arena {
       this.giveChestLoot(target, 2);
       this.emit({ type: 'interact', kind: 'chest', x: target.x, y: target.y });
       for (let i = 0; i < 2; i++) {
+        // Pinned to a normal spawn before the deliberate 1.5x, so collectors
+        // cannot accidentally stack the section's elite roll on top.
         const elite = this.spawnEnemy(
           this.rng.pick(this.plan.roster),
           target.x,
           target.y,
-          target.roomId ?? -1
+          target.roomId ?? -1,
+          false,
+          1,
+          false
         );
         elite.state = 'chase';
         elite.elite = true;
-        elite.health = elite.maxHealth = Math.round(elite.maxHealth * 1.5);
+        elite.maxHealth = Math.round(elite.maxHealth * 1.5);
+        elite.health = elite.maxHealth;
       }
       this.emit({ type: 'notice', text: 'The seal breaks. The dark sends collectors.' });
       this.emit({ type: 'shake', strength: 10 });
@@ -1538,8 +1553,8 @@ export class World implements Arena {
       for (let i = 0; i < 3; i++) {
         const spot = this.spawnPoint(room);
         if (!spot) continue;
-        const enemy = this.spawnEnemy(this.rng.pick(this.plan.roster), spot.x, spot.y, room.id);
-        enemy.elite = true;
+        // The ambush is promised as an elite wave, so the stats have to match.
+        this.spawnEnemy(this.rng.pick(this.plan.roster), spot.x, spot.y, room.id, false, 1, true);
       }
       this.emit({ type: 'notice', text: 'The memory is not finished with you.' });
       this.emit({ type: 'shake', strength: 6 });
@@ -1561,9 +1576,18 @@ export class World implements Arena {
       for (let i = 0; i < pack; i++) {
         const spot = this.spawnPoint(room);
         if (!spot) continue;
-        const enemy = this.spawnEnemy(this.rng.pick(this.plan.roster), spot.x, spot.y, room.id);
+        // The elite member is pinned at spawn; the rest are guaranteed normal,
+        // so a rolled elite cannot end up with elite stats but no elite pay.
+        const enemy = this.spawnEnemy(
+          this.rng.pick(this.plan.roster),
+          spot.x,
+          spot.y,
+          room.id,
+          false,
+          1,
+          i === 0
+        );
         enemy.state = 'chase';
-        enemy.elite = i === 0;
       }
       this.emit({ type: 'notice', text: 'A memory storm breaks over the room.' });
       this.emit({ type: 'shake', strength: 7 });
