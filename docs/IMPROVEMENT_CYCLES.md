@@ -6179,3 +6179,21 @@ Cycle note: I repeated the `tests/sim/` vs `tests/` import-depth mistake once mo
 edit again - both fixed by using the move and edit tools directly. Twenty-eighth to thirtieth probe corrections.
 ### Gate results
 See the task summary.
+
+## Cycle 189 - 3240 generated floors hold reachability and seal out the void
+### FIND
+The third fuzz harness was pushed the same way. `level-fuzz.test.ts` checks both room reachability and void-tightness - every
+walkable tile must have all four neighbours be something other than Void - but it samples 60 seeds over four layouts at one
+depth each. A stranded room would make a floor unfinishable, so the invariant deserves breadth.
+The exhaustive pass generated **3240 floors**: all ten layouts, every depth from 0 to 26, twelve seeds each, with the room
+count varying by depth. Zero rooms were unreachable and zero tiles leaked to Void.
+It also corrected a flaw in my own earlier reachability test: `level-fuzz` probes a room by its centre pixel, which can land
+on an interior pillar, whereas this pass counted a room reached when **any** tile under its footprint was flooded. Both
+agree here, but the footprint test cannot be fooled by furniture.
+### IMPLEMENT
+No source change. The committed harness already guards both invariants; this pass extended the sample rather than adding a
+7.6-second test to the suite.
+### RECORD
+Zero defects. Level generation holds across 3240 floors, against the 240 the committed harness samples.
+### Gate results
+See the task summary.
