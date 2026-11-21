@@ -6088,3 +6088,25 @@ No source change. The invariant was already protected.
 Zero defects. The equivalent bug is structurally unreachable and already test-guarded.
 ### Gate results
 See the task summary.
+
+## Cycle 185 - Status effects are covered on both sides of the fight
+### FIND
+A status system that stacks infinitely or never expires would break combat in ways no flag check catches, so the axis was
+audited rather than assumed.
+- Enemy and shared status logic is thoroughly tested already: `status-effects.test.ts` pins refresh-instead-of-stack, the
+  tick-down of every timer, burn damage only while burning, slow that never stops movement entirely, the frozen shatter
+  bonus, junk and older saves reading as clear, and the HUD labels.
+- The **walker** receives statuses too, through chill (`freeze`), flame hazards (`burn`), poison and mud, and
+  `freezing-enemies.test.ts` already proves freeze lands, slows movement, and then expires back to full speed. Enemy
+  archetype tests prove mud lands from mire and poison sources.
+- The README's own claims at line 90 - flame hazards burn the walker, poison pools drag them into mud, frozen floors hold
+  their steps, and a frozen target takes a shatter bonus until the ice breaks - each map to a code path confirmed by
+  reading: `applyStatus(..., 'burn')`, `applyStatus(..., 'mud')`, `applyStatus(..., 'freeze', CHILL_HOLD)`, and
+  `shattersOnHit`.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The status system is covered for enemies, for the player, and for its save-sanitisation edge, and the README's
+claims about it are accurate.
+### Gate results
+See the task summary.
