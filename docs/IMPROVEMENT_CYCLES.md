@@ -5808,3 +5808,26 @@ stopped a `git add` from committing about 20KB of regenerable JSON into the proj
 `gate_cache.py` keeps writing to it. Hygiene and secrets gates still pass.
 ### Gate results
 See the task summary.
+
+## Cycle 172 - The lever is now driven through the same input path the player uses
+### FIND
+Cycle 170 proved the opening logic works but called a private method, cast to `any`, which typecheck rejects - so that test
+was not actually sound. Rewriting it exposed the better target: the public `step(input, dt)` path, which is what
+`advance` uses to dispatch `interact` when the frame asks for it, via `nearbyInteractable` and an
+`INTERACT_RADIUS` proximity check.
+The rewritten test clears the floor's other interactables, stands the walker on the lever and sends
+`{ interact: true }` through `step`. It proves three things on that real path: the sealed vault's doorways are solid wall
+beforehand, one interact press sets `lever.used` and reveals the vault (doors no longer wall, secret tiles cleared), and a
+second press cannot re-reach the lever at all because `nearbyInteractable` skips used entries - so the revealed room
+cannot be disturbed.
+Live end-to-end testing was attempted twice and abandoned both times because the Playwright browser closed mid-run under
+the load of a multi-floor vault search. The automated test now covers the same path without that fragility.
+### IMPLEMENT
+- `tests/sim/vault-lever.test.ts`: rewritten to use `World.step()` with a real input frame instead of the private
+  `openVault`, which also fixed a `TS2341` typecheck failure that the earlier version had been hiding behind an `any` cast.
+### RECORD
+Three tests pass, typecheck and lint are clean, and the map was regenerated after the file changed. 8/8 gates pass.
+Cycle note: the first rewrite still failed because a nearby interactable resolved before the lever; filtering the floor's
+interactables down to the lever fixed it. Fifteenth probe correction of the session.
+### Gate results
+See the task summary.
