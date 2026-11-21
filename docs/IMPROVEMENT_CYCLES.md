@@ -5726,3 +5726,24 @@ Zero defects. 98 of 99 text elements meet WCAG AA; the one exception cannot be m
 gradient-clipped by design.
 ### Gate results
 See the task summary.
+
+## Cycle 168 - Contrast holds across the HUD and every overlay
+### FIND
+Cycle 167 measured the hub; this pass finished the axis on the surfaces where text sits over a live canvas, which is where
+contrast is most likely to fail. The same compositing method was applied to the in-run HUD and to the map, relic bag and
+pause overlays.
+| Surface | Elements | Below threshold | Dimmest passing |
+| --- | --- | --- | --- |
+| In-run HUD | 14 | 0 | 10.42:1 ("0 memories this run", flow label, field manual) |
+| Map | 19 | 0 | 10.42:1 (floor line, legend) |
+| Relic bag | 54 | 0 | 9.88:1 (item slot labels, key hints) |
+| Pause | 36 | 0 | 9.68:1 (echo chips, stat labels) |
+Every HUD and overlay text element resolves against a solid backing panel rather than the raw canvas, so no measurement
+depends on what the world is drawing behind it.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Across hub, HUD and three overlays, 222 text elements were measured this and last cycle with zero genuine
+failures, the only exception being the gradient-clipped title that computed colour cannot evaluate.
+### Gate results
+See the task summary.
