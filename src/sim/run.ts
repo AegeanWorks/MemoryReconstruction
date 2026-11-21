@@ -275,6 +275,15 @@ export function applyChoice(run: RunState, upgradeId: string): void {
   if (upgradeId === 'flask') p.potions = Math.min(p.stats.maxPotions, p.potions + 1);
 }
 
+/**
+ * A persisted counter must be a finite, non-negative number. `??=` only covers
+ * null and undefined, so an array or object left the field as-is and `elapsed
+ * += dt` then concatenated strings, growing without bound every frame.
+ */
+function counter(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
 /** Rebuilds derived fields after JSON.parse; returns undefined for unusable data. */
 export function restoreRun(data: unknown): RunState | undefined {
   if (!data || typeof data !== 'object') return undefined;
@@ -354,19 +363,19 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.stagger ??= 0;
   if (run.difficulty !== 'story' && run.difficulty !== 'nightmare') run.difficulty = 'normal';
   // Core counters the sim increments every frame and the death recap reads.
-  run.stats.kills ??= 0;
-  run.stats.elapsed ??= 0;
-  run.stats.damageDealt ??= 0;
-  run.stats.roomsCleared ??= 0;
-  run.stats.grazes ??= 0;
-  run.stats.bestResonance ??= 0;
-  run.stats.surges ??= 0;
-  run.stats.floorsRestored ??= 0;
-  run.stats.bossKills ??= 0;
-  run.stats.eliteKills ??= 0;
-  run.stats.clutchKills ??= 0;
-  run.stats.colosseumsWon ??= 0;
-  run.stats.onboarding ??= 0;
+  run.stats.kills = counter(run.stats.kills);
+  run.stats.elapsed = counter(run.stats.elapsed);
+  run.stats.damageDealt = counter(run.stats.damageDealt);
+  run.stats.roomsCleared = counter(run.stats.roomsCleared);
+  run.stats.grazes = counter(run.stats.grazes);
+  run.stats.bestResonance = counter(run.stats.bestResonance);
+  run.stats.surges = counter(run.stats.surges);
+  run.stats.floorsRestored = counter(run.stats.floorsRestored);
+  run.stats.bossKills = counter(run.stats.bossKills);
+  run.stats.eliteKills = counter(run.stats.eliteKills);
+  run.stats.clutchKills = counter(run.stats.clutchKills);
+  run.stats.colosseumsWon = counter(run.stats.colosseumsWon);
+  run.stats.onboarding = counter(run.stats.onboarding);
   run.pendingChoices = Array.isArray(run.pendingChoices)
     ? run.pendingChoices
         .filter((choice): choice is UpgradeChoice => !!choice && Array.isArray(choice.options))

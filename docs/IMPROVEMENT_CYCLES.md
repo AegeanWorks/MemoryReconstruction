@@ -6133,3 +6133,26 @@ No source change.
 Zero defects. All three cross-references are sound and two are already test-pinned.
 ### Gate results
 See the task summary.
+
+## Cycle 187 - A corrupted save could turn the run timer into an ever-growing string
+### FIND
+Several passes had found only already-covered ground, so this one stopped sampling invariants and ran the world fuzz harness
+far harder than the committed matrix: 4000 mutated saves across **story, normal and nightmare**, where `world-fuzz.test.ts`
+samples 400 on normal only. That found a real defect - 6 of 2538 built runs ended with a non-finite `stats.elapsed`, and the
+same two seeds failed on every difficulty.
+The cause was the loader's default idiom: `run.stats.elapsed ??= 0` only fills a **null or undefined** field, so a save
+carrying `[]` or `{}` there passed through untouched. `elapsed += dt` then concatenated rather than added: `[]` became a
+string growing by one step-time every frame, and `{}` became `"[object Object]0.0166..."`. The other twelve counters in that
+block shared the hole, and those totals feed the death recap, the feat checks and the score.
+### IMPLEMENT
+- `src/sim/run.ts`: a `counter()` helper returning the value only when finite and non-negative, otherwise 0, applied to all
+  thirteen run stats the loader defaults.
+- `tests/save.test.ts`: a case restoring a run with an array elapsed, object kills, NaN boss kills and a negative graze
+  count, asserting each reads 0 and elapsed stays finite.
+### RECORD
+The heavy probe fell from 6 failures to 0 after the fix, with 2538 runs built and 1464 correctly rejected. All 1179 tests
+pass; typecheck and lint clean; 8/8 gates pass.
+Cycle note: two of my own probe files started in `tests/sim/` with `../src` imports that belong to `tests/`, and one landed
+with mismatched braces. Twenty-fifth to twenty-seventh probe corrections of the session.
+### Gate results
+See the task summary.

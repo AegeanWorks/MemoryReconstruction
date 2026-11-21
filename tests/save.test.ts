@@ -88,8 +88,25 @@ describe('SaveStore', () => {
     expect(restored?.player.traps).toBe(0);
   });
 
-  it('defaults sanctuary fields on meta saved before the hub existed', () => {
-    const storage = memoryStorage();
+  it('coerces junk counters instead of leaving them to poison the run', () => {
+    // A truncated or hand-edited save can carry an array or object where a
+    // counter belongs. ??= let those through, and elapsed then concatenated a
+    // string every frame, so the recap showed a wall of digits instead of a time.
+    const raw = JSON.parse(JSON.stringify(createRun(1, [], 'normal')));
+    raw.stats.elapsed = [];
+    raw.stats.kills = {};
+    raw.stats.bossKills = Number.NaN;
+    raw.stats.grazes = -5;
+    const restored = restoreRun(raw);
+    expect(restored).toBeDefined();
+    expect(restored?.stats.elapsed).toBe(0);
+    expect(restored?.stats.kills).toBe(0);
+    expect(restored?.stats.bossKills).toBe(0);
+    expect(restored?.stats.grazes).toBe(0);
+    expect(Number.isFinite(restored?.stats.elapsed)).toBe(true);
+  });
+
+  it('defaults sanctuary fields on meta saved before the hub existed', () => {    const storage = memoryStorage();
     const store = new SaveStore(storage);
     storage.data.set(
       'memory-reconstruction.meta.v1',
