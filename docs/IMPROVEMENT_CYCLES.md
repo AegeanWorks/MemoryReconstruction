@@ -5690,3 +5690,20 @@ Zero defects. The class is closed by a stated rule rather than a blanket CSS cha
 stops to every panel including the many that never overflow.
 ### Gate results
 See the task summary.
+
+## Cycle 166 - Focus moves into an opened panel and comes back out
+### FIND
+After three keyboard defects, focus management itself was the next thing to measure on the hub. Opening a Places panel
+leaves `document.activeElement` on `BODY` rather than auto-focusing the panel, which looked like a gap; measured
+behaviourally, it is not one. The first Tab press lands on that panel's own first control ("Restore · 25 echoes"), not on
+the hub buttons behind it, because the panel's content comes first in tab order and the disabled "Fully restored" line is
+skipped. One Tab press to enter a panel is normal browser behaviour, and nothing behind the overlay is reachable by
+mistake.
+Closing a panel returns focus to a hub control ("Enter"), so a keyboard player resumes where they left off instead of
+starting from the top of the document.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Focus enters the opened panel on the first Tab and returns to the hub afterwards.
+### Gate results
+See the task summary.

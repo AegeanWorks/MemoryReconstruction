@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795250388.174666,
+    "updated_at": 1795250966.2620852,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795257588.174666,
+    "lease_until": 1795258166.2620852,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[61/61] Every number printed in UI copy matches its constant, zero defects (Cycle 152): after Cycle 151 showed a label can promise more than the rule, every concrete number in player-facing copy was checked against its implementation. ART_COOLDOWN=7 matches 'Stance weapon art (7s cooldown)'; REFORGE_STEP=0.12 matches 'Ranks add +12%'; RUSH_WINDOW_MS=30min and rewardEchoes*0.5 match 'claim within 30m for +50%'; edge multiplies meleeDamage by 1.18 matching 'Sharper Intent +18%'; the Nightmare tooltip is fully implemented (+35% incoming, enemy health x1.25 'tougher hides', elite chance +0.08 'more elites'); and the clutch threshold maxHealth*0.3 matches 'near death'. The in-run kit line was confirmed live too: Spear [1-3] - Art ready [V] - Bomb x2/4 - Trap x1/3, and mutating bombs/traps/artCooldown updated it to Art 2.9s - Bomb x1/4 - Trap x0/3 within one refresh. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795205491.3628309,
-      "timestamp_str": "2026-11-20 23:11:31",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -468,6 +448,26 @@
       "status": "in_progress",
       "timestamp": 1795250388.174666,
       "timestamp_str": "2026-11-21 11:39:48",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[75/75] Focus moves into an opened panel and returns to the hub, zero defects (Cycle 166): after three keyboard defects, focus management was measured. Opening a Places panel leaves activeElement on BODY rather than auto-focusing the panel, which looked like a gap but is not one - the first Tab press lands on that panel's own first control (Restore - 25 echoes), not the hub buttons behind it, because the panel content comes first in tab order and the disabled Fully restored line is skipped, so nothing behind the overlay is reachable by mistake. Closing a panel returns focus to a hub control (Enter), so a keyboard player resumes where they left off. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795250966.2620852,
+      "timestamp_str": "2026-11-21 11:49:26",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
