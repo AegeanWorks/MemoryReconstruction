@@ -6156,3 +6156,26 @@ Cycle note: two of my own probe files started in `tests/sim/` with `../src` impo
 with mismatched braces. Twenty-fifth to twenty-seventh probe corrections of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 188 - Deep-section random play holds every invariant
+### FIND
+Cycle 187's heavy fuzz found a real defect, so the same treatment was applied to the other fuzz harness that checks the same
+class of invariant. `world-input-fuzz.test.ts` is thorough in *what* it checks but shallow in coverage: 24 seeds, 200 steps,
+normal difficulty, and depth 0, where the roster is four basic creatures. The deep sections field laser wardens, stompers,
+chargers, mud spitters and the rest, so those behaviours had no random-play coverage at all.
+A heavier pass - all three difficulties, depths 0 and 18, feeding a non-finite input one frame in thirty - ran 44,428
+simulated steps across 306 runs with **zero** violations of position, wall clearance, health, mana, xp, shards, level, enemy
+and projectile finiteness, blast radius, or elapsed.
+Two neighbouring areas were also checked and found already sound: the meta sanitiser uses zod schemas with field-wise
+recovery, so one junk field keeps its default without discarding valid fragments or echoes, and it is the only place a
+`??=` remains (an unrelated cache index).
+### IMPLEMENT
+- `tests/sim/world-input-fuzz-deep.test.ts`: a trimmed version of the heavy pass kept as coverage - all three difficulties,
+  depths 0 and 18, ten seeds each, at least 6,000 simulated steps with zero violations.
+### RECORD
+Zero defects in the simulation itself; the gap was coverage, not behaviour. The kept test runs in about 0.9s and the full
+suite is 1180 tests; typecheck and lint clean; 8/8 gates pass.
+Cycle note: I repeated the `tests/sim/` vs `tests/` import-depth mistake once more, and PowerShell mangled an inline Python
+edit again - both fixed by using the move and edit tools directly. Twenty-eighth to thirtieth probe corrections.
+### Gate results
+See the task summary.
