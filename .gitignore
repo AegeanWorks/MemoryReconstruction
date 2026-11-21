@@ -62,6 +62,8 @@ assets/banner.png
 .aikit/*.bak
 .aikit/*.tmp_*
 .aikit/*.corrupt_*
+# Generated gate caches (scripts/gate_cache.py writes .aikit/cache/<name>.json)
+.aikit/cache/
 # AIKit transient state
 __pycache__/
 *.py[cod]

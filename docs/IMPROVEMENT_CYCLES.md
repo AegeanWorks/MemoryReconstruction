@@ -5792,3 +5792,19 @@ Cycle note: the probe took four attempts because `createRun(seed, fragments, dif
 depth - passing `3` there left every floor at depth 0 with no vault on it at all. Fourteenth probe artifact of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 171 - Generated gate caches were one commit away from being tracked
+### FIND
+After committing the vault test, `git status` reported an untracked `.aikit/cache/` holding `hygiene.json` and
+`knowledge_ast.json`. Those are generated gate artefacts: `scripts/gate_cache.py` documents that the cache "lives in
+gitignored `.aikit/cache/<name>.json`", but the project's `.gitignore` listed only the individual transient patterns -
+`.aikit/*.lock`, `*.bak`, `*.tmp_*`, `*.corrupt_*` and `*.log` - and never the cache directory. Nothing else would have
+stopped a `git add` from committing about 20KB of regenerable JSON into the project history.
+### IMPLEMENT
+- `.gitignore`: add `.aikit/cache/` with a comment naming `scripts/gate_cache.py` as its producer, alongside the existing
+  transient-state block.
+### RECORD
+`git check-ignore -v .aikit/cache/hygiene.json` now resolves to the new rule, so the directory stays out of the tree while
+`gate_cache.py` keeps writing to it. Hygiene and secrets gates still pass.
+### Gate results
+See the task summary.
