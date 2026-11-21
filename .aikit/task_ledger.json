@@ -2,18 +2,23 @@
   "version": 1,
   "active_task": {
     "task_id": "proper-game-audit",
-    "last_phase": "phase 4",
+    "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795283007.9648838,
-    "owner": "kilo:1f247de1",
-    "lease_until": 1795290207.9648838,
+    "updated_at": 1795305458.811626,
+    "owner": "kilo:2",
+    "lease_until": 1795312658.811626,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
         "agent": "kilo:1f247de1",
         "from": "claude-code:027ae79e",
         "at": 1795067713.9504883
+      },
+      {
+        "agent": "kilo:2",
+        "from": "kilo:1f247de1",
+        "at": 1795305458.811626
       }
     ],
     "workspaces": [
@@ -170,26 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[66/66] Nothing overflows a cap and nothing is lost when it would, zero defects (Cycle 157): drove every capped resource to its limit then fed surplus. Potions stayed 3/3, bombs 4/4, traps 3/3 with four extra of each dropped on the walker. The twelve excess pickups converted to 24 shards (2 each), every pickup was collected (leftovers 0) and none was left orbiting, so a full rack never leaves clutter. The bag held its 20-slot budget exactly: with empty equipment and bag, 24 relics dropped at once left inventory at 20, auto-equipped the first into the empty weapon slot, and left no pickup on the floor - overflow sold rather than dropped or discarded. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795211067.676218,
-      "timestamp_str": "2026-11-21 00:44:27",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -471,6 +456,25 @@
           "path": "projects/MemoryReconstruction"
         }
       ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[88/88] The relic sheet no longer calls a downgrade an Upgrade, zero defects (Cycle 192): the bag picked between Upgrade and Swap with an untested equipmentScore (rarity x 10 + rank x 4 + raw mod sum), so a worn Crystal Mail +3 (score 52) against a carried Colossus Plate (score 60) showed HP -1, Armor -2.9pp and Move -2.1 beside an Upgrade button, compared only the candidate's own mod keys (a loss in a stat it lacked produced no chip at all) and toned every falling number red even when the fall was a gain. equipmentScore and rarityRank are retired for isStatGain (boltCost and dashRecharge improve as they fall) and isStrictUpgrade (one gain, no loss); the sheet now compares the real worn block with the real hypothetical block - applyAspect over applyEquipment including set bonuses, the same path refreshStats uses - lists every stat that moves and labels Upgrade only when no stat falls. Verified live at 1280x720, 1440x900 and 844x390: the plate sheet reads Swap with three red chips, the reverse reads Upgrade with three green, and Void Shroud over Scavenger Vest reads Swap with one red HP chip plus green DashRec -0.2 and Armor +9.0pp, no horizontal overflow. Pinned by tests/sim/relic-comparison.test.ts (6 tests). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795305458.811626,
+      "timestamp_str": "2026-11-22 02:57:38",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ],
+      "continued_from": "kilo:1f247de1"
     }
   ]
 }

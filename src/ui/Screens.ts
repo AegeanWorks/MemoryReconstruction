@@ -17,6 +17,7 @@ import {
   memoriesProgress,
   type BestiaryFilter,
 } from '../sim/content';
+import { applyAspect } from '../sim/aspects';
 import { FEATS, featProgress, type FeatDef } from '../sim/feats';
 import {
   INVENTORY_SLOTS,
@@ -24,7 +25,8 @@ import {
   applyEquipment,
   equipmentDef,
   weaponAllows,
-  equipmentScore,
+  isStatGain,
+  isStrictUpgrade,
   relicSellShards,
   setForRelic,
   wornSetCount,
@@ -1573,18 +1575,21 @@ const DELTA_FORMAT: Partial<Record<keyof PlayerStats, 'flat' | 'pp' | 'rel'>> = 
 function deltaChip(key: string, before: number, after: number): HTMLElement | null {
   const format = DELTA_FORMAT[key as keyof PlayerStats] ?? 'flat';
   const d = after - before;
+  // A falling dash recharge or bolt cost is a gain, so tone follows the
+  // stat's direction rather than the sign of the number.
+  const good = isStatGain(key as keyof PlayerStats, before, after);
   if (format === 'rel') {
     const pct = before !== 0 ? (d / Math.abs(before)) * 100 : 0;
     if (Math.abs(pct) < 0.05) return null;
     const text = `${STAT_LABEL[key as keyof PlayerStats] ?? key} ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
-    return h('span', { class: pct >= 0 ? 'delta-up' : 'delta-down' }, text);
+    return h('span', { class: good ? 'delta-up' : 'delta-down' }, text);
   }
   const mag = format === 'pp' ? d * 100 : d;
   if (Math.abs(mag) < (format === 'pp' ? 0.05 : 0.005)) return null;
   const flat =
     Number.isInteger(before) && Number.isInteger(after) ? `${Math.round(mag)}` : mag.toFixed(1);
   const text = `${STAT_LABEL[key as keyof PlayerStats] ?? key} ${mag >= 0 ? '+' : ''}${format === 'pp' ? `${mag.toFixed(1)}pp` : flat}`;
-  return h('span', { class: mag >= 0 ? 'delta-up' : 'delta-down' }, text);
+  return h('span', { class: good ? 'delta-up' : 'delta-down' }, text);
 }
 
 function itemName(item: EquipmentItem): string {
@@ -1885,17 +1890,19 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
   const worn = p.equipment[def.slot];
   const lockedTo = (def.restrictTo ?? []).map((id) => weaponName(id));
   const locked = lockedTo.length > 0 && !weaponAllows(def, p.weapon);
-  const hypo = applyEquipment(
-    computeStats(p.upgrades),
-    { ...p.equipment, [def.slot]: item },
-    p.weapon
+  const hypo = applyAspect(
+    applyEquipment(computeStats(p.upgrades), { ...p.equipment, [def.slot]: item }, p.weapon),
+    p.aspect
   );
+  // Every stat the swap can move, including the worn relic's mods and set
+  // bonuses, so a loss can never hide behind the candidate's own mod list.
   const deltas = worn
-    ? (Object.keys(def.mods) as Array<keyof PlayerStats>)
+    ? (Object.keys(p.stats) as Array<keyof PlayerStats>)
+        .filter((stat) => typeof p.stats[stat] === 'number' && typeof hypo[stat] === 'number')
         .map((stat) => deltaChip(stat, p.stats[stat] as number, hypo[stat] as number))
         .filter((chip): chip is HTMLElement => chip !== null)
     : [];
-  const better = !worn || equipmentScore(item) > equipmentScore(worn);
+  const better = !worn || isStrictUpgrade(p.stats, hypo);
   const equipBtn = button(
     worn ? (better ? 'Upgrade' : 'Swap') : 'Equip',
     () => act.equip(item.uid),

@@ -3206,5 +3206,65 @@
     "final_snapshot_entries": 0,
     "surface_digest": "950526012e856db2c359fe34b573d14d9de7d748a25c9cd75aef0e33a7b9a000",
     "baseline_digest": "950526012e856db2c359fe34b573d14d9de7d748a25c9cd75aef0e33a7b9a000"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      ".aikit/ui.json",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle192-upgrade-844x390.png",
+      "docs/qa/cycle192-upgrade-after-1280x720.png",
+      "docs/qa/cycle192-upgrade-before-1280x720.png",
+      "src/sim/equipment.ts",
+      "src/ui/Screens.ts",
+      "tests/sim/relic-comparison.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "ade4ce3f2ddf65b25c100a7a3408e2687ae3fdb2",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795303811.2540488,
+    "finished_at": 1795304433.9166348,
+    "strikes": 1,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "e7de96d2d8015e91b6bff8fab76aecc61667f20314d2df1afe760149e0a16822",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795304433.9166381,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle192-upgrade-844x390.png",
+        "docs/qa/cycle192-upgrade-after-1280x720.png",
+        "docs/qa/cycle192-upgrade-before-1280x720.png",
+        "src/sim/equipment.ts",
+        "src/ui/Screens.ts",
+        "tests/sim/relic-comparison.test.ts"
+      ],
+      "scoped_digest": "f2cab1749f83b3e8a90f6ef36105520a33557b5048b10d972f62672e39c630a7"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/relic-comparison.test.ts",
+        "reason": "Rewrite the new relic test to pin the direction-aware Upgrade rule instead of the score heuristic that contradicted the delta chips"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "e7de96d2d8015e91b6bff8fab76aecc61667f20314d2df1afe760149e0a16822",
+    "baseline_digest": "950526012e856db2c359fe34b573d14d9de7d748a25c9cd75aef0e33a7b9a000"
   }
 ]

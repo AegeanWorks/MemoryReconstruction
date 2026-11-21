@@ -240,16 +240,30 @@ export function slotFor(defId: string): EquipmentSlot {
   return equipmentDef(defId).slot;
 }
 
-export function rarityRank(rarity: EquipmentRarity): number {
-  return rarity === 'epic' ? 2 : rarity === 'rare' ? 1 : 0;
+/** Stats where a smaller number is the better outcome. */
+const LOWER_IS_BETTER = new Set<keyof PlayerStats>(['boltCost', 'dashRecharge']);
+
+/** True when moving this stat from before to after helps the player. */
+export function isStatGain(key: keyof PlayerStats, before: number, after: number): boolean {
+  return LOWER_IS_BETTER.has(key) ? after < before : after > before;
 }
 
-/** A short "is this better?" score, used only by the UI. */
-export function equipmentScore(item: EquipmentItem): number {
-  const def = equipmentDef(item.defId);
-  let score = rarityRank(def.rarity) * 10 + (item.rank ?? 0) * 4;
-  for (const value of Object.values(def.mods)) if (typeof value === 'number') score += value;
-  return score;
+/**
+ * True when `after` improves at least one stat and worsens none. The relic bag
+ * calls a swap an Upgrade only when every changed stat agrees, so the button
+ * cannot contradict the delta chips beside it.
+ */
+export function isStrictUpgrade(before: PlayerStats, after: PlayerStats): boolean {
+  let improved = false;
+  for (const key of Object.keys(before) as Array<keyof PlayerStats>) {
+    const from = before[key];
+    const to = after[key];
+    if (typeof from !== 'number' || typeof to !== 'number') continue;
+    if (Math.abs(to - from) < 1e-9) continue;
+    if (!isStatGain(key, from, to)) return false;
+    improved = true;
+  }
+  return improved;
 }
 
 /** Shards a carried relic fetches when sold mid-expedition. */

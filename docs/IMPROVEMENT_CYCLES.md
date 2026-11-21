@@ -6238,3 +6238,32 @@ Cycle note: my own depth expectation was wrong at first - I expected a 500 delta
 because depth 0 already contributes 100. The game was right and the test was wrong: thirty-third probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 192 - The relic sheet called a downgrade an Upgrade
+### FIND
+`equipmentScore` (rarity * 10 + rank * 4 + the sum of a relic's raw mod values) decided whether a swap showed **Upgrade** or
+**Swap**, and it had no test. Live at 1280x720, a reforged Crystal Mail +3 worn against a carried Colossus Plate showed three
+red chips - HP -1, Armor -2.9pp, Move -2.1 - and the button still read **Upgrade**, because the retired score added a rarity
+weight that outran the stats: the plate scored 60 and the reforged mail 52, so the label contradicted the three chips printed
+beside it. The same sheet compared only the candidate's own mod keys, so a stat the worn relic had and the candidate lacked
+produced no chip at all, and the inverse stats were coloured backwards: a shorter dash recharge is a gain, but the chip painted
+it red.
+### IMPLEMENT
+- `equipment.ts`: retire `equipmentScore` and `rarityRank`; add `isStatGain` (boltCost and dashRecharge fall as gains)
+  and `isStrictUpgrade` (an improvement in at least one stat and a loss in none), both pure and stat-block based.
+- `Screens.ts`: the sheet now compares the real worn block against the real hypothetical block - `applyAspect` over
+  `applyEquipment` including set bonuses, the same composition `refreshStats` uses - lists a chip for every stat that moves,
+  and labels the button Upgrade only when `isStrictUpgrade` holds. Chip tone follows `isStatGain`.
+- `tests/sim/relic-comparison.test.ts`: six tests pinning the inverse-stat directions, the strict-upgrade rule, the
+  reforged-mail versus plate case that produced the contradiction, the Ember Ward over a twice-reforged Soul Anchor, plus
+  `slotFor` and sale prices across every relic.
+- README relic bullet now states the rule the sheet follows.
+### RECORD
+Verified live: the plate sheet reads **Swap** with HP -1, Move -2.1, Armor -2.9pp, and the reverse swap reads **Upgrade** with
+three green chips; a Void Shroud over a Scavenger Vest reads **Swap** with one red HP chip and two green gains (including a
+green DashRec -0.2). Checked at 1280x720, 1440x900 and 844x390 with no horizontal overflow.
+Cycle note: my first probe compared every relic pair without going through `refreshStats`, so it reported Pareto lies that the
+live sheet did not show; the live bag reproduced one real instance and the probe was rewritten to mirror the shipped stat path.
+Thirty-fourth probe correction.
+### Gate results
+See the task summary.
