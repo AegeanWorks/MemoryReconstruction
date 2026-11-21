@@ -5954,3 +5954,29 @@ instead of `step()` inside one. Teleporting into the start room the way `world.t
 correction of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 179 - A stalker's strength was decided by a hidden coin flip
+### FIND
+Hunter pressure is documented in the code: every third cleared fighting room arms a stalker that joins the next fight as an
+elite, and it resets per floor. Nothing tested it, so it was probed through the real path (`clearRoom` increments a clock,
+`spawnStalker` spends it).
+The rule itself works - arming happens on the third cleared combat room and not before, and the next fight consumes it.
+But measuring the stalker's own stats across twelve seeds exposed a real defect: the same creature at the same depth was
+either **2.82x** or **4.50x** its base health, split evenly. `spawnStalker` called `spawnEnemy`, which already rolls elite
+at `0.06 + 0.03 * depth`, and then forced `elite = true` and multiplied health by 1.5. When the section's roll happened to
+fire, the creature kept its 1.6x elite health and took the extra 1.5x on top. It also hit for 1.0x or 1.3x damage
+depending on the same hidden roll. The elite flag meanwhile always paid 2x XP, +5 shards, a 40% elite drop, elite-kill quest
+credit and the gold glow, so rewards said "elite" while the stats behind them were random.
+### IMPLEMENT
+- `src/sim/world.ts`: `spawnEnemy` takes an optional `eliteOverride` that pins the roll, and `spawnStalker` passes `false`
+  so the stalker is always built from the normal profile before its deliberate 1.5x health and elite flag are applied.
+- `tests/sim/hunter-pressure.test.ts`: three assertions covering arming on the third room, the armed state being spent by
+  the next fight, and a single identical profile across twelve seeds.
+### RECORD
+After the fix every seed yields 2.82x, so the profile no longer depends on the roll. All 1171 tests pass; typecheck and
+lint are clean; 8/8 gates pass.
+Cycle note: the first probe failed because clearing a combat room is not always final - a random ambush or memory storm
+reopens it and returns before the stalker clock increments. Pre-empting those two rolls isolated the rule. Twenty-first
+probe correction, and the first defect found in several cycles.
+### Gate results
+See the task summary.

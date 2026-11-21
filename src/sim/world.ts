@@ -746,7 +746,20 @@ export class World implements Arena {
     this.projectiles.push({ ...projectile, id: this.nextId++, hitIds: [] });
   }
 
-  spawnEnemy(defId: string, x: number, y: number, roomId: number, asBoss = false, wave = 1): Enemy {
+  /**
+   * `eliteOverride` pins the elite roll: pass false to guarantee a normal
+   * spawn (the stalker applies its own multiplier on top), true to guarantee an
+   * elite. Omit it to let the section's chance decide.
+   */
+  spawnEnemy(
+    defId: string,
+    x: number,
+    y: number,
+    roomId: number,
+    asBoss = false,
+    wave = 1,
+    eliteOverride?: boolean
+  ): Enemy {
     const depth = this.run.depth;
     const nightmare = this.run.difficulty === 'nightmare';
     const story = this.run.difficulty === 'story';
@@ -758,7 +771,8 @@ export class World implements Arena {
       damage: enemyDamageMultiplier(depth, this.run.stats.roomsCleared, wave),
     };
     const elite =
-      !asBoss && depth > 0 && this.rng.chance(0.06 + 0.03 * depth + (nightmare ? 0.08 : 0));
+      eliteOverride ??
+      (!asBoss && depth > 0 && this.rng.chance(0.06 + 0.03 * depth + (nightmare ? 0.08 : 0)));
     const enemy = createEnemy(this.nextId++, enemyDef(defId, asBoss), x, y, roomId, scale, elite);
     // The mirror fights with your numbers: it has watched you grow. The cap
     // keeps a three-swing combo from deleting a fresh checkpoint player.
@@ -1462,7 +1476,18 @@ export class World implements Arena {
     if (this.plan.roster.length === 0) return;
     const spot = this.spawnPoint(room);
     if (!spot) return;
-    const stalker = this.spawnEnemy(this.rng.pick(this.plan.roster), spot.x, spot.y, room.id);
+    // Pinned to a normal spawn so the stalker's profile is the same every time:
+    // without this the section's elite roll sometimes stacked a second 1.6x on
+    // top, making an identical stalker fight 60% harder on a hidden coin flip.
+    const stalker = this.spawnEnemy(
+      this.rng.pick(this.plan.roster),
+      spot.x,
+      spot.y,
+      room.id,
+      false,
+      1,
+      false
+    );
     stalker.elite = true;
     stalker.maxHealth = Math.round(stalker.maxHealth * 1.5);
     stalker.health = stalker.maxHealth;
