@@ -5911,3 +5911,26 @@ Cycle note: the failing expectation was my own over-narrow exemption rule, not a
 the session, and a useful one since it documents that two creatures, not one, are authored as final bosses.
 ### Gate results
 See the task summary.
+
+## Cycle 177 - Depth health scaling and the elite ramp
+### FIND
+A third family of multipliers after elite and boss variants: what a spawn gains with depth. `enemyDamageMultiplier` is well
+covered, but the health term `(1 + 0.22 * depth)` with its story and nightmare factors, and the elite chance ramp
+`0.06 + 0.03 * depth`, had no test.
+Measuring exposed two things that looked like bugs and were not:
+- At depth 10 a scavenger had 256 health against 50 at depth 0, a ratio of 5.12 rather than the 3.2 the formula predicts.
+  The extra factor of 1.6 was the **elite multiplier**: the seeded roll made that spawn an elite. Sampling only non-elite
+  spawns reproduced `50 x (1 + 0.22d)` exactly at depths 0, 5, 10 and 19.
+- Depth 20 has an empty roster because it is a boss-only Echo Trial section (The Drowned Court, one arena, no trash), so a
+  probe that spawned there got `undefined` as the enemy id.
+### IMPLEMENT
+- `tests/sim/depth-scaling.test.ts`: three assertions - the 22%-per-depth health curve checked at four depths on non-elite
+  spawns, the 0.85 story and 1.25 nightmare factors, and that depth 0 never rolls an elite while depth 18 does across 200
+  seeds.
+### RECORD
+All three pass; typecheck clean; 8/8 gates pass.
+Cycle note: both surprises were the probe's fault, not the game's - an uncontrolled elite and a boss-only section. I only
+trusted the numbers after printing raw health values rather than assuming the formula held. Eighteenth and nineteenth probe
+corrections of the session.
+### Gate results
+See the task summary.
