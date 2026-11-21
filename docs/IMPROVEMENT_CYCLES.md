@@ -6069,3 +6069,22 @@ Cycle note: an attempt to measure the arena guardian's XP payout directly read 0
 XP multipliers were already verified through the settlement path in Cycle 176.
 ### Gate results
 See the task summary.
+
+## Cycle 184 - The boss-identity equivalent of the elite-flag bug is already guarded
+### FIND
+The elite-flag audit (ADRs 128-130) worked because a flag and the stats it implies could disagree. The same question applies
+to `isBoss`: it is derived from `def.archetype === 'boss'`, and `enemyDef(id, asBoss)` sets that archetype **and** the 3.2x
+health from the same argument - so a boss spawned with `asBoss = false` would be flagged a boss while keeping ordinary
+health, activating boss patterns, the boss bar, summon-crumble and boss rewards on a fragile creature.
+There is one way to reach that state: four **behaviours** map to the boss archetype - `boss`, `final_boss`, `chitin_sovereign`
+and `storm_sovereign` - so any creature with one of those behaviours becomes `isBoss` regardless of the argument. Enumerating
+them found 23 creatures, and every one of them is a plan boss, with **none appearing in any floor roster**. So the bad state
+is unreachable today.
+It is also already guarded: `tests/sim/content.test.ts` asserts that every roster entry's archetype is not `boss`. Adding any
+of those 23 to a roster would fail that test rather than ship a boss-flagged weakling.
+### IMPLEMENT
+No source change. The invariant was already protected.
+### RECORD
+Zero defects. The equivalent bug is structurally unreachable and already test-guarded.
+### Gate results
+See the task summary.
