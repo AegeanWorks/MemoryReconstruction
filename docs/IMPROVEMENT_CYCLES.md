@@ -5850,3 +5850,23 @@ to the test needs a cast at all.
 Typecheck, lint and all three tests pass, and the file now matches the suite's fully-typed convention. 8/8 gates pass.
 ### Gate results
 See the task summary.
+
+## Cycle 174 - The test conventions hold, and the slow-looking test is only cold-start
+### FIND
+Two checks on the tests added this session.
+- Conventions: `as unknown as` stubs are used by 12 existing test files, so the `World` stub in
+  `ui-objective-line.test.ts` matches house style rather than deviating from it. The stricter rule established in Cycle 173
+  applies to `as any` only, which now appears in zero test files. Reading `objectiveLine` confirmed its one dependency is
+  `world.floorObjectives()`, so the one-method stub is exactly sufficient and not over-broad.
+- Assertion durability: `tests/sim/reachability.test.ts` skips vaults with no explanation. That made the exemption look
+  arbitrary to a reader. It now carries a comment saying a vault is a solid wall block until its lever opens it, and
+  pointing at `tests/sim/vault-lever.test.ts` for the proof added in Cycle 170.
+- Speed: the file reported 14s on one run, which would have breached the per-test budget. Per-test logging showed
+  320ms and under, and a warm run completes the whole file in 954ms with the two tests taking about 533ms combined. The
+  14 seconds was cold transform and collection, not test runtime, so there was nothing to optimise.
+### IMPLEMENT
+- `tests/sim/reachability.test.ts`: a comment explaining the vault exemption and naming the test that verifies it.
+### RECORD
+Both files pass, warm and cold; 8/8 gates pass.
+### Gate results
+See the task summary.

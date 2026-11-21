@@ -68,6 +68,10 @@ describe('floor connectivity', () => {
           const floor = generateFloor(seed * 7919 + depth, depth, { roomCount: 9, layout });
           const flooded = floodedTiles(floor);
           for (const room of floor.rooms) {
+            // A vault is a solid wall block until its own lever opens it, so it
+            // is unreachable by design at generation time. tests/sim/vault-lever
+            // proves the doorway is walled while sealed and becomes a door once
+            // the lever is pulled.
             if (room.kind === 'vault') continue;
             if (!roomReached(floor, room.id, flooded)) {
               unreachable.push(`${layout} d${depth} s${seed}: room ${room.id} (${room.kind})`);
