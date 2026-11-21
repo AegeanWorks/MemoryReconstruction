@@ -5671,3 +5671,22 @@ Focused, the bag draws its ring and PageDown reaches 236 of 236px with the suppl
 `docs/qa/cycle164-bag-scrolled-1024x700.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 165 - Closing the scroll-region class: only panels with nothing focusable inside need focus
+### FIND
+Cycles 162-164 fixed three instances of one defect class, so this pass set out to close the class rather than keep patching
+sites. The base `.panel` rule gives every panel `max-height: 70vh` and `overflow-y: auto`, which means any panel can
+overflow, so the question is which ones actually strand content.
+- At 1024x700 nothing overflows any more except the codex, which is already focusable.
+- At 1024x600 the only new overflow was the meditation panel (23px). Tab was tested on it: all three controls stayed inside
+  the panel, the browser brought each focused button into view, and the "Back" button ended fully visible - the 23px is
+  trailing padding, not hidden content. So it is not a defect, unlike the codex where focus had nowhere to go at all.
+The rule the audit produced: a panel needs its own tab stop only when it overflows **and** has no focusable child. The
+codex, bestiary and bag each met both halves; the meditation panel and the screen containers meet only the first.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The class is closed by a stated rule rather than a blanket CSS change, which would have added pointless tab
+stops to every panel including the many that never overflow.
+### Gate results
+See the task summary.

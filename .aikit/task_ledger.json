@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795249700.6354535,
+    "updated_at": 1795250388.174666,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795256900.6354535,
+    "lease_until": 1795257588.174666,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,31 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[60/60] The objective line no longer promises more than the bonus requires (ADR-124): the HUD printed 'Rooms 2/4 - Chest - Well - Archive - Full clear for bonus', reading as four requirements, but floorObjectives().complete only needs every combat room cleared and the chest opened. Verified live with all rooms cleared and the chest used but well and archive both unused: complete was true and the bonus paid (floorsRestored 0->1). Kept the rule and fixed the wording: objectiveLine now appends unused well/archive as a separate 'optional:' tail that drops each as used and vanishes when both are done, and is exported so the wording can be pinned. Live HUD reads 'Rooms 0/3 - Chest - Full clear for bonus - optional: Well Archive', then '... - optional: Archive' after the well, then no tail. Pinned by tests/ui-objective-line.test.ts (5). 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/Hud.ts",
-        "tests/ui-objective-line.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795203332.0173078,
-      "timestamp_str": "2026-11-20 22:35:32",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -473,6 +448,26 @@
       "status": "in_progress",
       "timestamp": 1795249700.6354535,
       "timestamp_str": "2026-11-21 11:28:20",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[74/74] Closing the scroll-region class, zero new defects (Cycle 165): three cycles fixed one defect class, so this pass set out to close it rather than patch sites. The base .panel rule gives every panel max-height 70vh and overflow-y auto, so any panel can overflow. At 1024x700 nothing overflows any more except the codex, which is already focusable. At 1024x600 the only new overflow was the meditation panel (23px); Tab was tested on it and all three controls stayed inside with the browser bringing each focused button into view and Back ending fully visible, so the 23px is trailing padding rather than stranded content - not a defect, unlike the codex where focus had nowhere to go. The rule the audit produced: a panel needs its own tab stop only when it overflows AND has no focusable child; the codex/bestiary/bag met both halves, the meditation panel and screen containers meet only the first. Recorded as a stated rule rather than a blanket CSS change that would add pointless tab stops. 8/8 gates passed.",
+      "files_affected": [
+        "docs/IMPROVEMENT_CYCLES.md"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795250388.174666,
+      "timestamp_str": "2026-11-21 11:39:48",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
