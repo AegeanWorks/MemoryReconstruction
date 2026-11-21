@@ -5891,3 +5891,23 @@ Cycle note: the first probe spawned enemies and set `.elite` afterwards, which d
 at construction - a mutation-after-the-fact mistake, the sixteenth of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 176 - Boss variants: health, size and the final-boss exemption
+### FIND
+Cycle 175 found elite scaling half-tested, so the same question was asked of boss variants. `enemyDef(id, true)` switches the
+archetype to `boss`, multiplies health by `BOSS_HEALTH_SCALE = 3.2` and radius by 1.3, but skips the health multiplier when
+the creature's behaviour is `final_boss`. Existing tests covered the archetype switch and one "greater than" comparison;
+the exact 3.2 multiplier, the 1.3 radius and the final-boss exemption were all unpinned.
+Sweeping every guardian id found one case my first draft got wrong: `keeper` has 1000 health as a boss, not 3200. That is
+not a defect - `keeper` carries the `final_boss` behaviour, so the exemption applies to it just as it does to
+`first_memory` (1200). The code checks behaviour, not a hard-coded id, and my test was the thing that had hard-coded an id.
+### IMPLEMENT
+- `tests/sim/boss-variant.test.ts`: three assertions over every guardian, checking the 3.2 multiplier for normal bosses and
+  no multiplier for `final_boss` behaviour, the 1.3 radius with the boss archetype, and that a non-boss call stays at its
+  authored size.
+### RECORD
+All three pass; typecheck is clean; 8/8 gates pass.
+Cycle note: the failing expectation was my own over-narrow exemption rule, not a game bug - seventeenth probe correction of
+the session, and a useful one since it documents that two creatures, not one, are authored as final bosses.
+### Gate results
+See the task summary.
