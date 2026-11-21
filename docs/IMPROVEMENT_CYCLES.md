@@ -5934,3 +5934,23 @@ trusted the numbers after printing raw health values rather than assuming the fo
 corrections of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 178 - The spear's spacing bonus actually pays out
+### FIND
+The spawn-side multipliers are now covered, so this pass moved to the player's damage output. The decisive end-to-end check
+already exists: `world.test.ts` proves a swing damages an enemy in front and misses one behind. What was missing is any
+test of a *specific* melee mechanic, and the code names one plainly - "The spear rewards spacing: its tip bites harder than
+its haft", a 1.2x bonus past 60% of reach. `reachBonus` appeared in zero tests.
+Measuring a swing at five distances inside the spear's arc: 17 damage at 20, 40, 60 and 80, then 19 at 95. The bonus is
+real and bounded - the spear's second step reaches 102, so 60% of it is about 61, and 95 clears that while 80 lands in an
+earlier step whose own threshold it does not pass.
+### IMPLEMENT
+- `tests/sim/spear-spacing.test.ts`: two assertions - the tip hits harder than the haft, and the haft deals identical damage
+  at two different distances so only the far reach is special.
+### RECORD
+Both pass; typecheck clean; 8/8 gates pass.
+Cycle note: the first probe read 0 damage at every distance because it drove `advance()` from the void outside any room
+instead of `step()` inside one. Teleporting into the start room the way `world.test.ts` does fixed it. Twentieth probe
+correction of the session.
+### Gate results
+See the task summary.
