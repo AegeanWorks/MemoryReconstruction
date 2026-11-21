@@ -6006,3 +6006,22 @@ unreachable; and my own first patch silently dropped the collector's `elite = tr
 false`. Twenty-second and twenty-third probe corrections.
 ### Gate results
 See the task summary.
+
+## Cycle 181 - The arena/boss elite asymmetry is deliberate, not another flag bug
+### FIND
+ADR-129 fixed four spawn paths where the elite flag and elite stats could disagree, and the arena branch sets `elite = true`
+on a creature spawned with `asBoss = true`, which looked like the same shape of mistake. Reading it end to end showed it
+is not.
+Arena rooms and boss rooms are **separate rooms on the same floor**: a normal section can hold one arena guardian and one
+boss, a boss-only Echo Trial holds only its boss. The arena guardian is an optional mid-floor duel, and the elite flag is
+what makes it worth taking - 2x XP, a 40% relic roll and elite-kill credit for a fight the player could skip. The section
+boss always drops a relic and 30 shards regardless of the flag, so the flag costs it nothing where it is not set.
+Measured across seven depths: every floor boss reports `elite: false` and the arena guardian reports `elite: true`, with
+both taking the 1.5x health when their branch applies. That is the intended split - a bonus encounter pays extra, a required
+one pays its fixed reward - not a flag that failed to propagate.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. The pattern from ADR-129 was checked in a place that had the same shape, and this instance is intentional.
+### Gate results
+See the task summary.
