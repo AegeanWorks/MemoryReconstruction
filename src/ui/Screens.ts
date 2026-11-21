@@ -1723,7 +1723,12 @@ export function inventoryScreen(
       : null;
   const panel = h(
     'div',
-    { class: 'panel gear-panel' },
+    {
+      class: 'panel gear-panel',
+      tabindex: '0',
+      role: 'region',
+      'aria-label': 'Relics and supplies',
+    },
     h(
       'div',
       { class: 'gear-stats' },

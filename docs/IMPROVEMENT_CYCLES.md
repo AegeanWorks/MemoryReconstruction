@@ -5651,3 +5651,23 @@ Focused, the codex draws its ring and PageDown reaches 1695 of its 1706px, showi
 Gilded Ledger" at the bottom. Screenshot `docs/qa/cycle163-codex-scrolled-1024x768.png`.
 ### Gate results
 See the task summary.
+
+## Cycle 164 - The relic bag's stance and supplies were unreadable by keyboard
+### FIND
+The scroll audit from Cycles 162-163 was finished across every remaining screen: all eight hub stations and the saves
+screen reported no unreachable region, and the hub strips confirmed focusable. The in-run bag was the last long panel and
+the third instance of the same defect. It holds 752px in 516px, and its lower sections - "Active Weapon & Stance" at 613px
+and "Supplies" at 703px - sit past the panel's 590px bottom edge. Neither contains a control: one is a weapon blurb, the
+other four supply counts with key hints. The panel's only tab stop is the roving-tabindex relic grid, whose cells are
+above the fold. Measured: four PageDown presses from a focused grid cell left `scrollTop` at 0, as did blurring first,
+while the mouse wheel reached its 236px maximum - so a keyboard-only player could not read either section.
+### IMPLEMENT
+- `src/ui/Screens.ts`: the bag panel takes `tabindex="0"`, `role="region"` and `aria-label="Relics and supplies"`.
+- `src/ui/ui.css`: a separate `.panel.gear-panel:focus-visible` rule for the cyan ring. The roving grid is untouched, so
+  arrow-key movement between relics behaves as before.
+- `tests/ui-scroll-regions.test.ts`: a fourth assertion covering the bag panel and its ring.
+### RECORD
+Focused, the bag draws its ring and PageDown reaches 236 of 236px with the supplies grid fully inside the panel. Screenshot
+`docs/qa/cycle164-bag-scrolled-1024x700.png`.
+### Gate results
+See the task summary.

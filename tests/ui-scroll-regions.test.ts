@@ -46,4 +46,13 @@ describe('hub scroll regions', () => {
     expect(screens).toContain("'aria-label': 'Bestiary'");
     expect(css).toMatch(/\.panel\.codex-panel:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--cyan\)/);
   });
+
+  it('makes the relic bag panel focusable for its below-fold sections', () => {
+    const gear = screens.match(/class: 'panel gear-panel',[\s\S]{0,160}?\},/);
+    expect(gear, 'missing the relic bag panel').not.toBeNull();
+    expect(gear![0]).toMatch(/tabindex:\s*'0'/);
+    expect(gear![0]).toMatch(/role:\s*'region'/);
+    expect(screens).toContain("'aria-label': 'Relics and supplies'");
+    expect(css).toMatch(/\.panel\.gear-panel:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--cyan\)/);
+  });
 });

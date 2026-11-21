@@ -3442,6 +3442,13 @@
   outline-offset: 2px;
 }
 
+/* The relic bag scrolls: its stance and supplies sections sit below the fold and
+   hold no controls, so the panel takes focus for keyboard scrolling too. */
+.panel.gear-panel:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Screens appear instead of fading; entrances and loops that only exist for flavour are off.
      Toasts, the lore card and the floor banner keep their timing (they must still disappear), so

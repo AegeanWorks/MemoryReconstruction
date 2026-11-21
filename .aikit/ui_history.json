@@ -3132,5 +3132,49 @@
     "final_snapshot_entries": 0,
     "surface_digest": "33096c4dcfef11b23e16e4ec60da6db00e01297afc1b5205d0d04ee801040070",
     "baseline_digest": "a5786b145baeb8bb186a8f25676de5752e860bd4af369e8cb2384eb46f938a04"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "tests/ui-scroll-regions.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "43f6f0c84dd983d9adbf1e018dc6f24bd5398ab7",
+    "contract_hash": "b9d7f6448ff18a2e8894efdb364a9f2cd4c2570f842ada314ed921f13bb7eeb7",
+    "started_at": 1795248623.4257834,
+    "finished_at": 1795249191.4764104,
+    "strikes": 0,
+    "reviewer": "kilo (agent UI review: bag scrolled to supplies at 1024x700)",
+    "review": {
+      "reviewer": "kilo (agent UI review: bag scrolled to supplies at 1024x700)",
+      "surface": "app",
+      "surface_digest": "7fb2d0fb275cf5efac7309ba1e982affa0658143ee705e94c5ce8241dd9aaa07",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795249191.4764132,
+      "scoped_paths": [
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-scroll-regions.test.ts"
+      ],
+      "scoped_digest": "0445eba46ecf6f26f7a4bed8606d61130df8e55e60f82f2be70b0625e976f216"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-scroll-regions.test.ts",
+        "reason": "Extend the keyboard scroll-region pin to the relic bag panel"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "7fb2d0fb275cf5efac7309ba1e982affa0658143ee705e94c5ce8241dd9aaa07",
+    "baseline_digest": "33096c4dcfef11b23e16e4ec60da6db00e01297afc1b5205d0d04ee801040070"
   }
 ]

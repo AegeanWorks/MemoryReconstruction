@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795218306.142787,
+    "updated_at": 1795249700.6354535,
     "owner": "kilo:1f247de1",
-    "lease_until": 1795225506.142787,
+    "lease_until": 1795256900.6354535,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -170,26 +170,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[59/59] The player's i-frames behave exactly as the constants say (Cycle 150): the other half of the fairness contract after Cycle 149. A 50-damage hit took the walker 1000->950 and set invulnerable to 0.75, exactly HURT_IFRAMES; a second hit applied immediately after was ignored (health stayed 950), so one blow cannot chain into a stunlock; after the 0.75s window elapsed the next hit landed normally (950->900), so immunity expires; and with dashTime plus invulnerability active a 50-damage hit did nothing (health stayed 1000), confirming the dash window protects for real. Zero defects - the fairness contract is now verified from both sides. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795197582.0895605,
-      "timestamp_str": "2026-11-20 20:59:42",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -467,6 +447,32 @@
       "status": "in_progress",
       "timestamp": 1795218306.142787,
       "timestamp_str": "2026-11-21 02:45:06",
+      "agent": "kilo:1f247de1",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "phase 4",
+      "phase_num": 4,
+      "description": "[73/73] The relic bag's stance and supplies were unreadable by keyboard (ADR-127): the scroll audit from Cycles 162-163 was finished across every remaining screen - all eight hub stations and the saves screen reported no unreachable region, and the hub strips confirmed focusable. The in-run bag was the third instance of the same defect: it holds 752px in 516px with 'Active Weapon & Stance' at 613px and 'Supplies' at 703px, past the 590px bottom edge, and neither section contains a control; the panel's only tab stop is the roving-tabindex relic grid whose cells are above the fold. Four PageDown presses from a focused grid cell left scrollTop at 0 (as did blurring first) while the mouse wheel reached 236, so a keyboard-only player could not read either section. The bag panel now takes tabindex=0, role=region and aria-label 'Relics and supplies' with a separate gear-panel focus ring, leaving the roving grid untouched; PageDown now reaches 236 of 236 with supplies fully visible. Pinned by tests/ui-scroll-regions.test.ts (4). 8/8 gates passed.",
+      "files_affected": [
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-scroll-regions.test.ts",
+        "docs/qa/cycle164-bag-scrolled-1024x700.png"
+      ],
+      "status": "in_progress",
+      "timestamp": 1795249700.6354535,
+      "timestamp_str": "2026-11-21 11:28:20",
       "agent": "kilo:1f247de1",
       "checklists": "passed",
       "workspaces": [
