@@ -5707,3 +5707,22 @@ No source change.
 Zero defects. Focus enters the opened panel on the first Tab and returns to the hub afterwards.
 ### Gate results
 See the task summary.
+
+## Cycle 167 - Text contrast measured against WCAG AA
+### FIND
+The keyboard audit is closed, so the remaining accessibility axis was legibility. Every visible text leaf on the hub was
+measured by compositing its computed colour over the stacked background colours of its ancestors and computing the WCAG
+contrast ratio, against 4.5:1 for normal text and 3:1 for large text.
+Of 99 measurable elements, **98 pass**. The single apparent failure - "The Sanctuary" at ratio 1.0 - is a measurement
+artifact, not a defect: the heading is gradient text, with `color: rgba(0,0,0,0)`, `background-clip: text` and a gold
+linear-gradient painted through the glyphs, so colour-to-colour comparison sees transparent on transparent. The captures
+throughout this audit show that heading rendering clearly, and no other element fell below its threshold. The dimmest
+passing text - the locked feat chips - sits at 9.95:1, far above the requirement, so the game's muted ink is comfortably
+readable rather than marginal.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. 98 of 99 text elements meet WCAG AA; the one exception cannot be measured by computed colour because it is
+gradient-clipped by design.
+### Gate results
+See the task summary.
