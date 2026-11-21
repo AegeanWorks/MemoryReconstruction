@@ -6048,3 +6048,24 @@ Cycle note: my own new parameter was the defect this time, caught only because I
 correction.
 ### Gate results
 See the task summary.
+
+## Cycle 183 - An arena guardian is never duplicated and never fights itself
+### FIND
+`arenaBossFor` picks a mid-floor arena duelist from the section bosses, excluding the Keeper, the Mirror of Self and the First
+Memory, plus the current section. Two questions followed: can the same guardian appear twice, and can a section host its own
+boss as its arena duelist?
+Both answered clean by enumerating the plans: **27 sections, 27 unique boss ids**, the filtered pool is 24, and across all 27
+depths the guardian an arena would host equals that section's own boss in **0** cases and belongs to an id that appears in
+more than one plan in **0** cases. So the exclusion list does its job and the unique ids make a repeat impossible.
+Also checked the neighbouring invariant from the elite-flag work: `isBoss` is derived from `def.archetype === 'boss'`, which
+`enemyDef(id, asBoss)` sets from the same argument that scales the stats, so boss identity and boss stats cannot drift apart
+the way the elite flag could. Final bosses only ever spawn from `plan.boss` with `asBoss = true`.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Both invariants hold by construction rather than by accident.
+Cycle note: an attempt to measure the arena guardian's XP payout directly read 0 for both a guardian and a boss, because
+`damageEnemy` on a detached enemy does not run the kill path that awards XP. That is a probe limitation, not a finding; the
+XP multipliers were already verified through the settlement path in Cycle 176.
+### Gate results
+See the task summary.
