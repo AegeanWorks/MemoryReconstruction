@@ -5747,3 +5747,26 @@ Zero defects. Across hub, HUD and three overlays, 222 text elements were measure
 failures, the only exception being the gradient-clipped title that computed colour cannot evaluate.
 ### Gate results
 See the task summary.
+
+## Cycle 169 - Bombs and barrels really do hurt the player
+### FIND
+The Controls screen says bombs and traps "hurt everyone", and friendly fire that silently exempted the player would make the
+line false and the mechanic toothless. Verified on a controlled run with damage reduction zeroed:
+- A player-thrown bomb placed on the walker took exactly 65 health from a 100-damage blast, matching the `* 0.65` self
+  factor in `explodeBomb`.
+- An enemy bomb on the same spot took exactly 100, the full amount.
+- A placed trap registers as a hazard of kind `trap` in the world.
+The first measurement read 75 and 115 rather than 65 and 100. That was not a defect: the run's active daily modifier was
+`heavy_air`, which `damagePlayer` multiplies in at 1.15 (65 x 1.15 = 74.75 and 100 x 1.15 = 115). Clearing
+`run.dailyMod` reproduced the base numbers exactly.
+Barrels were confirmed by reading the code rather than detonating one: `breakBarrel` damages every enemy in a 96px radius
+and also the player inside it, so the same "hurts everyone" rule applies.
+### IMPLEMENT
+No source change.
+### RECORD
+Zero defects. Self-damage is real at the intended 65%, enemy blasts land in full, and the daily Heavy Air twist compounds on
+top exactly as its description promises.
+Cycle note: the first numbers looked like a 15% overshoot until the modifier was accounted for - thirteenth probe artifact
+of the session.
+### Gate results
+See the task summary.
