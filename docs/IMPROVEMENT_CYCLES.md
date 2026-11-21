@@ -6218,3 +6218,23 @@ PowerShell mangled an inline Python patch twice more before I rewrote the file w
 thirty-second probe corrections.
 ### Gate results
 See the task summary.
+
+## Cycle 191 - The run score had no test at all
+### FIND
+`scoreRun` produces the number shown on both the death recap and the victory screen, feeds `bestScore`, the daily record and
+every past-expedition entry, yet `git grep scoreRun -- tests` returned nothing. Its formula is eight weighted parts, a 1000
+victory bonus and a difficulty multiplier, and a breakdown that does not add up would be a visible lie because the screen
+lists the parts.
+Verified every element: depth at `(depth + 1) * 100`, kills at 5 each, guardians at 150, restored floors at 200, colosseums
+at 250, clutch kills at 75, grazes at 2 and surges at 50; a victory adds exactly 1000 and a defeat adds nothing; nightmare
+multiplies the whole total by 1.25 and story by 0.8; the displayed parts sum exactly to the reported total with a Victory row
+present on a win; and even an empty story run scores above zero because depth contributes 100.
+### IMPLEMENT
+- `tests/sim/score.test.ts`: five assertions covering each weight in isolation against a zeroed run, the victory delta, both
+  difficulty multipliers, the parts-sum-to-total guarantee, and the non-zero floor.
+### RECORD
+All five pass; the full suite is 1185 tests; typecheck and lint clean; 8/8 gates pass.
+Cycle note: my own depth expectation was wrong at first - I expected a 500 delta for depth 4 when the formula gives 400,
+because depth 0 already contributes 100. The game was right and the test was wrong: thirty-third probe correction.
+### Gate results
+See the task summary.
