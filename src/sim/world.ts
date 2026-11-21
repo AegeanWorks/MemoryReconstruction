@@ -770,9 +770,12 @@ export class World implements Arena {
       // The section, every cleared room and the current wave all add their step here.
       damage: enemyDamageMultiplier(depth, this.run.stats.roomsCleared, wave),
     };
+    // A boss is never elite: its XP and drops are authored for a boss already,
+    // and letting an override flip the flag would silently double its reward.
     const elite =
-      eliteOverride ??
-      (!asBoss && depth > 0 && this.rng.chance(0.06 + 0.03 * depth + (nightmare ? 0.08 : 0)));
+      !asBoss &&
+      (eliteOverride ??
+        (depth > 0 && this.rng.chance(0.06 + 0.03 * depth + (nightmare ? 0.08 : 0))));
     const enemy = createEnemy(this.nextId++, enemyDef(defId, asBoss), x, y, roomId, scale, elite);
     // The mirror fights with your numbers: it has watched you grow. The cap
     // keeps a three-swing combo from deleting a fresh checkpoint player.

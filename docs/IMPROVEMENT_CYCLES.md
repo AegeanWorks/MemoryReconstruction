@@ -6025,3 +6025,26 @@ No source change.
 Zero defects. The pattern from ADR-129 was checked in a place that had the same shape, and this instance is intentional.
 ### Gate results
 See the task summary.
+
+## Cycle 182 - The elite override I added could make a boss elite
+### FIND
+ADR-128 added `eliteOverride` to `spawnEnemy` and ADR-129 leaned on it at five call sites, so the new parameter itself needed
+testing. Writing the obvious cases turned up a hole in my own API: `eliteOverride ?? (!asBoss && roll)` lets the override win
+over the boss exemption, so passing `true` with `asBoss = true` produces a **boss flagged elite** - doubling its XP and
+adding elite-kill credit to a fight whose rewards are already authored as a boss. The assertion "a boss never reports
+elite" failed, which is exactly what it was there to do. No shipped caller reaches that combination (the sole `true` is
+the ambush wave, always `asBoss = false`), but the API permitted it.
+The `Arena` interface in `combat.ts` also still declared a four-parameter `spawnEnemy`, under-describing the seven-parameter
+implementation.
+### IMPLEMENT
+- `src/sim/world.ts`: bind the exemption outside the override - `!asBoss && (eliteOverride ?? roll)` - so a boss is never
+  elite whatever a caller passes.
+- `src/sim/combat.ts`: declare the full signature with the same documentation, so interface and implementation agree.
+- `tests/sim/elite-override.test.ts`: four assertions - pinned false is never elite across 30 seeds, pinned true gives
+  exactly 1.6x health, the chance roll still yields both outcomes across 60 seeds, and a boss refuses the flag.
+### RECORD
+All 1178 tests pass; typecheck and lint clean; 8/8 gates pass.
+Cycle note: my own new parameter was the defect this time, caught only because I wrote the negative case. Twenty-fourth probe
+correction.
+### Gate results
+See the task summary.

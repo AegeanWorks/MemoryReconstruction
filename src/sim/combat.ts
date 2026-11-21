@@ -42,8 +42,20 @@ export interface Arena {
     grazeable?: boolean
   ): void;
   spawnProjectile(projectile: Omit<Projectile, 'id' | 'hitIds'>): void;
-  /** Spawns an enemy (with its spawn telegraph) into a room. */
-  spawnEnemy(defId: string, x: number, y: number, roomId: number): Enemy;
+  /**
+   * Spawns an enemy (with its spawn telegraph) into a room. `eliteOverride`
+   * pins the section's elite roll: false guarantees a normal spawn, true
+   * guarantees an elite, and omitting it lets the section's chance decide.
+   */
+  spawnEnemy(
+    defId: string,
+    x: number,
+    y: number,
+    roomId: number,
+    asBoss?: boolean,
+    wave?: number,
+    eliteOverride?: boolean
+  ): Enemy;
   /** Unit direction from (x, y) toward the player around obstacles; undefined if unreachable. */
   chaseDirection(x: number, y: number): { x: number; y: number } | undefined;
   /** Freezes the simulation briefly to sell a heavy hit. */
