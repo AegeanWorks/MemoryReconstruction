@@ -22,11 +22,11 @@ const INPUT = {
 };
 
 /** Finds a depth-3 floor holding a sealed vault and its lever. */
-function vaultFloor(): { world: any; vault: any; lever: any } {
+function vaultFloor(): { world: World; vault: any; lever: any } {
   for (let seed = 1; seed <= 20; seed++) {
     const run = createRun(seed, [], 'normal');
     run.depth = 3;
-    const world = new World(run) as any;
+    const world = new World(run);
     const vault = world.floor.rooms.find((room: any) => room.kind === 'vault');
     if (!vault) continue;
     const lever = world.interactables.find(
@@ -41,10 +41,13 @@ function vaultFloor(): { world: any; vault: any; lever: any } {
  * Stands the walker on the lever and presses interact. Other interactables are
  * removed first so `nearbyInteractable` can only resolve to the lever.
  */
-function pullLever(world: any, lever: any): void {
-  world.interactables = world.interactables.filter((i: any) => i === lever);
-  world.player.x = lever.x;
-  world.player.y = lever.y;
+function pullLever(world: World, lever: any): void {
+  // `interactables` is a readonly array, so clear it in place to leave the lever
+  // as the only candidate `nearbyInteractable` can resolve.
+  world.interactables.splice(0, world.interactables.length, lever);
+  const p = world.player;
+  p.x = lever.x;
+  p.y = lever.y;
   world.step({ ...INPUT, interact: true }, 1 / 60);
 }
 

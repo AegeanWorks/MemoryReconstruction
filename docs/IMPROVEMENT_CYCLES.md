@@ -5831,3 +5831,22 @@ Cycle note: the first rewrite still failed because a nearby interactable resolve
 interactables down to the lever fixed it. Fifteenth probe correction of the session.
 ### Gate results
 See the task summary.
+
+## Cycle 173 - The suite has no `as any` casts, and my test was the only one
+### FIND
+Cycle 172's typecheck failure came from an `any` cast hiding a private-method call. Rather than leave the cast in place
+with the test fixed, I checked whether it belonged: `git grep -l "as any" -- tests` returns **zero files**. The suite has
+an unwritten but completely consistent convention of staying fully typed, which is exactly why `tsc` could report
+`TS2341` the moment the cast was exercised. My vault test was the only file in 240 breaking that convention.
+Removing the cast then surfaced a second real issue that the cast had also been hiding: `interactables` is a
+`readonly` array, so assigning a filtered copy to it is illegal (`TS2540`). Mutating it in place with `splice` is both
+type-legal and the correct way to clear it.
+`floor`, `interactables` and the `plan`/`rooms` fields are public; `grid` and `player` are public getters. No contribution
+to the test needs a cast at all.
+### IMPLEMENT
+- `tests/sim/vault-lever.test.ts`: dropped the `any` cast, typed the helper as `World`, and cleared the interactable list
+  with `splice` instead of reassignment.
+### RECORD
+Typecheck, lint and all three tests pass, and the file now matches the suite's fully-typed convention. 8/8 gates pass.
+### Gate results
+See the task summary.
