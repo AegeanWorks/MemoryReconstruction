@@ -6671,3 +6671,29 @@ edit, so the surface baseline matches. Forty-sixth probe correction.
 
 ### Gate results
 See the task summary.
+
+## Cycle 207 - The flow announcer named streaks the fight cannot reach
+
+### FIND
+`flowMilestone` announced streaks at 5, 10, 15 and every tenth count past 20, but `killEnemy` clamps resonance with
+`Math.min(RESONANCE_MAX, p.resonance + 1)` and `RESONANCE_MAX` is 10, while the HUD prints `FLOW ${Math.min(p.resonance,
+RESONANCE_MAX)}` and `resonanceMultiplier` caps at the same number. The x15 and x20+ branches were therefore unreachable, and
+`tests/sim/systems.test.ts` asserted their copy, pinning behaviour no fight could produce. Live, setting the counter to 15 or
+20 still printed "FLOW 10 · x1.50".
+
+### IMPLEMENT
+- `feats.ts`: `flowMilestone` keeps the two reachable milestones (5 and 10) and nothing above the cap.
+- `tests/sim/systems.test.ts`: the milestone test now asserts the reachable set (5 and 10), silence at 4, 11 and above, and a
+  loop over every count from 11 to 50 that must return undefined. This narrows assertions that covered impossible states; no
+  reachable behaviour loses coverage, which the task record notes for PRINCIPLE-014.
+
+### RECORD
+Verified live at 1280x720: with the player counter set to 5, 10, 15 and 20 in turn, the HUD read "FLOW 5 · x1.25", then
+"FLOW 10 · x1.50" for all three higher values, so no announcement above x10 can correspond to a real streak. No horizontal
+overflow.
+Cycle note: my first attempt at a headless cap probe called private world methods that do not exist (`killEnemy`, `spawnEnemy`,
+  `on`) and produced nothing; the clamp in `killEnemy` plus the live HUD samples are the real evidence. Forty-seventh probe
+  correction.
+
+### Gate results
+See the task summary.

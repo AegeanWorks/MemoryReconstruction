@@ -92,14 +92,14 @@ export function featProgress(
 }
 
 /**
- * Streak-announcer copy: names a flow streak at widening milestones so long
- * flows feel seen. Pure, so the App and the tests share the wording.
+ * Streak-announcer copy: names the flow streak at each milestone the fight can
+ * actually reach. Resonance is clamped to `RESONANCE_MAX`, so the table stops
+ * there; copy for longer streaks would be unreachable. Pure, so the App and the
+ * tests share the wording.
  */
 export function flowMilestone(count: number): string | undefined {
   if (count === 5) return 'Flow quickens — x5';
   if (count === 10) return 'The deep notices — flow x10';
-  if (count === 15) return 'Unstoppable — flow x15';
-  if (count >= 20 && count % 10 === 0) return `Relentless — flow x${count}`;
   return undefined;
 }
 

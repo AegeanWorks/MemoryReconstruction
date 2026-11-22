@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NO_INPUT } from '../../src/sim/entities';
 import { generateFloor, roomCentrePx } from '../../src/sim/dungeon';
-import { createRun, restoreRun } from '../../src/sim/run';
+import { createRun, RESONANCE_MAX, restoreRun } from '../../src/sim/run';
 import { featProgress, flowMilestone } from '../../src/sim/feats';
 import { dailyModifier } from '../../src/save/SaveStore';
 import {
@@ -1442,14 +1442,23 @@ describe('death recap and feat progress', () => {
 });
 
 describe('flow milestones', () => {
-  it('names streaks at widening milestones and stays quiet otherwise', () => {
+  it('names the two streaks the simulation can reach and stays quiet otherwise', () => {
+    // Resonance is clamped to RESONANCE_MAX (10), so a 15 or 20 streak cannot
+    // happen; the old assertions here pinned copy for impossible states.
+    expect(RESONANCE_MAX).toBe(10);
     expect(flowMilestone(4)).toBeUndefined();
     expect(flowMilestone(5)).toContain('x5');
     expect(flowMilestone(10)).toContain('x10');
-    expect(flowMilestone(15)).toContain('x15');
-    expect(flowMilestone(19)).toBeUndefined();
-    expect(flowMilestone(20)).toContain('x20');
-    expect(flowMilestone(30)).toContain('x30');
+    expect(flowMilestone(11)).toBeUndefined();
+    expect(flowMilestone(15)).toBeUndefined();
+    expect(flowMilestone(20)).toBeUndefined();
+    expect(flowMilestone(30)).toBeUndefined();
+  });
+
+  it('cannot announce a streak above the cap even if one is passed in', () => {
+    for (let count = RESONANCE_MAX + 1; count <= 50; count++) {
+      expect(flowMilestone(count), String(count)).toBeUndefined();
+    }
   });
 });
 

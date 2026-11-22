@@ -4078,5 +4078,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "31b3e12a130cc04b3db8fc1abd072b4989e76b8daad081fb069994eaa92c1b22",
     "baseline_digest": "f403acb4e16745b64e35ccfa068be953669a2fd61058eaaba0596e654ff96a3d"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle207-flow-cap-1280x720.png",
+      "src/sim/feats.ts",
+      "tests/sim/systems.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "220c8ba19e822763db7f07f79f673ce6e543e47b",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795363268.7169995,
+    "finished_at": 1795367280.8068154,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "e4eee5981ff45c48248a952ad2d6f9ce4aabbe7c05cb74a0b875069b80e9fc6c",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795367280.80682,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle207-flow-cap-1280x720.png",
+        "src/sim/feats.ts",
+        "tests/sim/systems.test.ts"
+      ],
+      "scoped_digest": "c9ce8a02fd7cecf3b2fb6a6092a83405c01f91e90f949c4b7af169531ed12126"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/systems.test.ts",
+        "reason": "Narrow the milestone test to streaks the simulation can produce, since resonance is capped at RESONANCE_MAX; the old x15/x20/x30 assertions covered unreachable states"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "e4eee5981ff45c48248a952ad2d6f9ce4aabbe7c05cb74a0b875069b80e9fc6c",
+    "baseline_digest": "31b3e12a130cc04b3db8fc1abd072b4989e76b8daad081fb069994eaa92c1b22"
   }
 ]
