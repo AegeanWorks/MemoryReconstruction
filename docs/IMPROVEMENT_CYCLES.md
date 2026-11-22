@@ -6350,3 +6350,39 @@ state. I re-shot after setting `bankedRelics` and pushing one new find, and read
 Thirty-sixth probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 196 - The stall charged a full bundle price and handed over half of it
+### FIND
+`buyFromShop` gated the bomb and trap lines on `bombs >= maxBombs` and then filled with `Math.min(maxBombs, bombs + 2)`, so a
+walker holding three of four bombs paid the full 40 shards and received one bomb. The stall's own button only knew about the
+red flask rack: `shopLineState(item, shards, healthFlasks, maxHealthFlasks)` had no mana, bomb or trap counts at all, so a full
+blue-flask rack still showed an enabled "30 shards" button that the sim then refused, and both bundles looked buyable with a
+single slot free. Live at 1280x720 with 3/4 bombs, 2/3 traps and both flask racks full, the stall offered "30 shards",
+"40 shards" and "40 shards" beside "Flasks full", and the bomb click took 40 shards for one bomb.
+### IMPLEMENT
+- `world.ts`: refuse a bundle unless both pieces fit (`bombs + 2 > maxBombs`), and fill with `bombs += 2` rather than a clamp,
+  so a sale is never partial. Same for traps, and the blue draught increments outright behind its own full-rack check.
+- `Screens.ts`: `shopLineState` takes a `ShopRacks` record of all four racks plus the purse. A full rack reads **Flasks full**,
+  **Bombs full** or **Traps full**; a bundle with room for one reads **Only 1 fits** and is disabled, so the label names the
+  block instead of looking like a quantity on sale. `shopScreen` and its `App.ts` caller pass the whole player state.
+- `tests/ui-shop-line.test.ts`: rewritten against `ShopRacks` (8 tests: purse, red rack, blue rack, both bundles half-fitting,
+  a bundle exactly fitting, another line unaffected by a full red rack, sold).
+- `tests/sim/merchant-shop.test.ts`: one new case refusing a half-fitting bomb and trap bundle, asserting the shards and the
+  rack are untouched, then buying once there is room for both.
+- README merchant bullet records the three full-rack labels and **Only 1 fits**.
+### RECORD
+Verified live at 844x390, 1280x720 and 1440x900 with 3/4 bombs, 2/3 traps, a full red rack and one blue flask missing: the stall
+reads "Flasks full (off)", "30 shards", "Only 1 fits (off)", "Only 1 fits (off)", "110 shards", the disabled bomb button cannot
+be clicked, the purse stays at 5000 and the bomb count stays at 3. A click on the blue draught fills the rack and takes 30
+shards. No horizontal overflow at any size.
+Cycle note: my first label read "Room for 1", which describes the rack rather than the block and still looks like a quantity a
+shop would sell. Renamed to "Only 1 fits" after reading the screenshot. Thirty-seventh probe correction.
+Register repair: appending this cycle's ADR first tripped the guidelines gate, which read the register as ADR-131 followed by a
+jump to ADR-248. The register carries an older two-hash-headed strand with its own 132-247 numbers that the gate does not parse;
+the gate numbers only the three-hash entries and requires them to run consecutively, so the new entries stay ADR-132 to ADR-136
+and the legacy strand is left as it is. The same pass repaired fifteen double-encoded characters left in the register since the
+ADR-021 era: a middle dot, an em dash and an umlaut had each been stored as their UTF-8 bytes read as Latin-1. A Node one-shot
+replaced the damaged sequences; no PowerShell text round-trip touches the register again, because its ANSI default is what
+produced them.
+### Gate results
+See the task summary.

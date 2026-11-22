@@ -3438,5 +3438,67 @@
     "final_snapshot_entries": 0,
     "surface_digest": "23b67147b3943d86b85a894ec4a0041a55e8982c478224b1a0a48ce84944614d",
     "baseline_digest": "f91be738c06c43732c7cd74feb76557c13da01d00c33e94ff4b8c5d40b2d3f0b"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle196-shop-racks-1440x900.png",
+      "docs/qa/cycle196-shop-racks-844x390.png",
+      "src/app/App.ts",
+      "src/sim/world.ts",
+      "src/ui/Screens.ts",
+      "tests/sim/merchant-shop.test.ts",
+      "tests/ui-shop-line.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "30725accf087dbcdc00a37f31ea9eadb69a2379a",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795318897.9145017,
+    "finished_at": 1795320572.3020675,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "40bdd99e17c97cf439d98c95a49f514360c692dc6ab24dba5c7ed1322a0b7d2b",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795320572.3020692,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle196-shop-racks-1440x900.png",
+        "docs/qa/cycle196-shop-racks-844x390.png",
+        "src/app/App.ts",
+        "src/sim/world.ts",
+        "src/ui/Screens.ts",
+        "tests/sim/merchant-shop.test.ts",
+        "tests/ui-shop-line.test.ts"
+      ],
+      "scoped_digest": "ed754d6e956112137f8045e2367d24de866d3d3a56fb25a610712ba6250c0d5f"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-shop-line.test.ts",
+        "reason": "Rewrite the stall line test against all four racks, pinning the blue-rack block and the half-fitting bundle that used to charge full price for one item"
+      },
+      {
+        "path": "tests/sim/merchant-shop.test.ts",
+        "reason": "Pin the sim refusing a half-fitting bundle with shards and rack untouched"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "40bdd99e17c97cf439d98c95a49f514360c692dc6ab24dba5c7ed1322a0b7d2b",
+    "baseline_digest": "23b67147b3943d86b85a894ec4a0041a55e8982c478224b1a0a48ce84944614d"
   }
 ]

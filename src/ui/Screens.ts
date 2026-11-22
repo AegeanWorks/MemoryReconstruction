@@ -2623,31 +2623,78 @@ export function questLogScreen(
   return el;
 }
 
-/** What a shop line's button says, and whether the line can be bought right now. */
+/** The purse and the four consumable racks a stall line has to fit into. */
+export interface ShopRacks {
+  shards: number;
+  healthFlasks: number;
+  maxHealthFlasks: number;
+  manaFlasks: number;
+  maxManaFlasks: number;
+  bombs: number;
+  maxBombs: number;
+  traps: number;
+  maxTraps: number;
+}
+
+/** How many of a line the walker can still carry, and what a full purchase costs them. */
+function shopRoom(
+  item: ShopItem,
+  racks: ShopRacks
+): { room: number; amount: number; fullLabel: string } | null {
+  switch (item.id) {
+    case 'health':
+      return {
+        room: racks.maxHealthFlasks - racks.healthFlasks,
+        amount: 1,
+        fullLabel: 'Flasks full',
+      };
+    case 'mana':
+      return {
+        room: racks.maxManaFlasks - racks.manaFlasks,
+        amount: 1,
+        fullLabel: 'Flasks full',
+      };
+    case 'bomb':
+      return { room: racks.maxBombs - racks.bombs, amount: 2, fullLabel: 'Bombs full' };
+    case 'trap':
+      return { room: racks.maxTraps - racks.traps, amount: 2, fullLabel: 'Traps full' };
+    default:
+      return null;
+  }
+}
+
+/**
+ * What a shop line's button says, and whether the line can be bought right now.
+ * A bundle has to fit whole: the stall charges the full price, so a rack with
+ * room for one of two bombs is reported rather than half-filled.
+ */
 export function shopLineState(
   item: ShopItem,
-  shards: number,
-  healthFlasks: number,
-  maxHealthFlasks: number
+  racks: ShopRacks
 ): { label: string; disabled: boolean } {
-  const flasksFull = item.id === 'health' && healthFlasks >= maxHealthFlasks;
-  return {
-    label: item.sold ? 'Sold' : flasksFull ? 'Flasks full' : `${item.cost} shards`,
-    disabled: item.sold || flasksFull || shards < item.cost,
-  };
+  if (item.sold) return { label: 'Sold', disabled: true };
+  const fit = shopRoom(item, racks);
+  if (fit) {
+    if (fit.room <= 0) return { label: fit.fullLabel, disabled: true };
+    if (fit.room < fit.amount) {
+      return {
+        label: `Only ${fit.room} fits`,
+        disabled: true,
+      };
+    }
+  }
+  return { label: `${item.cost} shards`, disabled: racks.shards < item.cost };
 }
 
 /** A maze merchant's stall: consumables and one relic, priced in shards. */
 export function shopScreen(opts: {
   stock: readonly ShopItem[];
-  shards: number;
-  healthFlasks: number;
-  maxHealthFlasks: number;
+  racks: ShopRacks;
   onBuy: (id: ShopItemId) => void;
   onClose: () => void;
 }): HTMLElement {
   const rows = opts.stock.map((item) => {
-    const line = shopLineState(item, opts.shards, opts.healthFlasks, opts.maxHealthFlasks);
+    const line = shopLineState(item, opts.racks);
     const buy = button(line.label, () => opts.onBuy(item.id), 'btn small primary');
     buy.disabled = line.disabled;
     buy.setAttribute(
@@ -2675,7 +2722,7 @@ export function shopScreen(opts: {
     h(
       'div',
       { class: 'meta-line' },
-      `You carry ${opts.shards} shard${opts.shards === 1 ? '' : 's'}.`
+      `You carry ${opts.racks.shards} shard${opts.racks.shards === 1 ? '' : 's'}.`
     ),
     opts.stock.length > 0
       ? h('div', { class: 'shop-grid' }, ...rows)

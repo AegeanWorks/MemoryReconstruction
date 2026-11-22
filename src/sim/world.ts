@@ -529,7 +529,11 @@ export class World implements Arena {
     }));
   }
 
-  /** Buys one stock line; false when unaffordable, sold, or the flask rack is full. */
+  /**
+   * Buys one stock line; false when unaffordable, sold, or the rack cannot take
+   * the whole purchase. A bundle is refused whole: the stall charges one price,
+   * so a rack with room for one of two bombs must not half-fill at full price.
+   */
   buyFromShop(targetId: number, itemId: ShopItemId): boolean {
     const target = this.interactables.find((i) => i.id === targetId && i.kind === 'merchant');
     const item = this.shopStock(targetId).find((line) => line.id === itemId);
@@ -538,21 +542,21 @@ export class World implements Arena {
     if (p.shards < item.cost) return false;
     if (itemId === 'health' && p.potions >= p.stats.maxPotions) return false;
     if (itemId === 'mana' && p.manaPotions >= p.stats.maxManaFlask) return false;
-    if (itemId === 'bomb' && p.bombs >= p.stats.maxBombs) return false;
-    if (itemId === 'trap' && p.traps >= p.stats.maxTraps) return false;
+    if (itemId === 'bomb' && p.bombs + 2 > p.stats.maxBombs) return false;
+    if (itemId === 'trap' && p.traps + 2 > p.stats.maxTraps) return false;
     p.shards -= item.cost;
     switch (itemId) {
       case 'health':
         p.potions++;
         break;
       case 'mana':
-        p.manaPotions = Math.min(p.stats.maxManaFlask, p.manaPotions + 1);
+        p.manaPotions++;
         break;
       case 'bomb':
-        p.bombs = Math.min(p.stats.maxBombs, p.bombs + 2);
+        p.bombs += 2;
         break;
       case 'trap':
-        p.traps = Math.min(p.stats.maxTraps, p.traps + 2);
+        p.traps += 2;
         break;
       case 'relic':
         this.dropEquipment(target.x, target.y + 16);

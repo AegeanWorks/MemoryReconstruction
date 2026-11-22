@@ -1599,9 +1599,17 @@ export class App {
       this.screens.show(
         shopScreen({
           stock: world.shopStock(targetId),
-          shards: world.player.shards,
-          healthFlasks: world.player.potions,
-          maxHealthFlasks: world.player.stats.maxPotions,
+          racks: {
+            shards: world.player.shards,
+            healthFlasks: world.player.potions,
+            maxHealthFlasks: world.player.stats.maxPotions,
+            manaFlasks: world.player.manaPotions,
+            maxManaFlasks: world.player.stats.maxManaFlask,
+            bombs: world.player.bombs,
+            maxBombs: world.player.stats.maxBombs,
+            traps: world.player.traps,
+            maxTraps: world.player.stats.maxTraps,
+          },
           onBuy: (id) => {
             if (world.buyFromShop(targetId, id)) this.sound.click();
             render();

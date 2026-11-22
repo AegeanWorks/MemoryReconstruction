@@ -71,6 +71,25 @@ describe('a maze merchant sells consumables', () => {
     expect(world.buyFromShop(merchant.id, 'health')).toBe(false);
   });
 
+  it('refuses a bundle the rack cannot take whole instead of half-filling it', () => {
+    // The bundle costs one price for two. With room for a single bomb the sale
+    // used to clamp the fill to one and keep the full 40 shards.
+    const { world, merchant } = stall(0);
+    const p = world.player;
+    p.bombs = p.stats.maxBombs - 1;
+    const shards = p.shards;
+    expect(world.buyFromShop(merchant.id, 'bomb')).toBe(false);
+    expect(p.bombs).toBe(p.stats.maxBombs - 1);
+    expect(p.shards).toBe(shards);
+    p.bombs = p.stats.maxBombs - 2;
+    expect(world.buyFromShop(merchant.id, 'bomb')).toBe(true);
+    expect(p.bombs).toBe(p.stats.maxBombs);
+
+    p.traps = p.stats.maxTraps - 1;
+    expect(world.buyFromShop(merchant.id, 'trap')).toBe(false);
+    expect(p.traps).toBe(p.stats.maxTraps - 1);
+  });
+
   it('drops the merchant relic as a pickup on the floor', () => {
     const { world, merchant } = stall(0);
     expect(world.buyFromShop(merchant.id, 'relic')).toBe(true);

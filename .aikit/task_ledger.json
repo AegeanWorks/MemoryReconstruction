@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795317945.3978634,
+    "updated_at": 1795320914.8518634,
     "owner": "kilo:2",
-    "lease_until": 1795325145.3978634,
+    "lease_until": 1795328114.8518634,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,26 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[70/70] The bestiary records, completes and pays its reward exactly once, zero defects (Cycle 161): all 105 species were confirmed spawnable in Cycle 138, but nothing had verified that a kill records the species or that completion pays; the progress maths were already unit-tested in bestiary-depth.test.ts, so this pass exercised the App-level kill path live. First kill of a species added it to meta.bestiary and set bestiaryKills to 1 with the recorded toast; a second kill of the same species left bestiary at one entry (no duplicate) and raised the count to 2; seeding the 104 real ids from enemies.json with a purse of 500, killing the final species took the bestiary to 105, raised the purse to 1500 (exactly +1000), set codexReward true and fired both toasts; and another kill afterwards left the purse at 1500 with the flag true, so the bonus cannot be farmed. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795214729.7165296,
-      "timestamp_str": "2026-11-21 01:45:29",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -461,6 +441,24 @@
       "status": "in_progress",
       "timestamp": 1795317945.3978634,
       "timestamp_str": "2026-11-22 06:25:45",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[92/92] A stall bundle now sells whole or not at all, and the register is clean, zero defects (Cycle 196): buyFromShop gated bombs/traps on bombs >= maxBombs then filled with Math.min(maxBombs, bombs + 2), so 3/4 bombs paid the full 40 shards for one bomb, while shopLineState only received the red flask rack and still offered a full blue-draught rack and both bundles with one slot free. The sim now refuses a bundle unless both pieces fit and fills with += 2; shopLineState takes a ShopRacks record for all four racks and the purse, reading Flasks full / Bombs full / Traps full for a full rack and Only 1 fits for a half-fitting bundle, and App.ts passes the whole player state. Verified live at 844x390, 1280x720 and 1440x900 with one slot free in each rack: the disabled bundle cannot be clicked, purse stays 5000 and bombs stay 3, and the blue draught still sells for 30. Register repair: the guidelines gate numbers only the ### ADR entries and requires consecutive IDs from ADR-131, so the cycle ADRs stay 132-136; fifteen double-encoded characters from the ADR-021 era (middle dot, em dash, umlaut) were repaired in a single Node UTF-8 pass, and no PowerShell text round-trip touches the register again. Pinned by tests/ui-shop-line.test.ts (8) and a new case in tests/sim/merchant-shop.test.ts (8). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795320914.8518634,
+      "timestamp_str": "2026-11-22 07:15:14",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [
