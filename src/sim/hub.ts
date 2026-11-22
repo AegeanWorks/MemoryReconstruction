@@ -197,6 +197,18 @@ export function clearOfferings(progress: SanctuaryProgress): SanctuaryProgress {
   return { ...progress, offerings: 0 };
 }
 
+/**
+ * Spends the one-shot starting resources: the Cairn's banked offerings and the
+ * meditation boon. Both are bought once and apply to exactly one expedition, so
+ * every path that sets out - normal, daily, replay - clears them here. Returns
+ * the same object when there is nothing to spend.
+ */
+export function spendStarters<T extends SanctuaryProgress>(progress: T): T {
+  const cleared: T = clearOfferings(progress) as T;
+  if (!cleared.boon) return cleared;
+  return { ...cleared, boon: null };
+}
+
 /** Reforge rank of a vault relic, clamped to the legal range. */
 export function relicRank(progress: SanctuaryProgress, defId: string): number {
   const raw = Math.floor(progress.relicRanks?.[defId] ?? 0);

@@ -268,6 +268,35 @@ export function bankNote(kept: number, atRisk: number): string {
   return `Checkpoint bank · ${keptPart} · ${riskPart}.`;
 }
 
+/** Display names for the meditation boons, shared by the stone and the Set Out summary. */
+export const BOON_NAMES: Record<'vitality' | 'edge' | 'flow', string> = {
+  vitality: 'Steady Breath',
+  edge: 'Sharper Intent',
+  flow: 'Open Channel',
+};
+
+/**
+ * The Set Out line for the one-shot starters this expedition will consume: the
+ * Cairn's banked shards and the meditation boon. Null when neither is waiting,
+ * so a player who never bought one sees no extra line.
+ */
+export function starterNote(
+  offerings: number,
+  boon: 'vitality' | 'edge' | 'flow' | null | undefined
+): string | null {
+  const parts: string[] = [];
+  if (offerings > 0) {
+    const shards = offerings * CAIRN_SHARDS;
+    parts.push(
+      `${shards} starting shards (${offerings} Cairn offering${offerings === 1 ? '' : 's'})`
+    );
+  }
+  if (boon) parts.push(`the ${BOON_NAMES[boon]} boon`);
+  if (parts.length === 0) return null;
+  const what = parts.join(' and ');
+  return `Setting out with ${what}; ${parts.length === 1 ? 'it is' : 'both are'} spent by this expedition.`;
+}
+
 export function titleScreen(opts: {
   meta: Meta;
   canContinue: boolean;
@@ -1309,6 +1338,7 @@ export function expeditionScreen(opts: {
     });
   const dailyBest = opts.meta.daily.best[opts.dailyKey];
   const mod = dailyModifier(opts.dailyKey);
+  const starters = starterNote(opts.meta.offerings ?? 0, opts.meta.boon);
   return h(
     'div',
     { class: 'screen hub set-out' },
@@ -1398,6 +1428,7 @@ export function expeditionScreen(opts: {
       { class: 'meta-line' },
       `Echoes in hand · ${opts.meta.echoes}. Half of the shards you carry home are banked as echoes when an expedition ends.`
     ),
+    starters ? h('div', { class: 'meta-line starter-note' }, starters) : null,
     h('div', { class: 'menu' }, button('Back', opts.onBack))
   );
 }
@@ -2111,11 +2142,11 @@ export function meditationScreen(
   onBack: () => void
 ): HTMLElement {
   const options: Array<{ id: 'vitality' | 'edge' | 'flow'; name: string; text: string }> = [
-    { id: 'vitality', name: 'Steady Breath', text: '+20 max health next expedition' },
-    { id: 'edge', name: 'Sharper Intent', text: '+18% melee damage next expedition' },
+    { id: 'vitality', name: BOON_NAMES.vitality, text: '+20 max health next expedition' },
+    { id: 'edge', name: BOON_NAMES.edge, text: '+18% melee damage next expedition' },
     {
       id: 'flow',
-      name: 'Open Channel',
+      name: BOON_NAMES.flow,
       text: '+15 max mana and faster regeneration next expedition',
     },
   ];

@@ -6386,3 +6386,38 @@ replaced the damaged sequences; no PowerShell text round-trip touches the regist
 produced them.
 ### Gate results
 See the task summary.
+
+## Cycle 197 - A daily run took the Cairn's shards and the boon without paying for them
+### FIND
+The Cairn banks up to three echo offerings and the Meditation Stone sells one boon; both are one-shot starters that
+`createExpedition` reads out of the meta. Only `startExpedition` cleared them afterwards, inline. `startDailyExpedition` calls
+`createExpedition` directly and cleared nothing, and the death screen's Retry goes through `startExpedition`, so the bank was
+still there. Live at 1280x720 with three offerings and a Steady Breath boon banked: starting the daily took all 135 starting
+shards and the vitality stack, left `offerings: 3` and `boon: 'vitality'` in the meta, and the next normal run took the same
+shards and the same boon again. A player could bank three offerings, run a daily for free, then run a normal expedition with
+the same bank, and repeat with any daily. The Set Out screen, where the choice is made, never named either starter, so nothing
+on screen could have warned them.
+### IMPLEMENT
+- `hub.ts`: add `spendStarters<T extends SanctuaryProgress>(progress: T): T`, which clears the offerings and the boon together
+  and returns the same object when there is nothing to spend. It is the single place that knows a starter is one-use.
+- `App.ts`: both start paths - `startExpedition` and `startDailyExpedition` - call it and save only when it changed something.
+  The inline clear in `startExpedition` is gone, so there is one rule instead of two copies.
+- `Screens.ts`: `starterNote(offerings, boon)` renders a Set Out line naming the shards, the offering count and the boon by
+  name, and says they are spent by this expedition. `BOON_NAMES` now holds the three boon names, shared by the stone and the
+  note; the meditation screen reads its labels from it.
+- `tests/expedition-starters.test.ts` (new, 4 tests): the helper clears both and returns the same object when empty, the next
+  expedition starts with zero shards and one fewer edge stack, and both App start paths are wired through it.
+- `tests/ui-starter-note.test.ts` (new, 5 tests): no line when nothing is banked, the shard total in Cairn units, singular and
+  plural offering wording, the both-are/it-is pronoun, that the line never promises the bank survives, and that an offering is
+  worth more shards than the echoes it costs.
+- README Cairn bullet records that a daily or a retry spends the bank.
+### RECORD
+Verified live at 844x390 and 1280x720. With two offerings and a Sharper Intent boon, Set Out reads "Setting out with 90 starting
+shards (2 Cairn offerings) and the Sharper Intent boon; both are spent by this expedition." at both sizes with no horizontal
+overflow. Starting a daily with three offerings and Steady Breath now leaves `offerings: 0` and `boon: null` and starts with 135
+shards; the normal run after it starts with 0 shards and one fewer vitality stack; a second daily straight after starts with 0.
+Cycle note: my first proof shot of Set Out was taken before the note existed and showed only the "Echoes in hand" line, which is
+why the missing line was easy to miss for four cycles - the screen where a starter is chosen never listed it. Thirty-eighth probe
+correction.
+### Gate results
+See the task summary.

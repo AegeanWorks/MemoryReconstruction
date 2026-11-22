@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795320914.8518634,
+    "updated_at": 1795323232.3589826,
     "owner": "kilo:2",
-    "lease_until": 1795328114.8518634,
+    "lease_until": 1795330432.3589826,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,33 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[71/71] A keyboard player could not reach the last feat (ADR-125): at 1024x768 the feats strip is 1114px wide inside a 998px panel, leaving the twelfth feat (Victor) off-screen; the panel scrolled but had no tabindex, so a keyboard-only player had no route to it (mouse drag and trackpad swipe worked). The past-expeditions strip shared the gap. Both strips now carry tabindex=0, role=region and an aria-label, and a separate .panel.feats-panel:focus-visible rule draws the same 2px cyan ring - deliberately not merged into the .btn/.card/.gear-row rule because ui-focus-visible.test.ts pins that exact selector list, which my first attempt broke and the suite caught. Focused with a real key press, ArrowRight scrolls the strip 0->113px and Victor 1/1 sits fully inside at max scroll. Pinned by tests/ui-scroll-regions.test.ts (2). 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "docs/qa/cycle162-feats-focus-1024x768.png",
-        "tests/ui-scroll-regions.test.ts"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795216677.0724645,
-      "timestamp_str": "2026-11-21 02:17:57",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -459,6 +432,24 @@
       "status": "in_progress",
       "timestamp": 1795320914.8518634,
       "timestamp_str": "2026-11-22 07:15:14",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[93/93] A one-shot starter is now spent by every start path and shown on Set Out, zero defects (Cycle 197): the Cairn banks up to three echo offerings and the Meditation Stone sells one boon, both read by createExpedition, but only startExpedition cleared them (inline) - startDailyExpedition called createExpedition and cleared nothing, so a daily took 135 starting shards and the Steady Breath stack and left offerings 3 / boon vitality in the meta while the next normal run took the same bank again; Set Out, where both are bought, never named either. spendStarters<T extends SanctuaryProgress> in hub.ts now clears the offerings and boon and returns the same object when empty, and both App start paths call it and save only on change. starterNote and BOON_NAMES drive a Set Out line naming the shard total, offering count and boon and saying they are spent by this expedition. Verified live at 844x390 and 1280x720: Set Out reads 'Setting out with 90 starting shards (2 Cairn offerings) and the Sharper Intent boon; both are spent by this expedition.' with no overflow; a daily with three offerings leaves offerings 0 / boon null and starts with 135 shards, the next normal run starts with 0 and one fewer vitality stack, and a second daily starts with 0. Pinned by tests/expedition-starters.test.ts (4) and tests/ui-starter-note.test.ts (5). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795323232.3589826,
+      "timestamp_str": "2026-11-22 07:53:52",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

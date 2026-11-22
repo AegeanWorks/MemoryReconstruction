@@ -21,6 +21,7 @@ import {
   purchaseRestoration,
   sectionNumber,
   sellRelic,
+  spendStarters,
 } from '../sim/hub';
 import {
   NPCS,
@@ -1146,8 +1147,9 @@ export class App {
       this.meta.settings.difficulty
     );
     // The meditation boon and the Cairn's offerings are spent by this run.
-    if (this.meta.boon !== null || this.meta.offerings > 0) {
-      this.meta = { ...this.meta, boon: null, offerings: 0 };
+    const spent = spendStarters(this.meta);
+    if (spent !== this.meta) {
+      this.meta = spent;
       this.store.saveMeta(this.meta);
     }
     this.startRun(run);
@@ -1542,6 +1544,13 @@ export class App {
     );
     run.dailyKey = key;
     run.dailyMod = dailyModifier(key).id;
+    // A daily is an expedition too: the offering bank and the boon are spent
+    // by it, or a daily could take them without ever paying for them.
+    const spent = spendStarters(this.meta);
+    if (spent !== this.meta) {
+      this.meta = spent;
+      this.store.saveMeta(this.meta);
+    }
     this.startRun(run);
   }
 

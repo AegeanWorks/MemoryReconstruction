@@ -3500,5 +3500,69 @@
     "final_snapshot_entries": 0,
     "surface_digest": "40bdd99e17c97cf439d98c95a49f514360c692dc6ab24dba5c7ed1322a0b7d2b",
     "baseline_digest": "23b67147b3943d86b85a894ec4a0041a55e8982c478224b1a0a48ce84944614d"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle197-setout-starters-1280x720.png",
+      "docs/qa/cycle197-setout-starters-844x390.png",
+      "src/app/App.ts",
+      "src/sim/hub.ts",
+      "src/ui/Screens.ts",
+      "tests/expedition-starters.test.ts",
+      "tests/ui-starter-note.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "0f18d567fc3a95abd21d39b3d4e5ece994ed5326",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795321431.3920534,
+    "finished_at": 1795323146.5968127,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "9f08ba44599cd3dfa292f1ec72358eb1cca053869f6a24d862ea942738cebe3d",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795323146.5968149,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle197-setout-starters-1280x720.png",
+        "docs/qa/cycle197-setout-starters-844x390.png",
+        "src/app/App.ts",
+        "src/sim/hub.ts",
+        "src/ui/Screens.ts",
+        "tests/expedition-starters.test.ts",
+        "tests/ui-starter-note.test.ts"
+      ],
+      "scoped_digest": "7f70fb9fd2dfaf6a7c2320c507b19560aa682b488884b80d8b080f84d0eec2a4"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/expedition-starters.test.ts",
+        "reason": "Pin that one-shot starters are spent by every start path, including the daily that used to take them for free"
+      },
+      {
+        "path": "tests/ui-starter-note.test.ts",
+        "reason": "Pin the Set Out starter line that names the shards and boon this expedition will consume"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "9f08ba44599cd3dfa292f1ec72358eb1cca053869f6a24d862ea942738cebe3d",
+    "baseline_digest": "40bdd99e17c97cf439d98c95a49f514360c692dc6ab24dba5c7ed1322a0b7d2b"
   }
 ]
