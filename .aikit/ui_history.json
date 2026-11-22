@@ -3922,5 +3922,59 @@
     "final_snapshot_entries": 0,
     "surface_digest": "6ef557fc605e017632fc7274f934e2f15ae5d19e90669f63cffc9f08e89be04e",
     "baseline_digest": "b629bd6dc885d66865ee72e97a95f132bd4cae87908dcf3c635c673d3f9abcd6"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle204-objective-1280x720.png",
+      "docs/qa/cycle204-objective-844x390.png",
+      "src/ui/Screens.ts",
+      "tests/ui-objective-summary.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "b11629040f7e5bd9dd20813415d9e9aa910241a1",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795347239.5393372,
+    "finished_at": 1795349496.9977694,
+    "strikes": 1,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "e082ecb518dcdba30afce3df7d4159c9c8e15d7b2b091cf72f721f5feae52e55",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795349496.9977727,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle204-objective-1280x720.png",
+        "docs/qa/cycle204-objective-844x390.png",
+        "src/ui/Screens.ts",
+        "tests/ui-objective-summary.test.ts"
+      ],
+      "scoped_digest": "4ee4b202c37101de88db9289fe6830854ab981a8a0afc1380ffd32a9db8ce41e"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-objective-summary.test.ts",
+        "reason": "Pin the map and pause objective line: only rooms and chest gate the bonus, unused well and archive trail under optional"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "e082ecb518dcdba30afce3df7d4159c9c8e15d7b2b091cf72f721f5feae52e55",
+    "baseline_digest": "6ef557fc605e017632fc7274f934e2f15ae5d19e90669f63cffc9f08e89be04e"
   }
 ]

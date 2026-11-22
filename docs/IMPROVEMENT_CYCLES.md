@@ -6588,3 +6588,31 @@ shards you carry home, plus 5 for each floor restored, 1 per graze, 2 per five-f
 overflow, and at 844x390 the end screen scrolls so the parts line is reachable rather than clipped.
 ### Gate results
 See the task summary.
+
+## Cycle 204 - The map listed optional stops as if they blocked the bonus
+### FIND
+`floorObjectives().complete` requires only every fighting room cleared and every chest opened; the well and the archive are optional
+stops. The HUD's `objectiveLine` knew that and printed unused stops under an explicit `optional:` label, but the map and pause
+panels used a second copy, `objectiveSummary`, which printed them inline: live at 1280x720 with 3/3 rooms cleared, the chest opened,
+and the well and archive untouched, the map read "Rooms 3/3 · Chest opened · Well unused · Archive unread · bonus ready" - two
+stops apparently outstanding beside a bonus already earned. The two copies also disagreed on wording ("bonus ready" versus
+"Bonus ready", "unused/unread" versus the HUD's circles).
+### IMPLEMENT
+- `Screens.ts`: `objectiveSummary` now takes a `FloorObjectives` instead of a `World`, keeps rooms and chest as the stated
+  requirement, and appends unused well/archive under `optional:` after the status, exactly as the HUD line does. The two callers
+  (pause panel and map) pass `world.floorObjectives()`.
+- `tests/ui-objective-summary.test.ts` (new, 5 tests): an unused stop can never precede the status or appear without the
+  `optional:` label; a used stop drops off and the label disappears when none remain; rooms and chest stay the stated
+  requirement; a claimed bonus prints only the claimed line; a floor with no chest omits the chest.
+### RECORD
+Verified live at 1280x720 and 844x390 with 4/4 rooms cleared, the chest opened, and both optional stops untouched: the map reads
+"Rooms 4/4 · Chest opened · bonus ready · optional: Well unused · Archive unread", the pause panel reads the same, no line
+overflow and no horizontal page overflow, and at 844x390 the screen scrolls to the line.
+Gate-side find: the project gate failed first on `tests/view-player-hit-squash.test.ts`, a file committed on 17 November with a
+UTF-8 byte-order mark. The rebuilt native helper (needed after a foreign edit to its Rust sources) scans for BOMs, so the
+committed BOM surfaced only now. Stripped the three mark bytes; the file is otherwise byte-identical and no test changed.
+Cycle note: two of my screenshots missed the subject - one was taken after the pause/map toggle had already closed the panel, and
+one opened the map twice so the second call closed it. The DOM text confirmed the fix before either shot did. Forty-fourth probe
+correction.
+### Gate results
+See the task summary.

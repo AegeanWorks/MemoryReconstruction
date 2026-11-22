@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795346675.2676766,
+    "updated_at": 1795350271.6574986,
     "owner": "kilo:2",
-    "lease_until": 1795353875.2676766,
+    "lease_until": 1795357471.6574986,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,24 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[86/86] A corrupted save could turn the run timer into an ever-growing string (ADR-131): instead of sampling more invariants, I ran the world fuzz harness far harder - 4000 mutated saves across story, normal and nightmare, where the committed test samples 400 on normal only. That found a real defect: 6 of 2538 built runs ended with a non-finite stats.elapsed, the same two seeds failing on every difficulty. Cause: run.stats.elapsed ??= 0 only fills null/undefined, so a save carrying [] or {} passed through and elapsed += dt concatenated - [] grew by a step-time every frame, {} became '[object Object]0.0166...'. Twelve other counters shared the hole and feed the recap, feat checks and score. Added a counter() helper (finite and non-negative, else 0) for all thirteen stats, plus a save test restoring array/object/NaN/negative counters. Heavy probe fell from 6 failures to 0; 1179 tests pass; 8/8 gates passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795279957.6390815,
-      "timestamp_str": "2026-11-21 19:52:37",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -426,6 +408,24 @@
       "status": "in_progress",
       "timestamp": 1795346675.2676766,
       "timestamp_str": "2026-11-22 14:24:35",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[100/100] Optional stops no longer read like bonus requirements, zero defects (Cycle 204): floorObjectives().complete needs every fighting room cleared and every chest opened, and the HUD objectiveLine marks the well and archive as optional, but the map and pause panels used a second copy, objectiveSummary, that printed them inline - live at 1280x720 with 3/3 rooms cleared and the chest opened, the map read 'Rooms 3/3 - Chest opened - Well unused - Archive unread - bonus ready', two stops apparently outstanding beside an earned bonus, and the two copies had also drifted in wording. objectiveSummary now takes a FloorObjectives, keeps rooms and chest as the stated requirement and trails unused well/archive under an explicit optional: label after the status; both callers pass world.floorObjectives(). Verified live at 1280x720 and 844x390: the map and the pause panel both read 'Rooms 4/4 - Chest opened - bonus ready - optional: Well unused - Archive unread', no line or page overflow, and the phone map scrolls to the line. Gate-side: the rebuilt native helper now rejects a UTF-8 BOM in tests/view-player-hit-squash.test.ts (committed 17 Nov); stripped the three mark bytes with no behaviour change, after which 8/8 gates passed. Pinned by tests/ui-objective-summary.test.ts (5). checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795350271.6574986,
+      "timestamp_str": "2026-11-22 15:24:31",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

@@ -76,7 +76,7 @@ import { choiceArmed, deliberateClick } from './choiceGuard';
 import { SANCTUARY_BUILDINGS, SANCTUARY_STATIONS } from '../sim/sanctuary';
 import { computeStats, upgradeDef, type PlayerStats } from '../sim/upgrades';
 import { WEAPONS, weaponDef } from '../sim/weapons';
-import type { ShopItem, ShopItemId, World } from '../sim/world';
+import type { FloorObjectives, ShopItem, ShopItemId, World } from '../sim/world';
 import { dailyModifier, type Meta, type Settings } from '../save/SaveStore';
 import { assetUrl, button, h, relicIconUrl } from './dom';
 import { drawMap, mapLegend } from './Minimap';
@@ -2870,7 +2870,7 @@ function pauseSummary(world: World): HTMLElement {
   return h(
     'div',
     { class: 'panel pause-panel' },
-    h('div', { class: 'pause-objective' }, objectiveSummary(world)),
+    h('div', { class: 'pause-objective' }, objectiveSummary(world.floorObjectives())),
     runStats(run),
     owned.length > 0
       ? h(
@@ -2892,15 +2892,21 @@ function pauseSummary(world: World): HTMLElement {
   );
 }
 
-/** One line of optional-objective progress for the map and pause panels. */
-function objectiveSummary(world: World): string {
-  const goal = world.floorObjectives();
+/**
+ * One line of optional-objective progress for the map and pause panels. Only
+ * the rooms and the chest gate the floor bonus; the well and archive are
+ * optional stops, so they trail the status under an explicit "optional:"
+ * label instead of reading like outstanding requirements beside "bonus ready".
+ */
+export function objectiveSummary(goal: FloorObjectives): string {
   if (goal.claimed) return 'Floor restored · bonus claimed';
   const parts = [`Rooms ${goal.roomsCleared}/${goal.roomsTotal}`];
   if (goal.chestFound) parts.push(`Chest ${goal.chestUsed ? 'opened' : 'unopened'}`);
-  if (goal.wellFound) parts.push(`Well ${goal.wellUsed ? 'used' : 'unused'}`);
-  if (goal.archiveFound) parts.push(`Archive ${goal.archiveUsed ? 'read' : 'unread'}`);
   parts.push(goal.complete ? 'bonus ready' : 'full clear for a bonus');
+  const extras: string[] = [];
+  if (goal.wellFound && !goal.wellUsed) extras.push('Well unused');
+  if (goal.archiveFound && !goal.archiveUsed) extras.push('Archive unread');
+  if (extras.length > 0) parts.push(`optional: ${extras.join(' · ')}`);
   return parts.join('  ·  ');
 }
 
@@ -3596,7 +3602,7 @@ export function mapScreen(world: World, onClose: () => void): HTMLElement {
       `Section ${world.run.depth + 1} · ${world.plan.trialName ?? biomeInfo(world.plan.biome).name}`
     ),
     canvas,
-    h('div', { class: 'meta-line' }, objectiveSummary(world)),
+    h('div', { class: 'meta-line' }, objectiveSummary(world.floorObjectives())),
     h('div', { class: 'meta-line map-legend' }, mapLegend()),
     h('div', { class: 'menu' }, button('Close', onClose))
   );
