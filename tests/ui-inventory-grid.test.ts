@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { emptyBoxLabel } from '../src/ui/InventoryGrid';
+import { EQUIPMENT_SLOTS, INVENTORY_SLOTS } from '../src/sim/equipment';
 const read = (path: string): string => readFileSync(join(__dirname, path), 'utf8');
 const grid = read('../src/ui/InventoryGrid.ts');
 const screens = read('../src/ui/Screens.ts');
@@ -47,6 +49,18 @@ describe('inventory grid wiring', () => {
   });
   it('sizes the bag grid from the bag capacity, not a literal', () => {
     expect(grid).toContain('bagCells(player.inventory, INVENTORY_SLOTS)');
+  });
+  it('names every empty box, since an unnamed button is announced as just "button"', () => {
+    const worn = EQUIPMENT_SLOTS.map((slot) => emptyBoxLabel(slot, 0));
+    expect(worn).toEqual(EQUIPMENT_SLOTS.map((slot) => `Empty ${slot} slot`));
+    const bag = Array.from({ length: INVENTORY_SLOTS }, (_, index) =>
+      emptyBoxLabel(null, index)
+    );
+    expect(bag[0]).toBe('Empty bag slot 1');
+    expect(bag[INVENTORY_SLOTS - 1]).toBe(`Empty bag slot ${INVENTORY_SLOTS}`);
+    expect(new Set([...worn, ...bag]).size).toBe(worn.length + bag.length);
+    expect(grid).toContain('box.title = emptyName');
+    expect(grid).toContain("box.setAttribute('aria-label', emptyName)");
   });
   it('stills the doll idle animation under reduced motion', () => {
     const tail = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));

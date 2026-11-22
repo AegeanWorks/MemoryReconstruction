@@ -127,11 +127,21 @@ function label(item: EquipmentItem): string {
   return `${def.name}${item.rank ? ` +${item.rank}` : ''} · ${def.rarity} ${def.slot}`;
 }
 
+/**
+ * The accessible name for an empty box: the worn slot it waits for, or which
+ * bag cell it is. The box is a `role="button"` with no text of its own, and a
+ * button without a name is announced as just "button".
+ */
+export function emptyBoxLabel(slot: EquipmentSlot | null, index: number): string {
+  return slot ? `Empty ${slot} slot` : `Empty bag slot ${index + 1}`;
+}
+
 /** A relic box. `source` is set when the relic can be dragged. */
 function relicBox(
   item: EquipmentItem | null,
   slot: EquipmentSlot | null,
-  dropValue: string | null
+  dropValue: string | null,
+  emptyName: string
 ): HTMLElement {
   const def = item ? equipmentDef(item.defId) : null;
   const box = h('div', {
@@ -145,8 +155,10 @@ function relicBox(
       h('img', { class: 'relic-icon', src: relicIconUrl(item.defId), alt: '', draggable: 'false' })
     );
     if (item.rank) box.append(h('span', { class: 'relic-rank' }, `+${item.rank}`));
-  } else if (slot) {
-    box.append(glyph(slot), h('span', { class: 'relic-slot-name' }, slot));
+  } else {
+    box.title = emptyName;
+    box.setAttribute('aria-label', emptyName);
+    if (slot) box.append(glyph(slot), h('span', { class: 'relic-slot-name' }, slot));
   }
   return box;
 }
@@ -247,7 +259,7 @@ export function inventoryGrid(
 
   const slotBoxes = EQUIPMENT_SLOTS.map((slot) => {
     const item = player.equipment[slot];
-    const box = relicBox(item, slot, `slot:${slot}`);
+    const box = relicBox(item, slot, `slot:${slot}`, emptyBoxLabel(slot, 0));
     const key = `worn:${slot}`;
     if (item) {
       makeDraggable(
@@ -294,7 +306,7 @@ export function inventoryGrid(
   );
 
   const cells = bagCells(player.inventory, INVENTORY_SLOTS).map((item, index) => {
-    const box = relicBox(item, null, null);
+    const box = relicBox(item, null, null, emptyBoxLabel(null, index));
     if (item) {
       const slot = equipmentDef(item.defId).slot;
       const key = `bag:${item.uid}`;

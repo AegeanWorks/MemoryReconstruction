@@ -240,6 +240,15 @@ function minutes(seconds: number): string {
   return `${m}:${s.toString().padStart(2, '0')}`;
 }
 
+/**
+ * The accessible name for a row button whose visible label repeats down a list
+ * ("Enter", "Choose", "Track"). A screen reader announces the label, so it has
+ * to name the row it acts on; the visible text stays short.
+ */
+export function rowActionLabel(verb: string, subject: string, detail?: string): string {
+  return detail ? `${verb} ${subject} · ${detail}` : `${verb} ${subject}`;
+}
+
 export function titleScreen(opts: {
   meta: Meta;
   canContinue: boolean;
@@ -386,6 +395,12 @@ export function hubScreen(opts: {
       'btn rebuild'
     );
     rebuild.disabled = !canBuy;
+    rebuild.setAttribute(
+      'aria-label',
+      cost === undefined
+        ? rowActionLabel('Restore', def.name)
+        : rowActionLabel('Restore', def.name, `${cost} echoes`)
+    );
     return h(
       'div',
       { class: `restoration${level > 0 ? ' lit' : ''}` },
@@ -534,6 +549,12 @@ export function sanctuaryScreen(opts: {
                 { class: 'quest-badge relic' },
                 `Wants ${equipmentDef(request.defId).name}`
               );
+    const enter = button(
+      'Enter',
+      () => opts.onEnter(building.id),
+      'btn small primary building-enter'
+    );
+    enter.setAttribute('aria-label', rowActionLabel('Enter', building.name));
     return h(
       'div',
       { class: 'building-card', 'data-building': building.id },
@@ -571,7 +592,7 @@ export function sanctuaryScreen(opts: {
         h('div', { class: 'building-blurb' }, building.blurb),
         h('div', { class: 'building-badges' }, badge, requestBadge)
       ),
-      button('Enter', () => opts.onEnter(building.id), 'btn small primary building-enter')
+      enter
     );
   });
 
@@ -747,6 +768,14 @@ export function sanctuaryScreen(opts: {
                         'btn small'
                       );
                       replay.title = 'Run it back on the same seed';
+                      replay.setAttribute(
+                        'aria-label',
+                        rowActionLabel(
+                          'Replay',
+                          `Section ${entry.depth + 1}, score ${entry.score}`,
+                          `seed ${entry.seed}`
+                        )
+                      );
                       return replay;
                     })()
                   : null
@@ -814,6 +843,8 @@ export function reliquaryScreen(opts: {
     .filter((row): row is { defId: string; def: ReturnType<typeof equipmentDef> } => row !== null)
     .map(({ defId, def }) => {
       const isAttuned = attuned === defId;
+      const attune = button('Attune', () => opts.onAttune(defId), 'btn small');
+      attune.setAttribute('aria-label', rowActionLabel('Attune', def.name));
       return h(
         'div',
         { class: `gear-row ${def.rarity}${isAttuned ? ' attuned' : ' not-attuned'}` },
@@ -827,9 +858,7 @@ export function reliquaryScreen(opts: {
         h(
           'div',
           { class: 'gear-actions' },
-          isAttuned
-            ? h('span', { class: 'attuned-chip' }, 'Attuned')
-            : button('Attune', () => opts.onAttune(defId), 'btn small')
+          isAttuned ? h('span', { class: 'attuned-chip' }, 'Attuned') : attune
         )
       );
     });
@@ -949,9 +978,14 @@ export function cairnScreen(opts: {
 
 /** Choose the long-term element that colours every expedition. */
 /** A "Choose" button for one aspect, keyed so a re-render can keep focus on it. */
-function aspectChooseButton(id: AspectId, onChoose: (id: AspectId) => void): HTMLButtonElement {
+function aspectChooseButton(
+  id: AspectId,
+  name: string,
+  onChoose: (id: AspectId) => void
+): HTMLButtonElement {
   const btn = button('Choose', () => onChoose(id), 'btn small');
   btn.dataset.action = `aspect:${id}`;
+  btn.setAttribute('aria-label', rowActionLabel('Choose', name));
   return btn;
 }
 
@@ -974,7 +1008,7 @@ export function aspectScreen(opts: {
       ),
       selected
         ? h('span', { class: 'attuned-chip' }, 'Active')
-        : aspectChooseButton(aspect.id, opts.onChoose)
+        : aspectChooseButton(aspect.id, aspect.name, opts.onChoose)
     );
   });
   return h(
@@ -1068,10 +1102,20 @@ export function reforgeScreen(opts: {
       const action =
         cost === undefined
           ? h('span', { class: 'attuned-chip' }, 'Masterwork')
-          : button(`Reforge · ${cost} echoes`, () => opts.onReforge(defId), 'btn small');
-      if (cost !== undefined && opts.meta.echoes < cost)
-        (action as HTMLButtonElement).disabled = true;
-      if (action instanceof HTMLButtonElement) action.dataset.action = `reforge:${defId}`;
+          : (() => {
+              const reforge = button(
+                `Reforge · ${cost} echoes`,
+                () => opts.onReforge(defId),
+                'btn small'
+              );
+              reforge.dataset.action = `reforge:${defId}`;
+              reforge.setAttribute(
+                'aria-label',
+                rowActionLabel('Reforge', def.name, `${cost} echoes`)
+              );
+              reforge.disabled = opts.meta.echoes < cost;
+              return reforge;
+            })();
       return h(
         'div',
         { class: `gear-row ${def.rarity}${rank > 0 ? ' attuned' : ''}` },
@@ -1225,6 +1269,7 @@ export function expeditionScreen(opts: {
         'btn small'
       );
       sell.dataset.action = `market:${defId}`;
+      sell.setAttribute('aria-label', rowActionLabel('Sell', def.name, `${price ?? 0} echoes`));
       return h(
         'div',
         { class: `gear-row ${def.rarity}${state === 'home' ? ' not-attuned' : ''}` },
@@ -1993,6 +2038,10 @@ export function trainingScreen(
     );
     pick.disabled = active;
     pick.dataset.action = `train:${weapon.id}`;
+    pick.setAttribute(
+      'aria-label',
+      active ? rowActionLabel('Equipped', weapon.name) : rowActionLabel('Train', weapon.name)
+    );
     const artName =
       weapon.id === 'spear'
         ? 'Piercing Spiral'
@@ -2068,6 +2117,10 @@ export function meditationScreen(
     );
     buy.disabled = active || meta.echoes < MEDITATION_COST;
     buy.dataset.action = `boon:${option.id}`;
+    buy.setAttribute(
+      'aria-label',
+      rowActionLabel('Meditate', option.name, `${MEDITATION_COST} echoes`)
+    );
     return h(
       'div',
       { class: `restoration${active ? ' lit' : ''}` },
@@ -2184,12 +2237,17 @@ export function noticeBoardScreen(
         { class: 'notice-actions' },
         entry.accepted
           ? null
-          : button('Accept', () => opts.onAccept(quest.id), 'btn small primary'),
-        button(
-          tracked ? 'Untrack' : 'Track',
-          () => opts.onTrack(tracked ? null : quest.id),
-          'btn small'
-        ),
+          : (() => {
+              const accept = button('Accept', () => opts.onAccept(quest.id), 'btn small primary');
+              accept.setAttribute('aria-label', rowActionLabel('Accept', quest.name));
+              return accept;
+            })(),
+        (() => {
+          const verb = tracked ? 'Untrack' : 'Track';
+          const trackBtn = button(verb, () => opts.onTrack(tracked ? null : quest.id), 'btn small');
+          trackBtn.setAttribute('aria-label', rowActionLabel(verb, quest.name));
+          return trackBtn;
+        })(),
         button(
           entry.ready ? 'Claim with the giver' : `Visit ${name}`,
           () => opts.onVisit(quest.npcId),
@@ -2366,11 +2424,16 @@ export function questLogScreen(
           : h(
               'div',
               { class: 'quest-actions' },
-              button(
-                opts.trackedQuest === quest.id ? 'Untrack' : 'Track',
-                () => opts.onTrack(opts.trackedQuest === quest.id ? null : quest.id),
-                'btn small'
-              )
+              (() => {
+                const verb = opts.trackedQuest === quest.id ? 'Untrack' : 'Track';
+                const trackBtn = button(
+                  verb,
+                  () => opts.onTrack(opts.trackedQuest === quest.id ? null : quest.id),
+                  'btn small'
+                );
+                trackBtn.setAttribute('aria-label', rowActionLabel(verb, quest.name));
+                return trackBtn;
+              })()
             )
       )
     );
@@ -2576,6 +2639,10 @@ export function shopScreen(opts: {
     const line = shopLineState(item, opts.shards, opts.healthFlasks, opts.maxHealthFlasks);
     const buy = button(line.label, () => opts.onBuy(item.id), 'btn small primary');
     buy.disabled = line.disabled;
+    buy.setAttribute(
+      'aria-label',
+      rowActionLabel(item.sold ? 'Sold' : 'Buy', item.name, line.label)
+    );
     return h(
       'div',
       { class: `shop-row${item.sold ? ' sold' : ''}` },

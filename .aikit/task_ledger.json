@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795311838.9409554,
+    "updated_at": 1795315343.7897089,
     "owner": "kilo:2",
-    "lease_until": 1795319038.9409554,
+    "lease_until": 1795322543.7897089,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,26 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[68/68] A swap never loses a relic and a mismatched stance never consumes one, zero defects (Cycle 159): Cycle 158 proved equipment survives a reload, but equip/swap/unequip/discard/sell had never been driven. On a live run: swapping a staff in under the spear stance returned true, equipped it and returned the previous rusted_edge to the bag (same bag size, both pieces accounted for); unequip cleared the slot and returned the staff; sell returned the price (8 for a common) and credited exactly 8 shards, removing the relic; discard removed only the named relic; an unknown uid was refused by equip, discard and sell alike; and void_cleaver under the sword stance was refused (false), stayed in the bag and left the equipped weapon unchanged. First swap probe returned false and looked like a lost-relic bug but was the stance restriction - twelfth probe artifact. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795212984.721371,
-      "timestamp_str": "2026-11-21 01:16:24",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -465,6 +445,24 @@
       "status": "in_progress",
       "timestamp": 1795311838.9409554,
       "timestamp_str": "2026-11-22 04:43:58",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[90/90] Every repeated list verb now names its row and no control is nameless, zero defects (Cycle 194): the bag grid renders 21 role=button boxes and 19 empty ones had no text at all, so a screen reader announced them as bare buttons; the five worn boxes were named only by the lowercase glyph caption head/weapon; and the hub had six buttons reading Enter, the shrine three reading Choose, the yard two reading Train with this, with Reliquary/Reforge/Restore/stall/Notice Board each repeating one verb, so a screen-reader user could not tell the Archive from the Hearth. rowActionLabel(verb, subject, detail?) now sets the aria-label of every repeated list action (Enter, Choose, Train, Attune, Reforge, Sell, Restore, Meditate, Buy, Accept, Track/Untrack, Replay with section/score/seed, prices where charged) while the visible text stays short; emptyBoxLabel(slot, index) names every worn and bag box (Empty armor slot, Empty bag slot 4). Verified live at 844x390, 1280x720 and 1440x900: zero unnamed and zero duplicate accessible names across eleven screens (hub 14 controls, Set Out 20, Reliquary 5, Reforge 6, Notice Board 19, quest log 24, bag 26), no horizontal overflow, and the bag screen still scrolls to Close at 844x390. Pinned by tests/ui-row-action-labels.test.ts (4) and a new case in tests/ui-inventory-grid.test.ts (9 total). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795315343.7897089,
+      "timestamp_str": "2026-11-22 05:42:23",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

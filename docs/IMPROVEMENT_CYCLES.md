@@ -6289,3 +6289,35 @@ closes the screen back to play with the pending choice cleared, and no horizonta
 hint is unchanged and the reroll key still appears beside the Reroll button.
 ### Gate results
 See the task summary.
+
+## Cycle 194 - Six doors all called "Enter", and eight buttons with no name at all
+### FIND
+The bag grid renders twenty-one `role="button"` boxes for the worn slots and the empty bag cells; those boxes hold an icon or
+nothing, and an element with a role but no name is announced as just "button". A live scan of the open bag found nineteen
+unnamed boxes (`empty:1` through `empty:19`), and the five worn boxes had only their lowercase glyph caption ("head",
+"weapon"). The same scan of the hub found six buttons reading **Enter** (one per resident), the Aspect Shrine had three reading
+**Choose**, the Training Yard had two "Train with this" rows, and the Reliquary, Reforge, Restoration, merchant stall and
+Notice Board each repeated one verb down their list. A screen-reader user heard "Enter, button" six times with no way to tell
+the Archive from the Hearth. Nothing tested the accessible name of any of them.
+### IMPLEMENT
+- `Screens.ts`: add `rowActionLabel(verb, subject, detail?)`; the row button's visible text stays short and its `aria-label`
+  names the row and, where a price exists, the price. Applied to Enter (resident), Choose (aspect), Train, Attune, Reforge,
+  Sell (market), Restore, Meditate, Buy (stall), Accept, Track/Untrack (notice board and quest log) and Replay (past
+  expeditions, which names the section, score and seed).
+- `InventoryGrid.ts`: add `emptyBoxLabel(slot, index)` and give every box a title and an `aria-label`, so a worn box reads
+  "Empty armor slot" and a bag cell reads "Empty bag slot 4".
+- `tests/ui-row-action-labels.test.ts` (new, 4 tests): the helper's wording; every door, aspect, quest, relic and restoration
+  gets a distinct name; each list action is wired through the helper.
+- `tests/ui-inventory-grid.test.ts`: one new test that every worn and bag box gets a unique name.
+- README accessibility bullet records both.
+### RECORD
+Verified live at 844x390, 1280x720 and 1440x900: a scan of every hub screen, the quest log and the open bag now finds
+zero unnamed buttons and zero duplicate accessible names (14 controls on the hub panel, 20 on Set Out, 5 in the Reliquary, 6 in
+the Reforge, 19 on the Notice Board, 24 in the quest log, 26 in the bag). The bag names all 25 boxes, e.g. "Empty head slot",
+"Colossus Plate · epic armor", "Crystal Mail +1 · rare armor", "Empty bag slot 3". No horizontal overflow at any size; at
+844x390 the bag's screen scrolls to its Close button, which the layout already allowed.
+Cycle note: my first scan only collected `.screen button` text, so it found the repeated verbs but reported the bag as clean; the
+nineteen unnamed cells only appeared once I queried `[role="button"]` as well. A role without a name is invisible to a text
+scan. Thirty-fifth probe correction.
+### Gate results
+See the task summary.

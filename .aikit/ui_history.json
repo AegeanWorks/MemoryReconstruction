@@ -3322,5 +3322,67 @@
     "final_snapshot_entries": 0,
     "surface_digest": "f216b41ffdc41913555d021774771b66ccdd19eb06aa7170e63fc1d66edbc60f",
     "baseline_digest": "e7de96d2d8015e91b6bff8fab76aecc61667f20314d2df1afe760149e0a16822"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle194-inventory-1440x900.png",
+      "docs/qa/cycle194-inventory-844x390.png",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-inventory-grid.test.ts",
+      "tests/ui-row-action-labels.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "e10d60377ad24a863bc07f5610fbd470f3bc02b1",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795312938.5153782,
+    "finished_at": 1795315276.4675493,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "f91be738c06c43732c7cd74feb76557c13da01d00c33e94ff4b8c5d40b2d3f0b",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795315276.4675515,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle194-inventory-1440x900.png",
+        "docs/qa/cycle194-inventory-844x390.png",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-inventory-grid.test.ts",
+        "tests/ui-row-action-labels.test.ts"
+      ],
+      "scoped_digest": "9e930769fb7e91e1791e7529b998bd79d90fdd180b5a20e67cd0c66b02597140"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-row-action-labels.test.ts",
+        "reason": "Pin the accessible name of every repeated list verb, and that each door, aspect, quest and relic gets a distinct one"
+      },
+      {
+        "path": "tests/ui-inventory-grid.test.ts",
+        "reason": "Pin a unique accessible name for every worn and bag box, since unnamed role=button controls are announced as bare buttons"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "f91be738c06c43732c7cd74feb76557c13da01d00c33e94ff4b8c5d40b2d3f0b",
+    "baseline_digest": "f216b41ffdc41913555d021774771b66ccdd19eb06aa7170e63fc1d66edbc60f"
   }
 ]
