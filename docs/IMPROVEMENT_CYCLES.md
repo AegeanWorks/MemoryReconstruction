@@ -6532,3 +6532,32 @@ Cycle note: my first live probe called a `showMap` method that does not exist an
 `null` while the map was never opened; the real entry point is the `onMenu('map')` action. Forty-second probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 202 - The boss bar read the phase threshold twice, and its toast covered the lore
+### FIND
+Two defects in one HUD band, both about the moment a guardian turns.
+The bar toggled its red enraged state with an inline `ratio <= 0.3`, while `enemies.ts` exports `bossPhaseFor(health, maxHealth)`,
+which owns those thresholds (0.6 and 0.3) for the simulation and is already used by the aura tell. The bar was a second copy of
+the number: retuning the fight would leave the red state behind, and nothing tested the HUD against the sim.
+The toasts that print during a boss fight cleared the boss band with `top: max(16%, min(172px, 28vh))`. That is a
+window-relative cap, so on a 390px-tall phone it collapsed to 109px while the boss block reaches 162px: a boss status toast
+("Staggered!") printed straight across the guardian's lore line. Measured live at 844x390, the toast box (109-149) and the lore
+(107-141) overlapped by 34px.
+### IMPLEMENT
+- `Hud.ts`: export `bossBarEnraged(health, maxHealth)`, which returns `bossPhaseFor(...) === 2`, and use it for the class toggle.
+- `ui.css`: the boss-toast offset becomes the floor `max(16%, 172px)`, so it can never shrink under the band it is clearing.
+- `tests/ui-boss-tell.test.ts` (new, 4 tests): the bar agrees with `bossPhaseFor` across ten ratios including both boundaries;
+  the bar's state nests with the aura tiers (an enraged bar is always tier 3 or 4, and tier 4 never precedes it); a dead boss is
+  enraged and an invalid maximum is calm; and the HUD no longer carries the literal.
+- `tests/ui-boss-bar-enrage.test.ts`: the old assertion demanded the inline `ratio <= 0.3`; it now demands the shared rule, and a
+  new case pins the CSS floor.
+### RECORD
+Measured live on a spawned Guardian at 844x390, 1280x720 and 1440x900 with a boss status toast on screen: bar 70%/61%/60%/35% calm,
+30%/29%/10% enraged; toast top 172 against a bar bottom of 162 (phone) and 151 (desktop), so the toast/lore and toast/bar overlaps
+are both exactly 0 at all three sizes, with no horizontal overflow. Phone screenshot shows the red pulsing bar at 29%, the lore
+line legible, and "Staggered!" below both.
+Cycle note: two of my probes reported a layout defect that did not exist. The first measured the lore against the whole `.boss-bar`
+box, which of course contains it; the second counted a section banner that was mid-fade at opacity 0. Measuring against the toast
+element, and waiting out the 3 s banner, found the one real collision. Forty-third probe correction.
+### Gate results
+See the task summary.

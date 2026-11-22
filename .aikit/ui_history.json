@@ -3796,5 +3796,67 @@
     "final_snapshot_entries": 0,
     "surface_digest": "8cb3103f1250489e6b7b69f3a222467c98571021ee30b8e2ab0e8db045d33484",
     "baseline_digest": "fe473ea8cb41f4a7627d77e7d7d2c944efae737d3384c923395ff779d7d81d14"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle202-boss-tell-1280x720.png",
+      "docs/qa/cycle202-boss-tell-844x390.png",
+      "src/ui/Hud.ts",
+      "src/ui/ui.css",
+      "tests/ui-boss-bar-enrage.test.ts",
+      "tests/ui-boss-tell.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "1b9ad11c2b9a45bd08a7e58e8549fd811452d9eb",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795332694.4503605,
+    "finished_at": 1795338350.8633635,
+    "strikes": 1,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "480c6b71a26debeed7eefa48050d189b968b9773b9772633de3896662f76a00c",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795338350.8633657,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle202-boss-tell-1280x720.png",
+        "docs/qa/cycle202-boss-tell-844x390.png",
+        "src/ui/Hud.ts",
+        "src/ui/ui.css",
+        "tests/ui-boss-bar-enrage.test.ts",
+        "tests/ui-boss-tell.test.ts"
+      ],
+      "scoped_digest": "99e2641a3f7327f1baeb8603a617af7d86a23a683586c051fc9a0c3af63f72f4"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-boss-tell.test.ts",
+        "reason": "Pin the enraged tell to the sim's own phase threshold and its nesting with the aura tiers"
+      },
+      {
+        "path": "tests/ui-boss-bar-enrage.test.ts",
+        "reason": "Replace the old inline-threshold assertion with the shared rule and pin the toast clearance floor"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "480c6b71a26debeed7eefa48050d189b968b9773b9772633de3896662f76a00c",
+    "baseline_digest": "8cb3103f1250489e6b7b69f3a222467c98571021ee30b8e2ab0e8db045d33484"
   }
 ]

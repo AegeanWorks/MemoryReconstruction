@@ -4406,10 +4406,12 @@
   }
 }
 
-/* While a boss bar is up its name, lore line and bar reach about 147px down at 720p, so the toasts
-   drop below them instead of printing over the guardian's health bar. */
+/* While a boss bar is up its name, lore line and bar reach about 160px down, so the toasts drop below
+   them instead of printing over the guardian's health bar or its lore line. The offset is a floor and
+   not a window-relative cap: on a 390px-tall phone the 28vh cap collapsed to 109px and a boss status
+   toast landed straight on the lore line. */
 .boss-bar:not(.hidden) ~ .toasts {
-  top: max(16%, min(172px, 28vh));
+  top: max(16%, 172px);
 }
 
 /* The place columns (240px + 18px + up to 460px) are narrower than the 760px box, so they hugged the

@@ -3,6 +3,7 @@
  * that changed, so the DOM stays cheap to update.
  */
 import { biomeInfo, MEMORY_FRAGMENTS } from '../sim/content';
+import { bossPhaseFor } from '../sim/enemies';
 import type { SimEvent } from '../sim/events';
 import {
   nextOnboardingStep,
@@ -31,6 +32,15 @@ function bar(kind: string, withText: boolean, withLag = false): Bar {
   const text = withText ? h('div', { class: 'bar-text' }) : undefined;
   const root = h('div', { class: `bar ${kind}` }, lag, fill, text);
   return { root, fill, lag, text };
+}
+
+/**
+ * Whether the boss bar shows its enraged state. It reads the simulation's own
+ * phase threshold rather than a second copy of the number, so a retune of the
+ * fight can never leave the bar's red tell behind.
+ */
+export function bossBarEnraged(health: number, maxHealth: number): boolean {
+  return bossPhaseFor(health, maxHealth) === 2;
 }
 
 export class Hud {
@@ -324,7 +334,7 @@ export class Hud {
       this.setWidth(this.boss.fill, ratio);
       this.setWidth(this.boss.lag!, ratio);
       this.setText(this.boss.text!, `${Math.max(0, Math.ceil(ratio * 100))}%`);
-      this.bossBar.classList.toggle('enraged', ratio <= 0.3);
+      this.bossBar.classList.toggle('enraged', bossBarEnraged(boss.health, boss.maxHealth));
     }
     this.syncTracker();
 
