@@ -6321,3 +6321,32 @@ nineteen unnamed cells only appeared once I queried `[role="button"]` as well. A
 scan. Thirty-fifth probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 195 - "1 new relic at risk" while two relics were about to be lost
+### FIND
+`bankCarriedRelics` writes `defId` strings into a `Set`, so the checkpoint bank stores one entry per relic kind, and
+`bankSummary` counts distinct carried ids the same way. The bag line and the death recap both printed that number with the
+noun "relic". Live, a walker carrying two Sun Cores read "Checkpoint bank · 0 relics kept · 1 new relic at risk until the next
+checkpoint", and the death screen read "The Sanctuary keeps the 1 relic you banked"; falling with two copies of one unbanked
+relic lost both items while the text said one. The existing banking test pins the union behaviour ("counts duplicate relics
+once") but nothing tied the wording to it, so the display stayed one word off from the model.
+### IMPLEMENT
+- `Screens.ts`: add `relicKinds(count)` and `bankNote(kept, atRisk)`; the bag's bank line is rendered from them and says
+  "relic kind(s)", "nothing banked yet" and "every kind carried is banked". The death recap uses `relicKinds` too, and says
+  every copy found after the checkpoint is lost.
+- `tests/ui-bank-note.test.ts` (new, 4 tests): the plural helper; the empty-bank line; a duplicated Sun Core pair reading
+  "1 kind at risk" and never "1 relic at risk"; the all-banked line never saying "safe".
+- README relic bullet now states that the line counts kinds, not items.
+### RECORD
+Verified live at 844x390, 1280x720 and 1440x900. Two Sun Cores in the bag read "Checkpoint bank · nothing banked yet · 1 kind at
+risk until the next checkpoint"; after banking that kind and finding a Void Visor the line reads "1 relic kind banked · 1 kind
+at risk"; banking it reads "1 relic kind banked · every kind carried is banked". A fall carrying two Sun Cores and a Void Visor
+with only `sun_core` banked reads "The Sanctuary keeps the 1 relic kind you banked at the last checkpoint; every copy you
+found after it is lost", and the vault keeps `sun_core` alone. The bank line wraps rather than truncating at every size, with
+no horizontal overflow.
+Cycle note: my first after-shot called a banking helper that is not a method on the world, so the bag simply re-rendered with
+nothing banked and the picture showed "every kind carried is banked" while the text I had just read came from a different
+state. I re-shot after setting `bankedRelics` and pushing one new find, and read the rendered line back before saving.
+Thirty-sixth probe correction.
+### Gate results
+See the task summary.

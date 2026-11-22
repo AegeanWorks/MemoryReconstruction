@@ -249,6 +249,25 @@ export function rowActionLabel(verb: string, subject: string, detail?: string): 
   return detail ? `${verb} ${subject} · ${detail}` : `${verb} ${subject}`;
 }
 
+/**
+ * The checkpoint bank stores relic kinds, not items, so two copies of one relic
+ * bank once. Every count the player reads has to say "kind" or a walker holding
+ * two copies is told one relic is at risk while two would be lost.
+ */
+export function relicKinds(count: number): string {
+  return `${count} relic kind${count === 1 ? '' : 's'}`;
+}
+
+/** The bag's checkpoint-bank line: what the Sanctuary knows, and what a fall would lose. */
+export function bankNote(kept: number, atRisk: number): string {
+  const keptPart = kept > 0 ? `${relicKinds(kept)} banked` : 'nothing banked yet';
+  const riskPart =
+    atRisk > 0
+      ? `${atRisk} kind${atRisk === 1 ? '' : 's'} at risk until the next checkpoint`
+      : 'every kind carried is banked';
+  return `Checkpoint bank · ${keptPart} · ${riskPart}.`;
+}
+
 export function titleScreen(opts: {
   meta: Meta;
   canContinue: boolean;
@@ -1794,15 +1813,7 @@ export function inventoryScreen(
     grid,
     detail,
     h('div', { class: 'gear-title' }, `Carried · ${p.inventory.length}/${INVENTORY_SLOTS}`),
-    h(
-      'div',
-      { class: 'gear-note bank-note' },
-      `Checkpoint bank · ${bank.kept} relic${bank.kept === 1 ? '' : 's'} kept · ${
-        bank.atRisk > 0
-          ? `${bank.atRisk} new relic${bank.atRisk === 1 ? '' : 's'} at risk until the next checkpoint`
-          : 'everything carried is safe'
-      }.`
-    ),
+    h('div', { class: 'gear-note bank-note' }, bankNote(bank.kept, bank.atRisk)),
     wornSets.length > 0
       ? h(
           'div',
@@ -2957,9 +2968,9 @@ export function deathScreen(
             run.deathSection !== undefined ? ` · Section ${run.deathSection}` : ''
           }. ${
             run.bankedRelics.length > 0
-              ? `The Sanctuary keeps the ${run.bankedRelics.length} relic${
-                  run.bankedRelics.length === 1 ? '' : 's'
-                } you banked at the last checkpoint; what you found after it is lost.`
+              ? `The Sanctuary keeps the ${relicKinds(
+                  run.bankedRelics.length
+                )} you banked at the last checkpoint; every copy you found after it is lost.`
               : 'Nothing was banked since the last checkpoint, so the relics you carried are lost.'
           }`
         )

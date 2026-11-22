@@ -3384,5 +3384,59 @@
     "final_snapshot_entries": 0,
     "surface_digest": "f91be738c06c43732c7cd74feb76557c13da01d00c33e94ff4b8c5d40b2d3f0b",
     "baseline_digest": "f216b41ffdc41913555d021774771b66ccdd19eb06aa7170e63fc1d66edbc60f"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle195-bank-kinds-1440x900.png",
+      "docs/qa/cycle195-death-kinds-1440x900.png",
+      "src/ui/Screens.ts",
+      "tests/ui-bank-note.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "ad95853f4c7efb1de444ebb09c2e054db957170f",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795315682.7964425,
+    "finished_at": 1795317662.5717943,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "23b67147b3943d86b85a894ec4a0041a55e8982c478224b1a0a48ce84944614d",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795317662.5717971,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle195-bank-kinds-1440x900.png",
+        "docs/qa/cycle195-death-kinds-1440x900.png",
+        "src/ui/Screens.ts",
+        "tests/ui-bank-note.test.ts"
+      ],
+      "scoped_digest": "24a894a349d1a9c3a43f243f04e439764f3aaf3d050931373b4e0a25fbaad6be"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-bank-note.test.ts",
+        "reason": "Pin the bank wording to the kinds the bank actually stores, including the duplicate pair that read 1 relic at risk while two items would be lost"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "23b67147b3943d86b85a894ec4a0041a55e8982c478224b1a0a48ce84944614d",
+    "baseline_digest": "f91be738c06c43732c7cd74feb76557c13da01d00c33e94ff4b8c5d40b2d3f0b"
   }
 ]
