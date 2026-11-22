@@ -6697,3 +6697,31 @@ Cycle note: my first attempt at a headless cap probe called private world method
 
 ### Gate results
 See the task summary.
+
+## Cycle 208 - Long Stride: a dash upgrade that also works outside the fight
+
+### FIND
+Dashing already worked in non-battle worlds - the Sanctuary rooms step the same controller - but nothing could make it reach
+further: `DASH_SPEED` and `DASH_TIME` were fixed constants in `player.ts`, `PlayerStats` had no distance term, and the only
+dash upgrades changed charges (`Second Step`) or recharge (`Attunement`). The ask was a dash usable outside battle whose
+upgrade can triple its distance.
+
+### IMPLEMENT
+- `upgrades.ts`: `PlayerStats` gains `dashDistance` (base 1) and a rare two-rank upgrade, **Long Stride** (`dash_reach`),
+  described as "+1x dash distance, up to 3x the base dash"; `computeStats` clamps junk stacks to 3.
+- `player.ts`: `updateDash` scales `DASH_SPEED` by `p.stats.dashDistance`. The dash keeps its 0.17 s window and its i-frames,
+  so reach grows without extending invulnerability, and the same code runs in the maze and in Sanctuary rooms.
+- `tests/sim/dash-reach.test.ts` (new, 4 tests): the stat climbs 1 to 2 to 3 and clamps; one dash carries 1.99x and 2.99x as
+  far; dash time and charge count are unchanged; and a dash fires in a sanctuary world with its charge spent.
+- README: the combo bullet now says the dash works in the maze and the Sanctuary rooms and names Long Stride, and the upgrade
+  count moves 27 to 28 (the docs-claims test derives that number from `UPGRADES`).
+
+### RECORD
+Verified live at 1280x720. The level-up card reads "Long Stride, +1x dash distance, up to 3x the base dash, 0 / 2". In an
+Archive room outside any fight, one dash carried 103 px at the base reach, 205 px at rank 1 (1.99x) and 308 px at rank 2
+(2.99x), with the dash trail visible and no horizontal overflow.
+Cycle note: my first live measurement set player upgrades but never recomputed stats, so all three ranks read 103 px; setting
+the dash distance stat directly reproduced the real ratios. Forty-eighth probe correction.
+
+### Gate results
+See the task summary.

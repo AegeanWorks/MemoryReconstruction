@@ -23,6 +23,8 @@ export interface PlayerStats {
   dashCharges: number;
   /** Seconds to recharge one dash. */
   dashRecharge: number;
+  /** Multiplier on how far one dash carries the walker (1 = the base dash). */
+  dashDistance: number;
   dashStrike: boolean;
   boltDamage: number;
   boltCost: number;
@@ -55,6 +57,7 @@ export const BASE_STATS: Readonly<PlayerStats> = {
   critMultiplier: 1.75,
   dashCharges: 2,
   dashRecharge: 1.1,
+  dashDistance: 1,
   dashStrike: false,
   boltDamage: 14,
   boltCost: 18,
@@ -188,6 +191,16 @@ export const UPGRADES: readonly UpgradeDef[] = [
     rarity: 'rare',
     maxStacks: 2,
     apply: (s) => void (s.dashCharges += 1),
+  },
+  {
+    id: 'dash_reach',
+    name: 'Long Stride',
+    description: '+1x dash distance, up to 3x the base dash',
+    rarity: 'rare',
+    maxStacks: 2,
+    // Two ranks take the dash from its base reach to twice it and then three
+    // times it. Dashes work in the maze and in the Sanctuary's rooms alike.
+    apply: (s) => void (s.dashDistance = Math.min(3, s.dashDistance + 1)),
   },
   {
     id: 'magnet',

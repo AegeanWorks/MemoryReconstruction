@@ -4126,5 +4126,61 @@
     "final_snapshot_entries": 0,
     "surface_digest": "e4eee5981ff45c48248a952ad2d6f9ce4aabbe7c05cb74a0b875069b80e9fc6c",
     "baseline_digest": "31b3e12a130cc04b3db8fc1abd072b4989e76b8daad081fb069994eaa92c1b22"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/dash-reach-card-1280x720.png",
+      "docs/qa/dash-reach-sanctuary-1280x720.png",
+      "src/sim/player.ts",
+      "src/sim/upgrades.ts",
+      "tests/sim/dash-reach.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "f4e5ca59bfa283a3a62b30ba135288342c0387b2",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795371237.9427993,
+    "finished_at": 1795372317.2693362,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "3b32132c3c1543797185204cdf0aaeca928919d7bb1b1ee89585b81f2219d236",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795372317.2693393,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/dash-reach-card-1280x720.png",
+        "docs/qa/dash-reach-sanctuary-1280x720.png",
+        "src/sim/player.ts",
+        "src/sim/upgrades.ts",
+        "tests/sim/dash-reach.test.ts"
+      ],
+      "scoped_digest": "3c007d8c2a07302638656a37cdce5894b3982bbe410b801893319ad0e9ce5e0f"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/dash-reach.test.ts",
+        "reason": "Pin Long Stride: the 1-2-3 stat climb, 2x/3x travel, unchanged dash time and charges, and a dash in a sanctuary room"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "3b32132c3c1543797185204cdf0aaeca928919d7bb1b1ee89585b81f2219d236",
+    "baseline_digest": "e4eee5981ff45c48248a952ad2d6f9ce4aabbe7c05cb74a0b875069b80e9fc6c"
   }
 ]

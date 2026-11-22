@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795368384.789955,
+    "updated_at": 1795373077.7484376,
     "owner": "kilo:2",
-    "lease_until": 1795375584.789955,
+    "lease_until": 1795380277.7484376,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,24 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
-      "description": "[90/90] Every repeated list verb now names its row and no control is nameless, zero defects (Cycle 194): the bag grid renders 21 role=button boxes and 19 empty ones had no text at all, so a screen reader announced them as bare buttons; the five worn boxes were named only by the lowercase glyph caption head/weapon; and the hub had six buttons reading Enter, the shrine three reading Choose, the yard two reading Train with this, with Reliquary/Reforge/Restore/stall/Notice Board each repeating one verb, so a screen-reader user could not tell the Archive from the Hearth. rowActionLabel(verb, subject, detail?) now sets the aria-label of every repeated list action (Enter, Choose, Train, Attune, Reforge, Sell, Restore, Meditate, Buy, Accept, Track/Untrack, Replay with section/score/seed, prices where charged) while the visible text stays short; emptyBoxLabel(slot, index) names every worn and bag box (Empty armor slot, Empty bag slot 4). Verified live at 844x390, 1280x720 and 1440x900: zero unnamed and zero duplicate accessible names across eleven screens (hub 14 controls, Set Out 20, Reliquary 5, Reforge 6, Notice Board 19, quest log 24, bag 26), no horizontal overflow, and the bag screen still scrolls to Close at 844x390. Pinned by tests/ui-row-action-labels.test.ts (4) and a new case in tests/ui-inventory-grid.test.ts (9 total). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795315343.7897089,
-      "timestamp_str": "2026-11-22 05:42:23",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -425,6 +407,24 @@
       "status": "in_progress",
       "timestamp": 1795368384.789955,
       "timestamp_str": "2026-11-22 20:26:24",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[104/104] Long Stride: a dash upgrade that works outside the fight, feature (Cycle 208): the dash already ran in Sanctuary rooms because they step the same controller, but its reach was fixed - DASH_SPEED and DASH_TIME were constants, PlayerStats had no distance term and the dash upgrades only changed charges or recharge. PlayerStats gains dashDistance (base 1) and a rare two-rank upgrade Long Stride (dash_reach) raising it to 2 then 3, clamped in computeStats; updateDash scales DASH_SPEED by the stat while leaving DASH_TIME, i-frames and charge cost untouched, so the same ability applies in the maze and in Sanctuary rooms. Verified live at 1280x720: the card reads Long Stride, +1x dash distance, up to 3x the base dash, 0/2; in an Archive room outside any fight one dash carried 103 px at base, 205 px at rank 1 (1.99x) and 308 px at rank 2 (2.99x), trail visible, no horizontal overflow. README combo bullet names Long Stride and the upgrade count moved 27 to 28 (docs-claims derives it from UPGRADES). Pinned by tests/sim/dash-reach.test.ts (4). Tooling: another session's ui verify held the kit DLL and the rust sources kept changing mid-run, so this gate ran with the documented AIKIT_ALLOW_STALE_NATIVE=1 for that command only. 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795373077.7484376,
+      "timestamp_str": "2026-11-22 21:44:37",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

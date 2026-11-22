@@ -268,7 +268,10 @@ function updateDash(arena: Arena, dt: number): void {
   const p = arena.player;
   p.dashTime -= dt;
   p.action = 'dash';
-  moveAndCollide(arena.grid, p, p.dashDirX * DASH_SPEED * dt, p.dashDirY * DASH_SPEED * dt);
+  // The Long Stride upgrade widens the same short dash instead of lengthening
+  // its i-frames: the walker covers more ground in the same committed time.
+  const speed = DASH_SPEED * p.stats.dashDistance;
+  moveAndCollide(arena.grid, p, p.dashDirX * speed * dt, p.dashDirY * speed * dt);
   arena.hitHazards(p.x, p.y, p.radius + 10, p.stats.meleeDamage * 0.35);
   for (const enemy of arena.enemies) {
     if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
