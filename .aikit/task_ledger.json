@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795350271.6574986,
+    "updated_at": 1795356975.63141,
     "owner": "kilo:2",
-    "lease_until": 1795357471.6574986,
+    "lease_until": 1795364175.63141,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,24 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[87/87] Deep-section random play holds every invariant (Cycle 188): the heavy-fuzz technique that found Cycle 187's defect was applied to the other harness checking the same class. world-input-fuzz.test.ts is thorough in what it checks but shallow in coverage - 24 seeds, 200 steps, normal, depth 0, where the roster is four basic creatures. A heavier pass (all three difficulties, depths 0 and 18, non-finite input one frame in thirty) ran 44,428 steps across 306 runs with zero violations of position, wall clearance, health, mana, xp, shards, level, enemy/projectile finiteness, blast radius or elapsed. Also checked the meta sanitiser: zod schemas with field-wise recovery, so one junk field keeps its default without discarding valid fragments or echoes. Kept a trimmed version as tests/sim/world-input-fuzz-deep.test.ts (all difficulties, depths 0 and 18, >=6000 steps, ~0.9s). 1180 tests pass; 8/8 gates passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795283007.9648838,
-      "timestamp_str": "2026-11-21 20:43:27",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -426,6 +408,24 @@
       "status": "in_progress",
       "timestamp": 1795350271.6574986,
       "timestamp_str": "2026-11-22 15:24:31",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[101/101] A relic handed to a resident leaves its reforge rank behind, zero defects (Cycle 205): applyRelicRequest removed the wanted relic from the vault but returned no relicRanks, and App merges the settlement with { ...meta, ...settled }, so the rank survived - a rank-3 Choir Glaive given to the Archivist left relicRanks.choir_staff = 3 behind while the sibling path sellRelic deliberately deletes the rank and clears matching attunement, so a later copy of that kind arrived already reforged and the Reliquary kept pointing at a relic the player no longer owned. TributeMeta now declares relicRanks and attunedRelic, and applyRelicRequest returns the rank map with the given relic deleted and clears attunement when it named that relic. Verified live at 1280x720 with an attuned rank-3 Choir Glaive and a rank-2 Ember Ward: Give Choir Glaive left relicRanks { ember_ward: 2 }, attunedRelic null, vault [ember_ward], echoes 640, trust one heart, page re-rendered to Relic given. Pinned by tests/sim/relic-request-ranks.test.ts (6). Tooling note: node_modules had been emptied to @esbuild/@rollup and vite held esbuild.exe, so the first npm ci failed; stopping the server and reinstalling from the lockfile restored the tree (276s). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795356975.63141,
+      "timestamp_str": "2026-11-22 17:16:15",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

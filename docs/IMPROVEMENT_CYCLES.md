@@ -6616,3 +6616,30 @@ one opened the map twice so the second call closed it. The DOM text confirmed th
 correction.
 ### Gate results
 See the task summary.
+
+## Cycle 205 - A relic handed to a resident kept its reforge rank
+
+### FIND
+`applyRelicRequest` removes the wanted relic from the vault but returned only `echoes`, `vault`, `trust`, `trustGifted` and
+`relicRequests`; `App.ts` merges that with `{ ...this.meta, ...settled }`, so the relic's entry in `relicRanks` survived. A
+rank-3 Choir Glaive given to the Archivist left `relicRanks.choir_staff = 3` behind, while the rival path, `sellRelic`,
+deliberately deletes the rank and clears matching attunement for exactly this reason. A later copy of the same kind therefore
+arrived already reforged, and the Reliquary kept pointing at a relic the player no longer owned.
+
+### IMPLEMENT
+- `quests.ts`: `TributeMeta` declares `relicRanks` and `attunedRelic`; `applyRelicRequest` returns the rank map with the given
+  relic deleted and attunement cleared when it named that relic, mirroring `sellRelic`.
+- `tests/sim/relic-request-ranks.test.ts` (new, 6 tests): the rank is dropped and echoes paid; every other rank survives; the
+  attunement clears when the given relic was attuned and survives otherwise; a re-obtained copy starts at rank zero; and a
+  tribute leaves ranks and attunement untouched.
+
+### RECORD
+Verified live at 1280x720 with a rank-3, attuned Choir Glaive and a rank-2 Ember Ward in the vault: pressing "Give Choir Glaive"
+left `relicRanks` as `{ ember_ward: 2 }`, `attunedRelic: null`, the vault as `[ember_ward]` and echoes at 640, with trust
+rising to one heart, and the resident page re-rendered to its answered state. No horizontal overflow.
+Cycle note: `node_modules` had been emptied down to `@esbuild`/`@rollup` before this cycle, so vitest failed to start; the
+running vite server also held `esbuild.exe`, so the first `npm ci` was refused. Stopping the server and reinstalling from the
+lockfile restored the tree (276 s), after which every probe ran normally. Forty-fifth probe correction.
+
+### Gate results
+See the task summary.

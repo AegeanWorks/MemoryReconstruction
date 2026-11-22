@@ -591,6 +591,10 @@ export interface TributeMeta {
   trustGifted: string[];
   /** NPC ids whose specific-relic request has already been answered. */
   relicRequests?: string[];
+  /** Permanent reforge ranks; a relic handed over leaves its rank behind with it. */
+  relicRanks?: Record<string, number>;
+  /** The relic the Reliquary starts every expedition with, if any. */
+  attunedRelic?: string | null;
 }
 
 /** A resident's specific-relic request: one relic from the vault, handed over for good. */
@@ -676,12 +680,20 @@ export function applyRelicRequest(
   const trust = trustLevel({ trust: meta.trust }, npcId);
   const newTrust = Math.min(3, trust + 1);
   const gift = maybeTrustGift(vault, gifted, npcId, newTrust);
+  // The relic leaves for good, so its reforge rank and any attunement to it go
+  // with it, exactly as selling it at Set Out does. Otherwise a later copy of
+  // the same kind would come back already forged, and the Reliquary would keep
+  // pointing at a relic the player no longer owns.
+  const relicRanks = { ...(meta.relicRanks ?? {}) };
+  delete relicRanks[request.defId];
   return {
     echoes: meta.echoes + request.echoes,
     vault: [...vault],
     trust: { ...meta.trust, [npcId]: newTrust },
     trustGifted: [...gifted],
     relicRequests: [...answered, npcId],
+    relicRanks,
+    attunedRelic: meta.attunedRelic === request.defId ? null : (meta.attunedRelic ?? null),
     gift,
   };
 }

@@ -3976,5 +3976,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "e082ecb518dcdba30afce3df7d4159c9c8e15d7b2b091cf72f721f5feae52e55",
     "baseline_digest": "6ef557fc605e017632fc7274f934e2f15ae5d19e90669f63cffc9f08e89be04e"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle205-gift-ranks-1280x720.png",
+      "src/sim/quests.ts",
+      "tests/sim/relic-request-ranks.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "173b27f564939efca29b5b8eb25887784687ba2d",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795356429.1818538,
+    "finished_at": 1795356701.6139917,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "f403acb4e16745b64e35ccfa068be953669a2fd61058eaaba0596e654ff96a3d",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795356701.613995,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle205-gift-ranks-1280x720.png",
+        "src/sim/quests.ts",
+        "tests/sim/relic-request-ranks.test.ts"
+      ],
+      "scoped_digest": "1625fce15d70bc9c85fd816b14610b7295d21be64a725a00e8d1cacb6da91cfb"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/relic-request-ranks.test.ts",
+        "reason": "Pin that a relic handed to a resident leaves its reforge rank and attunement behind, as selling does"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "f403acb4e16745b64e35ccfa068be953669a2fd61058eaaba0596e654ff96a3d",
+    "baseline_digest": "e082ecb518dcdba30afce3df7d4159c9c8e15d7b2b091cf72f721f5feae52e55"
   }
 ]
