@@ -6750,3 +6750,23 @@ writing a legacy blob after a save went to a dead key; the test now uses a separ
 correction.
 ### Gate results
 See the task summary.
+
+## Cycle 210 - The dash row says how many more echoes it needs
+### FIND
+Cycle 209 shipped the Training Yard dash row, but two surfaces undersold it. The page subtitle still read "Choose the stance every
+expedition begins with. Switch mid-run with 1 / 2 / 3.", so a player scanning the Yard would not learn that dash training exists
+there. And a short purse saw only a disabled "150 echoes" button with no figure: the Meditation Stone already answers that exact
+case with "You need N more echoes to meditate.", but the dash row had no equivalent.
+### IMPLEMENT
+- `Screens.ts`: add `dashTrainingNote(meta)`, returning the shortfall line only while a tier remains and the purse is short, and
+  null when the next tier is affordable or both are learned. The Training Yard subtitle now names the dash training, and the note
+  renders under the row as `.dash-training-note`.
+- `tests/ui-dash-training-note.test.ts` (new, 5 tests): silence when affordable, the exact shortfall for tier 1 and tier 2, silence
+  once learned even with an empty purse, never pricing an owned tier, and that the Training Yard renders the helper.
+### RECORD
+Verified live at 1280x720 and 844x390. With 40 echoes and no training the row reads "Dash reach · x1", its button is a disabled
+"150 echoes", and the line under it reads "You need 110 more echoes to train the next tier."; at tier 1 the same purse reads
+"You need 260 more echoes", with no line/panel overflow and no horizontal page overflow at either size. At 844x390 the screen
+scrolls and the note is fully visible.
+### Gate results
+See the task summary.

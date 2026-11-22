@@ -4240,5 +4240,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "6ef9767fce4b0a342cde017fea75a9e9fc61d6e9a7029ee0c5a0fe6c73843293",
     "baseline_digest": "3b32132c3c1543797185204cdf0aaeca928919d7bb1b1ee89585b81f2219d236"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/dash-training-note-1280x720.png",
+      "docs/qa/dash-training-note-844x390.png",
+      "src/ui/Screens.ts",
+      "tests/ui-dash-training-note.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "6171fcc3836559169eac9df94be29247527dce6a",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795382578.8175628,
+    "finished_at": 1795384446.7602143,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "bd4bbe21599fb433607196bc59cc8771b51e2bb38a7782622d10fba6991ce89b",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795384446.7602177,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/dash-training-note-1280x720.png",
+        "docs/qa/dash-training-note-844x390.png",
+        "src/ui/Screens.ts",
+        "tests/ui-dash-training-note.test.ts"
+      ],
+      "scoped_digest": "c32165e3c4ad09de55d3fef9a320b0fd57885754c95b47bb842033863598002e"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-dash-training-note.test.ts",
+        "reason": "Pin the Training Yard dash shortfall line: silence when affordable or learned, exact tier prices, and the Yard rendering it"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "bd4bbe21599fb433607196bc59cc8771b51e2bb38a7782622d10fba6991ce89b",
+    "baseline_digest": "6ef9767fce4b0a342cde017fea75a9e9fc61d6e9a7029ee0c5a0fe6c73843293"
   }
 ]

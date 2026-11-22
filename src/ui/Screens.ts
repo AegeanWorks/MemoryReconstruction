@@ -2132,6 +2132,7 @@ export function trainingScreen(
 ): HTMLElement {
   const dashCost = dashTrainingCost(meta);
   const dashTier = dashTrainingTier(meta);
+  const dashNote = dashTrainingNote(meta);
   const dashButton = button(
     dashCost === undefined ? 'Learned' : `${dashCost} echoes`,
     onTrainDash,
@@ -2220,10 +2221,11 @@ export function trainingScreen(
     h(
       'div',
       { class: 'subtitle' },
-      'Choose the stance every expedition begins with. Switch mid-run with 1 / 2 / 3.'
+      'Choose the stance every expedition begins with, and train the dash reach that carries into every room. Switch stance mid-run with 1 / 2 / 3.'
     ),
     h('div', { class: 'hub-grid' }, ...cards),
     dashRow,
+    dashNote ? h('div', { class: 'meta-line dash-training-note' }, dashNote) : null,
     h('div', { class: 'menu' }, button('Back', onBack, 'btn primary'))
   );
 }
@@ -2929,6 +2931,17 @@ function pauseSummary(world: World): HTMLElement {
         )
       : h('div', { class: 'meta-line' }, 'No echoes gathered yet')
   );
+}
+
+/**
+ * The short-purse hint under the dash row, mirroring the Meditation Stone's
+ * wording. Null when the next tier can be paid for or both tiers are learned,
+ * so the row never nags a player who is ready to buy.
+ */
+export function dashTrainingNote(meta: Meta): string | null {
+  const cost = dashTrainingCost(meta);
+  if (cost === undefined || meta.echoes >= cost) return null;
+  return `You need ${cost - meta.echoes} more echoes to train the next tier.`;
 }
 
 /**

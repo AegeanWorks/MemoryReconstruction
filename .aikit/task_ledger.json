@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795379747.9836254,
+    "updated_at": 1795384723.5388107,
     "owner": "kilo:2",
-    "lease_until": 1795386947.9836254,
+    "lease_until": 1795391923.5388107,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,24 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
-      "description": "[92/92] A stall bundle now sells whole or not at all, and the register is clean, zero defects (Cycle 196): buyFromShop gated bombs/traps on bombs >= maxBombs then filled with Math.min(maxBombs, bombs + 2), so 3/4 bombs paid the full 40 shards for one bomb, while shopLineState only received the red flask rack and still offered a full blue-draught rack and both bundles with one slot free. The sim now refuses a bundle unless both pieces fit and fills with += 2; shopLineState takes a ShopRacks record for all four racks and the purse, reading Flasks full / Bombs full / Traps full for a full rack and Only 1 fits for a half-fitting bundle, and App.ts passes the whole player state. Verified live at 844x390, 1280x720 and 1440x900 with one slot free in each rack: the disabled bundle cannot be clicked, purse stays 5000 and bombs stay 3, and the blue draught still sells for 30. Register repair: the guidelines gate numbers only the ### ADR entries and requires consecutive IDs from ADR-131, so the cycle ADRs stay 132-136; fifteen double-encoded characters from the ADR-021 era (middle dot, em dash, umlaut) were repaired in a single Node UTF-8 pass, and no PowerShell text round-trip touches the register again. Pinned by tests/ui-shop-line.test.ts (8) and a new case in tests/sim/merchant-shop.test.ts (8). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795320914.8518634,
-      "timestamp_str": "2026-11-22 07:15:14",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -425,6 +407,24 @@
       "status": "in_progress",
       "timestamp": 1795379747.9836254,
       "timestamp_str": "2026-11-22 23:35:47",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[106/106] The Training Yard dash row states its shortfall, zero defects (Cycle 210): Cycle 209 shipped the dash row but two surfaces undersold it - the page subtitle still described stances only, so nothing announced that dash training lived there, and a short purse saw a disabled 150-echoes button with no figure while the Meditation Stone already answers that case with a 'You need N more echoes' line. dashTrainingNote(meta) in Screens.ts renders 'You need N more echoes to train the next tier.' under the row only while a tier remains and the purse is short, and is absent when the next tier is affordable or both are learned; the subtitle now names the dash training. Verified live at 1280x720 and 844x390: at 40 echoes and tier 0 the row reads Dash reach x1 with a disabled 150 echoes button and 'You need 110 more echoes to train the next tier.'; at tier 1 the same purse reads 'You need 260 more echoes', no line/panel overflow, no horizontal page overflow, and the note is fully visible after scrolling at 844x390. Pinned by tests/ui-dash-training-note.test.ts (5). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795384723.5388107,
+      "timestamp_str": "2026-11-23 00:58:43",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [
