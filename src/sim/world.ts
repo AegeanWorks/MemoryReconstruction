@@ -37,6 +37,7 @@ import {
 } from './enemies';
 import {
   equipmentDef,
+  EQUIPMENT_SLOTS,
   INVENTORY_SLOTS,
   relicSellShards,
   rollEquipment,
@@ -544,6 +545,14 @@ export class World implements Arena {
     if (itemId === 'mana' && p.manaPotions >= p.stats.maxManaFlask) return false;
     if (itemId === 'bomb' && p.bombs + 2 > p.stats.maxBombs) return false;
     if (itemId === 'trap' && p.traps + 2 > p.stats.maxTraps) return false;
+    // A relic with nowhere to go is sold on the spot for 8-24 shards, so the
+    // stall refuses instead of charging 110+ for that. One free bag slot or one
+    // empty worn slot is enough for the relic to be kept.
+    if (itemId === 'relic') {
+      const bagFull = p.inventory.length >= INVENTORY_SLOTS;
+      const allWorn = EQUIPMENT_SLOTS.every((slot) => !!p.equipment[slot]);
+      if (bagFull && allWorn) return false;
+    }
     p.shards -= item.cost;
     switch (itemId) {
       case 'health':

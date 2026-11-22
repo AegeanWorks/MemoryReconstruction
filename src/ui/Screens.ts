@@ -2686,6 +2686,21 @@ export interface ShopRacks {
   maxBombs: number;
   traps: number;
   maxTraps: number;
+  /** Relics carried, and how many the bag holds. */
+  bagSlots: number;
+  maxBagSlots: number;
+  /** Worn relics, and how many slots there are to wear. */
+  wornSlots: number;
+  maxWornSlots: number;
+}
+
+/**
+ * True when a bought relic is certain to be converted to shards on the floor:
+ * the bag is full and every worn slot is taken, so the pickup has nowhere to go
+ * but the sell-on-the-spot path.
+ */
+export function relicSureToBeSold(racks: ShopRacks): boolean {
+  return racks.bagSlots >= racks.maxBagSlots && racks.wornSlots >= racks.maxWornSlots;
 }
 
 /** How many of a line the walker can still carry, and what a full purchase costs them. */
@@ -2718,13 +2733,18 @@ function shopRoom(
 /**
  * What a shop line's button says, and whether the line can be bought right now.
  * A bundle has to fit whole: the stall charges the full price, so a rack with
- * room for one of two bombs is reported rather than half-filled.
+ * room for one of two bombs is reported rather than half-filled. A relic is
+ * refused when it is certain to be sold on the spot, because a 110-shard relic
+ * converts to a handful of shards the moment it lands with nowhere to go.
  */
 export function shopLineState(
   item: ShopItem,
   racks: ShopRacks
 ): { label: string; disabled: boolean } {
   if (item.sold) return { label: 'Sold', disabled: true };
+  if (item.id === 'relic' && relicSureToBeSold(racks)) {
+    return { label: 'Bag full', disabled: true };
+  }
   const fit = shopRoom(item, racks);
   if (fit) {
     if (fit.room <= 0) return { label: fit.fullLabel, disabled: true };

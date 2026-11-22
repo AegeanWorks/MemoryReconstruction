@@ -6448,3 +6448,31 @@ entrance took the mid-section branch and the screenshot I had queued would have 
 I re-ran at depth 3 and read the rendered toast text back before saving. Thirty-ninth probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 199 - The stall sold a 110-shard relic into a full bag for 14 shards back
+### FIND
+`buyFromShop` dropped the merchant relic on the floor with `dropEquipment` and charged the full price. The pickup's own
+path is where the loss happens: when the bag is full and every worn slot is taken, the equipment branch sells the relic on the
+spot with `relicSellShards` and adds 8-24 shards. A headless probe with all five slots worn and twenty bag slots filled paid
+110 shards and collected 14 - a 96-shard loss for a relic the walker never saw. The stall's button knew nothing about the bag
+at all; `ShopRacks` carried the four consumable racks and the purse only, and the existing shop tests covered the full flask
+rack and the half-fitting bundle but not this.
+### IMPLEMENT
+- `world.ts`: refuse the relic line when the bag is at `INVENTORY_SLOTS` and every `EQUIPMENT_SLOTS` entry is filled, before
+  any shards move. One free bag slot or one empty worn slot is enough to keep the relic, so either reopens the sale.
+- `Screens.ts`: `ShopRacks` gains `bagSlots`/`maxBagSlots` and `wornSlots`/`maxWornSlots`; `relicSureToBeSold` is the shared
+  rule, and `shopLineState` reads **Bag full** for a relic it would refuse.
+- `App.ts`: passes the bag and worn counts with the racks.
+- `tests/ui-shop-line.test.ts`: three cases (Bag full when both are full, still sold with an empty worn slot, still sold with
+  one free bag slot).
+- `tests/sim/merchant-shop.test.ts`: one case refusing the relic with a full bag and all slots worn (shards untouched, no
+  pickup spawned) and allowing it again after one bag slot is freed.
+### RECORD
+Verified live at 844x390 and 1280x720 with 20/20 bag slots, all five slots worn and 5000 shards: the relic row reads "Bag full"
+and disabled, the click takes nothing, the purse stays at 5000 and no pickup spawns, while the other four lines keep their usual
+labels. No horizontal overflow at either size; at 844x390 the row is reachable by scrolling the stall.
+Cycle note: my first probe walked the world for one step and read the "equipment" event as missing, so it looked as if the relic
+had vanished entirely; thirty steps reached the pickup and showed the 14-shard sale. The instrumentation was too short, not the
+game wrong. Fortieth probe correction.
+### Gate results
+See the task summary.

@@ -3618,5 +3618,67 @@
     "final_snapshot_entries": 0,
     "surface_digest": "c105a15dc0ce145415b23955a2f034f03494e322d5253473919cf9f4f67d5bb7",
     "baseline_digest": "9f08ba44599cd3dfa292f1ec72358eb1cca053869f6a24d862ea942738cebe3d"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle199-shop-bag-full-1280x720.png",
+      "docs/qa/cycle199-shop-bag-full-844x390.png",
+      "src/app/App.ts",
+      "src/sim/world.ts",
+      "src/ui/Screens.ts",
+      "tests/sim/merchant-shop.test.ts",
+      "tests/ui-shop-line.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "e0969969fa5c65721b2ef91404872e49e49ad9db",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795325556.114919,
+    "finished_at": 1795326427.9629521,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "2945f7137543ec095be86ce609b6cb33d69dc40c211447559b18f25125499f9d",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795326427.962955,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle199-shop-bag-full-1280x720.png",
+        "docs/qa/cycle199-shop-bag-full-844x390.png",
+        "src/app/App.ts",
+        "src/sim/world.ts",
+        "src/ui/Screens.ts",
+        "tests/sim/merchant-shop.test.ts",
+        "tests/ui-shop-line.test.ts"
+      ],
+      "scoped_digest": "6b6a7f54477159284b9df567528e4f36008b4c41f5d58876a02bbab6015a6c54"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-shop-line.test.ts",
+        "reason": "Add the Bag full relic cases: both racks full, and still sold with either an empty worn slot or one free bag slot"
+      },
+      {
+        "path": "tests/sim/merchant-shop.test.ts",
+        "reason": "Pin the sim refusing a relic whose pickup would be sold on the spot, with the purse and pickup list untouched"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "2945f7137543ec095be86ce609b6cb33d69dc40c211447559b18f25125499f9d",
+    "baseline_digest": "c105a15dc0ce145415b23955a2f034f03494e322d5253473919cf9f4f67d5bb7"
   }
 ]

@@ -51,7 +51,7 @@ import {
   trustLevel,
 } from '../sim/quests';
 import { bankCarriedRelics, createRun, type RunState } from '../sim/run';
-import { equipmentDef } from '../sim/equipment';
+import { EQUIPMENT_SLOTS, INVENTORY_SLOTS, equipmentDef } from '../sim/equipment';
 import { FEATS, flowMilestone, scoreRun } from '../sim/feats';
 import { buildingById } from '../sim/sanctuary';
 import { WEAPONS } from '../sim/weapons';
@@ -1620,6 +1620,10 @@ export class App {
             maxBombs: world.player.stats.maxBombs,
             traps: world.player.traps,
             maxTraps: world.player.stats.maxTraps,
+            bagSlots: world.player.inventory.length,
+            maxBagSlots: INVENTORY_SLOTS,
+            wornSlots: EQUIPMENT_SLOTS.filter((slot) => !!world.player.equipment[slot]).length,
+            maxWornSlots: EQUIPMENT_SLOTS.length,
           },
           onBuy: (id) => {
             if (world.buyFromShop(targetId, id)) this.sound.click();

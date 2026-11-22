@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795324882.032674,
+    "updated_at": 1795326593.4469142,
     "owner": "kilo:2",
-    "lease_until": 1795332082.032674,
+    "lease_until": 1795333793.4469142,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,32 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[73/73] The relic bag's stance and supplies were unreadable by keyboard (ADR-127): the scroll audit from Cycles 162-163 was finished across every remaining screen - all eight hub stations and the saves screen reported no unreachable region, and the hub strips confirmed focusable. The in-run bag was the third instance of the same defect: it holds 752px in 516px with 'Active Weapon & Stance' at 613px and 'Supplies' at 703px, past the 590px bottom edge, and neither section contains a control; the panel's only tab stop is the roving-tabindex relic grid whose cells are above the fold. Four PageDown presses from a focused grid cell left scrollTop at 0 (as did blurring first) while the mouse wheel reached 236, so a keyboard-only player could not read either section. The bag panel now takes tabindex=0, role=region and aria-label 'Relics and supplies' with a separate gear-panel focus ring, leaving the roving grid untouched; PageDown now reaches 236 of 236 with supplies fully visible. Pinned by tests/ui-scroll-regions.test.ts (4). 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "tests/ui-scroll-regions.test.ts",
-        "docs/qa/cycle164-bag-scrolled-1024x700.png"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795249700.6354535,
-      "timestamp_str": "2026-11-21 11:28:20",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -442,6 +416,24 @@
       "status": "in_progress",
       "timestamp": 1795324882.032674,
       "timestamp_str": "2026-11-22 08:21:22",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[95/95] The stall refuses a relic its own pickup would destroy, zero defects (Cycle 199): buyFromShop charged the full 110+ shards and dropped the merchant relic on the floor, and with the bag full and all five slots worn the equipment pickup sold it on the spot for 8-24 shards - a headless probe measured 110 paid and 14 returned, a 96-shard loss for an item the walker never saw, while ShopRacks knew nothing about the bag. buyFromShop now refuses the relic line when the bag is at INVENTORY_SLOTS and every EQUIPMENT_SLOTS entry is filled, before any shards move; either a free bag slot or an empty worn slot reopens the sale. ShopRacks gained the bag and worn counts, relicSureToBeSold holds the shared rule, and shopLineState reads Bag full and disables the row. Verified live at 844x390 and 1280x720 with 20/20 bag slots, all five worn and 5000 shards: the relic row reads Bag full and disabled, the click takes nothing, the purse stays 5000, no pickup spawns, the other four lines keep their labels, no horizontal overflow. Pinned by three new cases in tests/ui-shop-line.test.ts (11 total) and one in tests/sim/merchant-shop.test.ts (10 total). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795326593.4469142,
+      "timestamp_str": "2026-11-22 08:49:53",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

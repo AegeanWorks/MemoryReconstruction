@@ -96,6 +96,28 @@ describe('a maze merchant sells consumables', () => {
     expect(world.pickups.some((item) => item.kind === 'equipment')).toBe(true);
   });
 
+  it('refuses the relic when the bag is full and nothing worn can be replaced', () => {
+    // The pickup's only remaining path is sell-on-the-spot, which pays 8-24
+    // shards, so a 110-shard purchase would be a near-total loss.
+    const { world, merchant } = stall(0);
+    const p = world.player;
+    p.equipment = {
+      weapon: { uid: 1, defId: 'rusted_edge' },
+      armor: { uid: 2, defId: 'scavenger_vest' },
+      trinket: { uid: 3, defId: 'sun_core' },
+      head: { uid: 4, defId: 'void_visor' },
+      cape: { uid: 5, defId: 'ash_cloak' },
+    };
+    for (let i = 0; i < 20; i++) p.inventory.push({ uid: 100 + i, defId: 'sun_core' });
+    const shards = p.shards;
+    expect(world.buyFromShop(merchant.id, 'relic')).toBe(false);
+    expect(p.shards).toBe(shards);
+    expect(world.pickups.some((item) => item.kind === 'equipment')).toBe(false);
+    // One free bag slot is enough to carry it, so the sale is allowed again.
+    p.inventory.pop();
+    expect(world.buyFromShop(merchant.id, 'relic')).toBe(true);
+  });
+
   it('opens the shop instead of charging when the walker interacts', () => {
     const { world, merchant } = stall(0);
     world.player.x = merchant.x;

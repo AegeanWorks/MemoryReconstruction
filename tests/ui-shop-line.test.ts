@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shopLineState, type ShopRacks } from '../src/ui/Screens';
+import { relicSureToBeSold, shopLineState, type ShopRacks } from '../src/ui/Screens';
 import type { ShopItem } from '../src/sim/world';
 
 const line = (over: Partial<ShopItem> = {}): ShopItem => ({
@@ -22,6 +22,10 @@ function racks(over: Partial<ShopRacks> = {}): ShopRacks {
     maxBombs: 4,
     traps: 0,
     maxTraps: 3,
+    bagSlots: 0,
+    maxBagSlots: 20,
+    wornSlots: 0,
+    maxWornSlots: 5,
     ...over,
   };
 }
@@ -105,5 +109,27 @@ describe('shop line buttons', () => {
       label: 'Sold',
       disabled: true,
     });
+  });
+
+  it('refuses a 110-shard relic that is certain to be sold on the spot', () => {
+    // Full bag and every worn slot taken: the pickup has nowhere to go but the
+    // sell-on-the-spot path, which pays 8-24 shards for a relic that cost 110+.
+    const relic = line({ id: 'relic', name: 'Merchant relic', cost: 110, detail: '' });
+    const full = racks({ bagSlots: 20, maxBagSlots: 20, wornSlots: 5, maxWornSlots: 5 });
+    expect(shopLineState(relic, full)).toEqual({ label: 'Bag full', disabled: true });
+    expect(relicSureToBeSold(full)).toBe(true);
+  });
+
+  it('still sells a relic when a worn slot is empty, because it can auto-equip', () => {
+    const relic = line({ id: 'relic', name: 'Merchant relic', cost: 110, detail: '' });
+    const emptySlot = racks({ shards: 500, bagSlots: 20, maxBagSlots: 20, wornSlots: 4, maxWornSlots: 5 });
+    expect(shopLineState(relic, emptySlot)).toEqual({ label: '110 shards', disabled: false });
+    expect(relicSureToBeSold(emptySlot)).toBe(false);
+  });
+
+  it('still sells a relic when the bag has room', () => {
+    const relic = line({ id: 'relic', name: 'Merchant relic', cost: 110, detail: '' });
+    const roomy = racks({ shards: 500, bagSlots: 19, maxBagSlots: 20, wornSlots: 5, maxWornSlots: 5 });
+    expect(shopLineState(relic, roomy)).toEqual({ label: '110 shards', disabled: false });
   });
 });
