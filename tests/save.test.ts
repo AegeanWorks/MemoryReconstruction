@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SaveStore, defaultMeta, recordRun, type KeyValueStore } from '../src/save/SaveStore';
+import { relicRank } from '../src/sim/hub';
 import { createRun, restoreRun } from '../src/sim/run';
 
 function memoryStorage(): KeyValueStore & { data: Map<string, string> } {
@@ -193,6 +194,33 @@ describe('SaveStore', () => {
     expect(meta.vault).toEqual(['rusted_edge']);
     expect(meta.attunedRelic).toBeNull();
     expect(meta.relicRanks).toEqual({ rusted_edge: 2 });
+  });
+
+  it('drops a reforge rank for a relic the vault no longer holds', () => {
+    // Saves written before Cycle 205 kept the rank of a relic that had been
+    // handed to a resident. The kind still exists, so the load kept the rank,
+    // and the next copy of that kind arrived already forged for free.
+    const storage = memoryStorage();
+    const store = new SaveStore(storage);
+    storage.data.set(
+      'memory-reconstruction.meta.v1',
+      JSON.stringify({
+        version: 1,
+        fragments: [],
+        runs: 0,
+        victories: 0,
+        bestDepth: 0,
+        settings: { masterVolume: 0.8, musicVolume: 0.5, sfxVolume: 0.8, screenShake: true },
+        vault: ['ember_ward'],
+        attunedRelic: null,
+        relicRanks: { choir_staff: 3, ember_ward: 2 },
+      })
+    );
+    const meta = store.loadMeta();
+    expect(meta.vault).toEqual(['ember_ward']);
+    expect(meta.relicRanks).toEqual({ ember_ward: 2 });
+    // Earning a fresh copy must start at rank zero.
+    expect(relicRank({ ...meta, vault: [...meta.vault, 'choir_staff'] }, 'choir_staff')).toBe(0);
   });
 
   it('banks echoes and unlocks a checkpoint when a run ends', () => {

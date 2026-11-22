@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795356975.63141,
+    "updated_at": 1795361752.7622123,
     "owner": "kilo:2",
-    "lease_until": 1795364175.63141,
+    "lease_until": 1795368952.7622123,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -181,25 +181,6 @@
           "path": "projects/MemoryReconstruction"
         }
       ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
-      "description": "[88/88] The relic sheet no longer calls a downgrade an Upgrade, zero defects (Cycle 192): the bag picked between Upgrade and Swap with an untested equipmentScore (rarity x 10 + rank x 4 + raw mod sum), so a worn Crystal Mail +3 (score 52) against a carried Colossus Plate (score 60) showed HP -1, Armor -2.9pp and Move -2.1 beside an Upgrade button, compared only the candidate's own mod keys (a loss in a stat it lacked produced no chip at all) and toned every falling number red even when the fall was a gain. equipmentScore and rarityRank are retired for isStatGain (boltCost and dashRecharge improve as they fall) and isStrictUpgrade (one gain, no loss); the sheet now compares the real worn block with the real hypothetical block - applyAspect over applyEquipment including set bonuses, the same path refreshStats uses - lists every stat that moves and labels Upgrade only when no stat falls. Verified live at 1280x720, 1440x900 and 844x390: the plate sheet reads Swap with three red chips, the reverse reads Upgrade with three green, and Void Shroud over Scavenger Vest reads Swap with one red HP chip plus green DashRec -0.2 and Armor +9.0pp, no horizontal overflow. Pinned by tests/sim/relic-comparison.test.ts (6 tests). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795305458.811626,
-      "timestamp_str": "2026-11-22 02:57:38",
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ],
-      "continued_from": "kilo:1f247de1"
     },
     {
       "task_id": "proper-game-audit",
@@ -426,6 +407,24 @@
       "status": "in_progress",
       "timestamp": 1795356975.63141,
       "timestamp_str": "2026-11-22 17:16:15",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[102/102] A reforge rank is kept only while its relic is owned, zero defects (Cycle 206): dropPhantomRelics, the load boundary that blocks unknown ids, filtered relicRanks with equipmentExists alone, so the rank of a relic kind that still exists survived after the relic left the vault - a legacy meta with vault [ember_ward] and relicRanks { choir_staff: 3, ember_ward: 2 } loaded both ranks and the next Choir Glaive arrived at +3 for free, quietly undoing the rule that selling or gifting deletes a rank. dropPhantomRelics now keys the rank map off the surviving vault entries, keeping the identity fast-path for a clean meta. Verified live at 1280x720 by writing that legacy meta into localStorage and loading it through the real store: relicRanks came back { ember_ward: 2 } with vault [ember_ward], and the Reforge screen showed the Ember Ward at +2 (two pips, 100 echoes) and a fresh Choir Glaive at zero pips with a 30-echo first reforge. Pinned by a new case in tests/save.test.ts (15 total). Cycle note: the first ui begin used a short SHA baseline and verify refused it as a moved baseline; aborted --force (record kept) and re-opened against eee3e7165348 before any commit. 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795361752.7622123,
+      "timestamp_str": "2026-11-22 18:35:52",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

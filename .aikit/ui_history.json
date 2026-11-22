@@ -4028,5 +4028,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "f403acb4e16745b64e35ccfa068be953669a2fd61058eaaba0596e654ff96a3d",
     "baseline_digest": "e082ecb518dcdba30afce3df7d4159c9c8e15d7b2b091cf72f721f5feae52e55"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle206-stale-rank-1280x720.png",
+      "src/save/SaveStore.ts",
+      "tests/save.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "eee3e7165348f885c69a191b02fb9011d94f949a",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795361278.6111326,
+    "finished_at": 1795361454.8212209,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "31b3e12a130cc04b3db8fc1abd072b4989e76b8daad081fb069994eaa92c1b22",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795361454.8212237,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle206-stale-rank-1280x720.png",
+        "src/save/SaveStore.ts",
+        "tests/save.test.ts"
+      ],
+      "scoped_digest": "c5e20a00656630bfb3a8ef532f5490eb696bac9e03ad4478df3202abf52717d9"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save.test.ts",
+        "reason": "Pin that a reforge rank for a relic the vault no longer holds is dropped at load"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "31b3e12a130cc04b3db8fc1abd072b4989e76b8daad081fb069994eaa92c1b22",
+    "baseline_digest": "f403acb4e16745b64e35ccfa068be953669a2fd61058eaaba0596e654ff96a3d"
   }
 ]

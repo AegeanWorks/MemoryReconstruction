@@ -527,9 +527,13 @@ export function dropPhantomRelics(meta: Meta): Meta {
     meta.attunedRelic && equipmentExists(meta.attunedRelic) && vault.includes(meta.attunedRelic)
       ? meta.attunedRelic
       : null;
+  // A rank belongs to a relic the vault still holds: selling or handing one
+  // over deletes its rank, and an older save could keep the rank of a relic it
+  // no longer owns, which would hand the next copy back already forged.
+  const owned = new Set(vault);
   const relicRanks: Record<string, number> = {};
   for (const [defId, rank] of Object.entries(meta.relicRanks)) {
-    if (equipmentExists(defId)) relicRanks[defId] = rank;
+    if (owned.has(defId)) relicRanks[defId] = rank;
   }
   if (
     vault.length === meta.vault.length &&

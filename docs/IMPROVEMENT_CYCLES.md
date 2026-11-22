@@ -6643,3 +6643,31 @@ lockfile restored the tree (276 s), after which every probe ran normally. Forty-
 
 ### Gate results
 See the task summary.
+
+## Cycle 206 - A legacy save kept the reforge rank of a relic it no longer owned
+
+### FIND
+`dropPhantomRelics` is the load boundary that keeps a save from crashing on unknown ids. It filtered `relicRanks` with
+`equipmentExists(defId)` alone, so the rank of a relic kind that still exists survived even after that relic left the vault.
+Cycle 205 stopped the gift path from writing such a rank, but every save written before it still carried one: loading a meta
+with `vault: [ember_ward]` and `relicRanks: { choir_staff: 3, ember_ward: 2 }` kept both ranks, and the next Choir Glaive the
+player earned arrived at +3 for free. Selling a relic deletes its rank, so the load was quietly undoing that rule for old saves.
+
+### IMPLEMENT
+- `SaveStore.ts`: `dropPhantomRelics` now keys the rank map off the surviving vault entries (`owned`), so a rank exists only
+  while its relic is owned. The early-return identity check still covers the vault, attunement and rank count, so a clean meta
+  is returned untouched.
+- `tests/save.test.ts`: a new case writes a legacy meta whose vault lacks `choir_staff` but whose ranks still have it, asserts
+  the loaded ranks are `{ ember_ward: 2 }`, and asserts a re-acquired Choir Glaive starts at rank zero.
+
+### RECORD
+Verified live at 1280x720 by writing that exact legacy meta into localStorage and loading it through the real store: the meta
+came back with `relicRanks` `{ ember_ward: 2 }` and vault `[ember_ward]`, and after adding a fresh Choir Glaive the Reforge
+screen showed the Ember Ward at +2 (two filled pips, 100 echoes) and the Choir Glaive at zero pips with a 30-echo first reforge.
+No horizontal overflow.
+Cycle note: my first attempt to open this cycle recorded a baseline of `5e810d2`, which turned out to be the kit repository's
+HEAD rather than this project's; the project was still at `eee3e71`. Re-opened the task against the correct commit before any
+edit, so the surface baseline matches. Forty-sixth probe correction.
+
+### Gate results
+See the task summary.
