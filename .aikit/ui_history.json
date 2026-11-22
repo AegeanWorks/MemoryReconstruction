@@ -3734,5 +3734,67 @@
     "final_snapshot_entries": 0,
     "surface_digest": "fe473ea8cb41f4a7627d77e7d7d2c944efae737d3384c923395ff779d7d81d14",
     "baseline_digest": "2945f7137543ec095be86ce609b6cb33d69dc40c211447559b18f25125499f9d"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle201-map-legend-1280x720.png",
+      "docs/qa/cycle201-map-legend-844x390.png",
+      "src/ui/Minimap.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-map-exit.test.ts",
+      "tests/ui-map-legend.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "2e31ee9a91672a608e0c13395a370306186a24b8",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795329273.2884274,
+    "finished_at": 1795330844.575851,
+    "strikes": 1,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "8cb3103f1250489e6b7b69f3a222467c98571021ee30b8e2ab0e8db045d33484",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795330844.575853,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle201-map-legend-1280x720.png",
+        "docs/qa/cycle201-map-legend-844x390.png",
+        "src/ui/Minimap.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-map-exit.test.ts",
+        "tests/ui-map-legend.test.ts"
+      ],
+      "scoped_digest": "55a9ef49d14a01d4bf14b1f99658f2b48089da22e6f16f8900a11e2225186202"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-map-legend.test.ts",
+        "reason": "Pin the legend to the room-kind table, including the colosseum and vault the hand-written line omitted"
+      },
+      {
+        "path": "tests/ui-map-exit.test.ts",
+        "reason": "Read the pale-diamond entry through mapLegend now that the line lives beside the colour table"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "8cb3103f1250489e6b7b69f3a222467c98571021ee30b8e2ab0e8db045d33484",
+    "baseline_digest": "fe473ea8cb41f4a7627d77e7d7d2c944efae737d3384c923395ff779d7d81d14"
   }
 ]

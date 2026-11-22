@@ -2,14 +2,15 @@
  * Room map drawn on a canvas: visited rooms filled, rooms seen through an
  * open doorway outlined, special rooms marked once known.
  */
-import type { Room } from '../sim/dungeon';
+import type { RoomKind } from '../sim/dungeon';
 import { TILE_SIZE } from '../sim/tiles';
 import type { World } from '../sim/world';
 
 const PALE = 'rgba(255, 243, 196, 0.92)';
 
-const KIND_COLOR: Record<Room['kind'], string> = {
-  start: '#8fd7ff',
+/** The marker colour each room kind draws with. */
+export const KIND_COLOR: Record<RoomKind, string> = {
+  start: '#7fb2ff',
   combat: '#9a8fb8',
   treasure: '#ffd98a',
   shrine: '#6fe7ff',
@@ -19,6 +20,46 @@ const KIND_COLOR: Record<Room['kind'], string> = {
   colosseum: '#ff6a3d',
   vault: '#ffb347',
 };
+
+/**
+ * The legend name for each room kind. It lives beside the colour table so a new
+ * room kind cannot reach the map without a name, and the legend cannot name a
+ * kind the map never draws.
+ */
+export const KIND_LABEL: Record<RoomKind, string> = {
+  start: 'start room',
+  combat: 'combat',
+  treasure: 'chest',
+  shrine: 'well / fountain',
+  boss: 'guardian',
+  arena: 'arena',
+  library: 'archive',
+  colosseum: 'colosseum',
+  vault: 'vault',
+};
+
+/** The plain colour word each kind reads as, for the legend. */
+const KIND_TINT: Record<RoomKind, string> = {
+  start: 'Blue',
+  combat: 'Grey-violet',
+  treasure: 'Gold',
+  shrine: 'Cyan',
+  boss: 'Red',
+  arena: 'Orange',
+  library: 'Violet',
+  colosseum: 'Crimson',
+  vault: 'Amber',
+};
+
+/** The legend line the map screen prints under the canvas. */
+export function mapLegend(): string {
+  const entries = ['White: you'];
+  for (const kind of Object.keys(KIND_LABEL) as RoomKind[]) {
+    entries.push(`${KIND_TINT[kind]}: ${KIND_LABEL[kind]}`);
+  }
+  entries.push('Crimson hatch: reinforcement gate', 'Pale diamond: floor exit');
+  return entries.join('  ·  ');
+}
 
 /** Rooms worth showing: visited ones and their direct neighbours. */
 function knownRooms(world: World): Set<number> {

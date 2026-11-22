@@ -6505,3 +6505,30 @@ Cycle note: my first live run equipped the Colossus Plate through `equipItem` wi
 `p.weapon = 'greatsword'` first reproduced the real case. Forty-first probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 201 - The map legend never mentioned the colosseum or the vault
+### FIND
+`mapScreen` printed a hand-written legend while `Minimap.ts` held its own `KIND_COLOR` table, and the two had drifted: the map draws
+nine room kinds, but the legend named six of them and left out the colosseum and the sealed vault, so both markers appeared on the
+canvas with nothing to explain them. The start room shares the cyan family with the well but had no entry of its own, and the line
+called the archive "explored / archive", which conflates a fill state with a room kind. Nothing tied the legend to the table, so a
+tenth room kind could be added to the map and never named.
+### IMPLEMENT
+- `Minimap.ts`: export `KIND_COLOR` and add `KIND_LABEL` beside it, one name per room kind, plus `KIND_TINT` for the colour word.
+  `mapLegend()` builds the line from those tables, so every drawn kind appears in the order it is named and cannot be omitted.
+- `Screens.ts`: `mapScreen` renders `mapLegend()` instead of the literal string.
+- `tests/ui-map-legend.test.ts` (new, 6 tests): every kind has a label and appears; the colosseum and vault are named; the start
+  room is distinct from the well; no label repeats; the screen calls the builder rather than a second list; and every kind a real
+  floor plan builds across twelve seeds per depth has a label.
+- `tests/ui-map-exit.test.ts`: the existing legend assertion now reads `mapLegend()` instead of a string in `Screens.ts`, since the
+  line lives beside the colour table.
+### RECORD
+Verified live at 844x390 and 1280x720 on a revealed Forgotten Ruins floor that contains a colosseum: the map draws the colosseum
+room in crimson and the legend now reads "White: you · Blue: start room · Grey-violet: combat · Gold: chest · Cyan: well /
+fountain · Red: guardian · Orange: arena · Violet: archive · Crimson: colosseum · Amber: vault · Crimson hatch: reinforcement gate ·
+Pale diamond: floor exit". No horizontal overflow and no clipping at either size; at 844x390 the screen scrolls and the legend is
+fully visible after scrolling.
+Cycle note: my first live probe called a `showMap` method that does not exist and then a private `openMap`, so the legend read
+`null` while the map was never opened; the real entry point is the `onMenu('map')` action. Forty-second probe correction.
+### Gate results
+See the task summary.

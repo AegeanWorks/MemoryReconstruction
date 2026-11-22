@@ -79,7 +79,7 @@ import { WEAPONS, weaponDef } from '../sim/weapons';
 import type { ShopItem, ShopItemId, World } from '../sim/world';
 import { dailyModifier, type Meta, type Settings } from '../save/SaveStore';
 import { assetUrl, button, h, relicIconUrl } from './dom';
-import { drawMap } from './Minimap';
+import { drawMap, mapLegend } from './Minimap';
 import { inventoryGrid, markSelected } from './InventoryGrid';
 import { reliquaryCaption } from './reliquary';
 
@@ -3579,11 +3579,7 @@ export function mapScreen(world: World, onClose: () => void): HTMLElement {
     ),
     canvas,
     h('div', { class: 'meta-line' }, objectiveSummary(world)),
-    h(
-      'div',
-      { class: 'meta-line map-legend' },
-      'White: you  ·  Violet: explored / archive  ·  Gold: chest / merchant  ·  Cyan: well / fountain  ·  Amber: disarm lever  ·  Red: guardian  ·  Orange: arena  ·  Crimson hatch: reinforcement gate  ·  Pale diamond: floor exit'
-    ),
+    h('div', { class: 'meta-line map-legend' }, mapLegend()),
     h('div', { class: 'menu' }, button('Close', onClose))
   );
 }
