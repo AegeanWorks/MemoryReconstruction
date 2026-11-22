@@ -93,6 +93,8 @@ const MetaSchema = z.object({
   bossKills: z.number().int().min(0).default(0),
   eliteKills: z.number().int().min(0).default(0),
   startingWeapon: z.enum(['sword', 'spear', 'greatsword']).default('sword'),
+  /** Permanent dash-reach tiers bought at the Training Yard (0..2). */
+  dashReach: z.number().int().min(0).max(2).default(0),
   boon: z.enum(['vitality', 'edge', 'flow']).nullable().default(null),
   /** Playstyle aspect chosen at the Shrine. */
   aspect: z.enum(['none', 'ember', 'tide', 'stone']).default('none'),
@@ -177,6 +179,7 @@ export function defaultMeta(): Meta {
     bossKills: 0,
     eliteKills: 0,
     startingWeapon: 'sword',
+    dashReach: 0,
     boon: null,
     aspect: 'none',
     seenTutorial: false,

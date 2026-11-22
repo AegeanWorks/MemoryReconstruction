@@ -10,8 +10,10 @@ import { NO_INPUT } from '../sim/entities';
 import type { SimEvent } from '../sim/events';
 import {
   attuneRelic,
+  buyDashTraining,
   checkpointForDepth,
   chooseAspect,
+  dashTrainingTier,
   reforgeRelic,
   createExpedition,
   echoBreakdown,
@@ -900,7 +902,7 @@ export class App {
     render();
   }
 
-  /** Pick the weapon every expedition starts with. */
+  /** Pick the weapon every expedition starts with and train the dash reach. */
   private showTraining(): void {
     this.state = 'hub';
     this.input.releaseAll();
@@ -914,6 +916,17 @@ export class App {
             this.meta = { ...this.meta, startingWeapon: id };
             if (this.world) this.world.player.weapon = id;
             this.store.saveMeta(this.meta);
+            render();
+            this.restoreListState(list);
+          },
+          () => {
+            const next = buyDashTraining(this.meta);
+            if (!next) return;
+            const list = this.captureListState();
+            this.sound.click();
+            this.meta = next;
+            this.store.saveMeta(this.meta);
+            this.hud.toast(`Dash reach trained · x${dashTrainingTier(this.meta) + 1}`);
             render();
             this.restoreListState(list);
           },

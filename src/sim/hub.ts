@@ -126,6 +126,8 @@ export interface SanctuaryProgress {
   offerings?: number;
   /** Weapon chosen at the Training Yard. */
   startingWeapon?: 'sword' | 'spear' | 'greatsword';
+  /** Permanent dash-reach training bought at the Training Yard (0..2). */
+  dashReach?: number;
   /** One-shot meditation boon bought before an expedition. */
   boon?: 'vitality' | 'edge' | 'flow' | null;
   /** Playstyle aspect chosen at the Shrine. */
@@ -213,6 +215,37 @@ export function spendStarters<T extends SanctuaryProgress>(progress: T): T {
 export function relicRank(progress: SanctuaryProgress, defId: string): number {
   const raw = Math.floor(progress.relicRanks?.[defId] ?? 0);
   return Math.max(0, Math.min(REFORGE_RANKS, raw));
+}
+
+/** Echo price of each permanent dash-reach tier, paid in order. */
+export const DASH_TRAINING_COSTS: readonly number[] = [150, 300];
+
+/** Permanent dash-reach tiers bought at the Training Yard, clamped to legal range. */
+export function dashTrainingTier(progress: SanctuaryProgress): number {
+  const raw = Math.floor(progress.dashReach ?? 0);
+  return Math.max(0, Math.min(DASH_TRAINING_COSTS.length, raw));
+}
+
+/** Echoes for the next dash-reach tier, or undefined once fully trained. */
+export function dashTrainingCost(progress: SanctuaryProgress): number | undefined {
+  const tier = dashTrainingTier(progress);
+  return tier >= DASH_TRAINING_COSTS.length ? undefined : DASH_TRAINING_COSTS[tier];
+}
+
+/**
+ * Buys one permanent dash-reach tier. Training is what makes the new reach
+ * apply outside a fight too: sanctuary rooms start from the same progress and
+ * therefore begin with the trained reach instead of the base one.
+ */
+export function buyDashTraining<T extends SanctuaryProgress>(progress: T): T | undefined {
+  const cost = dashTrainingCost(progress);
+  if (cost === undefined || progress.echoes < cost) return undefined;
+  const next = {
+    ...progress,
+    echoes: progress.echoes - cost,
+    dashReach: dashTrainingTier(progress) + 1,
+  } as T;
+  return next;
 }
 
 /** Echoes to reinforce one relic, or undefined when maxed or not owned. */
@@ -407,6 +440,11 @@ export function createExpedition(
     const level = restorationLevel(progress, def.id);
     if (level > 0) p.upgrades[def.upgrade] = (p.upgrades[def.upgrade] ?? 0) + level * def.perLevel;
   }
+
+  // Permanent dash training reaches every world, including the Sanctuary's
+  // rooms, which begin at depth 0 and so get no vestige upgrades of their own.
+  const trainedReach = dashTrainingTier(progress);
+  if (trainedReach > 0) p.upgrades.dash_reach = trainedReach;
 
   const vestige = run.depth * 2;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);

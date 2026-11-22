@@ -6725,3 +6725,28 @@ the dash distance stat directly reproduced the real ratios. Forty-eighth probe c
 
 ### Gate results
 See the task summary.
+
+## Cycle 209 - Permanent dash training, so the reach is felt outside the fight
+### FIND
+Cycle 208 added Long Stride as a level-up card, but Sanctuary rooms are built at depth 0 with no vestige upgrades, so a player
+who wanted the wider dash outside combat never got it there: the permanent progress model (`SanctuaryProgress`) had no dash
+field at all, and the Training Yard only chose a starting stance.
+### IMPLEMENT
+- `hub.ts`: `SanctuaryProgress` gains `dashReach`; `DASH_TRAINING_COSTS` (150, 300), `dashTrainingTier` (clamped 0..2),
+  `dashTrainingCost` and `buyDashTraining` price and apply the two tiers. `createExpedition` seeds `dash_reach` from the tier, so
+  every world - including Sanctuary rooms - starts with the trained reach.
+- `SaveStore.ts`: the meta schema gains `dashReach` (0..2, default 0) and `defaultMeta` starts at 0, so older saves migrate.
+- `Screens.ts` / `App.ts`: the Training Yard gains a "Dash reach" row that shows the current multiplier, prices the next tier and
+  reads **Learned** when both are bought; the handler buys through `buyDashTraining`, saves and toasts the new multiplier.
+- `tests/sim/dash-training.test.ts` (new, 8 tests): tier prices in order, purchase charges and raises, short purse refused
+  untouched, capped at two, hand-edited tier clamped, a trained expedition and a Sanctuary room both start at x3, an untrained
+  one at base, and a save round-trip plus a legacy save defaulting to 0.
+### RECORD
+Verified live at 1280x720. The Training Yard row reads "Dash reach · x3" after two purchases: buttons went 150 echoes -> 300
+echoes -> Learned, and echoes 1000 -> 850 -> 550. In the Archive (a Sanctuary room, outside any fight) one dash carried 103 px
+untrained, 205 px at tier 1 (1.99x) and 308 px at tier 2 (2.99x), matching the level-up upgrade's ratios.
+Cycle note: the save round-trip case first failed because `SaveStore` migrates the legacy meta key into slot 1 on first open, so
+writing a legacy blob after a save went to a dead key; the test now uses a separate store for the legacy case. Forty-ninth probe
+correction.
+### Gate results
+See the task summary.

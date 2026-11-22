@@ -4182,5 +4182,63 @@
     "final_snapshot_entries": 0,
     "surface_digest": "3b32132c3c1543797185204cdf0aaeca928919d7bb1b1ee89585b81f2219d236",
     "baseline_digest": "e4eee5981ff45c48248a952ad2d6f9ce4aabbe7c05cb74a0b875069b80e9fc6c"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/dash-training-1280x720.png",
+      "src/app/App.ts",
+      "src/save/SaveStore.ts",
+      "src/sim/hub.ts",
+      "src/ui/Screens.ts",
+      "tests/sim/dash-training.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "f1fdf395f640afb18d577f202747750328709385",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795378213.6259985,
+    "finished_at": 1795379110.627997,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "6ef9767fce4b0a342cde017fea75a9e9fc61d6e9a7029ee0c5a0fe6c73843293",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795379110.6280005,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/dash-training-1280x720.png",
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "src/sim/hub.ts",
+        "src/ui/Screens.ts",
+        "tests/sim/dash-training.test.ts"
+      ],
+      "scoped_digest": "fd6e2b31ab3f3c823e5580a955e8d21da85d39c2a20c3d8460f240c91eed671c"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/dash-training.test.ts",
+        "reason": "Pin the permanent dash-reach tiers: prices in order, purse refusal, tier clamp, trained reach reaching Sanctuary rooms, and save round-trip plus legacy default"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "6ef9767fce4b0a342cde017fea75a9e9fc61d6e9a7029ee0c5a0fe6c73843293",
+    "baseline_digest": "3b32132c3c1543797185204cdf0aaeca928919d7bb1b1ee89585b81f2219d236"
   }
 ]

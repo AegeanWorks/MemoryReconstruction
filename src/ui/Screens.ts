@@ -61,6 +61,8 @@ import {
   cairnCost,
   cairnOfferings,
   checkpointDepths,
+  dashTrainingCost,
+  dashTrainingTier,
   nextRestorationCost,
   reforgeCost,
   relicRank,
@@ -2125,8 +2127,44 @@ function detailCard(
 export function trainingScreen(
   meta: Meta,
   onPick: (id: 'sword' | 'spear' | 'greatsword') => void,
+  onTrainDash: () => void,
   onBack: () => void
 ): HTMLElement {
+  const dashCost = dashTrainingCost(meta);
+  const dashTier = dashTrainingTier(meta);
+  const dashButton = button(
+    dashCost === undefined ? 'Learned' : `${dashCost} echoes`,
+    onTrainDash,
+    'btn small'
+  );
+  dashButton.disabled = dashCost === undefined || meta.echoes < dashCost;
+  dashButton.dataset.action = 'dash-training';
+  dashButton.setAttribute(
+    'aria-label',
+    dashCost === undefined
+      ? rowActionLabel('Dash reach', `x${dashTier + 1}`)
+      : rowActionLabel('Train dash reach', `x${dashTier + 1}`, `${dashCost} echoes`)
+  );
+  const dashRow = h(
+    'div',
+    { class: 'panel dash-training' },
+    h(
+      'div',
+      { class: 'gear-row' },
+      h('span', { class: 'gear-slot' }, 'dash'),
+      h(
+        'div',
+        { class: 'gear-copy' },
+        h('div', { class: 'gear-name' }, `Dash reach · x${dashTier + 1}`),
+        h(
+          'div',
+          { class: 'gear-desc' },
+          'Training widens the dash in the maze and in every Sanctuary room, up to three times the base reach.'
+        )
+      ),
+      dashButton
+    )
+  );
   const cards = WEAPONS.map((weapon) => {
     const active = meta.startingWeapon === weapon.id;
     const pick = button(
@@ -2185,6 +2223,7 @@ export function trainingScreen(
       'Choose the stance every expedition begins with. Switch mid-run with 1 / 2 / 3.'
     ),
     h('div', { class: 'hub-grid' }, ...cards),
+    dashRow,
     h('div', { class: 'menu' }, button('Back', onBack, 'btn primary'))
   );
 }

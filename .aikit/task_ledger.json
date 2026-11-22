@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795373077.7484376,
+    "updated_at": 1795379747.9836254,
     "owner": "kilo:2",
-    "lease_until": 1795380277.7484376,
+    "lease_until": 1795386947.9836254,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,24 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
-      "description": "[91/91] The checkpoint bank counts kinds and now says so, zero defects (Cycle 195): bankCarriedRelics stores defId strings in a Set, so the bank holds one entry per relic kind and two copies bank once, but the bag line and the death recap printed that number under the noun relic - a walker carrying two Sun Cores read 'Checkpoint bank - 0 relics kept - 1 new relic at risk' and 'The Sanctuary keeps the 1 relic you banked', while falling with both copies lost two items. relicKinds(count) and bankNote(kept, atRisk) now drive the bag line ('nothing banked yet', '1 relic kind banked - 1 kind at risk until the next checkpoint', 'every kind carried is banked') and the death recap says every copy found after the checkpoint is lost. Verified live at 844x390, 1280x720 and 1440x900 for the unbanked, partly banked and fully banked states plus a death recap with a duplicate pair: the vault keeps sun_core alone, the line wraps with no horizontal overflow. Pinned by tests/ui-bank-note.test.ts (4 tests). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795317945.3978634,
-      "timestamp_str": "2026-11-22 06:25:45",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -425,6 +407,24 @@
       "status": "in_progress",
       "timestamp": 1795373077.7484376,
       "timestamp_str": "2026-11-22 21:44:37",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[105/105] Permanent dash training reaches every world, feature (Cycle 209): Cycle 208 made Long Stride a level-up card, but Sanctuary rooms are built at depth 0 with no vestige upgrades, so the wider dash could never be felt outside a fight, and SanctuaryProgress had no dash field at all. SanctuaryProgress gains dashReach with DASH_TRAINING_COSTS (150, 300), dashTrainingTier (clamped 0..2), dashTrainingCost and buyDashTraining; createExpedition seeds dash_reach from the tier so every world including Sanctuary rooms starts trained; the meta schema gains dashReach (0..2, default 0) and defaultMeta starts at 0 so older saves migrate. The Training Yard gains a Dash reach row showing the current multiplier, pricing the next tier and reading Learned when finished; the handler buys through buyDashTraining, saves and toasts. Verified live at 1280x720: buttons 150 echoes -> 300 echoes -> Learned with echoes 1000 -> 850 -> 550, the row reads Dash reach x3, and in the Archive outside any fight one dash carried 103 px untrained, 205 px at tier 1 (1.99x) and 308 px at tier 2 (2.99x). Pinned by tests/sim/dash-training.test.ts (8). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795379747.9836254,
+      "timestamp_str": "2026-11-22 23:35:47",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [
