@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795305458.811626,
+    "updated_at": 1795311838.9409554,
     "owner": "kilo:2",
-    "lease_until": 1795312658.811626,
+    "lease_until": 1795319038.9409554,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,26 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[67/67] A mid-run save keeps every mutable field, uids included, zero defects (Cycle 158): the loader is fuzz-tested and the section checkpoint round-trip was verified in Cycle 139, but the stateful equipment fields had never crossed a real save and reload, and a dropped or renumbered uid would silently break equipping. A live run was given deliberately awkward state - three worn relics with distinct uids, one carried relic, the Frenzy rage stance, two stacked upgrades, and specific resource counts - then saved and reloaded via the title's Continue. Everything came back identical: choir_staff uid 111, crystal_mail uid 112, mire_talisman uid 113, carried void_shroud uid 114, rage frenzy, upgrades {vitality:2, edge:3}, shards 321, bombs 3, traps 2, bossKills 2. No uid renumbered and nothing dropped. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795211999.6399207,
-      "timestamp_str": "2026-11-21 00:59:59",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -475,6 +455,24 @@
         }
       ],
       "continued_from": "kilo:1f247de1"
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[89/89] The mastered echo offer names no cards it cannot show, zero defects (Cycle 193): rollChoices returns an empty list once every upgrade sits at maxStacks, grantXp still queues the choice and applyChoice dismisses it from a lone Continue, but the hint under the cards was a hardcoded ternary keyed only on the reroll button, so the screen read 'Click a card - 1 / 2 / 3' with no cards, no digit bindings that could fire and no card click handler; nothing tested the string against the controls beside it. choiceHint(optionCount, hasReroll) now renders the meta line, zero options read 'Every echo is already mastered.', and a non-empty offer keeps the card and reroll wording unchanged. Verified live at 844x390, 1280x720 and 1440x900 for mastered level, chest and well offers: heading kept, new line shown, Continue returns to play with the pending choice cleared, no horizontal overflow; with three real cards the hint and R reroll are unchanged. Pinned by tests/ui-choice-hint.test.ts (3 tests). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795311838.9409554,
+      "timestamp_str": "2026-11-22 04:43:58",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
     }
   ]
 }

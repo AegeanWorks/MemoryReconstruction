@@ -2698,6 +2698,16 @@ function upgradeEmblem(id: string): string {
   return 'sprites/ui/memory_fragment.png';
 }
 
+/**
+ * The hint under the cards. A choice with no options still renders - the sim
+ * dismisses it from its Continue button - so the hint must not name cards or
+ * digits that are not on screen.
+ */
+export function choiceHint(optionCount: number, hasReroll: boolean): string {
+  if (optionCount === 0) return 'Every echo is already mastered.';
+  return hasReroll ? 'Click a card · 1 / 2 / 3 · R rerolls' : 'Click a card · 1 / 2 / 3';
+}
+
 export function choiceScreen(
   choice: UpgradeChoice,
   taken: Record<string, number>,
@@ -2762,11 +2772,7 @@ export function choiceScreen(
     h('div', { class: 'heading' }, SOURCE_TITLES[choice.source]),
     h('div', { class: 'cards' }, ...cards),
     rerollButton ? h('div', { class: 'menu reroll-menu' }, rerollButton) : null,
-    h(
-      'div',
-      { class: 'meta-line' },
-      rerollButton ? 'Click a card · 1 / 2 / 3 · R rerolls' : 'Click a card · 1 / 2 / 3'
-    )
+    h('div', { class: 'meta-line' }, choiceHint(choice.options.length, rerollButton !== null))
   );
   el.addEventListener('pointerdown', (event) => {
     lastPointer = event.pointerType;

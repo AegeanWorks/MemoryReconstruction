@@ -3266,5 +3266,61 @@
     "final_snapshot_entries": 0,
     "surface_digest": "e7de96d2d8015e91b6bff8fab76aecc61667f20314d2df1afe760149e0a16822",
     "baseline_digest": "950526012e856db2c359fe34b573d14d9de7d748a25c9cd75aef0e33a7b9a000"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle193-choice-mastered-1280x720.png",
+      "docs/qa/cycle193-choice-mastered-1440x900.png",
+      "docs/qa/cycle193-choice-mastered-844x390.png",
+      "src/ui/Screens.ts",
+      "tests/ui-choice-hint.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "cdc0b83d428ff799eeb481c850b583bc8142e596",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795308425.3680384,
+    "finished_at": 1795311436.7243292,
+    "strikes": 1,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "f216b41ffdc41913555d021774771b66ccdd19eb06aa7170e63fc1d66edbc60f",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795311436.7243378,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle193-choice-mastered-1280x720.png",
+        "docs/qa/cycle193-choice-mastered-1440x900.png",
+        "docs/qa/cycle193-choice-mastered-844x390.png",
+        "src/ui/Screens.ts",
+        "tests/ui-choice-hint.test.ts"
+      ],
+      "scoped_digest": "1be1b6420aef67e3c5f30b4bd4d2cdc7825fc06ec413e1027ea89a0776f0c6a0"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-choice-hint.test.ts",
+        "reason": "Pin the choice hint against the controls that actually render: reroll wording, plain wording, and no card or digit named when no card is offered"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "f216b41ffdc41913555d021774771b66ccdd19eb06aa7170e63fc1d66edbc60f",
+    "baseline_digest": "e7de96d2d8015e91b6bff8fab76aecc61667f20314d2df1afe760149e0a16822"
   }
 ]

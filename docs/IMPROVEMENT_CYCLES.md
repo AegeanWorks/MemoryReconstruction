@@ -6267,3 +6267,25 @@ live sheet did not show; the live bag reproduced one real instance and the probe
 Thirty-fourth probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 193 - The empty echo offer pointed at cards that were not there
+### FIND
+`grantXp` pushes a level choice whose options come from `rollChoices`, and that pool goes empty when every upgrade is already
+at its `maxStacks`; `applyChoice` treats the empty list as "the choice offered nothing, so dismissing it is the only option"
+and the screen renders a lone Continue button. The hint under those cards was a single hardcoded ternary, so this screen read
+"The Well Answers / Click a card · 1 / 2 / 3 / Continue": it named three numbered cards and a digit key that were not on the
+screen, and the `1/2/3` keys did nothing (the key handler only picks when `choice.options[index]` exists). Nothing tested the
+screen at all, so the string had never been checked against the count of real controls beside it.
+### IMPLEMENT
+- `Screens.ts`: extract `choiceHint(optionCount, hasReroll)` and use it for the meta line. Zero options now reads "Every echo
+  is already mastered."; otherwise the old card/reroll wording is unchanged.
+- `tests/ui-choice-hint.test.ts`: three tests pinning the reroll wording, its absence when the reroll button is missing, and
+  that the empty offer never names a card or `1 / 2 / 3`.
+- README QoL bullet records the empty-offer wording.
+### RECORD
+Verified live at 844x390, 1280x720 and 1440x900 with zero options from a level, chest and well source: the heading stays
+("Choose an Echo", "The Chest Remembers", "The Well Answers"), the hint reads "Every echo is already mastered.", Continue
+closes the screen back to play with the pending choice cleared, and no horizontal overflow appears. With three real cards the
+hint is unchanged and the reroll key still appears beside the Reroll button.
+### Gate results
+See the task summary.
