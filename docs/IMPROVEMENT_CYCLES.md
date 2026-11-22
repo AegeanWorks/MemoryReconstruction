@@ -6476,3 +6476,32 @@ had vanished entirely; thirty steps reached the pickup and showed the 14-shard s
 game wrong. Fortieth probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 200 - The set line said 2/3 while showing the piece that makes it 3/3
+### FIND
+`detailCard` printed the set count from whichever stat block it was handed. For a worn relic that is the worn block, so the
+number is right; for a bag relic the sheet passes the hypothetical block from Cycle 192, which already contains the candidate,
+so the same line was read two ways. Live with Colossus Plate and Iron Helm worn and Ember Ward in the bag, the sheet showed
+"Reliquary · 2/3 worn" beside an Equip button for the piece that would make it 3/3, and nothing said so; the +8% three-piece
+bonus printed right under the line was exactly what that piece would unlock.
+A second gap in the same sheet: a relic whose slot was empty got no stat chips at all, because the delta list was built only
+when something was worn, so a first piece showed no numbers even though wearing it changes health and armour.
+### IMPLEMENT
+- `Screens.ts`: add `relicSetLine(name, total, wornNow, withThis)`. A worn piece keeps "N/M worn"; a bag piece that would raise
+  the count reads "N/M worn now · K/M with this", and one that would not reads a plain count. `detailCard` takes a `worn` flag
+  and derives `wornNow` from the same block with the candidate's slot cleared (`omitSlot`), so the two numbers cannot drift.
+- A locked relic keeps the worn block, so the line never promises a count it cannot reach.
+- Deliberate, path-preserving bug fix in the same edit: the delta list is now computed for every stat block, so an empty slot
+  shows exactly what the relic adds.
+- `tests/ui-relic-set-line.test.ts` (new, 4 tests): an unchanged count, the completing case, a worn piece never claiming "with
+  this", and the 3-piece Reliquary bonus actually raising damage reduction in the block the sheet uses.
+### RECORD
+Verified live at 844x390 and 1280x720 with Colossus Plate and Iron Helm worn and Ember Ward in the bag: the sheet reads
+"Reliquary · 2/3 worn now · 3/3 with this" with HP +12 and Armor +12.0pp chips and an Equip button; selecting the worn plate reads
+"Reliquary · 2/3 worn" with no "with this". A first piece in an empty slot now shows its own chips. No horizontal overflow at
+either size; the bag panel and the screen both already scroll, so the Equip button is reachable.
+Cycle note: my first live run equipped the Colossus Plate through `equipItem` without switching stance, so the plate was refused
+(it needs the greatsword) and the sheet read "1/3 worn now · 2/3 with this", which I briefly read as a second defect. Setting
+`p.weapon = 'greatsword'` first reproduced the real case. Forty-first probe correction.
+### Gate results
+See the task summary.

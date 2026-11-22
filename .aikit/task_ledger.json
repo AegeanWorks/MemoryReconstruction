@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795326593.4469142,
+    "updated_at": 1795328561.5342236,
     "owner": "kilo:2",
-    "lease_until": 1795333793.4469142,
+    "lease_until": 1795335761.5342236,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,26 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[74/74] Closing the scroll-region class, zero new defects (Cycle 165): three cycles fixed one defect class, so this pass set out to close it rather than patch sites. The base .panel rule gives every panel max-height 70vh and overflow-y auto, so any panel can overflow. At 1024x700 nothing overflows any more except the codex, which is already focusable. At 1024x600 the only new overflow was the meditation panel (23px); Tab was tested on it and all three controls stayed inside with the browser bringing each focused button into view and Back ending fully visible, so the 23px is trailing padding rather than stranded content - not a defect, unlike the codex where focus had nowhere to go. The rule the audit produced: a panel needs its own tab stop only when it overflows AND has no focusable child; the codex/bestiary/bag met both halves, the meditation panel and screen containers meet only the first. Recorded as a stated rule rather than a blanket CSS change that would add pointless tab stops. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795250388.174666,
-      "timestamp_str": "2026-11-21 11:39:48",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -434,6 +414,24 @@
       "status": "in_progress",
       "timestamp": 1795326593.4469142,
       "timestamp_str": "2026-11-22 08:49:53",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[96/96] The relic sheet names both set counts and previews a first piece, zero defects (Cycle 200): detailCard printed the set count from whichever stat block it was handed - correct for a worn relic, but for a bag relic that block already contains the candidate, so with Colossus Plate and Iron Helm worn the Ember Ward sheet read 'Reliquary - 2/3 worn' beside an Equip button for the piece that makes it 3/3, while the +8% three-piece bonus printed right under the line was what it would unlock; the sheet also skipped stat chips entirely for an empty slot, so a first piece previewed no numbers. relicSetLine(name, total, wornNow, withThis) now reads 'N/M worn' for a worn piece and 'N/M worn now - K/M with this' for a carried piece that would raise the count; detailCard takes a worn flag, derives wornNow from the same block with the candidate slot cleared (omitSlot), keeps the worn block for a stance-locked relic, and the delta list is computed for every block so an empty slot previews exactly what the relic adds. Verified live at 844x390 and 1280x720: the Ember Ward reads 'Reliquary - 2/3 worn now - 3/3 with this' with HP +12 and Armor +12.0pp, the worn plate reads 'Reliquary - 2/3 worn', no horizontal overflow, Equip reachable in both scrollers. Pinned by tests/ui-relic-set-line.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795328561.5342236,
+      "timestamp_str": "2026-11-22 09:22:41",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

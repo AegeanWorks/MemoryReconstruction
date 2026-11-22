@@ -1985,7 +1985,7 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
           .map((wid) => weaponName(wid))
           .join(' or ')} stance`
       : `Worn · ${slot}`;
-    return detailCard(item, wornNote, [], p.equipment, unequip);
+    return detailCard(item, wornNote, [], p.equipment, true, unequip);
   }
   const item = kind === 'bag' ? p.inventory.find((i) => `${i.uid}` === id) : undefined;
   if (!item) {
@@ -2004,12 +2004,12 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
   );
   // Every stat the swap can move, including the worn relic's mods and set
   // bonuses, so a loss can never hide behind the candidate's own mod list.
-  const deltas = worn
-    ? (Object.keys(p.stats) as Array<keyof PlayerStats>)
-        .filter((stat) => typeof p.stats[stat] === 'number' && typeof hypo[stat] === 'number')
-        .map((stat) => deltaChip(stat, p.stats[stat] as number, hypo[stat] as number))
-        .filter((chip): chip is HTMLElement => chip !== null)
-    : [];
+  // An empty slot is compared too: the chips then show exactly what the relic
+  // would add, which is the only stat preview the sheet has for a first piece.
+  const deltas = (Object.keys(p.stats) as Array<keyof PlayerStats>)
+    .filter((stat) => typeof p.stats[stat] === 'number' && typeof hypo[stat] === 'number')
+    .map((stat) => deltaChip(stat, p.stats[stat] as number, hypo[stat] as number))
+    .filter((chip): chip is HTMLElement => chip !== null);
   const better = !worn || isStrictUpgrade(p.stats, hypo);
   const equipBtn = button(
     worn ? (better ? 'Upgrade' : 'Swap') : 'Equip',
@@ -2043,7 +2043,38 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
         ? `Needs the ${lockedTo.join(' or ')} stance`
         : `Active with the ${lockedTo.join(' or ')} stance`
     );
-  return detailCard(item, noteParts.join(' · '), deltas, p.equipment, equipBtn, sell, discard);
+  // A locked relic cannot be worn, so the set line must not promise its count.
+  const hypothetical = locked ? p.equipment : { ...p.equipment, [def.slot]: item };
+  return detailCard(
+    item,
+    noteParts.join(' · '),
+    deltas,
+    hypothetical,
+    false,
+    equipBtn,
+    sell,
+    discard
+  );
+}
+
+/**
+ * The set line on a relic sheet. `withThis` is the count the set reaches if the
+ * viewed relic is worn, so a bag piece that completes a set says so instead of
+ * quoting the count without it.
+ */
+export function relicSetLine(
+  name: string,
+  total: number,
+  wornNow: number,
+  withThis: number
+): string {
+  if (withThis === wornNow) return `${name} · ${wornNow}/${total} worn`;
+  return `${name} · ${wornNow}/${total} worn now · ${withThis}/${total} with this`;
+}
+
+/** The same slots with one cleared, so the sheet can count the set without its own piece. */
+function omitSlot(slots: EquipmentSlots, slot: EquipmentSlot): EquipmentSlots {
+  return { ...slots, [slot]: null };
 }
 
 function detailCard(
@@ -2051,16 +2082,20 @@ function detailCard(
   note: string,
   deltas: HTMLElement[],
   equipped: EquipmentSlots,
+  worn: boolean,
   ...actions: HTMLElement[]
 ): HTMLElement {
   const def = equipmentDef(item.defId);
   const set = setForRelic(def.id);
   const setCount = set ? wornSetCount(set, equipped) : 0;
+  // A worn piece is already counted; a bag piece is compared against the same
+  // block with its own slot cleared, so the line can name both counts.
+  const setNow = !set ? 0 : worn ? setCount : wornSetCount(set, omitSlot(equipped, def.slot));
   const setLine = set
     ? h(
         'div',
         { class: 'gear-set' },
-        `${set.name} · ${setCount}/${set.pieces.length} worn`,
+        relicSetLine(set.name, set.pieces.length, setNow, setCount),
         h('div', { class: 'gear-set-bonus' }, `2 pieces: ${modSummary(set.two)}`),
         h('div', { class: 'gear-set-bonus' }, `3 pieces: ${modSummary(set.three)}`)
       )

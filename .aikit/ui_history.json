@@ -3680,5 +3680,59 @@
     "final_snapshot_entries": 0,
     "surface_digest": "2945f7137543ec095be86ce609b6cb33d69dc40c211447559b18f25125499f9d",
     "baseline_digest": "c105a15dc0ce145415b23955a2f034f03494e322d5253473919cf9f4f67d5bb7"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle200-set-line-1280x720.png",
+      "docs/qa/cycle200-set-line-844x390.png",
+      "src/ui/Screens.ts",
+      "tests/ui-relic-set-line.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "8a1ee36bb5f5247d8abb133d1ae8158267364d0f",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795327229.2551932,
+    "finished_at": 1795328437.4047806,
+    "strikes": 0,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "fe473ea8cb41f4a7627d77e7d7d2c944efae737d3384c923395ff779d7d81d14",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795328437.4047842,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle200-set-line-1280x720.png",
+        "docs/qa/cycle200-set-line-844x390.png",
+        "src/ui/Screens.ts",
+        "tests/ui-relic-set-line.test.ts"
+      ],
+      "scoped_digest": "32537d8fbe924c8157c6cc758391675ebb5adcde75281d227e6c423135436daa"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-relic-set-line.test.ts",
+        "reason": "Pin the set line to both counts and the 3-piece block the sheet previews"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "fe473ea8cb41f4a7627d77e7d7d2c944efae737d3384c923395ff779d7d81d14",
+    "baseline_digest": "2945f7137543ec095be86ce609b6cb33d69dc40c211447559b18f25125499f9d"
   }
 ]
