@@ -6561,3 +6561,30 @@ box, which of course contains it; the second counted a section banner that was m
 element, and waiting out the 3 s banner, found the one real collision. Forty-third probe correction.
 ### Gate results
 See the task summary.
+
+## Cycle 203 - The settlement promised half the shards and quietly paid bonuses
+### FIND
+`echoesEarned` pays more than the one rule the game states: half the shards still in hand, plus 5 per floor restored, 1 per
+graze, 2 per five-flow peak and 60 for a victory. The Set Out line told the player only "Half of the shards you carry home are
+banked as echoes when an expedition ends", and the death and victory screens printed a bare "Echoes banked · +N". A walker who
+carried 101 shards home from a two-floor run with seven grazes and a flow peak of twelve read "+71" with no way to see that 50
+came from shards and 21 from bonuses; the only stated rule accounted for 50.
+### IMPLEMENT
+- `hub.ts`: add `echoBreakdown(run, won)` returning `{ total, parts }` with one named row per source, dropping rows that pay
+  nothing. `echoesEarned` is now `echoBreakdown(...).total`, so the notice, the save and the screens cannot disagree.
+- `Screens.ts`: `echoPartsLine(parts)` renders "Shards +50 · Floors +10 · Grazes +7 · Flow peak +4"; both end screens take an
+  optional `echoParts` and print it under the total. The Set Out line now states the whole rule: half the shards plus 5 per
+  floor restored, 1 per graze, 2 per five-flow peak and 60 for a victory.
+- `App.ts`: builds one `echoBreakdown` in `endRun` and passes its parts to both screens, so the total on screen and the banked
+  amount come from the same object.
+- `tests/sim/echo-breakdown.test.ts` (new, 4 tests): the parts always sum to `echoesEarned` with and without a victory; each
+  named row carries its documented value; zero rows are dropped; and the total matches the end-screen number.
+- `tests/ui-echo-parts.test.ts` (new, 3 tests): the line's order and wording, "no echoes banked" when every part is zero, and
+  the rows adding up to the reported total.
+### RECORD
+Verified live at 1280x720 and 844x390: a death with 101 shards, two floors restored, seven grazes and a best flow of 12 reads
+"Echoes banked · +71" over "Shards +50 · Floors +10 · Grazes +7 · Flow peak +4", and Set Out reads "An expedition banks half the
+shards you carry home, plus 5 for each floor restored, 1 per graze, 2 per five-flow peak and 60 for a victory." No horizontal
+overflow, and at 844x390 the end screen scrolls so the parts line is reachable rather than clipped.
+### Gate results
+See the task summary.

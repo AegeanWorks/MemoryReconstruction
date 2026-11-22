@@ -1447,7 +1447,7 @@ export function expeditionScreen(opts: {
     h(
       'div',
       { class: 'meta-line' },
-      `Echoes in hand · ${opts.meta.echoes}. Half of the shards you carry home are banked as echoes when an expedition ends.`
+      `Echoes in hand · ${opts.meta.echoes}. An expedition banks half the shards you carry home, plus 5 for each floor restored, 1 per graze, 2 per five-flow peak and 60 for a victory.`
     ),
     starters ? h('div', { class: 'meta-line starter-note' }, starters) : null,
     h('div', { class: 'menu' }, button('Back', opts.onBack))
@@ -3084,10 +3084,21 @@ function legacyLines(score: number, best: number, newFeats: readonly FeatDef[]):
   return rows;
 }
 
+/**
+ * One line naming every part of an echo settlement, so a player who carried
+ * shards home can see the bonuses on top of the half-shard rule instead of
+ * taking the total on trust.
+ */
+export function echoPartsLine(parts: ReadonlyArray<{ label: string; value: number }>): string {
+  if (parts.length === 0) return 'no echoes banked';
+  return parts.map((part) => `${part.label} +${part.value}`).join(' · ');
+}
+
 export function deathScreen(
   run: RunState,
   opts: {
     echoes: number;
+    echoParts?: ReadonlyArray<{ label: string; value: number }>;
     score: number;
     best: number;
     newFeats: readonly FeatDef[];
@@ -3130,6 +3141,9 @@ export function deathScreen(
         )
       : null,
     h('div', { class: 'echo-earned' }, `Echoes banked · +${opts.echoes}`),
+    opts.echoParts && opts.echoParts.length > 0
+      ? h('div', { class: 'echo-parts' }, echoPartsLine(opts.echoParts))
+      : null,
     h(
       'div',
       { class: 'menu' },
@@ -3144,6 +3158,7 @@ export function victoryScreen(
   run: RunState,
   opts: {
     echoes: number;
+    echoParts?: ReadonlyArray<{ label: string; value: number }>;
     score: number;
     best: number;
     victories: number;
@@ -3172,6 +3187,9 @@ export function victoryScreen(
       ...legacyLines(opts.score, opts.best, opts.newFeats)
     ),
     h('div', { class: 'echo-earned' }, `Echoes banked · +${opts.echoes}`),
+    opts.echoParts && opts.echoParts.length > 0
+      ? h('div', { class: 'echo-parts' }, echoPartsLine(opts.echoParts))
+      : null,
     h('div', { class: 'menu' }, button('Return to Sanctuary', opts.onSanctuary, 'btn primary'))
   );
 }

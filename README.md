@@ -62,7 +62,7 @@ MemoryReconstruction/
 
 You are a **Memory Walker** setting out from the **Sanctuary** on expeditions through twenty-seven procedurally generated sections, from the Forgotten Ruins to the Sanctuary of Reconstruction and the first name beneath it. Each section is a set of rooms: walk into one and its doors seal until every enemy is gone. Grow stronger by picking upgrades and wearing relics, beat each section's guardian, and step through the rift it leaves behind. Defeat the First Memory on the twenty-fifth section to win.
 
-Death ends the expedition, but **memory fragments** you recover are kept forever, and half the shards still in hand are banked as **echoes** at the Sanctuary. Spend echoes to rebuild the Sanctuary — each restored structure is a permanent starting bonus, so the place visibly grows back as you recover its story. Every third section becomes a **checkpoint**: after falling, retry from the last checkpoint or start again from the beginning.
+Death ends the expedition, but **memory fragments** you recover are kept forever, and half the shards still in hand are banked as **echoes** at the Sanctuary, plus 5 for each floor restored, 1 per graze, 2 per five-flow peak and 60 for a victory (the end screen itemises the total). Spend echoes to rebuild the Sanctuary — each restored structure is a permanent starting bonus, so the place visibly grows back as you recover its story. Every third section becomes a **checkpoint**: after falling, retry from the last checkpoint or start again from the beginning.
 
 Gather all of a memory's fragments to restore it and read its story in the _Memories_ panel.
 

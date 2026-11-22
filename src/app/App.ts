@@ -14,7 +14,7 @@ import {
   chooseAspect,
   reforgeRelic,
   createExpedition,
-  echoesEarned,
+  echoBreakdown,
   healRunForRest,
   restCost,
   purchaseOffering,
@@ -1562,7 +1562,8 @@ export class App {
     if (this.runSettled) return;
     this.runSettled = true;
     const run = this.run!;
-    const earned = echoesEarned(run, won);
+    const echoes = echoBreakdown(run, won);
+    const earned = echoes.total;
     const oldFeats = new Set(this.meta.feats);
     const score = scoreRun(run, won);
     this.meta = recordRun(this.meta, run, won);
@@ -1580,6 +1581,7 @@ export class App {
       won
         ? victoryScreen(run, {
             echoes: earned,
+            echoParts: echoes.parts,
             score: score.total,
             best: this.meta.bestScore,
             victories: this.meta.victories,
@@ -1588,6 +1590,7 @@ export class App {
           })
         : deathScreen(run, {
             echoes: earned,
+            echoParts: echoes.parts,
             score: score.total,
             best: this.meta.bestScore,
             newFeats: freshFeats,

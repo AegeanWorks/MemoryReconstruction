@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795338429.9665911,
+    "updated_at": 1795346675.2676766,
     "owner": "kilo:2",
-    "lease_until": 1795345629.9665911,
+    "lease_until": 1795353875.2676766,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,26 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[77/77] Contrast holds across the HUD and every overlay, zero defects (Cycle 168): Cycle 167 measured the hub, so this pass finished the axis on surfaces where text sits over a live canvas. Same compositing method, results: in-run HUD 14 elements 0 failing (dimmest 10.42), map 19/0 (10.42), relic bag 54/0 (9.88), pause 36/0 (9.68). Every HUD and overlay text element resolves against a solid backing panel rather than the raw canvas, so no measurement depends on what the world draws behind it. Across hub, HUD and three overlays, 222 text elements were measured with zero genuine failures, the only exception being the gradient-clipped title that computed colour cannot evaluate. 8/8 gates passed.",
-      "files_affected": [
-        "docs/IMPROVEMENT_CYCLES.md"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795252578.503976,
-      "timestamp_str": "2026-11-21 12:16:18",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -428,6 +408,24 @@
       "status": "in_progress",
       "timestamp": 1795338429.9665911,
       "timestamp_str": "2026-11-22 12:07:09",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[99/99] The echo settlement shows its parts, zero defects (Cycle 203): echoesEarned pays half the shards in hand plus 5 per floor restored, 1 per graze, 2 per five-flow peak and 60 for a victory, but Set Out stated only the half-shard rule and both end screens printed a bare total - a walker carrying 101 shards home from a two-floor run with seven grazes and a flow peak of 12 read +71 with no way to see that 21 echoes came from bonuses the screen never mentioned. echoBreakdown(run, won) in hub.ts returns named parts and drops zero rows, echoesEarned is now its total so save/notice/screens cannot disagree, echoPartsLine renders Shards/Floors/Grazes/Flow peak/Victory, both end screens take optional echoParts, App builds one breakdown in endRun, and Set Out states the whole rule. Verified live at 1280x720 and 844x390: +71 over Shards +50 - Floors +10 - Grazes +7 - Flow peak +4, Set Out names each bonus, no horizontal overflow, and the phone end screen scrolls so the parts line is reachable. Pinned by tests/sim/echo-breakdown.test.ts (4) and tests/ui-echo-parts.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795346675.2676766,
+      "timestamp_str": "2026-11-22 14:24:35",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

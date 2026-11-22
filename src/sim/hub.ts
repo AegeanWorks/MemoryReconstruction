@@ -322,13 +322,33 @@ export function sectionNumber(depth: number): number {
   return Math.max(1, Math.min(depth, FLOOR_PLANS.length - 1) + 1);
 }
 
+export interface EchoBreakdown {
+  total: number;
+  parts: Array<{ label: string; value: number }>;
+}
+
+/**
+ * The echo settlement, itemised. `echoesEarned` is the sum of these parts, so
+ * the screens can show the player how the number was reached instead of only
+ * the half-shards rule. A part that pays nothing is left out rather than shown
+ * as a zero row.
+ */
+export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
+  const s = run.stats;
+  const parts = [
+    { label: 'Shards', value: Math.floor(run.player.shards / 2) },
+    { label: 'Floors', value: s.floorsRestored * 5 },
+    { label: 'Grazes', value: (s.grazes ?? 0) * 1 },
+    { label: 'Flow peak', value: Math.floor((s.bestResonance ?? 0) / 5) * 2 },
+    { label: 'Victory', value: won ? 60 : 0 },
+  ].filter((part) => part.value > 0);
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  return { total, parts };
+}
+
 /** Echoes banked when an expedition ends: half the unspent shards plus clear, mastery and victory bonuses. */
 export function echoesEarned(run: RunState, won: boolean): number {
-  const masteryBonus =
-    (run.stats.grazes ?? 0) * 1 + Math.floor((run.stats.bestResonance ?? 0) / 5) * 2;
-  return (
-    Math.floor(run.player.shards / 2) + run.stats.floorsRestored * 5 + (won ? 60 : 0) + masteryBonus
-  );
+  return echoBreakdown(run, won).total;
 }
 
 export function restorationLevel(progress: SanctuaryProgress, id: string): number {

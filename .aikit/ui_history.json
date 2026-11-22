@@ -3858,5 +3858,69 @@
     "final_snapshot_entries": 0,
     "surface_digest": "480c6b71a26debeed7eefa48050d189b968b9773b9772633de3896662f76a00c",
     "baseline_digest": "8cb3103f1250489e6b7b69f3a222467c98571021ee30b8e2ab0e8db045d33484"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "README.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle203-echo-parts-death-1280x720.png",
+      "docs/qa/cycle203-echo-parts-death-844x390.png",
+      "src/app/App.ts",
+      "src/sim/hub.ts",
+      "src/ui/Screens.ts",
+      "tests/sim/echo-breakdown.test.ts",
+      "tests/ui-echo-parts.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "2e557cc4c6cc19edd62d0b12d1ab7e1dbb43283c",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795340652.5263426,
+    "finished_at": 1795344720.1357741,
+    "strikes": 1,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "6ef557fc605e017632fc7274f934e2f15ae5d19e90669f63cffc9f08e89be04e",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795344720.1357775,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "README.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle203-echo-parts-death-1280x720.png",
+        "docs/qa/cycle203-echo-parts-death-844x390.png",
+        "src/app/App.ts",
+        "src/sim/hub.ts",
+        "src/ui/Screens.ts",
+        "tests/sim/echo-breakdown.test.ts",
+        "tests/ui-echo-parts.test.ts"
+      ],
+      "scoped_digest": "4da59fae284b27c3bade292a9471a21239b5740ce814f996169937d095b669f9"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/echo-breakdown.test.ts",
+        "reason": "Pin the echo settlement's named parts to the total and to echoesEarned"
+      },
+      {
+        "path": "tests/ui-echo-parts.test.ts",
+        "reason": "Pin the parts line wording and that the rows add up to the reported total"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "6ef557fc605e017632fc7274f934e2f15ae5d19e90669f63cffc9f08e89be04e",
+    "baseline_digest": "b629bd6dc885d66865ee72e97a95f132bd4cae87908dcf3c635c673d3f9abcd6"
   }
 ]
