@@ -98,6 +98,8 @@ import {
   trainingScreen,
   settingsScreen,
   shopScreen,
+  bankToast,
+  checkpointToast,
   titleScreen,
   victoryScreen,
 } from '../ui/Screens';
@@ -1421,8 +1423,6 @@ export class App {
     // Every section entrance is a checkpoint: the Sanctuary keeps what the
     // walker carries. Relics found after this are at risk until the next one.
     const bankedNow = bankCarriedRelics(run);
-    const bankNote =
-      bankedNow > 0 ? ` · ${bankedNow} relic${bankedNow === 1 ? '' : 's'} banked` : '';
     const reached = checkpointForDepth(run.depth);
     if (reached > this.meta.checkpoint) {
       this.meta = { ...this.meta, checkpoint: reached };
@@ -1431,16 +1431,18 @@ export class App {
       // but do not let a queued toast land on a later floor.
       const scheduledRun = this.run;
       const scheduledDepth = run.depth;
+      const toast = checkpointToast(sectionNumber(reached), bankedNow);
       window.setTimeout(() => {
         if (
           this.state === 'playing' &&
           this.run === scheduledRun &&
           this.run?.depth === scheduledDepth
         )
-          this.hud.toast(`Checkpoint · Section ${sectionNumber(reached)}${bankNote}`);
+          this.hud.toast(toast);
       }, 3650);
-    } else if (bankedNow > 0) {
-      this.hud.toast(`Sanctuary bank · ${bankedNow} relic${bankedNow === 1 ? '' : 's'} kept`);
+    } else {
+      const kept = bankToast(bankedNow, run.bankedRelics.length);
+      if (kept) this.hud.toast(kept);
     }
     this.state = 'playing';
     if (this.world.awaitingChoice) this.showChoice();

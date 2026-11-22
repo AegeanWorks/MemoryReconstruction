@@ -5,9 +5,9 @@
     "last_phase": "in_progress",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795323232.3589826,
+    "updated_at": 1795324882.032674,
     "owner": "kilo:2",
-    "lease_until": 1795330432.3589826,
+    "lease_until": 1795332082.032674,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -175,32 +175,6 @@
         "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
       },
       "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "phase 4",
-      "phase_num": 4,
-      "description": "[72/72] The lore codex can be scrolled from the keyboard (ADR-126): Cycle 162 fixed one scroll region, so every scrollable element was audited at 1024x768. That separated a non-issue from a real bug - screen containers scroll vertically but are fine because Tab reaches their buttons and the browser scrolls the focused control into view (Notice Board moved 0->505 while tabbing). The codex differs: its panel holds 2220px of lore inside 514px with nothing focusable inside, and six PageDowns plus twenty Tabs left scrollTop at 0, so a keyboard-only player could read only the first 514px of forty fragments; the bestiary tab shares the container. Both codex panels now take tabindex=0, role=region and an aria-label, with a separate .panel.codex-panel:focus-visible ring rule (my first attempt put a comment between selectors and broke ui-focus-visible.test.ts again - same trap as ADR-125). Focused, PageDown now reaches 1695 of 1706px showing the last cores. Pinned by tests/ui-scroll-regions.test.ts (3). 8/8 gates passed.",
-      "files_affected": [
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "tests/ui-scroll-regions.test.ts",
-        "docs/qa/cycle163-codex-scrolled-1024x768.png"
-      ],
-      "status": "in_progress",
-      "timestamp": 1795218306.142787,
-      "timestamp_str": "2026-11-21 02:45:06",
-      "agent": "kilo:1f247de1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -450,6 +424,24 @@
       "status": "in_progress",
       "timestamp": 1795323232.3589826,
       "timestamp_str": "2026-11-22 07:53:52",
+      "agent": "kilo:2",
+      "checklists": "passed",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "task_id": "proper-game-audit",
+      "phase": "in_progress",
+      "phase_num": 4,
+      "description": "[94/94] Every bank count on screen now names relic kinds, zero defects (Cycle 198): enterFloor counts fresh def ids from bankCarriedRelics and wrote the plural by hand for both the checkpoint toast and the mid-section toast, so a walker with two Sun Cores and a Crystal Mail read '2 relics banked' at an entrance while three items were in the bag, and 'Sanctuary bank - 1 relic kept' read like the whole bank when it was this entrance's addition; the bag line had already said relic kinds since Cycle 195, so two surfaces disagreed about one number and neither toast had a test. checkpointToast(section, fresh) and bankToast(fresh, total) in Screens.ts are both built on relicKinds; the checkpoint toast omits the suffix when nothing is new, the mid-section toast names fresh kinds and the bank total and returns null when nothing is fresh, and App.ts captures the checkpoint text before the 3.65s delay. Verified live at 844x390 and 1280x720: a depth-3 entrance reads 'Checkpoint - Section 4 - 2 relic kinds banked', a depth-4 entrance with two already banked reads 'Sanctuary bank - 2 relic kinds kept - 4 in the bank', no horizontal overflow. Pinned by tests/ui-checkpoint-toast.test.ts (6 tests). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "status": "in_progress",
+      "timestamp": 1795324882.032674,
+      "timestamp_str": "2026-11-22 08:21:22",
       "agent": "kilo:2",
       "checklists": "passed",
       "workspaces": [

@@ -3564,5 +3564,59 @@
     "final_snapshot_entries": 0,
     "surface_digest": "9f08ba44599cd3dfa292f1ec72358eb1cca053869f6a24d862ea942738cebe3d",
     "baseline_digest": "40bdd99e17c97cf439d98c95a49f514360c692dc6ab24dba5c7ed1322a0b7d2b"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "docs/qa/cycle198-bank-toast-844x390.png",
+      "docs/qa/cycle198-checkpoint-toast-1280x720.png",
+      "src/app/App.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-checkpoint-toast.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "0ddc6ab1631dfe2ddba00809520039dad5e262b7",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795323613.0812807,
+    "finished_at": 1795324618.5060866,
+    "strikes": 3,
+    "reviewer": "kilo agent",
+    "review": {
+      "reviewer": "kilo agent",
+      "surface": "app",
+      "surface_digest": "c105a15dc0ce145415b23955a2f034f03494e322d5253473919cf9f4f67d5bb7",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795324618.50609,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "docs/qa/cycle198-bank-toast-844x390.png",
+        "docs/qa/cycle198-checkpoint-toast-1280x720.png",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-checkpoint-toast.test.ts"
+      ],
+      "scoped_digest": "7e6448d65b172cbe4fdf05c82ca3fccbf569fc07d0fba90c3374f06b11897648"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-checkpoint-toast.test.ts",
+        "reason": "Pin the checkpoint and mid-section bank toasts to relic kinds and the whole-bank total, including the duplicate-pair case that read 2 relics for 3 items"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "c105a15dc0ce145415b23955a2f034f03494e322d5253473919cf9f4f67d5bb7",
+    "baseline_digest": "9f08ba44599cd3dfa292f1ec72358eb1cca053869f6a24d862ea942738cebe3d"
   }
 ]

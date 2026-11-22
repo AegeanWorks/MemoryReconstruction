@@ -6421,3 +6421,30 @@ why the missing line was easy to miss for four cycles - the screen where a start
 correction.
 ### Gate results
 See the task summary.
+
+## Cycle 198 - The checkpoint toast called two relic kinds "2 relics", from three items
+### FIND
+`enterFloor` counts what this entrance newly banked with `bankCarriedRelics`, which returns fresh def ids, and then wrote
+`${bankedNow} relic${bankedNow === 1 ? '' : 's'} banked` by hand. The bank stores one entry per kind, so a walker carrying two
+Sun Cores and a Crystal Mail saw "2 relics banked" at the entrance while three items were in the bag, and the mid-section toast
+`Sanctuary bank · 1 relic kept` read like the bank held one relic when the one was this entrance's addition to a larger bank.
+Neither string had a test, and the bag's own bank line had already been taught to say "relic kinds" in Cycle 195, so the two
+surfaces disagreed about the same number.
+### IMPLEMENT
+- `Screens.ts`: add `checkpointToast(section, fresh)` and `bankToast(fresh, total)`. Both use the existing `relicKinds` helper;
+  the mid-section toast names the new kinds and the bank's total, and returns null when nothing was fresh so no empty toast
+  fires.
+- `App.ts`: `enterFloor` builds both strings from the helpers. The checkpoint toast is captured before the 3.65 s delay so the
+  queued toast cannot read a later floor's numbers.
+- `tests/ui-checkpoint-toast.test.ts` (new, 6 tests): no bank suffix when nothing is fresh, the duplicate-pair case reading
+  kinds and the bank total, the total being the whole bank, singular and plural wording, and that App.ts no longer hand-writes
+  the plural.
+### RECORD
+Verified live at 844x390 and 1280x720. A depth-3 entrance with two Sun Cores and a Crystal Mail shows "Checkpoint · Section 4 ·
+2 relic kinds banked" in the HUD toast; a depth-4 entrance with two kinds already banked and two new ones shows "Sanctuary bank ·
+2 relic kinds kept · 4 in the bank". No horizontal overflow at either size.
+Cycle note: my first live pass set depth 2 and expected a checkpoint toast, but `checkpointForDepth(2)` is depth 0, so the
+entrance took the mid-section branch and the screenshot I had queued would have shown the wrong toast for the claim I was making.
+I re-ran at depth 3 and read the rendered toast text back before saving. Thirty-ninth probe correction.
+### Gate results
+See the task summary.

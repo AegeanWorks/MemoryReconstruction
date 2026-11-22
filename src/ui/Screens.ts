@@ -268,6 +268,27 @@ export function bankNote(kept: number, atRisk: number): string {
   return `Checkpoint bank · ${keptPart} · ${riskPart}.`;
 }
 
+/**
+ * The toast shown when a section entrance banks the carried relics. `fresh` is
+ * how many kinds were new at this checkpoint, which is not the size of the bank.
+ */
+export function checkpointToast(section: number, fresh = 0): string {
+  return fresh > 0
+    ? `Checkpoint · Section ${section} · ${relicKinds(fresh)} banked`
+    : `Checkpoint · Section ${section}`;
+}
+
+/**
+ * The toast for a mid-section entrance that banked relics without unlocking a
+ * checkpoint. Null when nothing new joined the bank, so no empty toast fires.
+ * Names the fresh kinds and the bank's new total, because "1 relic kept" read
+ * like the whole bank.
+ */
+export function bankToast(fresh: number, total: number): string | null {
+  if (fresh <= 0) return null;
+  return `Sanctuary bank · ${relicKinds(fresh)} kept · ${total} in the bank`;
+}
+
 /** Display names for the meditation boons, shared by the stone and the Set Out summary. */
 export const BOON_NAMES: Record<'vitality' | 'edge' | 'flow', string> = {
   vitality: 'Steady Breath',
