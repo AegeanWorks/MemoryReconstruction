@@ -830,9 +830,10 @@ function assignKinds(
   // running six-plus enemy waves. Prefer a dead end so the fight is a
   // deliberate detour, never a corridor the player must cross. Cells shared
   // by two rooms are excluded as a guard: two rooms on one cell would trigger
-  // two encounters at once. The threshold is 3 so even the seven-room opening
-  // floor gets its battleground.
-  if (free().length >= 3) {
+  // two encounters at once. Like the arena, it is withheld from the opening
+  // floor: six-plus waves before a new walker has learned a second stance or
+  // met a boss turns the teaching floor into an endurance slog.
+  if (depth >= 1 && free().length >= 3) {
     // A shared cell would trigger two encounters at once; keep this guard
     // even though the current layouts emit unique cells.
     const cellSeen = new Set<number>();

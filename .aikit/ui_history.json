@@ -4782,5 +4782,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "8bb80108617e2c52ebca23f10d08253f84136cd85332cfd6b6131488a1551521",
     "baseline_digest": "f4f0299101fdfdb8a13a31cdcdd734795f61572ff12343b1ceea7f7cfb386cf8"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/dungeon.ts",
+      "tests/sim/opening-floor-pacing.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "914810b5e17655fbe064493a04afe966a560015e",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795470898.01605,
+    "finished_at": 1795471220.184671,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "ebf99c031edc534302b9a72f7a9bc7a07f381659ecaab0bc866ed151263832d3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795471220.1846735,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/dungeon.ts",
+        "tests/sim/opening-floor-pacing.test.ts"
+      ],
+      "scoped_digest": "f8fd3556d6d3179f031867b7132e0a749014f1b99ede678f5237613da97ea173"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/opening-floor-pacing.test.ts",
+        "reason": "failing-first guard that the opening floor never rolls the endurance colosseum"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "ebf99c031edc534302b9a72f7a9bc7a07f381659ecaab0bc866ed151263832d3",
+    "baseline_digest": "8bb80108617e2c52ebca23f10d08253f84136cd85332cfd6b6131488a1551521"
   }
 ]

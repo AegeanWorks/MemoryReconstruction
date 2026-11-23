@@ -6982,3 +6982,21 @@ Verified live at 1280x720 by rendering the real quest log: all 18 quest cards re
 scroll width 1280 = client width and zero console errors. Evidence: reports/cycle-ui-quest-reward-note-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 221 - The opening floor no longer rolls the endurance colosseum
+### FIND
+`assignKinds` deliberately placed a colosseum on every roomy floor, including the seven-room opening floor.
+At depth 0 that room runs 6-7 announced waves of 7-9 enemies - roughly 45-70 foes - before the player has
+learned a second stance or met a boss. The comment even said "the threshold is 3 so even the seven-room opening
+floor gets its battleground". This was the largest threat to the first ten minutes.
+### IMPLEMENT
+- `dungeon.ts`: gate the colosseum behind `depth >= 1`, mirroring the arena's `depth >= 2` rule, and replace the
+  outdated comment with the pacing reason.
+- `tests/sim/opening-floor-pacing.test.ts` (new, 2 tests): ten seeds of seven-room depth-0 floors contain no
+  colosseum, while ten-room depth-2 floors still offer one.
+### RECORD
+Verified live in the Vite-served module across ten seeds: zero colosseums on Section 1 (seven rooms) and ten on
+Section 3 (ten rooms); existing colosseum wave/generation guards still pass. Zero console errors. Evidence:
+reports/cycle-opening-floor-pacing-1280.png.
+### Gate results
+See the task summary.

@@ -2831,3 +2831,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: A journal card showed only the base echo reward while the claim also paid a trust share and a time-limited rush bonus; the constants lived in the sim and the only explanation was a short-lived toast.
 - **Decision**: Export the rush and trust fractions from quests.ts, use them in the payout functions and in a new questRewardNote helper that the journal card renders.
 - **Consequences**: Players can plan echo spending from the journal, and the stated terms cannot drift from what a claim pays. Pinned by tests/ui-quest-reward-note.test.ts (3 tests). Verified live at 1280x720: all 18 quest cards showed the base plus '+50% within 30m' and '+25% per trust heart', zero console errors.
+
+### ADR-161: The teaching floor has no endurance colosseum
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The colosseum was placed on every roomy floor including the seven-room opening floor, where its 6-7 waves of 7-9 enemies made a slog before the walker had learned a second stance or met a boss.
+- **Decision**: Gate colosseum placement behind depth >= 1 in dungeon.ts, mirroring the arena's depth >= 2 rule; keep the wave count and all later-floor behaviour unchanged.
+- **Consequences**: Section 1 is a readable teaching floor while the colosseum remains a mid-run set-piece. Pinned by tests/sim/opening-floor-pacing.test.ts (2 tests). Verified live across ten seeds: zero colosseums at depth 0, ten at depth 2, zero console errors.
