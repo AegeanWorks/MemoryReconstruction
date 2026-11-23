@@ -1717,6 +1717,7 @@ export class App {
     this.sound.setVolumes(settings.masterVolume, settings.musicVolume, settings.sfxVolume);
     this.renderer.setDamageNumbers(settings.damageNumbers);
     this.renderer.setScreenFlash(settings.screenFlash);
+    this.renderer.setScreenShake(settings.screenShake);
   }
 
   private onMenu(action: MenuAction): void {

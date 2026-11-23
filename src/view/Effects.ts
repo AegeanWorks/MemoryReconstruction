@@ -115,6 +115,8 @@ export class Effects {
   private readonly motes: AmbientMote[] = [];
   private readonly motePool: AtmosphereLayer[] = [];
   private shake = 0;
+  /** Toggled from settings: every camera kick funnels through addShake. */
+  shakeEnabled = true;
   /** 0..1 strength of the red screen flash after taking damage. */
   hurtFlash = 0;
   /** Toggled from settings: hide floating hit amounts, keep loot text. */
@@ -132,6 +134,18 @@ export class Effects {
     this.layer.addChild(this.slashGfx);
     for (const layer of atmosphere.layers)
       for (let i = 0; i < layer.count; i++) this.motePool.push(layer);
+  }
+
+  /** Toggled from settings. Turning it off also cancels any kick already in flight. */
+  setShakeEnabled(enabled: boolean): void {
+    this.shakeEnabled = enabled;
+    if (!enabled) this.shake = 0;
+  }
+
+  /** The one path any shake source takes, so the setting vetoes all of them. */
+  private addShake(strength: number): void {
+    if (!this.shakeEnabled) return;
+    this.shake = Math.min(18, Math.max(this.shake, strength));
   }
 
   handle(events: readonly SimEvent[], playerX: number, playerY: number): void {
@@ -197,7 +211,7 @@ export class Effects {
               this.ring(e.x, e.y, 44, 0xffd98a, 0.32);
               this.burst(e.x, e.y, 0xffe070, 12, 140, 0.3, 4);
               // Crits land with weight: a short hit-stop shake sells the impact.
-              this.shake = Math.min(18, Math.max(this.shake, 4));
+              this.addShake(4);
             }
             if (this.showDamageNumbers)
               this.number(e.x, e.y, `${e.amount}`, e.crit ? 0xffd34a : 0xffffff, e.crit ? 22 : 16);
@@ -298,7 +312,7 @@ export class Effects {
           this.ring(e.x, e.y, 150, 0xff5a3a, 0.6);
           this.ring(e.x, e.y, 78, 0xffc84a, 0.4);
           this.burst(e.x, e.y, 0xff6a4a, 18, 160, 0.5, 4);
-          this.shake = Math.min(18, Math.max(this.shake, 3));
+          this.addShake(3);
           break;
         }
         case 'bossIntro': {
@@ -306,7 +320,7 @@ export class Effects {
           this.ring(e.x, e.y, 360, 0xff6a3a, 0.65);
           this.star(e.x, e.y, 0xffd98a, 84, 0.8);
           this.burst(e.x, e.y, 0xffd98a, 30, 220, 0.7, 6);
-          this.shake = Math.min(18, Math.max(this.shake, 6));
+          this.addShake(6);
           break;
         }
         case 'bossPhase': {
@@ -426,7 +440,7 @@ export class Effects {
           this.ring(e.toX, e.toY, 34, 0x9df3ff, 0.25);
           this.star(e.toX, e.toY, 0xffffff, 44, 0.3);
           this.burst(e.toX, e.toY, 0x9df3ff, 14, 110, 0.32, 4);
-          this.shake = Math.min(18, Math.max(this.shake, 3.5));
+          this.addShake(3.5);
           break;
         case 'hook':
           this.ring(e.toX, e.toY, 46, 0x9df3ff, 0.35);
@@ -445,7 +459,7 @@ export class Effects {
           this.hurtFlash = 1;
           break;
         case 'shake':
-          this.shake = Math.min(18, Math.max(this.shake, e.strength));
+          this.addShake(e.strength);
           break;
         default:
           break;
@@ -455,7 +469,7 @@ export class Effects {
 
   /** Camera offset for this frame's shake. */
   shakeOffset(): { x: number; y: number } {
-    if (this.shake < 0.2) return { x: 0, y: 0 };
+    if (!this.shakeEnabled || this.shake < 0.2) return { x: 0, y: 0 };
     return { x: (this.random() * 2 - 1) * this.shake, y: (this.random() * 2 - 1) * this.shake };
   }
 

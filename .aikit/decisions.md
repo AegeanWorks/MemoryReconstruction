@@ -2810,3 +2810,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The memories panel prefixed every sealed fragment habitat with 'the', but five shipped biome names already begin with 'The', producing 'Not yet found · the The Void Between'.
 - **Decision**: Add fragLocationHint(where) in Screens.ts: keep a leading 'The' from the biome name, otherwise add 'the'. Render the sealed location through it.
 - **Consequences**: All 40 sealed rows read cleanly. Pinned by tests/ui-frag-location.test.ts (4 tests). Verified live at 1280x720: zero doubled-article rows, 'Not yet found · The Void Between' and 'Not yet found · the Forgotten Ruins' both correct, zero console errors.
+
+### ADR-158: Screen shake settings gates view shake as well
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The Screen shake toggle only filtered sim shake events in App.dispatch, while Effects assigned camera shake directly from crits, locks, boss intros and blinks; the README and settings label both promised it off.
+- **Decision**: Add a shakeEnabled switch and one addShake funnel in Effects, expose Renderer.setScreenShake, and call it from App.applySettings. shakeOffset returns zero while disabled.
+- **Consequences**: Turning the setting off now stills every view-driven camera kick. Pinned by tests/ui-screen-shake.test.ts (3 tests). Verified live: off gave {x:0,y:0} after a strength-12 shake, on gave a real offset, zero console errors.

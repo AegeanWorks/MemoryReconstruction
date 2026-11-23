@@ -6921,3 +6921,25 @@ Between" while the Forgotten Ruins kept "Not yet found · the Forgotten Ruins"; 
 width and zero console errors. Evidence: reports/cycle-ui-frag-location-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 218 - The Screen shake toggle stops view-driven shake too
+### FIND
+The setting only filtered sim `shake` events in `App.dispatch`; the strongest camera kicks came from the view
+layer itself - crit hits, room locks, boss intros, blinks and the generic shake handler all assigned
+`Effects.shake` directly, and `Renderer` applied `shakeOffset()` to the camera unconditionally. Unchecking the
+box left those jolts in place, contradicting both the settings label and the README promise.
+### IMPLEMENT
+- `Effects.ts`: add `shakeEnabled` with `setShakeEnabled(enabled)` (which also cancels an in-flight kick) and
+  funnel all five direct assignments through one private `addShake(strength)`; `shakeOffset()` returns zero
+  while disabled.
+- `Renderer.ts`: store `screenShakeEnabled`, apply it to a new Effects scene and to a live scene through
+  `setScreenShake(enabled)`.
+- `App.ts`: `applySettings` now calls `renderer.setScreenShake(settings.screenShake)`.
+- `tests/ui-screen-shake.test.ts` (new, 3 tests): one assignment funnel with five call sites, still offset when
+  disabled, and the settings-to-renderer wiring.
+### RECORD
+Verified live in the Vite-served module: with the setting off, `applySettings` set the renderer flag false and
+a strength-12 shake event left `shakeOffset()` at `{x:0,y:0}`; with it on the flag was true and the same event
+produced a real offset. Zero console errors. Evidence: reports/cycle-ui-screen-shake-1280.png.
+### Gate results
+See the task summary.

@@ -55,6 +55,7 @@ export class Renderer {
   private aimX = 0;
   private aimY = 0;
   private screenFlashEnabled = true;
+  private screenShakeEnabled = true;
   private damageNumbers = true;
   private time = 0;
 
@@ -97,6 +98,7 @@ export class Renderer {
     const actors = new ActorView(this.sprites, world);
     const effects = new Effects(hex(art.accent), atmosphereFor(biome));
     effects.showDamageNumbers = this.damageNumbers;
+    effects.setShakeEnabled(this.screenShakeEnabled);
     this.camera.addChild(level.root, actors.ground, actors.actors, effects.layer, actors.overlay);
     for (const prop of level.props) actors.actors.addChild(prop);
     this.scene = { world, level, actors, effects };
@@ -164,6 +166,12 @@ export class Renderer {
   /** Toggled from settings: red hurt flash on damage. */
   setScreenFlash(enabled: boolean): void {
     this.screenFlashEnabled = enabled;
+  }
+
+  /** Toggled from settings: camera kick on hits, locks, boss intros and blinks. */
+  setScreenShake(enabled: boolean): void {
+    this.screenShakeEnabled = enabled;
+    if (this.scene) this.scene.effects.setShakeEnabled(enabled);
   }
 
   /**

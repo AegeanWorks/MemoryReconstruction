@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795468484.3109632,
+    "updated_at": 1795469408.2155097,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795475684.3109632,
+    "lease_until": 1795476608.2155097,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[101/101] A relic handed to a resident leaves its reforge rank behind, zero defects (Cycle 205): applyRelicRequest removed the wanted relic from the vault but returned no relicRanks, and App merges the settlement with { ...meta, ...settled }, so the rank survived - a rank-3 Choir Glaive given to the Archivist left relicRanks.choir_staff = 3 behind while the sibling path sellRelic deliberately deletes the rank and clears matching attunement, so a later copy of that kind arrived already reforged and the Reliquary kept pointing at a relic the player no longer owned. TributeMeta now declares relicRanks and attunedRelic, and applyRelicRequest returns the rank map with the given relic deleted and clears attunement when it named that relic. Verified live at 1280x720 with an attuned rank-3 Choir Glaive and a rank-2 Ember Ward: Give Choir Glaive left relicRanks { ember_ward: 2 }, attunedRelic null, vault [ember_ward], echoes 640, trust one heart, page re-rendered to Relic given. Pinned by tests/sim/relic-request-ranks.test.ts (6). Tooling note: node_modules had been emptied to @esbuild/@rollup and vite held esbuild.exe, so the first npm ci failed; stopping the server and reinstalling from the lockfile restored the tree (276s). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795356975.63141,
-      "timestamp_str": "2026-11-22 17:16:15",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -485,6 +467,33 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795468484.3109632,
       "timestamp_str": "2026-11-24 00:14:44",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[114/114] The Screen shake toggle stops view shake too, zero defects (Cycle 218): the setting only filtered sim shake events in App.dispatch, while crits, room locks, boss intros, blinks and the generic handler assigned Effects.shake directly and Renderer applied shakeOffset unconditionally, contradicting the settings label and README. Effects now has shakeEnabled with setShakeEnabled that also cancels an in-flight kick, all five shake sources funnel through one private addShake, and shakeOffset returns zero while disabled; Renderer stores screenShakeEnabled, applies it to new and live scenes, and App.applySettings calls renderer.setScreenShake. Verified live in the Vite-served module: with the setting off, a strength-12 shake left shakeOffset at x=0 y=0, and with it on the same event produced a real offset, zero console errors. Pinned by tests/ui-screen-shake.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "src/view/Effects.ts",
+        "src/view/Renderer.ts",
+        ".aikit/ui_task.json",
+        "tests/ui-screen-shake.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795469408.2155097,
+      "timestamp_str": "2026-11-24 00:30:08",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
