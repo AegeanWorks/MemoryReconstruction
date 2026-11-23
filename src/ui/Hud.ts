@@ -3,7 +3,7 @@
  * that changed, so the DOM stays cheap to update.
  */
 import { biomeInfo, MEMORY_FRAGMENTS } from '../sim/content';
-import { bossPhaseFor } from '../sim/enemies';
+import { BOSS_PHASE_THRESHOLDS, bossPhaseFor } from '../sim/enemies';
 import type { SimEvent } from '../sim/events';
 import {
   nextOnboardingStep,
@@ -131,6 +131,10 @@ export class Hud {
   private bannerTimer = 0;
 
   constructor() {
+    // The bar's phase ticks are CSS pseudo-elements; feed them the sim's thresholds so a
+    // fight retune moves the marks and the announcer together.
+    this.bossBar.style.setProperty('--phase-1', `${BOSS_PHASE_THRESHOLDS.phase1 * 100}%`);
+    this.bossBar.style.setProperty('--phase-2', `${BOSS_PHASE_THRESHOLDS.phase2 * 100}%`);
     const shardIcon = h('img', { src: assetUrl('sprites/ui/fragment_shard.png'), alt: '' });
     const potionIcon = h('img', { src: assetUrl('sprites/ui/health.png'), alt: '' });
     const manaIcon = h('img', { src: assetUrl('sprites/ui/mana.png'), alt: '' });

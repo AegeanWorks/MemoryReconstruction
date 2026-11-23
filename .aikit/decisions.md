@@ -2873,3 +2873,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Set Out line hardcoded the echo factors while echoBreakdown paid from its own literals, so a rebalance would leave the stated rule stale.
 - **Decision**: Introduce ECHO_RULES in hub.ts as the single owner of the factors; drive both echoBreakdown and a new echoRuleNote helper from it and render that helper on Set Out.
 - **Consequences**: The promise and the payout cannot drift. Pinned by tests/sim/echo-rule-note.test.ts (4 tests). Verified live: the rendered note was byte-identical to the shared helper with zero console errors.
+
+### ADR-167: Boss phase ticks read the sim thresholds
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: bossPhaseFor used literals while the boss bar's CSS phase markers hardcoded 60% and 30%, so a fight retune would leave the visual tell lying about when phases change.
+- **Decision**: Export BOSS_PHASE_THRESHOLDS from enemies.ts, use them in bossPhaseFor, write them as CSS custom properties from the Hud, and consume those variables in ui.css.
+- **Consequences**: The bar's marks and the phase changes move together. Pinned by tests/ui-boss-phase-ticks.test.ts (3 tests). Verified live: computed tick ratios 0.598/0.299 against thresholds 0.6/0.3, zero console errors.

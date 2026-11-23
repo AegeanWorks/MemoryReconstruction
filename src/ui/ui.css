@@ -488,10 +488,10 @@
   pointer-events: none;
 }
 .boss-bar .bar::before {
-  left: 60%;
+  left: var(--phase-1, 60%);
 }
 .boss-bar .bar::after {
-  left: 30%;
+  left: var(--phase-2, 30%);
 }
 
 .hud-map {

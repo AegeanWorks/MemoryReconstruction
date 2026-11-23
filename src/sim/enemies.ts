@@ -987,9 +987,15 @@ function finishAttack(arena: Arena, enemy: Enemy, recover: number): void {
 }
 
 /** The sim's boss phase thresholds, shared with the view so its tell cannot drift. */
+export const BOSS_PHASE_THRESHOLDS = { phase1: 0.6, phase2: 0.3 } as const;
+
 export function bossPhaseFor(health: number, maxHealth: number): 0 | 1 | 2 {
   const fraction = maxHealth > 0 ? health / maxHealth : 1;
-  return fraction <= 0.3 ? 2 : fraction <= 0.6 ? 1 : 0;
+  return fraction <= BOSS_PHASE_THRESHOLDS.phase2
+    ? 2
+    : fraction <= BOSS_PHASE_THRESHOLDS.phase1
+      ? 1
+      : 0;
 }
 
 /** Advances a boss to its health phase and returns each phase crossed. */

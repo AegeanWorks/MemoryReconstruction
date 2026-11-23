@@ -7091,3 +7091,21 @@ victory.", byte-identical to `echoRuleNote()`; UI scroll width 1280 = client wid
 Evidence: reports/cycle-echo-rule-note-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 227 - Boss phase ticks read the sim's thresholds
+### FIND
+`bossPhaseFor` used literal 0.6/0.3 thresholds while the boss bar's phase markers were CSS pseudo-elements
+hardcoded at `left: 60%` and `left: 30%`. A fight retune of the sim would move the real phase while the bar kept
+advertising the old ones - an edit-two-files-for-one-rule trap, despite the comment claiming the tell was shared.
+### IMPLEMENT
+- `enemies.ts`: export `BOSS_PHASE_THRESHOLDS` and use it in `bossPhaseFor`.
+- `Hud.ts`: write the two thresholds onto the boss bar as `--phase-1` / `--phase-2` custom properties.
+- `ui.css`: the tick pseudo-elements consume those variables with the old literals as fallbacks.
+- `tests/ui-boss-phase-ticks.test.ts` (new, 3 tests): the shared table drives the sim boundaries, the Hud writes
+  both properties, and the CSS consumes them.
+### RECORD
+Verified live in the Vite-served module with a real `Hud`: custom properties were 60%/30% and the computed tick
+positions were 334.8px/167.4px of a 560px bar (ratios 0.598/0.299), matching the sim thresholds; zero console
+errors. Evidence: reports/cycle-boss-phase-ticks-1280.png.
+### Gate results
+See the task summary.
