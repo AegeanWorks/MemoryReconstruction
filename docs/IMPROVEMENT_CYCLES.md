@@ -6882,3 +6882,23 @@ blob still recovered 777 echoes and its fragment. Zero console errors. Evidence:
 reports/cycle-save-newer-version-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 216 - The Warden's section numbers match the gates he opens
+### FIND
+Two depth quests promised a section one higher than the sim checks. `the_far_gate` said "the seventeenth section"
+but had `target: 16`; `keepers_gate` said "the twenty-sixth section" but had `target: 25`. Progress reads
+`bestDepth`, the one-based section number, so at Section 16 or 25 the board read "Ready to claim" while the text
+still named the next section. The other three depth quests used matching numbers. Cycle 116 had edited the
+`keepers_gate` text and target in lockstep (24->26 / 23->25), which is how the off-by-one survived.
+### IMPLEMENT
+- `quests.ts`: correct the two strings to "sixteenth" and "twenty-fifth". Targets and bonus tiers are untouched
+  (raising `keepers_gate` to 26 would erase its bonus because the depth cap is also 26).
+- `tests/sim/quest-section-wording.test.ts` (new, 3 tests): every depth quest names a section, the named section
+  equals its target, and every depth quest keeps a reachable bonus tier.
+### RECORD
+Verified live at 1280x720 in the Vite-served module with the real quest log rendered at `bestDepth` 16 and 25:
+the Far Gate read "Reach the sixteenth section" and the Keeper's Gate read "Reach the twenty-fifth section";
+neither stale ordinal appeared, UI scroll width 1280 = client width, zero console errors. Evidence:
+reports/cycle-quest-section-wording-1280.png.
+### Gate results
+See the task summary.

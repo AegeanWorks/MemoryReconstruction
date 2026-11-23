@@ -2796,3 +2796,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Import and run restore reject newer-version saves, but parseMeta field-wise recovered a v2 meta into v1, so the next saveMeta rewrote the version marker and discarded unknown fields.
 - **Decision**: Export META_VERSION and use it in the schema. parseMeta marks a slot whose meta version is newer and returns defaultMeta; saveMeta refuses to write a marked slot. Same-version recovery is unchanged.
 - **Consequences**: A newer build's save survives an older build untouched instead of being silently downgraded. Pinned by tests/save-newer-version.test.ts (4 tests); verified live in the browser that a v2 blob loads fresh, saveMeta returns false with the raw string unchanged, and same-version recovery still works.
+
+### ADR-156: Depth quest prose names the checked section
+- **Date**: 2026-11-23
+- **Status**: Accepted
+- **Context**: the_far_gate and keepers_gate promised sections 17 and 26 while their targets were 16 and 25; progress uses the one-based bestDepth, so the board showed them claimable a section earlier than the text said.
+- **Decision**: Correct the two strings to sixteenth and twenty-fifth, keeping targets and bonus tiers unchanged. Pin with tests/sim/quest-section-wording.test.ts, which parses every depth quest's named section and compares it to its target.
+- **Consequences**: Warden's copy and the sim agree, and a future depth quest with a mismatched numeral fails a test. Verified live at 1280x720: the quest log rendered 'Reach the sixteenth section' at depth 16 and 'Reach the twenty-fifth section' at depth 25, with no stale ordinals and zero console errors.

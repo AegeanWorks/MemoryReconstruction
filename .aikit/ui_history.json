@@ -4536,5 +4536,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "385fc84816385ba753ccec7e57b79dd5ab66a0de93a155a4544b707c91802a3e",
     "baseline_digest": "ce299afc158218fd3b8fb0c5472b15a20b83fa802012a5549a227b1174f80a17"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/quests.ts",
+      "tests/sim/quest-section-wording.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "fffeb6dab37cddb4cdaeccf9dd0c63a905d65a49",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795467448.6646762,
+    "finished_at": 1795467993.7305956,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "849feee5a6919b010b49a8abd220c7536de3677c3b6842c71fa634cab8825b71",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795467993.7305992,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/quests.ts",
+        "tests/sim/quest-section-wording.test.ts"
+      ],
+      "scoped_digest": "06261c56556988962b8de820201bf0caaf4916e1af4f21e324b761bee3ac7283"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/quest-section-wording.test.ts",
+        "reason": "failing-first guard that depth quest copy names the section the sim checks"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "849feee5a6919b010b49a8abd220c7536de3677c3b6842c71fa634cab8825b71",
+    "baseline_digest": "385fc84816385ba753ccec7e57b79dd5ab66a0de93a155a4544b707c91802a3e"
   }
 ]
