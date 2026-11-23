@@ -4892,5 +4892,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "708e22c046addffae54688c20da037f0e0e1d85a5bac9dd7fc8748b3f06d8dd9",
     "baseline_digest": "ebf99c031edc534302b9a72f7a9bc7a07f381659ecaab0bc866ed151263832d3"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/audio/Sound.ts",
+      "src/view/Effects.ts",
+      "tests/sim/resonance-cue.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "5ef6b705a03780f2642856d34fe3546e8bc72fce",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795472117.135169,
+    "finished_at": 1795472635.3291955,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "e82f367c8a9d051f56b41b5f4f8f64d6b7e2e8c3e29a5c19471396ff8c68a9c8",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795472635.3291988,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/audio/Sound.ts",
+        "src/view/Effects.ts",
+        "tests/sim/resonance-cue.test.ts"
+      ],
+      "scoped_digest": "6055b6a6c1d8f059f283abda6d6e059d0bd061160804d8ecb8a6687d936acfa9"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/resonance-cue.test.ts",
+        "reason": "failing-first guard that resonance audio and view cues use the shared milestone table"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "e82f367c8a9d051f56b41b5f4f8f64d6b7e2e8c3e29a5c19471396ff8c68a9c8",
+    "baseline_digest": "708e22c046addffae54688c20da037f0e0e1d85a5bac9dd7fc8748b3f06d8dd9"
   }
 ]

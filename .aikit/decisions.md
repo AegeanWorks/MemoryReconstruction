@@ -2845,3 +2845,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Toggling frenzy or berserker changed player state with no SimEvent, so neither the view nor the audio layer could mark the commitment; the break reused the generic notice blip.
 - **Decision**: Add a rage event carrying the new mode and position, emit it on every stance change and on frenzy break, and give it distinct view rings/sparks and audio cues while keeping the text notice.
 - **Consequences**: The headline risk toggle is now audible and visible in the world. Pinned by tests/sim/rage-feedback.test.ts (4 tests). Verified live: a frenzy press emitted one event and produced a ring and 14 sparks with zero console errors.
+
+### ADR-163: Resonance cues share the announcer milestones
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: After the flow announcer was narrowed to 5 and 10, Effects and Sound still rang and chimed at 3, 6 and 10, leaving three surfaces with different milestone tables.
+- **Decision**: Import flowMilestone from sim/feats in both the view and audio layers and gate their resonance cues on it.
+- **Consequences**: All resonance feedback fires on the same reachable streaks; a future retune of the milestone set needs one edit. Pinned by tests/sim/resonance-cue.test.ts (3 tests). Verified live: rings at 5 and 10 only, none at 3 or 6, zero console errors.

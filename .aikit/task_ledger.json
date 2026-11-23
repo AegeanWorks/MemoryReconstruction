@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795471938.8790846,
+    "updated_at": 1795472557.739691,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795479138.8790846,
+    "lease_until": 1795479757.739691,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[106/106] The Training Yard dash row states its shortfall, zero defects (Cycle 210): Cycle 209 shipped the dash row but two surfaces undersold it - the page subtitle still described stances only, so nothing announced that dash training lived there, and a short purse saw a disabled 150-echoes button with no figure while the Meditation Stone already answers that case with a 'You need N more echoes' line. dashTrainingNote(meta) in Screens.ts renders 'You need N more echoes to train the next tier.' under the row only while a tier remains and the purse is short, and is absent when the next tier is affordable or both are learned; the subtitle now names the dash training. Verified live at 1280x720 and 844x390: at 40 echoes and tier 0 the row reads Dash reach x1 with a disabled 150 echoes button and 'You need 110 more echoes to train the next tier.'; at tier 1 the same purse reads 'You need 260 more echoes', no line/panel overflow, no horizontal page overflow, and the note is fully visible after scrolling at 844x390. Pinned by tests/ui-dash-training-note.test.ts (5). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795384723.5388107,
-      "timestamp_str": "2026-11-23 00:58:43",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -528,6 +510,32 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795471938.8790846,
       "timestamp_str": "2026-11-24 01:12:18",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[119/119] Resonance rings and stings share the announcer milestones, zero defects (Cycle 223): Cycle 214 made App flowMilestone the single announcer at 5 and 10, but Effects and Sound still gated their resonance ring and tone on 3, 6 or 10, so three surfaces disagreed about which streaks matter. Both layers now import flowMilestone from sim/feats and gate their cue on it. Verified live in the Vite-served module by feeding resonance counts 3, 5, 6 and 10 to a real Effects: rings were 0, 1, 0, 1 respectively, zero console errors. Pinned by tests/sim/resonance-cue.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/audio/Sound.ts",
+        "src/view/Effects.ts",
+        ".aikit/ui_task.json",
+        "tests/sim/resonance-cue.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795472557.739691,
+      "timestamp_str": "2026-11-24 01:22:37",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

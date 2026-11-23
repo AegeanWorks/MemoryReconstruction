@@ -6,6 +6,7 @@
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import type { HazardKind } from '../sim/entities';
 import type { SimEvent } from '../sim/events';
+import { flowMilestone } from '../sim/feats';
 import { atmosphereFor, type AtmosphereLayer, type AtmosphereProfile } from './atmosphere';
 import { fxTextures } from './fxArt';
 
@@ -302,8 +303,7 @@ export class Effects {
           this.number(e.x, e.y - 18, 'CLUTCH GRAZE!', 0xffd98a, 16);
           break;
         case 'resonance':
-          if (e.count === 3 || e.count === 6 || e.count === 10)
-            this.ring(playerX, playerY, 60 + e.count * 4, 0x6fe7ff, 0.45);
+          if (flowMilestone(e.count)) this.ring(playerX, playerY, 60 + e.count * 4, 0x6fe7ff, 0.45);
           break;
         case 'resonanceBreak':
           this.ring(playerX, playerY, 70, 0xff5a5a, 0.4);

@@ -7019,3 +7019,20 @@ feeding it to a real `Effects` produced one ring and 14 sparks, zero console err
 reports/cycle-rage-feedback-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 223 - Resonance rings and stings share the announcer's milestones
+### FIND
+Cycle 214 made App's `flowMilestone` the single announcer at streaks 5 and 10, but `Effects.handle` and
+`Sound.handle` still gated their resonance ring and tone on `3 || 6 || 10`. A 3- or 6-streak still produced a
+world ring and an audible sting after the toast went silent, so three surfaces still disagreed about which
+streaks matter.
+### IMPLEMENT
+- `Effects.ts` and `Sound.ts`: import `flowMilestone` from `sim/feats` and gate their resonance cue on it,
+  removing the two hand-written copies of the milestone list.
+- `tests/sim/resonance-cue.test.ts` (new, 3 tests): the reachable milestone set and both cue call sites.
+### RECORD
+Verified live in the Vite-served module by feeding resonance counts 3, 5, 6 and 10 to a real `Effects`: rings
+were 0, 1, 0, 1 respectively - only the announcer's milestones light up - with zero console errors. Evidence:
+reports/cycle-resonance-cue-1280.png.
+### Gate results
+See the task summary.
