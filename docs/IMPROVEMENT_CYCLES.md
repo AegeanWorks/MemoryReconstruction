@@ -6861,3 +6861,24 @@ only at 5 ("Flow quickens — x5") and 10 ("The deep notices — flow x10"). Zer
 reports/cycle-ui-flow-toast-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 215 - A newer-version save is no longer downgraded
+### FIND
+Import and run restore already refuse a save written by a newer build, but the meta path did not:
+`parseMeta` tried `MetaSchema` (version literal 1), failed on a v2 file, then field-wise `recoverMeta` kept its
+echoes and fragments and stamped the result as v1. The next `saveMeta` rewrote the marker and dropped every
+field the old schema could not see - the one save boundary less defensive than import.
+### IMPLEMENT
+- `SaveStore.ts`: export `META_VERSION` (1) and use it in the schema literal. `parseMeta(raw, slot)` detects a
+  numeric version above it, marks that slot and returns `defaultMeta()` instead of recovering. `saveMeta`
+  refuses to write a marked slot, so the newer file on disk is never downgraded. Same-version field recovery
+  is unchanged.
+- `tests/save-newer-version.test.ts` (new, 4 tests): the version constant, no v2 career fields in memory,
+  `saveMeta` returning false with the raw string untouched, and same-version recovery still working.
+### RECORD
+Verified live in the Vite-served module with an in-memory store: a v2 blob loaded with fresh echoes (0) and no
+fragments, `saveMeta` returned false and left the raw v2 string byte-identical, while a same-version partial
+blob still recovered 777 echoes and its fragment. Zero console errors. Evidence:
+reports/cycle-save-newer-version-1280.png.
+### Gate results
+See the task summary.

@@ -2789,3 +2789,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Cycle 207 narrowed flowMilestone to the reachable 5/10 streaks, but Hud.handle kept its own 3/6/10 toast table. A 3- or 6-streak announced something the shared announcer ignores, 5 was silent there, and 10 produced two different toasts in one frame; the HUD flow label already displays the live count and multiplier.
 - **Decision**: Remove the resonance-milestone toast from Hud.handle and keep App.dispatch's flowMilestone announcement as the single source. Keep the flow-break warning.
 - **Consequences**: Streak announcements are consistent and reachable, with no duplicate toast at 10. Pinned by tests/ui-flow-toast.test.ts (4 tests). Verified live at 1280x720: Hud emitted no milestone toasts for 3/5/6/10, still warned 'Flow lost' on break, and the shared announcer spoke only at 5 and 10, zero console errors.
+
+### ADR-155: Newer-version meta saves are never downgraded
+- **Date**: 2026-11-23
+- **Status**: Accepted
+- **Context**: Import and run restore reject newer-version saves, but parseMeta field-wise recovered a v2 meta into v1, so the next saveMeta rewrote the version marker and discarded unknown fields.
+- **Decision**: Export META_VERSION and use it in the schema. parseMeta marks a slot whose meta version is newer and returns defaultMeta; saveMeta refuses to write a marked slot. Same-version recovery is unchanged.
+- **Consequences**: A newer build's save survives an older build untouched instead of being silently downgraded. Pinned by tests/save-newer-version.test.ts (4 tests); verified live in the browser that a v2 blob loads fresh, saveMeta returns false with the raw string unchanged, and same-version recovery still works.

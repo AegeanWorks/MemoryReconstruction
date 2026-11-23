@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795466610.08697,
+    "updated_at": 1795467261.1946995,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795473810.08697,
+    "lease_until": 1795474461.1946995,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[98/98] The boss bar reads the sim's phase and its toasts clear the lore, zero defects (Cycle 202): the bar toggled its red enraged state with an inline ratio <= 0.3 while enemies.ts owns those thresholds in bossPhaseFor (0.6 and 0.3), already used by the aura tell, so the HUD was a second copy of a number the fight can retune; separately the boss-fight toast offset max(16%, min(172px, 28vh)) is window-relative, so at 844x390 it collapsed to 109px while the boss band reaches 162px and a Staggered! toast printed across the guardian lore line (34px overlap measured). bossBarEnraged(health, maxHealth) now returns bossPhaseFor(...) === 2 and drives the class toggle, and the toast offset is the floor max(16%, 172px). Verified live on a spawned Guardian at 844x390, 1280x720 and 1440x900: calm at 70/61/60/35%, enraged at 30/29/10%, toast top 172 against bar bottoms 162 (phone) and 151 (desktop), toast-to-bar and toast-to-lore overlap both exactly 0, no horizontal overflow, red pulsing bar with legible lore in the phone shot. Pinned by tests/ui-boss-tell.test.ts (4) and an updated tests/ui-boss-bar-enrage.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795338429.9665911,
-      "timestamp_str": "2026-11-22 12:07:09",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -464,6 +446,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795466610.08697,
       "timestamp_str": "2026-11-23 23:43:30",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[111/111] A newer-version save is no longer downgraded, zero defects (Cycle 215): import and run restore already refuse a save from a newer build, but parseMeta tried MetaSchema (version literal 1), failed on a v2 file, then field-wise recoverMeta kept its echoes and fragments and stamped them v1, so the next saveMeta rewrote the marker and dropped unknown fields. SaveStore now exports META_VERSION and uses it in the schema; parseMeta takes the slot, marks one whose meta version is newer and returns defaultMeta instead of recovering, and saveMeta refuses to write a marked slot. Same-version recovery is unchanged. Verified live in the Vite-served module with an in-memory store: a v2 blob loaded with fresh echoes (0) and no fragments, saveMeta returned false and left the raw v2 string byte-identical, while a same-version partial blob still recovered 777 echoes and its fragment, zero console errors. Pinned by tests/save-newer-version.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        ".aikit/ui_task.json",
+        "tests/save-newer-version.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795467261.1946995,
+      "timestamp_str": "2026-11-23 23:54:21",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

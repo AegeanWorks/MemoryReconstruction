@@ -76,8 +76,11 @@ const DailySchema = z.object({
   lastKey: z.string().default(''),
 });
 
+/** The meta version this build can read and write. */
+export const META_VERSION = 1;
+
 const MetaSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(META_VERSION),
   fragments: z.array(z.string()),
   runs: z.number().int().min(0),
   victories: z.number().int().min(0),
@@ -263,6 +266,8 @@ export class SaveStore {
   /** Told about every save write: true when it was stored, false when storage refused it. */
   onWrite: ((ok: boolean) => void) | undefined;
   private opened: SlotIndex | undefined;
+  /** Slots whose meta was written by a newer build: never recover or overwrite them. */
+  private readonly newerMetaSlots = new Set<number>();
 
   constructor(
     private readonly storage: KeyValueStore | undefined = browserStorage(),
@@ -348,19 +353,29 @@ export class SaveStore {
     return parsed.success ? parsed.data : undefined;
   }
 
-  private parseMeta(raw: unknown): Meta {
+  private parseMeta(raw: unknown, slot: number): Meta {
+    // Import and run restore already refuse a newer version. The meta path used to field-wise
+    // recover it into v1, so the next write silently downgraded the marker and lost unknown fields.
+    if (raw && typeof raw === 'object') {
+      const version = (raw as { version?: unknown }).version;
+      if (typeof version === 'number' && version > META_VERSION) {
+        this.newerMetaSlots.add(slot);
+        return defaultMeta();
+      }
+    }
     const parsed = MetaSchema.safeParse(raw);
     return parsed.success ? dropPhantomRelics(parsed.data) : recoverMeta(raw);
   }
 
   loadMeta(slot = this.activeSlot): Meta {
-    const meta = this.parseMeta(this.read(slotMetaKey(slot)));
+    const meta = this.parseMeta(this.read(slotMetaKey(slot)), slot);
     const settings = this.sharedSettings();
     return settings ? { ...meta, settings } : meta;
   }
 
   saveMeta(meta: Meta): boolean {
     const slot = this.activeSlot;
+    if (this.newerMetaSlots.has(slot)) return false;
     const ok = this.writeRaw(slotMetaKey(slot), JSON.stringify(meta));
     if (ok) this.writeRaw(SETTINGS_KEY, JSON.stringify(meta.settings));
     return this.stamp(slot, ok);

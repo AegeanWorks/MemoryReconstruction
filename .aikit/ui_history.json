@@ -4488,5 +4488,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "ce299afc158218fd3b8fb0c5472b15a20b83fa802012a5549a227b1174f80a17",
     "baseline_digest": "aac8bddd191204f76ba6caa38d1ea0023f775092846116b0ddaaf375cfb336a3"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "tests/save-newer-version.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "d259ec71cf758c51bdeaec1b42d09c7ec1b5c8c3",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795466836.258147,
+    "finished_at": 1795467352.358738,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "385fc84816385ba753ccec7e57b79dd5ab66a0de93a155a4544b707c91802a3e",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795467352.358741,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "tests/save-newer-version.test.ts"
+      ],
+      "scoped_digest": "2cfe4d83796b77f3d68089124c462347ab903728b9d708af4a8fa574e6e8f6d0"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-newer-version.test.ts",
+        "reason": "failing-first guard that a newer-version meta is neither recovered as v1 nor overwritten"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "385fc84816385ba753ccec7e57b79dd5ab66a0de93a155a4544b707c91802a3e",
+    "baseline_digest": "ce299afc158218fd3b8fb0c5472b15a20b83fa802012a5549a227b1174f80a17"
   }
 ]
