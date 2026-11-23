@@ -22,7 +22,7 @@ export const NPCS: Record<string, { name: string; role: string; greeting: string
     name: 'The Archivist',
     role: 'Keeper of names',
     greeting:
-      'I keep what the world drops. Bring me names, Walker, and I will write them back into the index.',
+      'The Keeper brings me what the world forgets. I sort it, stamp it, and give it a shelf in the index. Bring me a name, Walker.',
   },
   smith: {
     name: 'The Smith',

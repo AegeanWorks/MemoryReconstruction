@@ -2817,3 +2817,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Screen shake toggle only filtered sim shake events in App.dispatch, while Effects assigned camera shake directly from crits, locks, boss intros and blinks; the README and settings label both promised it off.
 - **Decision**: Add a shakeEnabled switch and one addShake funnel in Effects, expose Renderer.setScreenShake, and call it from App.applySettings. shakeOffset returns zero while disabled.
 - **Consequences**: Turning the setting off now stills every view-driven camera kick. Pinned by tests/ui-screen-shake.test.ts (3 tests). Verified live: off gave {x:0,y:0} after a strength-12 shake, on gave a real offset, zero console errors.
+
+### ADR-159: Residents do not quote the prologue
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The Archivist's greeting reused the Keeper's prologue lines verbatim, collapsing the mythic Keeper and the bureaucratic index-keeper into one voice before the player had met the resident.
+- **Decision**: Reword the Archivist as a distinct index-clerk voice that explicitly acknowledges the Keeper instead of quoting them.
+- **Consequences**: The two characters read as separate people and the prologue beat stays earned. Pinned by tests/story-greetings.test.ts (4 tests). Verified live at 1280x720: the Archivist rendered the new greeting with no prologue quote and zero console errors.

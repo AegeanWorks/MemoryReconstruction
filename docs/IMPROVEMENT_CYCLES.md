@@ -6943,3 +6943,22 @@ a strength-12 shake event left `shakeOffset()` at `{x:0,y:0}`; with it on the fl
 produced a real offset. Zero console errors. Evidence: reports/cycle-ui-screen-shake-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 219 - The Archivist stops quoting the Keeper
+### FIND
+The Archivist's greeting was word-for-word the prologue's most memorable Keeper beat: "I keep what the world
+drops" and "write them back into the index". The mythic lantern-bearing Keeper and the bureaucratic index
+resident collapsed into one voice, and the prologue's line was spent before the player met the resident who
+supposedly owned it.
+### IMPLEMENT
+- `quests.ts`: the Archivist now says "The Keeper brings me what the world forgets. I sort it, stamp it, and give
+  it a shelf in the index. Bring me a name, Walker." - an explicit, bureaucratic echo of the Keeper rather than
+  a verbatim quote.
+- `tests/story-greetings.test.ts` (new, 4 tests): the prologue beats survive, no resident greeting quotes them,
+  all greetings are distinct, and the Archivist keeps index/file vocabulary.
+### RECORD
+Verified live at 1280x720 in the Vite-served module by opening the Archivist's dialogue: the greeting rendered
+the new line in full, no prologue beat appeared, UI scroll width 1280 = client width and zero console errors.
+Evidence: reports/cycle-story-greeting-1280.png.
+### Gate results
+See the task summary.

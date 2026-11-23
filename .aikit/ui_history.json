@@ -4684,5 +4684,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "8a974d0d227ec34eaf0b6b0119270081a445317701fb164b47c59849f2ccd9f5",
     "baseline_digest": "a4762096cb6843253d6b67cf094bd0e21d1c37f5c4df3b6b0a068bec19cd911c"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/quests.ts",
+      "tests/story-greetings.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "e0863effa22ec883efcf68fa690f20c95d9801fd",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795469666.3368945,
+    "finished_at": 1795470111.593414,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "f4f0299101fdfdb8a13a31cdcdd734795f61572ff12343b1ceea7f7cfb386cf8",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795470111.5934176,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/quests.ts",
+        "tests/story-greetings.test.ts"
+      ],
+      "scoped_digest": "ae7d98c09b48ff80e90905c69f8705086f366a80c3c5f5c77beabc04fe4b8da9"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/story-greetings.test.ts",
+        "reason": "failing-first guard that no resident greeting borrows the Keeper's prologue line"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "f4f0299101fdfdb8a13a31cdcdd734795f61572ff12343b1ceea7f7cfb386cf8",
+    "baseline_digest": "8a974d0d227ec34eaf0b6b0119270081a445317701fb164b47c59849f2ccd9f5"
   }
 ]
