@@ -46,6 +46,7 @@ import {
   questChapterLabel,
   questProgress,
   questRawProgress,
+  questRewardNote,
   relicRequestStatus,
   requestForNpc,
   type DailyBounty,
@@ -2546,7 +2547,7 @@ export function questLogScreen(
         h(
           'div',
           { class: 'quest-giver' },
-          `${name} · ${questChapterLabel(quest)} · reward ${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}`
+          `${name} · ${questChapterLabel(quest)} · ${questRewardNote(quest.rewardEchoes)}${quest.rewardItem ? ' · + a relic' : ''}`
         ),
         h(
           'div',

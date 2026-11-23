@@ -4732,5 +4732,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "f4f0299101fdfdb8a13a31cdcdd734795f61572ff12343b1ceea7f7cfb386cf8",
     "baseline_digest": "8a974d0d227ec34eaf0b6b0119270081a445317701fb164b47c59849f2ccd9f5"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/quests.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-quest-reward-note.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "86ad626e8e6fa191d0c054e40715f5284c6a4e3b",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795470287.7136235,
+    "finished_at": 1795470763.4228458,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "8bb80108617e2c52ebca23f10d08253f84136cd85332cfd6b6131488a1551521",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795470763.4228492,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/quests.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-quest-reward-note.test.ts"
+      ],
+      "scoped_digest": "7140452c325ee80e69ce328ebe5b2986c4965bcdffcb4f5fad31249de9d4a2fb"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-quest-reward-note.test.ts",
+        "reason": "failing-first guard that the journal states the same payout terms the claim uses"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "8bb80108617e2c52ebca23f10d08253f84136cd85332cfd6b6131488a1551521",
+    "baseline_digest": "f4f0299101fdfdb8a13a31cdcdd734795f61572ff12343b1ceea7f7cfb386cf8"
   }
 ]

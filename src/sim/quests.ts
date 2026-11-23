@@ -393,9 +393,11 @@ export function trustLevel(meta: { trust: Record<string, number> }, npcId: strin
   return Math.max(0, Math.min(3, meta.trust[npcId] ?? 0));
 }
 
-/** Claim bonus echoes from trust: +25% of the base reward per heart. */
+/** Claim bonus echoes from trust: a fraction of the base reward per heart. */
+export const TRUST_FRACTION_PER_HEART = 0.25;
+
 export function trustBonus(rewardEchoes: number, trust: number): number {
-  return Math.round(rewardEchoes * 0.25 * trust);
+  return Math.round(rewardEchoes * TRUST_FRACTION_PER_HEART * trust);
 }
 
 /**
@@ -404,6 +406,8 @@ export function trustBonus(rewardEchoes: number, trust: number): number {
  * so the bonus is a term, not a surprise.
  */
 export const RUSH_WINDOW_MS = 30 * 60 * 1000;
+/** The extra fraction paid when a task is claimed inside the rush window. */
+export const RUSH_FRACTION = 0.5;
 
 export function rushBonus(
   rewardEchoes: number,
@@ -411,7 +415,14 @@ export function rushBonus(
   now = Date.now()
 ): number {
   if (acceptedAt === undefined) return 0;
-  return now - acceptedAt <= RUSH_WINDOW_MS ? Math.round(rewardEchoes * 0.5) : 0;
+  return now - acceptedAt <= RUSH_WINDOW_MS ? Math.round(rewardEchoes * RUSH_FRACTION) : 0;
+}
+
+/** The payout terms a journal card shows, derived from the same constants the claim pays. */
+export function questRewardNote(rewardEchoes: number): string {
+  return `${rewardEchoes} echoes · +${Math.round(RUSH_FRACTION * 100)}% within ${
+    RUSH_WINDOW_MS / 60000
+  }m · +${Math.round(TRUST_FRACTION_PER_HEART * 100)}% per trust heart`;
 }
 
 export function rushRemaining(acceptedAt: number | undefined, now = Date.now()): number {

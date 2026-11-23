@@ -6962,3 +6962,23 @@ the new line in full, no prologue beat appeared, UI scroll width 1280 = client w
 Evidence: reports/cycle-story-greeting-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 220 - The journal states what a task actually pays
+### FIND
+A journal card read only "reward 60 echoes", but a claim also pays a friends' share (+25% per trust heart) and,
+inside the 30-minute rush window, +50% - plus the bonus tier already shown on the card. The payout terms lived
+in `rushBonus`/`trustBonus` and were only explained by a toast that vanished after 2.5s, so the journal could
+not be used to plan echo spending.
+### IMPLEMENT
+- `quests.ts`: export `TRUST_FRACTION_PER_HEART` and `RUSH_FRACTION`, use them in `trustBonus` and `rushBonus`,
+  and add a pure `questRewardNote(rewardEchoes)` that states the base plus both percentages and the window.
+- `Screens.ts`: the journal card's `.quest-giver` line uses the helper instead of the bare reward number;
+  the dialogue's live bonus/rush line is unchanged.
+- `tests/ui-quest-reward-note.test.ts` (new, 3 tests): exact note, percentages matching the payout constants,
+  and the journal wiring.
+### RECORD
+Verified live at 1280x720 by rendering the real quest log: all 18 quest cards read e.g. "The Archivist · Chapter
+1 of 3 · 60 echoes · +50% within 30m · +25% per trust heart" (daily/weekly bounty cards are unaffected); UI
+scroll width 1280 = client width and zero console errors. Evidence: reports/cycle-ui-quest-reward-note-1280.png.
+### Gate results
+See the task summary.

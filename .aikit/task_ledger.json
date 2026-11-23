@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795470040.3772948,
+    "updated_at": 1795470689.3380005,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795477240.3772948,
+    "lease_until": 1795477889.3380005,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[103/103] The flow announcer stops where the flow cap stops, zero defects (Cycle 207): flowMilestone announced streaks at 5, 10, 15 and every tenth count past 20, but killEnemy clamps resonance to RESONANCE_MAX (10) and the HUD and resonanceMultiplier stop at the same number, so the x15 and x20+ branches were unreachable and tests/sim/systems.test.ts pinned their copy. flowMilestone now keeps only the reachable 5 and 10 milestones and returns undefined above the cap, and the milestone test asserts the reachable set plus silence at 4, 11 and a sweep from 11 to 50 (narrowed away from impossible states; no reachable coverage lost). Verified live at 1280x720: forcing the counter to 5, 10, 15 and 20 printed FLOW 5 x1.25 then FLOW 10 x1.50 for all higher values, no horizontal overflow. 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795368384.789955,
-      "timestamp_str": "2026-11-22 20:26:24",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -501,6 +483,32 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795470040.3772948,
       "timestamp_str": "2026-11-24 00:40:40",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[116/116] The journal states what a task actually pays, zero defects (Cycle 220): a journal card showed only the base reward while a claim also paid a trust share and a rush bonus explained solely by a vanishing toast. Exported TRUST_FRACTION_PER_HEART and RUSH_FRACTION from quests.ts, used them in trustBonus and rushBonus, and added pure questRewardNote(rewardEchoes) stating the base plus both percentages and the 30m window; the journal .quest-giver line now uses it. Verified live at 1280x720 by rendering the real quest log: all 18 quest cards read e.g. 'The Archivist \u00b7 Chapter 1 of 3 \u00b7 60 echoes \u00b7 +50% within 30m \u00b7 +25% per trust heart', bounty cards unaffected, UI scroll width 1280 = client width, zero console errors. Pinned by tests/ui-quest-reward-note.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/quests.ts",
+        "src/ui/Screens.ts",
+        ".aikit/ui_task.json",
+        "tests/ui-quest-reward-note.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795470689.3380003,
+      "timestamp_str": "2026-11-24 00:51:29",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

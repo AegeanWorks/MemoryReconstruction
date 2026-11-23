@@ -2824,3 +2824,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Archivist's greeting reused the Keeper's prologue lines verbatim, collapsing the mythic Keeper and the bureaucratic index-keeper into one voice before the player had met the resident.
 - **Decision**: Reword the Archivist as a distinct index-clerk voice that explicitly acknowledges the Keeper instead of quoting them.
 - **Consequences**: The two characters read as separate people and the prologue beat stays earned. Pinned by tests/story-greetings.test.ts (4 tests). Verified live at 1280x720: the Archivist rendered the new greeting with no prologue quote and zero console errors.
+
+### ADR-160: Journal reward lines state the payout terms
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: A journal card showed only the base echo reward while the claim also paid a trust share and a time-limited rush bonus; the constants lived in the sim and the only explanation was a short-lived toast.
+- **Decision**: Export the rush and trust fractions from quests.ts, use them in the payout functions and in a new questRewardNote helper that the journal card renders.
+- **Consequences**: Players can plan echo spending from the journal, and the stated terms cannot drift from what a claim pays. Pinned by tests/ui-quest-reward-note.test.ts (3 tests). Verified live at 1280x720: all 18 quest cards showed the base plus '+50% within 30m' and '+25% per trust heart', zero console errors.
