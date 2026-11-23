@@ -2,12 +2,12 @@
   "version": 1,
   "active_task": {
     "task_id": "proper-game-audit",
-    "last_phase": "in_progress",
+    "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795384723.5388107,
-    "owner": "kilo:2",
-    "lease_until": 1795391923.5388107,
+    "updated_at": 1795462326.9303653,
+    "owner": "opencode:hy4-flash-free",
+    "lease_until": 1795469526.9303653,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -19,6 +19,11 @@
         "agent": "kilo:2",
         "from": "kilo:1f247de1",
         "at": 1795305458.811626
+      },
+      {
+        "agent": "opencode:hy4-flash-free",
+        "from": "kilo:2",
+        "at": 1795459800.4485998
       }
     ],
     "workspaces": [
@@ -30,9 +35,8 @@
   },
   "checkpoints": [
     {
-      "task_id": "music-mix-quality",
-      "phase": "phase 4",
-      "phase_num": 4,
+      "agent": "kilo:1",
+      "checklists": "passed",
       "description": "[1/1] Verified: brightness (mean absolute sample delta over mean level) is now 1.28x to 2.23x higher in battle than calm across all 16 biomes, and the guardian theme measures 0.063, at least as sharp as every calm track; Sanctuary's battle went from 1.01x to 1.38x. --verify reports 33/33 playable, 1076 tests across 221 files pass, lint/typecheck/build clean.",
       "files_affected": [
         ".aikit/codebase_map.md",
@@ -61,63 +65,63 @@
         "src/audio/arrangement.ts",
         "tests/music-synth.test.ts"
       ],
-      "status": "in_progress",
-      "timestamp": 1794918441.3347554,
-      "timestamp_str": "2026-11-17 15:27:21",
-      "agent": "kilo:1",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "music-mix-quality",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'music-mix-quality' completed successfully.",
-      "status": "completed",
-      "timestamp": 1794918497.3215125,
-      "timestamp_str": "2026-11-17 15:28:17",
-      "agent": "kilo:1",
-      "head": "65d4284b443915a45d39373b05ef5b0786aa27e2",
-      "delivery": {
-        "roots": [
-          "."
-        ],
-        "forced": false
-      }
-    },
-    {
-      "task_id": "breakpoint-verification",
-      "phase": "phase 2",
-      "phase_num": 2,
-      "description": "[1/1] Verify the layout sizes that were never checked: earlier passes covered only 390x844 and 1280x720, leaving tablet and wide-desktop breakpoints unverified. A visual pass at 768x1024, 1024x768 and 1440x900 over the running build checks the hub resident grid, the Places/Expedition panes, and the 105-card codex with its filter bar, requiring zero horizontal overflow and zero console errors at every size.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1794927183.0656345,
-      "timestamp_str": "2026-11-17 17:53:03",
-      "agent": "kilo:1",
-      "impact_assessment": {
-        "why": "The sizes a tablet or wide desktop actually uses had never been opened, so a reflow bug there would ship unseen.",
-        "benefits": "Confidence that the hub and codex reflow correctly between phone and wide desktop, with evidence recorded.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
-        "mitigation": "Overflow measured numerically at each size plus screenshots committed as evidence."
-      },
-      "plan_digest": "b4c6531cb5694d3c9c822ba38625370a777673c629b0ad44249a0d395cd86eed",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "breakpoint-verification",
       "phase": "phase 4",
       "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "music-mix-quality",
+      "timestamp": 1794918441.3347554,
+      "timestamp_str": "2026-11-17 15:27:21",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:1",
+      "delivery": {
+        "forced": false,
+        "roots": [
+          "."
+        ]
+      },
+      "description": "Task 'music-mix-quality' completed successfully.",
+      "head": "65d4284b443915a45d39373b05ef5b0786aa27e2",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "music-mix-quality",
+      "timestamp": 1794918497.3215125,
+      "timestamp_str": "2026-11-17 15:28:17"
+    },
+    {
+      "agent": "kilo:1",
+      "description": "[1/1] Verify the layout sizes that were never checked: earlier passes covered only 390x844 and 1280x720, leaving tablet and wide-desktop breakpoints unverified. A visual pass at 768x1024, 1024x768 and 1440x900 over the running build checks the hub resident grid, the Places/Expedition panes, and the 105-card codex with its filter bar, requiring zero horizontal overflow and zero console errors at every size.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Confidence that the hub and codex reflow correctly between phone and wide desktop, with evidence recorded.",
+        "mitigation": "Overflow measured numerically at each size plus screenshots committed as evidence.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
+        "why": "The sizes a tablet or wide desktop actually uses had never been opened, so a reflow bug there would ship unseen."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "b4c6531cb5694d3c9c822ba38625370a777673c629b0ad44249a0d395cd86eed",
+      "status": "in_progress",
+      "task_id": "breakpoint-verification",
+      "timestamp": 1794927183.0656345,
+      "timestamp_str": "2026-11-17 17:53:03",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:1",
+      "checklists": "passed",
       "description": "[1/1] Verified: at 768x1024 the hub showed a three-column resident grid and the codex 105 cards in two columns (panel 707px ending 737px); at 1440x900 the hub showed a six-column resident row with two-pane Places/Expedition and the codex 105 cards in three columns (panel 860px); 1024x768 also clean. Every size reported 0 horizontal overflow, the renamed relics appeared in resident tasks (Choir Glaive, Void Cleaver, Embergang), and the console had 0 errors. Four screenshots recorded; no source change was needed.",
       "files_affected": [
         ".aikit/task_ledger.json",
@@ -129,11 +133,12 @@
         "docs/qa/bp-hub-1440x900.png",
         "docs/qa/bp-hub-768x1024.png"
       ],
+      "phase": "phase 4",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "breakpoint-verification",
       "timestamp": 1794927194.0015645,
       "timestamp_str": "2026-11-17 17:53:14",
-      "agent": "kilo:1",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -142,39 +147,39 @@
       ]
     },
     {
-      "task_id": "breakpoint-verification",
-      "phase": "completed",
-      "phase_num": 5,
-      "description": "Task 'breakpoint-verification' completed successfully.",
-      "status": "completed",
-      "timestamp": 1794927307.0898523,
-      "timestamp_str": "2026-11-17 17:55:07",
       "agent": "kilo:1",
-      "head": "2c35002ed23ab2bc1becfee4d384b5b19af27587",
       "delivery": {
+        "forced": false,
         "roots": [
           "."
-        ],
-        "forced": false
-      }
+        ]
+      },
+      "description": "Task 'breakpoint-verification' completed successfully.",
+      "head": "2c35002ed23ab2bc1becfee4d384b5b19af27587",
+      "phase": "completed",
+      "phase_num": 5,
+      "status": "completed",
+      "task_id": "breakpoint-verification",
+      "timestamp": 1794927307.0898523,
+      "timestamp_str": "2026-11-17 17:55:07"
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "phase 2",
-      "phase_num": 2,
+      "agent": "claude-code:027ae79e",
       "description": "[1/4] Playtest audit: capture before screenshots of every screen, rank defects",
       "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Fixes are ranked by observed defects, each proven with before/after screenshots",
+        "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change",
+        "risks": "contract: none in audit; dependency: Playwright is a dev-machine tool only; concurrency: dev server on port 5199; state: package-lock.json and .vite/ are pre-existing uncommitted files, left untouched",
+        "why": "User asked to turn the game into something proper; scope is all areas, so a measured audit must precede edits"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "agent": "claude-code:027ae79e",
-      "impact_assessment": {
-        "why": "User asked to turn the game into something proper; scope is all areas, so a measured audit must precede edits",
-        "benefits": "Fixes are ranked by observed defects, each proven with before/after screenshots",
-        "risks": "contract: none in audit; dependency: Playwright is a dev-machine tool only; concurrency: dev server on port 5199; state: package-lock.json and .vite/ are pre-existing uncommitted files, left untouched",
-        "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change"
-      },
-      "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -183,52 +188,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
-      "description": "[93/93] A one-shot starter is now spent by every start path and shown on Set Out, zero defects (Cycle 197): the Cairn banks up to three echo offerings and the Meditation Stone sells one boon, both read by createExpedition, but only startExpedition cleared them (inline) - startDailyExpedition called createExpedition and cleared nothing, so a daily took 135 starting shards and the Steady Breath stack and left offerings 3 / boon vitality in the meta while the next normal run took the same bank again; Set Out, where both are bought, never named either. spendStarters<T extends SanctuaryProgress> in hub.ts now clears the offerings and boon and returns the same object when empty, and both App start paths call it and save only on change. starterNote and BOON_NAMES drive a Set Out line naming the shard total, offering count and boon and saying they are spent by this expedition. Verified live at 844x390 and 1280x720: Set Out reads 'Setting out with 90 starting shards (2 Cairn offerings) and the Sharper Intent boon; both are spent by this expedition.' with no overflow; a daily with three offerings leaves offerings 0 / boon null and starts with 135 shards, the next normal run starts with 0 and one fewer vitality stack, and a second daily starts with 0. Pinned by tests/expedition-starters.test.ts (4) and tests/ui-starter-note.test.ts (5). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795323232.3589826,
-      "timestamp_str": "2026-11-22 07:53:52",
       "agent": "kilo:2",
       "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
-      "description": "[94/94] Every bank count on screen now names relic kinds, zero defects (Cycle 198): enterFloor counts fresh def ids from bankCarriedRelics and wrote the plural by hand for both the checkpoint toast and the mid-section toast, so a walker with two Sun Cores and a Crystal Mail read '2 relics banked' at an entrance while three items were in the bag, and 'Sanctuary bank - 1 relic kept' read like the whole bank when it was this entrance's addition; the bag line had already said relic kinds since Cycle 195, so two surfaces disagreed about one number and neither toast had a test. checkpointToast(section, fresh) and bankToast(fresh, total) in Screens.ts are both built on relicKinds; the checkpoint toast omits the suffix when nothing is new, the mid-section toast names fresh kinds and the bank total and returns null when nothing is fresh, and App.ts captures the checkpoint text before the 3.65s delay. Verified live at 844x390 and 1280x720: a depth-3 entrance reads 'Checkpoint - Section 4 - 2 relic kinds banked', a depth-4 entrance with two already banked reads 'Sanctuary bank - 2 relic kinds kept - 4 in the bank', no horizontal overflow. Pinned by tests/ui-checkpoint-toast.test.ts (6 tests). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795324882.032674,
-      "timestamp_str": "2026-11-22 08:21:22",
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
       "description": "[95/95] The stall refuses a relic its own pickup would destroy, zero defects (Cycle 199): buyFromShop charged the full 110+ shards and dropped the merchant relic on the floor, and with the bag full and all five slots worn the equipment pickup sold it on the spot for 8-24 shards - a headless probe measured 110 paid and 14 returned, a 96-shard loss for an item the walker never saw, while ShopRacks knew nothing about the bag. buyFromShop now refuses the relic line when the bag is at INVENTORY_SLOTS and every EQUIPMENT_SLOTS entry is filled, before any shards move; either a free bag slot or an empty worn slot reopens the sale. ShopRacks gained the bag and worn counts, relicSureToBeSold holds the shared rule, and shopLineState reads Bag full and disables the row. Verified live at 844x390 and 1280x720 with 20/20 bag slots, all five worn and 5000 shards: the relic row reads Bag full and disabled, the click takes nothing, the purse stays 5000, no pickup spawns, the other four lines keep their labels, no horizontal overflow. Pinned by three new cases in tests/ui-shop-line.test.ts (11 total) and one in tests/sim/merchant-shop.test.ts (10 total). 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795326593.4469142,
       "timestamp_str": "2026-11-22 08:49:53",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -237,16 +206,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[96/96] The relic sheet names both set counts and previews a first piece, zero defects (Cycle 200): detailCard printed the set count from whichever stat block it was handed - correct for a worn relic, but for a bag relic that block already contains the candidate, so with Colossus Plate and Iron Helm worn the Ember Ward sheet read 'Reliquary - 2/3 worn' beside an Equip button for the piece that makes it 3/3, while the +8% three-piece bonus printed right under the line was what it would unlock; the sheet also skipped stat chips entirely for an empty slot, so a first piece previewed no numbers. relicSetLine(name, total, wornNow, withThis) now reads 'N/M worn' for a worn piece and 'N/M worn now - K/M with this' for a carried piece that would raise the count; detailCard takes a worn flag, derives wornNow from the same block with the candidate slot cleared (omitSlot), keeps the worn block for a stance-locked relic, and the delta list is computed for every block so an empty slot previews exactly what the relic adds. Verified live at 844x390 and 1280x720: the Ember Ward reads 'Reliquary - 2/3 worn now - 3/3 with this' with HP +12 and Armor +12.0pp, the worn plate reads 'Reliquary - 2/3 worn', no horizontal overflow, Equip reachable in both scrollers. Pinned by tests/ui-relic-set-line.test.ts (4). 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795328561.5342236,
       "timestamp_str": "2026-11-22 09:22:41",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -255,16 +224,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[97/97] The map legend is generated from the room-kind table, zero defects (Cycle 201): mapScreen printed a hand-written legend while Minimap.ts drew from its own KIND_COLOR table, so of nine room kinds the legend named six and left out the colosseum and the sealed vault - both markers appeared on the canvas unexplained - the start room had no entry of its own despite sharing the cyan family with the well, and 'explored / archive' mixed a fill state with a room kind; nothing tied the two lists, so a tenth kind could reach the map unnamed. KIND_COLOR is now exported and KIND_LABEL plus KIND_TINT sit beside it, and mapLegend() builds the line from those tables so every drawn kind is named in table order; mapScreen renders it. Verified live at 844x390 and 1280x720 on a revealed Forgotten Ruins floor containing a colosseum: the crimson colosseum room draws and is named, the legend reads White/Blue/Grey-violet/Gold/Cyan/Red/Orange/Violet/Crimson/Amber plus hatch and exit, no horizontal overflow or clipping, and at 844x390 the screen scrolls to the full line. Pinned by tests/ui-map-legend.test.ts (6) plus an updated tests/ui-map-exit.test.ts reading the pale-diamond entry through mapLegend; the new suite guard builds real floor plans across 12 seeds per depth and requires a label for every kind. 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
-      "timestamp": 1795331096.5445065,
+      "task_id": "proper-game-audit",
+      "timestamp": 1795331096.5445063,
       "timestamp_str": "2026-11-22 10:04:56",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -273,16 +242,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[98/98] The boss bar reads the sim's phase and its toasts clear the lore, zero defects (Cycle 202): the bar toggled its red enraged state with an inline ratio <= 0.3 while enemies.ts owns those thresholds in bossPhaseFor (0.6 and 0.3), already used by the aura tell, so the HUD was a second copy of a number the fight can retune; separately the boss-fight toast offset max(16%, min(172px, 28vh)) is window-relative, so at 844x390 it collapsed to 109px while the boss band reaches 162px and a Staggered! toast printed across the guardian lore line (34px overlap measured). bossBarEnraged(health, maxHealth) now returns bossPhaseFor(...) === 2 and drives the class toggle, and the toast offset is the floor max(16%, 172px). Verified live on a spawned Guardian at 844x390, 1280x720 and 1440x900: calm at 70/61/60/35%, enraged at 30/29/10%, toast top 172 against bar bottoms 162 (phone) and 151 (desktop), toast-to-bar and toast-to-lore overlap both exactly 0, no horizontal overflow, red pulsing bar with legible lore in the phone shot. Pinned by tests/ui-boss-tell.test.ts (4) and an updated tests/ui-boss-bar-enrage.test.ts (3). 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795338429.9665911,
       "timestamp_str": "2026-11-22 12:07:09",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -291,16 +260,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[99/99] The echo settlement shows its parts, zero defects (Cycle 203): echoesEarned pays half the shards in hand plus 5 per floor restored, 1 per graze, 2 per five-flow peak and 60 for a victory, but Set Out stated only the half-shard rule and both end screens printed a bare total - a walker carrying 101 shards home from a two-floor run with seven grazes and a flow peak of 12 read +71 with no way to see that 21 echoes came from bonuses the screen never mentioned. echoBreakdown(run, won) in hub.ts returns named parts and drops zero rows, echoesEarned is now its total so save/notice/screens cannot disagree, echoPartsLine renders Shards/Floors/Grazes/Flow peak/Victory, both end screens take optional echoParts, App builds one breakdown in endRun, and Set Out states the whole rule. Verified live at 1280x720 and 844x390: +71 over Shards +50 - Floors +10 - Grazes +7 - Flow peak +4, Set Out names each bonus, no horizontal overflow, and the phone end screen scrolls so the parts line is reachable. Pinned by tests/sim/echo-breakdown.test.ts (4) and tests/ui-echo-parts.test.ts (3). 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795346675.2676766,
       "timestamp_str": "2026-11-22 14:24:35",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -309,16 +278,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[100/100] Optional stops no longer read like bonus requirements, zero defects (Cycle 204): floorObjectives().complete needs every fighting room cleared and every chest opened, and the HUD objectiveLine marks the well and archive as optional, but the map and pause panels used a second copy, objectiveSummary, that printed them inline - live at 1280x720 with 3/3 rooms cleared and the chest opened, the map read 'Rooms 3/3 - Chest opened - Well unused - Archive unread - bonus ready', two stops apparently outstanding beside an earned bonus, and the two copies had also drifted in wording. objectiveSummary now takes a FloorObjectives, keeps rooms and chest as the stated requirement and trails unused well/archive under an explicit optional: label after the status; both callers pass world.floorObjectives(). Verified live at 1280x720 and 844x390: the map and the pause panel both read 'Rooms 4/4 - Chest opened - bonus ready - optional: Well unused - Archive unread', no line or page overflow, and the phone map scrolls to the line. Gate-side: the rebuilt native helper now rejects a UTF-8 BOM in tests/view-player-hit-squash.test.ts (committed 17 Nov); stripped the three mark bytes with no behaviour change, after which 8/8 gates passed. Pinned by tests/ui-objective-summary.test.ts (5). checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795350271.6574986,
       "timestamp_str": "2026-11-22 15:24:31",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -327,16 +296,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[101/101] A relic handed to a resident leaves its reforge rank behind, zero defects (Cycle 205): applyRelicRequest removed the wanted relic from the vault but returned no relicRanks, and App merges the settlement with { ...meta, ...settled }, so the rank survived - a rank-3 Choir Glaive given to the Archivist left relicRanks.choir_staff = 3 behind while the sibling path sellRelic deliberately deletes the rank and clears matching attunement, so a later copy of that kind arrived already reforged and the Reliquary kept pointing at a relic the player no longer owned. TributeMeta now declares relicRanks and attunedRelic, and applyRelicRequest returns the rank map with the given relic deleted and clears attunement when it named that relic. Verified live at 1280x720 with an attuned rank-3 Choir Glaive and a rank-2 Ember Ward: Give Choir Glaive left relicRanks { ember_ward: 2 }, attunedRelic null, vault [ember_ward], echoes 640, trust one heart, page re-rendered to Relic given. Pinned by tests/sim/relic-request-ranks.test.ts (6). Tooling note: node_modules had been emptied to @esbuild/@rollup and vite held esbuild.exe, so the first npm ci failed; stopping the server and reinstalling from the lockfile restored the tree (276s). 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795356975.63141,
       "timestamp_str": "2026-11-22 17:16:15",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -345,16 +314,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[102/102] A reforge rank is kept only while its relic is owned, zero defects (Cycle 206): dropPhantomRelics, the load boundary that blocks unknown ids, filtered relicRanks with equipmentExists alone, so the rank of a relic kind that still exists survived after the relic left the vault - a legacy meta with vault [ember_ward] and relicRanks { choir_staff: 3, ember_ward: 2 } loaded both ranks and the next Choir Glaive arrived at +3 for free, quietly undoing the rule that selling or gifting deletes a rank. dropPhantomRelics now keys the rank map off the surviving vault entries, keeping the identity fast-path for a clean meta. Verified live at 1280x720 by writing that legacy meta into localStorage and loading it through the real store: relicRanks came back { ember_ward: 2 } with vault [ember_ward], and the Reforge screen showed the Ember Ward at +2 (two pips, 100 echoes) and a fresh Choir Glaive at zero pips with a 30-echo first reforge. Pinned by a new case in tests/save.test.ts (15 total). Cycle note: the first ui begin used a short SHA baseline and verify refused it as a moved baseline; aborted --force (record kept) and re-opened against eee3e7165348 before any commit. 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
-      "timestamp": 1795361752.7622123,
+      "task_id": "proper-game-audit",
+      "timestamp": 1795361752.7622125,
       "timestamp_str": "2026-11-22 18:35:52",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -363,16 +332,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[103/103] The flow announcer stops where the flow cap stops, zero defects (Cycle 207): flowMilestone announced streaks at 5, 10, 15 and every tenth count past 20, but killEnemy clamps resonance to RESONANCE_MAX (10) and the HUD and resonanceMultiplier stop at the same number, so the x15 and x20+ branches were unreachable and tests/sim/systems.test.ts pinned their copy. flowMilestone now keeps only the reachable 5 and 10 milestones and returns undefined above the cap, and the milestone test asserts the reachable set plus silence at 4, 11 and a sweep from 11 to 50 (narrowed away from impossible states; no reachable coverage lost). Verified live at 1280x720: forcing the counter to 5, 10, 15 and 20 printed FLOW 5 x1.25 then FLOW 10 x1.50 for all higher values, no horizontal overflow. 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795368384.789955,
       "timestamp_str": "2026-11-22 20:26:24",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -381,16 +350,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[104/104] Long Stride: a dash upgrade that works outside the fight, feature (Cycle 208): the dash already ran in Sanctuary rooms because they step the same controller, but its reach was fixed - DASH_SPEED and DASH_TIME were constants, PlayerStats had no distance term and the dash upgrades only changed charges or recharge. PlayerStats gains dashDistance (base 1) and a rare two-rank upgrade Long Stride (dash_reach) raising it to 2 then 3, clamped in computeStats; updateDash scales DASH_SPEED by the stat while leaving DASH_TIME, i-frames and charge cost untouched, so the same ability applies in the maze and in Sanctuary rooms. Verified live at 1280x720: the card reads Long Stride, +1x dash distance, up to 3x the base dash, 0/2; in an Archive room outside any fight one dash carried 103 px at base, 205 px at rank 1 (1.99x) and 308 px at rank 2 (2.99x), trail visible, no horizontal overflow. README combo bullet names Long Stride and the upgrade count moved 27 to 28 (docs-claims derives it from UPGRADES). Pinned by tests/sim/dash-reach.test.ts (4). Tooling: another session's ui verify held the kit DLL and the rust sources kept changing mid-run, so this gate ran with the documented AIKIT_ALLOW_STALE_NATIVE=1 for that command only. 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795373077.7484376,
       "timestamp_str": "2026-11-22 21:44:37",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -399,16 +368,16 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
+      "agent": "kilo:2",
+      "checklists": "passed",
       "description": "[105/105] Permanent dash training reaches every world, feature (Cycle 209): Cycle 208 made Long Stride a level-up card, but Sanctuary rooms are built at depth 0 with no vestige upgrades, so the wider dash could never be felt outside a fight, and SanctuaryProgress had no dash field at all. SanctuaryProgress gains dashReach with DASH_TRAINING_COSTS (150, 300), dashTrainingTier (clamped 0..2), dashTrainingCost and buyDashTraining; createExpedition seeds dash_reach from the tier so every world including Sanctuary rooms starts trained; the meta schema gains dashReach (0..2, default 0) and defaultMeta starts at 0 so older saves migrate. The Training Yard gains a Dash reach row showing the current multiplier, pricing the next tier and reading Learned when finished; the handler buys through buyDashTraining, saves and toasts. Verified live at 1280x720: buttons 150 echoes -> 300 echoes -> Learned with echoes 1000 -> 850 -> 550, the row reads Dash reach x3, and in the Archive outside any fight one dash carried 103 px untrained, 205 px at tier 1 (1.99x) and 308 px at tier 2 (2.99x). Pinned by tests/sim/dash-training.test.ts (8). 8/8 gates passed; checklists: passed.",
       "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
       "status": "in_progress",
+      "task_id": "proper-game-audit",
       "timestamp": 1795379747.9836254,
       "timestamp_str": "2026-11-22 23:35:47",
-      "agent": "kilo:2",
-      "checklists": "passed",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -417,16 +386,62 @@
       ]
     },
     {
-      "task_id": "proper-game-audit",
-      "phase": "in_progress",
-      "phase_num": 4,
-      "description": "[106/106] The Training Yard dash row states its shortfall, zero defects (Cycle 210): Cycle 209 shipped the dash row but two surfaces undersold it - the page subtitle still described stances only, so nothing announced that dash training lived there, and a short purse saw a disabled 150-echoes button with no figure while the Meditation Stone already answers that case with a 'You need N more echoes' line. dashTrainingNote(meta) in Screens.ts renders 'You need N more echoes to train the next tier.' under the row only while a tier remains and the purse is short, and is absent when the next tier is affordable or both are learned; the subtitle now names the dash training. Verified live at 1280x720 and 844x390: at 40 echoes and tier 0 the row reads Dash reach x1 with a disabled 150 echoes button and 'You need 110 more echoes to train the next tier.'; at tier 1 the same purse reads 'You need 260 more echoes', no line/panel overflow, no horizontal page overflow, and the note is fully visible after scrolling at 844x390. Pinned by tests/ui-dash-training-note.test.ts (5). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "status": "in_progress",
-      "timestamp": 1795384723.5388107,
-      "timestamp_str": "2026-11-23 00:58:43",
       "agent": "kilo:2",
       "checklists": "passed",
+      "description": "[106/106] The Training Yard dash row states its shortfall, zero defects (Cycle 210): Cycle 209 shipped the dash row but two surfaces undersold it - the page subtitle still described stances only, so nothing announced that dash training lived there, and a short purse saw a disabled 150-echoes button with no figure while the Meditation Stone already answers that case with a 'You need N more echoes' line. dashTrainingNote(meta) in Screens.ts renders 'You need N more echoes to train the next tier.' under the row only while a tier remains and the purse is short, and is absent when the next tier is affordable or both are learned; the subtitle now names the dash training. Verified live at 1280x720 and 844x390: at 40 echoes and tier 0 the row reads Dash reach x1 with a disabled 150 echoes button and 'You need 110 more echoes to train the next tier.'; at tier 1 the same purse reads 'You need 260 more echoes', no line/panel overflow, no horizontal page overflow, and the note is fully visible after scrolling at 844x390. Pinned by tests/ui-dash-training-note.test.ts (5). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "in_progress",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795384723.5388107,
+      "timestamp_str": "2026-11-23 00:58:43",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "continued_from": "kilo:2",
+      "description": "Resuming proper-game-audit after kilo:2 idle 21h; continuing with next audit cycle (Cycle 211). Baseline verification and defect hunt in progress.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795459800.4485998,
+      "timestamp_str": "2026-11-23 21:50:00",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[107/107] The NPC dialogue states progress toward the quest bonus, zero defects (Cycle 211): the journal draws a second bar for each quest's bonus tier from questRawProgress (e.g. 130/144), but dialogueScreen printed a bare 'bonus +20 at 144' beside a base counter clamped to 120/120, because App.showNpc passed questProgress (clamped at the base target). The stretch goal was therefore invisible on the very page where it is claimed, even though claiming past the base target pays it. questBonusNote(quest, progress) in Screens.ts now returns ' \u00b7 bonus N/M (+echoes echoes)' clamped at M, and the dialogue uses it in place of the static target; App now passes questRawProgress so the line keeps climbing past the base target while questStateFor's >= target readiness comparison is unchanged. Verified live at 1280x720 on the same staged 130-kill state on HEAD and on the change: before '120 / 120 \u00b7 reward 50 echoes + a relic \u00b7 bonus +20 at 144', after '120 / 120 \u00b7 reward 50 echoes + a relic \u00b7 bonus 130/144 (+20 echoes)'; panel rect 242-414 in a 720px viewport, UI scroll width 1280 = client width, zero console errors. Pinned by tests/ui-quest-bonus-progress.test.ts (6). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-quest-bonus-progress.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795462326.930365,
+      "timestamp_str": "2026-11-23 22:32:06",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -6770,3 +6770,29 @@ Verified live at 1280x720 and 844x390. With 40 echoes and no training the row re
 scrolls and the note is fully visible.
 ### Gate results
 See the task summary.
+
+## Cycle 211 - The NPC dialogue shows progress toward the quest bonus
+### FIND
+The journal already draws a second bar for each quest's optional bonus tier (`Screens.ts:2548-2560`,
+`13/15` from `questRawProgress`), but the page where the task is actually claimed did not: `dialogueScreen`
+printed a bare, static `bonus +20 at 144` while its base counter was clamped to `120 / 120`. App fed it
+`questProgress` (already clamped at the base target), so the stretch-goal line never moved even though
+claiming at `bestDepth`/`kills` past the base target pays the bonus (`App.ts:1072`). A walker could see they
+were 130/144 of the way in the journal and had no way to see it at the NPC.
+### IMPLEMENT
+- `Screens.ts`: new `questBonusNote(quest, progress)` builds ` · bonus N/M (+echoes echoes)` from `questBonus`,
+  clamping N at M; `dialogueScreen` uses it instead of the fixed `bonus +N at M` text. The base counter keeps
+  its existing `Math.min(progress, target)` clamp, so it still reads `120 / 120`.
+- `App.ts`: `showNpc` passes `questRawProgress(quest, snapshot)` so the bonus line keeps climbing past the base
+  target; `questStateFor` still sees the same `>= target` comparison, so readiness is unchanged.
+- `tests/ui-quest-bonus-progress.test.ts` (new, 6 tests): silent with no bonus, the exact live count at 4/10/11
+  of 12, clamping above the target, no static-target string, and source wiring of both the helper and the
+  raw-progress argument.
+### RECORD
+Verified live at 1280x720 against the same staged state (130 kills, `edges` accepted) on HEAD and on the change.
+Before: `120 / 120 · reward 50 echoes + a relic · bonus +20 at 144` (reports/cycle-ui-quest-bonus-before-1280.png).
+After: `120 / 120 · reward 50 echoes + a relic · bonus 130/144 (+20 echoes)`
+(reports/cycle-ui-quest-bonus-after-1280.png). Panel rect 242-414 in a 720px viewport, UI scroll width 1280 =
+client width, zero console errors.
+### Gate results
+See the task summary.

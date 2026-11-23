@@ -43,6 +43,7 @@ import {
   questBonusReached,
   questDef,
   questProgress,
+  questRawProgress,
   questStateFor,
   questSnapshot,
   requestForNpc,
@@ -970,7 +971,9 @@ export class App {
       const snapshot = this.questSnapshotNow();
       const accepted = !!quest && this.meta.quests.accepted.includes(quest.id);
       const claimed = !!quest && this.meta.quests.claimed.includes(quest.id);
-      const progress = quest ? questProgress(quest, snapshot) : 0;
+      // Raw, not clamped: the base counter clamps itself in the dialogue, while the bonus line
+      // must keep climbing past the base target so the stretch goal is visible where it is claimed.
+      const progress = quest ? questRawProgress(quest, snapshot) : 0;
       const state = questStateFor(quest, accepted, claimed, progress);
       const stories = npcStories(npcId, snapshot, this.meta.victories, state);
       const trust = trustLevel(this.meta, npcId);

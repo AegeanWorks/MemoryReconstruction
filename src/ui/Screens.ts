@@ -1470,6 +1470,18 @@ function supplyRow(name: string, count: string, hint: string): HTMLElement {
   );
 }
 
+/**
+ * The dialogue's stretch-goal segment. The journal already draws a second bar for the bonus,
+ * so the page where the walker claims the task must show the same live count instead of a bare
+ * "bonus +N at M" that never moves. `progress` is the raw count: the base number beside it is
+ * clamped separately, so reaching the base target no longer freezes this line.
+ */
+export function questBonusNote(quest: QuestDef, progress: number): string | null {
+  const bonus = questBonus(quest);
+  if (!bonus) return null;
+  return ` · bonus ${Math.min(progress, bonus.target)}/${bonus.target} (+${bonus.echoes} echoes)`;
+}
+
 /** Talking to a Sanctuary NPC, with accept/claim, a relic request and a road hint. */
 export function dialogueScreen(opts: {
   npcId: string;
@@ -1497,7 +1509,6 @@ export function dialogueScreen(opts: {
 }): HTMLElement {
   const npc = NPCS[opts.npcId] ?? { name: 'A quiet resident', role: '', greeting: '...' };
   const quest = opts.quest;
-  const bonus = quest ? questBonus(quest) : undefined;
   const ready = quest ? opts.progress >= quest.target : false;
   const portraitUrl = assetUrl(`sprites/props/npc_${opts.npcId}.png`);
   const hintPanel = h('div', { class: 'panel dialogue-panel dialogue-hint hidden' }, opts.hint);
@@ -1560,7 +1571,7 @@ export function dialogueScreen(opts: {
           h(
             'div',
             { class: 'cp-note' },
-            `${Math.min(opts.progress, quest.target)} / ${quest.target} · reward ${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${bonus ? ` · bonus +${bonus.echoes} at ${bonus.target}` : ''}${
+            `${Math.min(opts.progress, quest.target)} / ${quest.target} · reward ${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${quest ? (questBonusNote(quest, opts.progress) ?? '') : ''}${
               opts.accepted &&
               !opts.claimed &&
               opts.rushMinutes !== undefined &&

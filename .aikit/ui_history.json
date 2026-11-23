@@ -4292,5 +4292,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "bd4bbe21599fb433607196bc59cc8771b51e2bb38a7782622d10fba6991ce89b",
     "baseline_digest": "6ef9767fce4b0a342cde017fea75a9e9fc61d6e9a7029ee0c5a0fe6c73843293"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/app/App.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-quest-bonus-progress.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "362c1b5b60fa72da7c678650b84ba0de7a358ebf",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795460554.5446687,
+    "finished_at": 1795462278.486403,
+    "strikes": 2,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "cfcb2f8c2a5b90e7d0f29a667c93936e7c4f629d9aa9ea966ba9c48e1c60e6ed",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795462278.4864058,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-quest-bonus-progress.test.ts"
+      ],
+      "scoped_digest": "5c3bbb8baf31127980ccb68f00bd518ba03f85ba232f67d7c016a232bb0842ce"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-quest-bonus-progress.test.ts",
+        "reason": "new failing-first guard for the NPC dialogue bonus progress display"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "cfcb2f8c2a5b90e7d0f29a667c93936e7c4f629d9aa9ea966ba9c48e1c60e6ed",
+    "baseline_digest": "bd4bbe21599fb433607196bc59cc8771b51e2bb38a7782622d10fba6991ce89b"
   }
 ]
