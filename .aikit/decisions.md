@@ -2768,3 +2768,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The quest journal draws a second bar for the optional bonus tier from questRawProgress (13/15), but the NPC page where the task is claimed printed a bare 'bonus +20 at 144' beside a base counter clamped to 120/120. App fed the clamped questProgress, so the stretch goal never moved even though claiming past the base target pays the bonus.
 - **Decision**: Add questBonusNote(quest, progress) in Screens.ts, building ' bonus N/M (+echoes echoes)' clamped at the bonus target; the dialogue uses it and App.showNpc passes questRawProgress so the line keeps climbing past the base target. questStateFor's >= target check is unchanged, so readiness is identical.
 - **Consequences**: The bonus is visible and trackable where it is claimed, matching the journal. Pinned by tests/ui-quest-bonus-progress.test.ts (6 tests). Verified live at 1280x720 on staged 130-kill state: before 'bonus +20 at 144', after 'bonus 130/144 (+20 echoes)', no overflow, zero console errors.
+
+### ADR-152: Choice hints name only the cards on offer
+- **Date**: 2026-11-23
+- **Status**: Accepted
+- **Context**: choiceHint special-cased only optionCount 0 and printed '1 / 2 / 3' for every other count, but rollChoices returns one or two ids once the non-maxed upgrade pool runs dry and onKey ignores out-of-range digits. A late run advertised a digit 3 that picked nothing.
+- **Decision**: Derive the digit list from optionCount, clamped to the three digits the handler supports, keeping the zero-card and three-card wording unchanged. Pin with tests/ui-choice-hint-count.test.ts.
+- **Consequences**: Every named key now has a card behind it; the normal three-card copy is untouched. Verified live at 1280x720: a two-card offer reads 'Click a card · 1 / 2', Digit3 is inert and Digit2 picks, three-card copy unchanged, zero console errors.

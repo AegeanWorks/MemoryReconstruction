@@ -3006,7 +3006,12 @@ function upgradeEmblem(id: string): string {
  */
 export function choiceHint(optionCount: number, hasReroll: boolean): string {
   if (optionCount === 0) return 'Every echo is already mastered.';
-  return hasReroll ? 'Click a card · 1 / 2 / 3 · R rerolls' : 'Click a card · 1 / 2 / 3';
+  // The keyboard handler only knows Digit1..Digit3, and rollChoices can run dry before it fills
+  // three slots, so name exactly as many digits as there are cards to pick.
+  const keys = Array.from({ length: Math.min(optionCount, 3) }, (_, i) => String(i + 1)).join(
+    ' / '
+  );
+  return hasReroll ? `Click a card · ${keys} · R rerolls` : `Click a card · ${keys}`;
 }
 
 export function choiceScreen(

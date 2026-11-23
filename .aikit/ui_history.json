@@ -4342,5 +4342,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "cfcb2f8c2a5b90e7d0f29a667c93936e7c4f629d9aa9ea966ba9c48e1c60e6ed",
     "baseline_digest": "bd4bbe21599fb433607196bc59cc8771b51e2bb38a7782622d10fba6991ce89b"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/Screens.ts",
+      "tests/ui-choice-hint-count.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "d4e84042c239f048111c599ae83500174d572a00",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795462559.033102,
+    "finished_at": 1795464267.2036223,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "03d1d945df9b482dff8c534d9dd74ab1a3c9a3697ff4eb946ee0f7269afe003f",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795464267.203628,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        "tests/ui-choice-hint-count.test.ts"
+      ],
+      "scoped_digest": "77b3e4649fc4fb5ffe13528028df799ae99ec1c40c8d4605ffc7335ec43bed14"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-choice-hint-count.test.ts",
+        "reason": "failing-first guard for short upgrade offers naming only available number keys"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "03d1d945df9b482dff8c534d9dd74ab1a3c9a3697ff4eb946ee0f7269afe003f",
+    "baseline_digest": "cfcb2f8c2a5b90e7d0f29a667c93936e7c4f629d9aa9ea966ba9c48e1c60e6ed"
   }
 ]

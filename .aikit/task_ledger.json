@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795462326.9303653,
+    "updated_at": 1795464285.0307345,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795469526.9303653,
+    "lease_until": 1795471485.0307345,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[95/95] The stall refuses a relic its own pickup would destroy, zero defects (Cycle 199): buyFromShop charged the full 110+ shards and dropped the merchant relic on the floor, and with the bag full and all five slots worn the equipment pickup sold it on the spot for 8-24 shards - a headless probe measured 110 paid and 14 returned, a 96-shard loss for an item the walker never saw, while ShopRacks knew nothing about the bag. buyFromShop now refuses the relic line when the bag is at INVENTORY_SLOTS and every EQUIPMENT_SLOTS entry is filled, before any shards move; either a free bag slot or an empty worn slot reopens the sale. ShopRacks gained the bag and worn counts, relicSureToBeSold holds the shared rule, and shopLineState reads Bag full and disables the row. Verified live at 844x390 and 1280x720 with 20/20 bag slots, all five worn and 5000 shards: the relic row reads Bag full and disabled, the click takes nothing, the purse stays 5000, no pickup spawns, the other four lines keep their labels, no horizontal overflow. Pinned by three new cases in tests/ui-shop-line.test.ts (11 total) and one in tests/sim/merchant-shop.test.ts (10 total). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795326593.4469142,
-      "timestamp_str": "2026-11-22 08:49:53",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -442,6 +424,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795462326.930365,
       "timestamp_str": "2026-11-23 22:32:06",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[108/108] A short upgrade offer stops naming keys that do nothing, zero defects (Cycle 212): choiceHint(optionCount, hasReroll) special-cased only 0 and printed the fixed 'Click a card \u00b7 1 / 2 / 3' for every other count, but rollChoices stops when the non-maxed upgrade pool runs dry, so a late run really renders one or two cards while onKey ignores out-of-range digits - the hint advertised a '3' that picked nothing, the same 'do not name what is not on screen' rule Cycle 193 applied to the empty offer. choiceHint now builds the digit list from optionCount clamped to the three digits the handler knows, so one- and two-card offers read 'Click a card \u00b7 1' and 'Click a card \u00b7 1 / 2' while the three-card string is byte-identical. Verified live at 1280x720 in the Vite-served module: the real choiceScreen with two options read 'Click a card \u00b7 1 / 2' (cards 1,2), a three-card screen still read 'Click a card \u00b7 1 / 2 / 3' (cards 1,2,3), calling the returned key handler with Digit3 left the pick count at 0 and Digit2 raised it to 1, zero console errors. Pinned by tests/ui-choice-hint-count.test.ts (4) alongside the unchanged tests/ui-choice-hint.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        "tests/ui-choice-hint-count.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795464285.0307343,
+      "timestamp_str": "2026-11-23 23:04:45",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -6796,3 +6796,24 @@ After: `120 / 120 · reward 50 echoes + a relic · bonus 130/144 (+20 echoes)`
 client width, zero console errors.
 ### Gate results
 See the task summary.
+
+## Cycle 212 - A short upgrade offer stops naming keys that do nothing
+### FIND
+`choiceHint(optionCount, hasReroll)` special-cased only `0`; every other count printed the fixed
+"Click a card · 1 / 2 / 3". But `rollChoices` stops when the non-maxed upgrade pool is exhausted, so a late
+run really does render one or two cards, and `onKey` ignores out-of-range digits. The hint named a `3` that
+had no card behind it - the same "do not name what is not on screen" rule Cycle 193 applied to the empty offer.
+### IMPLEMENT
+- `Screens.ts`: derive the digit list from `optionCount`, clamped to the three digits the key handler
+  supports. Three-card wording is byte-identical; one- and two-card offers now read "Click a card · 1" and
+  "Click a card · 1 / 2" (plus the reroll suffix when offered).
+- `tests/ui-choice-hint-count.test.ts` (new, 4 tests): the unchanged full offer, both short offers with and
+  without reroll, and a sweep asserting every named digit is at most the option count.
+### RECORD
+Verified live at 1280x720 in the Vite-served module. Rendering the real `choiceScreen` with two options gave
+"Click a card · 1 / 2" and a three-card screen still read "Click a card · 1 / 2 / 3"; the numbered cards were
+1,2 and 1,2,3. Calling the returned key handler with `Digit3` on the two-card screen left the pick count at 0,
+and `Digit2` raised it to 1 - the advertised keys are exactly the live ones. Zero console errors. Evidence:
+reports/cycle-ui-choice-hint-count-1280.png.
+### Gate results
+See the task summary.
