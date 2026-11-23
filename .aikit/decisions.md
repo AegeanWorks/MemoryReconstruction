@@ -2775,3 +2775,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: choiceHint special-cased only optionCount 0 and printed '1 / 2 / 3' for every other count, but rollChoices returns one or two ids once the non-maxed upgrade pool runs dry and onKey ignores out-of-range digits. A late run advertised a digit 3 that picked nothing.
 - **Decision**: Derive the digit list from optionCount, clamped to the three digits the handler supports, keeping the zero-card and three-card wording unchanged. Pin with tests/ui-choice-hint-count.test.ts.
 - **Consequences**: Every named key now has a card behind it; the normal three-card copy is untouched. Verified live at 1280x720: a two-card offer reads 'Click a card · 1 / 2', Digit3 is inert and Digit2 picks, three-card copy unchanged, zero console errors.
+
+### ADR-153: One clamped multiplier for reforge previews and stats
+- **Date**: 2026-11-23
+- **Status**: Accepted
+- **Context**: The Reforge screen hardcoded '1 + 0.12 * rank' and a literal '+12%' note while equipment.ts owned REFORGE_STEP/REFORGE_MAX and applyEquipment clamped the rank. A retune would change applied stats while the preview and note stayed stale; a junk rank inflated the preview beyond what the sim applies.
+- **Decision**: Export reforgeScale(rank) from equipment.ts with floor and 0..REFORGE_MAX clamping; use it in applyEquipment and in the Reforge preview, and derive the note's percentage from Math.round(REFORGE_STEP * 100).
+- **Consequences**: The displayed preview and the applied stats cannot drift, and out-of-range ranks clamp identically. Pinned by tests/ui-reforge-preview.test.ts (3 tests). Verified live at 1280x720: a rank-3 Crystal Mail previews '+41 health · +11% damage reduction · -7% move speed' with a '+12%' note and three filled pips, zero console errors.

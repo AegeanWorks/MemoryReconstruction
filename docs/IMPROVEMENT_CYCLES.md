@@ -6817,3 +6817,27 @@ and `Digit2` raised it to 1 - the advertised keys are exactly the live ones. Zer
 reports/cycle-ui-choice-hint-count-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 213 - The Reforge preview shares the sim's multiplier
+### FIND
+`equipment.ts` owns `REFORGE_STEP = 0.12` and `REFORGE_MAX = 3`, and `applyEquipment` clamps a rank into
+0..3 before applying `1 + REFORGE_STEP * rank`. The Reforge screen repeated the rule by hand:
+`modSummary(def.mods, 1 + 0.12 * rank)` for the preview and a literal "Ranks add +12%" note. Both agreed today,
+but a balance retune of the constant would change equipped stats while the list and the note still printed the
+old numbers; the screen also multiplied a raw rank, so a junk save rank inflated the preview past what the sim
+applies. The README already derived its percentage from `REFORGE_STEP` (docs-claims), so only the in-game page drifted.
+### IMPLEMENT
+- `equipment.ts`: new exported `reforgeScale(rank)` = `1 + REFORGE_STEP * clamp(floor(rank), 0, REFORGE_MAX)`;
+  `applyEquipment` now uses it, so the sim and the screen share one clamped multiplier.
+- `Screens.ts`: the Reforge preview uses `reforgeScale(rank)` and the note derives its percentage from
+  `Math.round(REFORGE_STEP * 100)`.
+- `tests/ui-reforge-preview.test.ts` (new, 3 tests): the preview multiplier matches what `applyEquipment`
+  actually applies at ranks 0..3 (integer rounding of `maxHealth` allowed), junk ranks clamp identically, and
+  neither the hardcoded `1 + 0.12 * rank` nor a literal +12% remains in the UI.
+### RECORD
+Verified live at 1280x720 in the Vite-served module with a staged vault holding Crystal Mail at rank 3: the
+preview read "+41 health · +11% damage reduction · -7% move speed" (30 x 1.36 rounds to 41), the note read
+"Ranks add +12% to the relic's numeric mods, up to three ranks.", three pips were filled, UI scroll width 1280 =
+client width and zero console errors. Evidence: reports/cycle-ui-reforge-preview-1280.png.
+### Gate results
+See the task summary.

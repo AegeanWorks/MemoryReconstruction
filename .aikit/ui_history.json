@@ -4390,5 +4390,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "03d1d945df9b482dff8c534d9dd74ab1a3c9a3697ff4eb946ee0f7269afe003f",
     "baseline_digest": "cfcb2f8c2a5b90e7d0f29a667c93936e7c4f629d9aa9ea966ba9c48e1c60e6ed"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/equipment.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-reforge-preview.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "692966d561a3e137a6d8a1a7d2adde7193fb1d27",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795464524.661478,
+    "finished_at": 1795465704.0324287,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "aac8bddd191204f76ba6caa38d1ea0023f775092846116b0ddaaf375cfb336a3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795465704.0324316,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/equipment.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-reforge-preview.test.ts"
+      ],
+      "scoped_digest": "53b335f1aa7edd1fd0345a2a16b602ebe80674a9a7176436cbb49a19ceac1667"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-reforge-preview.test.ts",
+        "reason": "failing-first guard that the reforge preview and note derive from the shared REFORGE_STEP constant"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "aac8bddd191204f76ba6caa38d1ea0023f775092846116b0ddaaf375cfb336a3",
+    "baseline_digest": "03d1d945df9b482dff8c534d9dd74ab1a3c9a3697ff4eb946ee0f7269afe003f"
   }
 ]

@@ -21,9 +21,11 @@ import { applyAspect } from '../sim/aspects';
 import { FEATS, featProgress, type FeatDef } from '../sim/feats';
 import {
   INVENTORY_SLOTS,
+  REFORGE_STEP,
   activeSets,
   applyEquipment,
   equipmentDef,
+  reforgeScale,
   weaponAllows,
   isStatGain,
   isStrictUpgrade,
@@ -1200,7 +1202,7 @@ export function reforgeScreen(opts: {
             `${def.name}${rank > 0 ? ` +${rank}` : ''}`,
             rarityTag(def.rarity)
           ),
-          h('div', { class: 'gear-desc' }, modSummary(def.mods, 1 + 0.12 * rank)),
+          h('div', { class: 'gear-desc' }, modSummary(def.mods, reforgeScale(rank))),
           pips
         ),
         h('div', { class: 'gear-actions' }, action)
@@ -1224,7 +1226,7 @@ export function reforgeScreen(opts: {
           h(
             'div',
             { class: 'place-note' },
-            'Ranks add +12% to the relic’s numeric mods, up to three ranks.'
+            `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to three ranks.`
           )
         )
       : h(

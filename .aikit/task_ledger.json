@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795464285.0307345,
+    "updated_at": 1795465730.6687646,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795471485.0307345,
+    "lease_until": 1795472930.6687646,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[96/96] The relic sheet names both set counts and previews a first piece, zero defects (Cycle 200): detailCard printed the set count from whichever stat block it was handed - correct for a worn relic, but for a bag relic that block already contains the candidate, so with Colossus Plate and Iron Helm worn the Ember Ward sheet read 'Reliquary - 2/3 worn' beside an Equip button for the piece that makes it 3/3, while the +8% three-piece bonus printed right under the line was what it would unlock; the sheet also skipped stat chips entirely for an empty slot, so a first piece previewed no numbers. relicSetLine(name, total, wornNow, withThis) now reads 'N/M worn' for a worn piece and 'N/M worn now - K/M with this' for a carried piece that would raise the count; detailCard takes a worn flag, derives wornNow from the same block with the candidate slot cleared (omitSlot), keeps the worn block for a stance-locked relic, and the delta list is computed for every block so an empty slot previews exactly what the relic adds. Verified live at 844x390 and 1280x720: the Ember Ward reads 'Reliquary - 2/3 worn now - 3/3 with this' with HP +12 and Armor +12.0pp, the worn plate reads 'Reliquary - 2/3 worn', no horizontal overflow, Equip reachable in both scrollers. Pinned by tests/ui-relic-set-line.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795328561.5342236,
-      "timestamp_str": "2026-11-22 09:22:41",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -449,6 +431,32 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795464285.0307343,
       "timestamp_str": "2026-11-23 23:04:45",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[109/109] The Reforge preview shares the sim's multiplier, zero defects (Cycle 213): equipment.ts owns REFORGE_STEP and REFORGE_MAX and applyEquipment clamps a rank before scaling, but the Reforge screen repeated the rule as '1 + 0.12 * rank' and a literal '+12%' note. A balance retune would change applied stats while the list and note stayed stale, and a junk save rank inflated the preview past what the sim applies. New exported reforgeScale(rank) clamps floor(rank) to 0..REFORGE_MAX; applyEquipment and the preview both use it, and the note derives its percentage from REFORGE_STEP. Verified live at 1280x720 with a staged rank-3 Crystal Mail: preview '+41 health \u00b7 +11% damage reduction \u00b7 -7% move speed' (30 x 1.36 rounds to 41), note '+12%', three pips, UI scroll width 1280 = client width, zero console errors. Pinned by tests/ui-reforge-preview.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/equipment.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-reforge-preview.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795465730.6687646,
+      "timestamp_str": "2026-11-23 23:28:50",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

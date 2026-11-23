@@ -43,6 +43,11 @@ export const INVENTORY_SLOTS = 20;
 export const REFORGE_STEP = 0.12;
 export const REFORGE_MAX = 3;
 
+/** The multiplier a relic's numeric mods get at a rank, clamped to the ranks the sim can hold. */
+export function reforgeScale(rank: number): number {
+  return 1 + REFORGE_STEP * Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank)));
+}
+
 export const EQUIPMENT: readonly EquipmentDef[] = (equipmentJson as { items: EquipmentDef[] })
   .items;
 
@@ -117,7 +122,7 @@ export function applyEquipment(
     const item = live[slot];
     if (!item) continue;
     const def = equipmentDef(item.defId);
-    const scale = 1 + REFORGE_STEP * Math.max(0, Math.min(REFORGE_MAX, item.rank ?? 0));
+    const scale = reforgeScale(item.rank ?? 0);
     applyMods(out, def.mods, scale);
   }
   for (const { set, count } of activeSets(live)) {
