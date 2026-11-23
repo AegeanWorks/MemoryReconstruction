@@ -2852,3 +2852,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: After the flow announcer was narrowed to 5 and 10, Effects and Sound still rang and chimed at 3, 6 and 10, leaving three surfaces with different milestone tables.
 - **Decision**: Import flowMilestone from sim/feats in both the view and audio layers and gate their resonance cues on it.
 - **Consequences**: All resonance feedback fires on the same reachable streaks; a future retune of the milestone set needs one edit. Pinned by tests/sim/resonance-cue.test.ts (3 tests). Verified live: rings at 5 and 10 only, none at 3 or 6, zero console errors.
+
+### ADR-164: Melee boss approach is guarded by attack data
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: isMeleeBossId was a manual whitelist that omitted mirror_self, whose combo and dashStrike attacks whiffed from the caster hold distance; the retained test covered only four of five ids.
+- **Decision**: Export BOSS_PATTERNS as the shared attack table, add mirror_self to the melee ids, and pin a guard that derives melee ids from combo/dashStrike patterns.
+- **Consequences**: Future melee bosses fail a test until classified; no other boss's approach distance changes. Pinned by tests/sim/melee-boss-approach.test.ts (2 tests). Verified live: mirror holds 54px, caster 120px, zero console errors.

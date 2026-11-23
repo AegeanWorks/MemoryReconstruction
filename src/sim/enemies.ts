@@ -98,11 +98,13 @@ export function isMeleeBossId(defId: string): boolean {
     defId === 'ruin_warlord' ||
     defId === 'drowned_blademaster' ||
     defId === 'storm_warlord' ||
-    defId === 'reliquary_warden'
+    defId === 'reliquary_warden' ||
+    defId === 'mirror_self'
   );
 }
 
-const BOSS_PATTERNS: Record<string, AttackKind[]> = {
+/** Attack cycles per boss; also the source of truth for melee classification guards. */
+export const BOSS_PATTERNS: Record<string, AttackKind[]> = {
   guardian: ['slam', 'charge', 'spread', 'beam'],
   spirit: ['ring', 'volley', 'summon', 'spiral'],
   crystal_golem: ['slam', 'ring', 'mortar', 'beam'],

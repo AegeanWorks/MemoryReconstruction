@@ -7036,3 +7036,21 @@ were 0, 1, 0, 1 respectively - only the announcer's milestones light up - with z
 reports/cycle-resonance-cue-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 224 - Melee boss approach follows the attack data
+### FIND
+`isMeleeBossId` was a five-id whitelist while `BOSS_PATTERNS` held the actual attack cycles. `mirror_self` runs
+combo and dashStrike attacks with a ~92px reach but was absent from the whitelist, so `holdDistance` kept it at
+140px and every blade combo whiffed. The old guard asserted only four of the five ids, so a future melee boss
+would reintroduce the same silent bug.
+### IMPLEMENT
+- `enemies.ts`: export `BOSS_PATTERNS` as the shared source of truth and add `mirror_self` to the melee ids.
+- `tests/sim/melee-boss-approach.test.ts` (new, 2 tests): every boss whose pattern contains `combo` or
+  `dashStrike` must classify as melee, and the mirror boss must close under 90px. Other bosses' distances are
+  unchanged.
+### RECORD
+Verified live in the Vite-served module with a real depth-7 world: after three seconds of chase the mirror boss
+held 54px (dread champion 53px) while a caster boss held 120px; all five melee-pattern ids were classified and
+no unclassified ones remained. Zero console errors. Evidence: reports/cycle-melee-boss-approach-1280.png.
+### Gate results
+See the task summary.

@@ -4942,5 +4942,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "e82f367c8a9d051f56b41b5f4f8f64d6b7e2e8c3e29a5c19471396ff8c68a9c8",
     "baseline_digest": "708e22c046addffae54688c20da037f0e0e1d85a5bac9dd7fc8748b3f06d8dd9"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/enemies.ts",
+      "tests/sim/melee-boss-approach.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "4147f82d138cbb95a9649673b27e33644f94b47a",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795472774.3082583,
+    "finished_at": 1795473626.2347965,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "4b849386d53d43a918064f4953e23ca0fe26bd200f70a4f6df1b1515b6f79927",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795473626.2347999,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/enemies.ts",
+        "tests/sim/melee-boss-approach.test.ts"
+      ],
+      "scoped_digest": "369b98db4bbed38a347ae97256ba91f048b1b8b6a4de34cbd8563616821068e1"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/melee-boss-approach.test.ts",
+        "reason": "failing-first guard that every melee-pattern boss closes to blade range"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "4b849386d53d43a918064f4953e23ca0fe26bd200f70a4f6df1b1515b6f79927",
+    "baseline_digest": "e82f367c8a9d051f56b41b5f4f8f64d6b7e2e8c3e29a5c19471396ff8c68a9c8"
   }
 ]
