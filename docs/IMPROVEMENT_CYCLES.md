@@ -7072,3 +7072,22 @@ those caps loaded with dashReach 2, offerings 3 and trust smith 3, zero console 
 reports/cycle-save-cap-constants-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 226 - The Set Out rule states what the settlement pays
+### FIND
+Cycle 203 made the end screens itemise `echoBreakdown`, but the pre-run Set Out line still spelled the formula
+out by hand: "plus 5 for each floor restored, 1 per graze, 2 per five-flow peak and 60 for a victory". A rebalance
+of any factor in `hub.ts` would change the echoes paid while the promise stayed stale.
+### IMPLEMENT
+- `hub.ts`: new `ECHO_RULES` descriptor owns every settlement factor; `echoBreakdown` and the new pure
+  `echoRuleNote()` both read from it.
+- `Screens.ts`: the Set Out `.meta-line` renders `echoRuleNote()` instead of its own literal sentence.
+- `tests/sim/echo-rule-note.test.ts` (new, 4 tests): the descriptor's values, the note naming every paid factor,
+  the breakdown deriving from the same descriptor, and the screen wiring.
+### RECORD
+Verified live at 1280x720 by opening the real expedition screen: the note read "Echoes in hand · 0. An expedition
+banks half the shards you carry home, plus 5 for each floor restored, 1 per graze, 2 per 5-flow peak and 60 for a
+victory.", byte-identical to `echoRuleNote()`; UI scroll width 1280 = client width and zero console errors.
+Evidence: reports/cycle-echo-rule-note-1280.png.
+### Gate results
+See the task summary.

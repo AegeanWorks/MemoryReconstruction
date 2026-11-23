@@ -360,6 +360,26 @@ export interface EchoBreakdown {
   parts: Array<{ label: string; value: number }>;
 }
 
+/** The one owner of the echo settlement factors, shared by the payout and the Set Out prose. */
+export const ECHO_RULES = {
+  shardFraction: 0.5,
+  perFloor: 5,
+  perGraze: 1,
+  flowStep: 5,
+  perFlowStep: 2,
+  victory: 60,
+} as const;
+
+/** The rule sentence shown before a run; its numbers are the ones echoBreakdown pays. */
+export function echoRuleNote(): string {
+  return (
+    'An expedition banks half the shards you carry home, plus ' +
+    `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.perGraze} per graze, ` +
+    `${ECHO_RULES.perFlowStep} per ${ECHO_RULES.flowStep}-flow peak and ` +
+    `${ECHO_RULES.victory} for a victory.`
+  );
+}
+
 /**
  * The echo settlement, itemised. `echoesEarned` is the sum of these parts, so
  * the screens can show the player how the number was reached instead of only
@@ -369,11 +389,14 @@ export interface EchoBreakdown {
 export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
   const s = run.stats;
   const parts = [
-    { label: 'Shards', value: Math.floor(run.player.shards / 2) },
-    { label: 'Floors', value: s.floorsRestored * 5 },
-    { label: 'Grazes', value: (s.grazes ?? 0) * 1 },
-    { label: 'Flow peak', value: Math.floor((s.bestResonance ?? 0) / 5) * 2 },
-    { label: 'Victory', value: won ? 60 : 0 },
+    { label: 'Shards', value: Math.floor(run.player.shards * ECHO_RULES.shardFraction) },
+    { label: 'Floors', value: s.floorsRestored * ECHO_RULES.perFloor },
+    { label: 'Grazes', value: (s.grazes ?? 0) * ECHO_RULES.perGraze },
+    {
+      label: 'Flow peak',
+      value: Math.floor((s.bestResonance ?? 0) / ECHO_RULES.flowStep) * ECHO_RULES.perFlowStep,
+    },
+    { label: 'Victory', value: won ? ECHO_RULES.victory : 0 },
   ].filter((part) => part.value > 0);
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   return { total, parts };

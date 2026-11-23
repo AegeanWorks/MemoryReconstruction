@@ -5040,5 +5040,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "7d12d123c5c75e3f300b8f69a25a35892a58981644e96a34ea85b42039d138cc",
     "baseline_digest": "4b849386d53d43a918064f4953e23ca0fe26bd200f70a4f6df1b1515b6f79927"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/hub.ts",
+      "src/ui/Screens.ts",
+      "tests/sim/echo-rule-note.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "f2f0ef369d51fcd1a9263a474a8afa90c6f53b49",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795475006.400482,
+    "finished_at": 1795476224.280904,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "078d636c6d9ec7e3d71338679fe88126a24eb54e42d6912489617b2647574204",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795476224.2809064,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/hub.ts",
+        "src/ui/Screens.ts",
+        "tests/sim/echo-rule-note.test.ts"
+      ],
+      "scoped_digest": "533a082813ecab9823e09c91f3cbbf6272889053ad9f294acaac06a5a495a8e8"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/echo-rule-note.test.ts",
+        "reason": "failing-first guard that the Set Out echo prose derives from the shared settlement rules"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "078d636c6d9ec7e3d71338679fe88126a24eb54e42d6912489617b2647574204",
+    "baseline_digest": "7d12d123c5c75e3f300b8f69a25a35892a58981644e96a34ea85b42039d138cc"
   }
 ]

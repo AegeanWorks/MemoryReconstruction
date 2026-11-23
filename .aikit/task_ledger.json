@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795474561.6614878,
+    "updated_at": 1795476121.4577718,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795481761.6614878,
+    "lease_until": 1795483321.4577718,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[108/108] A short upgrade offer stops naming keys that do nothing, zero defects (Cycle 212): choiceHint(optionCount, hasReroll) special-cased only 0 and printed the fixed 'Click a card \u00b7 1 / 2 / 3' for every other count, but rollChoices stops when the non-maxed upgrade pool runs dry, so a late run really renders one or two cards while onKey ignores out-of-range digits - the hint advertised a '3' that picked nothing, the same 'do not name what is not on screen' rule Cycle 193 applied to the empty offer. choiceHint now builds the digit list from optionCount clamped to the three digits the handler knows, so one- and two-card offers read 'Click a card \u00b7 1' and 'Click a card \u00b7 1 / 2' while the three-card string is byte-identical. Verified live at 1280x720 in the Vite-served module: the real choiceScreen with two options read 'Click a card \u00b7 1 / 2' (cards 1,2), a three-card screen still read 'Click a card \u00b7 1 / 2 / 3' (cards 1,2,3), calling the returned key handler with Digit3 left the pick count at 0 and Digit2 raised it to 1, zero console errors. Pinned by tests/ui-choice-hint-count.test.ts (4) alongside the unchanged tests/ui-choice-hint.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/Screens.ts",
-        "tests/ui-choice-hint-count.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795464285.0307343,
-      "timestamp_str": "2026-11-23 23:04:45",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -541,6 +516,32 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795474561.6614878,
       "timestamp_str": "2026-11-24 01:56:01",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[122/122] The Set Out rule states what the settlement pays, zero defects (Cycle 226): Cycle 203 made end screens itemise echoBreakdown but the pre-run Set Out line hardcoded the formula, so a rebalance of any factor would change echoes paid while the promise stayed stale. Added ECHO_RULES in hub.ts as the single owner of every factor; echoBreakdown and the new pure echoRuleNote both read from it, and Set Out renders the helper. Verified live at 1280x720 by opening the real expedition screen: the note was byte-identical to echoRuleNote, UI scroll width 1280 = client width, zero console errors. Pinned by tests/sim/echo-rule-note.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/hub.ts",
+        "src/ui/Screens.ts",
+        ".aikit/ui_task.json",
+        "tests/sim/echo-rule-note.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795476121.4577718,
+      "timestamp_str": "2026-11-24 02:22:01",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

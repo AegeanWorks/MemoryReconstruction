@@ -66,6 +66,7 @@ import {
   checkpointDepths,
   dashTrainingCost,
   dashTrainingTier,
+  echoRuleNote,
   nextRestorationCost,
   reforgeCost,
   relicRank,
@@ -1449,11 +1450,7 @@ export function expeditionScreen(opts: {
           )
         )
       : null,
-    h(
-      'div',
-      { class: 'meta-line' },
-      `Echoes in hand · ${opts.meta.echoes}. An expedition banks half the shards you carry home, plus 5 for each floor restored, 1 per graze, 2 per five-flow peak and 60 for a victory.`
-    ),
+    h('div', { class: 'meta-line' }, `Echoes in hand · ${opts.meta.echoes}. ${echoRuleNote()}`),
     starters ? h('div', { class: 'meta-line starter-note' }, starters) : null,
     h('div', { class: 'menu' }, button('Back', opts.onBack))
   );

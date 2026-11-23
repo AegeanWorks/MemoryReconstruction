@@ -2866,3 +2866,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The meta schema hardcoded dashReach 2, reforge 3, trust 3 and offerings 3 while the sim owned those limits, so a sim retune would make saves reject legal values.
 - **Decision**: Export MAX_TRUST from quests.ts and derive all four zod caps from DASH_TRAINING_COSTS.length, CAIRN_MAX, REFORGE_MAX and MAX_TRUST.
 - **Consequences**: Save validation cannot drift behind progression tuning. Pinned by tests/save-cap-constants.test.ts (3 tests). Verified live: caps resolved to 2/3/3/3 and a save at those caps loaded cleanly with zero console errors.
+
+### ADR-166: Echo settlement prose shares the payout rules
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The Set Out line hardcoded the echo factors while echoBreakdown paid from its own literals, so a rebalance would leave the stated rule stale.
+- **Decision**: Introduce ECHO_RULES in hub.ts as the single owner of the factors; drive both echoBreakdown and a new echoRuleNote helper from it and render that helper on Set Out.
+- **Consequences**: The promise and the payout cannot drift. Pinned by tests/sim/echo-rule-note.test.ts (4 tests). Verified live: the rendered note was byte-identical to the shared helper with zero console errors.
