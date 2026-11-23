@@ -11,9 +11,10 @@
  * the game keeps working without persistence.
  */
 import { z } from 'zod';
-import { equipmentExists } from '../sim/equipment';
-import { checkpointForDepth, echoesEarned } from '../sim/hub';
+import { REFORGE_MAX, equipmentExists } from '../sim/equipment';
+import { CAIRN_MAX, DASH_TRAINING_COSTS, checkpointForDepth, echoesEarned } from '../sim/hub';
 import { evaluateFeats, scoreRun } from '../sim/feats';
+import { MAX_TRUST } from '../sim/quests';
 import { MODIFIER_DEFS, carriedRelicIds, restoreRun, type RunState } from '../sim/run';
 
 const META_KEY = 'memory-reconstruction.meta.v1'; // aikit:allow-secret
@@ -97,7 +98,7 @@ const MetaSchema = z.object({
   eliteKills: z.number().int().min(0).default(0),
   startingWeapon: z.enum(['sword', 'spear', 'greatsword']).default('sword'),
   /** Permanent dash-reach tiers bought at the Training Yard (0..2). */
-  dashReach: z.number().int().min(0).max(2).default(0),
+  dashReach: z.number().int().min(0).max(DASH_TRAINING_COSTS.length).default(0),
   boon: z.enum(['vitality', 'edge', 'flow']).nullable().default(null),
   /** Playstyle aspect chosen at the Shrine. */
   aspect: z.enum(['none', 'ember', 'tide', 'stone']).default('none'),
@@ -114,12 +115,12 @@ const MetaSchema = z.object({
   /** Relic attuned at the Reliquary, equipped first when an expedition starts. */
   attunedRelic: z.string().nullable().default(null),
   /** Shard offerings banked at the Cairn, consumed by the next expedition. */
-  offerings: z.number().int().min(0).max(3).default(0),
+  offerings: z.number().int().min(0).max(CAIRN_MAX).default(0),
   /** Permanent reforge ranks per vault relic id. */
-  relicRanks: z.record(z.string(), z.number().int().min(0).max(3)).default({}),
+  relicRanks: z.record(z.string(), z.number().int().min(0).max(REFORGE_MAX)).default({}),
   quests: QuestSchema.default({ accepted: [], claimed: [], acceptedAt: {} }),
   /** Long-term NPC relationships, 0-3 hearts each (see trustLevel). */
-  trust: z.record(z.string(), z.number().int().min(0).max(3)).default({}),
+  trust: z.record(z.string(), z.number().int().min(0).max(MAX_TRUST)).default({}),
   /** NPC ids whose full-trust parting gift has already been given. */
   trustGifted: z.array(z.string()).default([]),
   /** NPC ids whose specific-relic request has been answered. */

@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795473557.7053857,
+    "updated_at": 1795474561.6614878,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795480757.7053857,
+    "lease_until": 1795481761.6614878,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,34 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[107/107] The NPC dialogue states progress toward the quest bonus, zero defects (Cycle 211): the journal draws a second bar for each quest's bonus tier from questRawProgress (e.g. 130/144), but dialogueScreen printed a bare 'bonus +20 at 144' beside a base counter clamped to 120/120, because App.showNpc passed questProgress (clamped at the base target). The stretch goal was therefore invisible on the very page where it is claimed, even though claiming past the base target pays it. questBonusNote(quest, progress) in Screens.ts now returns ' \u00b7 bonus N/M (+echoes echoes)' clamped at M, and the dialogue uses it in place of the static target; App now passes questRawProgress so the line keeps climbing past the base target while questStateFor's >= target readiness comparison is unchanged. Verified live at 1280x720 on the same staged 130-kill state on HEAD and on the change: before '120 / 120 \u00b7 reward 50 echoes + a relic \u00b7 bonus +20 at 144', after '120 / 120 \u00b7 reward 50 echoes + a relic \u00b7 bonus 130/144 (+20 echoes)'; panel rect 242-414 in a 720px viewport, UI scroll width 1280 = client width, zero console errors. Pinned by tests/ui-quest-bonus-progress.test.ts (6). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/app/App.ts",
-        "src/ui/Screens.ts",
-        "tests/ui-quest-bonus-progress.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795462326.930365,
-      "timestamp_str": "2026-11-23 22:32:06",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -543,6 +515,32 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795473557.7053857,
       "timestamp_str": "2026-11-24 01:39:17",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[121/121] Save caps come from the sim, not a second copy, zero defects (Cycle 225): the meta schema hardcoded dashReach 2, relicRanks 3, trust 3 and offerings 3 while the sim owned those limits, so a sim retune would make saves reject legal values. Exported MAX_TRUST from quests.ts and derived all four zod caps from DASH_TRAINING_COSTS.length, CAIRN_MAX, REFORGE_MAX and MAX_TRUST; the guard also caught the fourth offerings duplicate. Verified live in the Vite-served module: derived caps dash 2, reforge 3, cairn 3, trust 3, and a save at those caps loaded with dashReach 2, offerings 3 and trust smith 3, zero console errors. Pinned by tests/save-cap-constants.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "src/sim/quests.ts",
+        ".aikit/ui_task.json",
+        "tests/save-cap-constants.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795474561.6614878,
+      "timestamp_str": "2026-11-24 01:56:01",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

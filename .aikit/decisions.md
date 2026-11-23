@@ -2859,3 +2859,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: isMeleeBossId was a manual whitelist that omitted mirror_self, whose combo and dashStrike attacks whiffed from the caster hold distance; the retained test covered only four of five ids.
 - **Decision**: Export BOSS_PATTERNS as the shared attack table, add mirror_self to the melee ids, and pin a guard that derives melee ids from combo/dashStrike patterns.
 - **Consequences**: Future melee bosses fail a test until classified; no other boss's approach distance changes. Pinned by tests/sim/melee-boss-approach.test.ts (2 tests). Verified live: mirror holds 54px, caster 120px, zero console errors.
+
+### ADR-165: Save schema caps derive from sim limits
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The meta schema hardcoded dashReach 2, reforge 3, trust 3 and offerings 3 while the sim owned those limits, so a sim retune would make saves reject legal values.
+- **Decision**: Export MAX_TRUST from quests.ts and derive all four zod caps from DASH_TRAINING_COSTS.length, CAIRN_MAX, REFORGE_MAX and MAX_TRUST.
+- **Consequences**: Save validation cannot drift behind progression tuning. Pinned by tests/save-cap-constants.test.ts (3 tests). Verified live: caps resolved to 2/3/3/3 and a save at those caps loaded cleanly with zero console errors.

@@ -389,8 +389,11 @@ export type QuestState = 'available' | 'accepted' | 'ready' | 'done';
  * NPC trust, 0-3 hearts (cyberpunk contact-trust analog, ADR-020/022):
  * claimed tasks build it, and old friends pay better. Stored per NPC id.
  */
+/** Highest trust heart a resident can reach; also the save schema's cap. */
+export const MAX_TRUST = 3;
+
 export function trustLevel(meta: { trust: Record<string, number> }, npcId: string): number {
-  return Math.max(0, Math.min(3, meta.trust[npcId] ?? 0));
+  return Math.max(0, Math.min(MAX_TRUST, meta.trust[npcId] ?? 0));
 }
 
 /** Claim bonus echoes from trust: a fraction of the base reward per heart. */

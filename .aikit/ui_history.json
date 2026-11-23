@@ -4990,5 +4990,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "4b849386d53d43a918064f4953e23ca0fe26bd200f70a4f6df1b1515b6f79927",
     "baseline_digest": "e82f367c8a9d051f56b41b5f4f8f64d6b7e2e8c3e29a5c19471396ff8c68a9c8"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "src/sim/quests.ts",
+      "tests/save-cap-constants.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "83b92c0563ab944abea1e13ebed4d6d3cd3a483a",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795473739.5431814,
+    "finished_at": 1795474732.9306664,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "7d12d123c5c75e3f300b8f69a25a35892a58981644e96a34ea85b42039d138cc",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795474732.9306695,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "src/sim/quests.ts",
+        "tests/save-cap-constants.test.ts"
+      ],
+      "scoped_digest": "26351aa51e5412d12cbea2ad1f096de9d240e663ae3fc7763067db7477c32978"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-cap-constants.test.ts",
+        "reason": "failing-first guard that save schema caps derive from the sim constants"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "7d12d123c5c75e3f300b8f69a25a35892a58981644e96a34ea85b42039d138cc",
+    "baseline_digest": "4b849386d53d43a918064f4953e23ca0fe26bd200f70a4f6df1b1515b6f79927"
   }
 ]

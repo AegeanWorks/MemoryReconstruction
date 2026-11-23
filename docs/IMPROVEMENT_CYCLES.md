@@ -7054,3 +7054,21 @@ held 54px (dread champion 53px) while a caster boss held 120px; all five melee-p
 no unclassified ones remained. Zero console errors. Evidence: reports/cycle-melee-boss-approach-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 225 - Save caps come from the sim, not a second copy
+### FIND
+The meta schema repeated four sim limits as literals: `dashReach.max(2)`, `relicRanks.max(3)`, `trust.max(3)`
+and `offerings.max(3)`. Raising a sim cap (a new training tier, reforge rank or trust heart) would make the save
+layer reject values the game itself could produce, silently destroying them on load.
+### IMPLEMENT
+- `quests.ts`: export `MAX_TRUST` and use it in `trustLevel`.
+- `SaveStore.ts`: import `DASH_TRAINING_COSTS`, `CAIRN_MAX`, `REFORGE_MAX` and `MAX_TRUST`, and derive the four
+  schema caps from them. No literal `.max(2)` or `.max(3)` remains.
+- `tests/save-cap-constants.test.ts` (new, 3 tests): the constants keep their old values, the schema wires them,
+  and the trust clamp uses the shared constant. The guard also caught the fourth (offerings) duplicate.
+### RECORD
+Verified live in the Vite-served module: derived caps were dash 2, reforge 3, cairn 3, trust 3; a save written at
+those caps loaded with dashReach 2, offerings 3 and trust smith 3, zero console errors. Evidence:
+reports/cycle-save-cap-constants-1280.png.
+### Gate results
+See the task summary.
