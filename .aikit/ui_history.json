@@ -4584,5 +4584,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "849feee5a6919b010b49a8abd220c7536de3677c3b6842c71fa634cab8825b71",
     "baseline_digest": "385fc84816385ba753ccec7e57b79dd5ab66a0de93a155a4544b707c91802a3e"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/Screens.ts",
+      "tests/ui-frag-location.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "06542679ee91a77684af06427c6d6e9091318b78",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795468099.2404969,
+    "finished_at": 1795468549.280908,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "a4762096cb6843253d6b67cf094bd0e21d1c37f5c4df3b6b0a068bec19cd911c",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795468549.2809112,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        "tests/ui-frag-location.test.ts"
+      ],
+      "scoped_digest": "9dd0ba55f55c7d673a182abb3c912094bc132dea7115d11db85c9f189b1c352a"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-frag-location.test.ts",
+        "reason": "failing-first guard that fragment locations never render a doubled definite article"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "a4762096cb6843253d6b67cf094bd0e21d1c37f5c4df3b6b0a068bec19cd911c",
+    "baseline_digest": "849feee5a6919b010b49a8abd220c7536de3677c3b6842c71fa634cab8825b71"
   }
 ]

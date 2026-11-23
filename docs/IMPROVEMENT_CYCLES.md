@@ -6902,3 +6902,22 @@ neither stale ordinal appeared, UI scroll width 1280 = client width, zero consol
 reports/cycle-quest-section-wording-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 217 - Sealed fragments stop saying "the The Void Between"
+### FIND
+The memories panel built its sealed-fragment hint as `Not yet found · the ${where}`, but `where` is a shipped
+biome name and five of them already begin with "The" (The Void Between, The Sleepless Foundry, The Whispering
+Mire, The Hollow Hive, The Bone Catacombs). Every undiscovered fragment in those five biomes therefore rendered
+broken prose - the most prominent line under a sealed memory.
+### IMPLEMENT
+- `Screens.ts`: new pure `fragLocationHint(where)` keeps an existing leading "The" and adds "the" only to bare
+  biome names; the memories panel renders through it.
+- `tests/ui-frag-location.test.ts` (new, 4 tests): already-prefixed and bare names, a sweep over every shipped
+  fragment's habitat with no doubled article, and the panel wiring.
+### RECORD
+Verified live at 1280x720 in the Vite-served module by rendering the real memories screen with no fragments
+owned: 40 sealed-location rows, zero with a doubled article, The Void Between reading "Not yet found · The Void
+Between" while the Forgotten Ruins kept "Not yet found · the Forgotten Ruins"; UI scroll width 1280 = client
+width and zero console errors. Evidence: reports/cycle-ui-frag-location-1280.png.
+### Gate results
+See the task summary.

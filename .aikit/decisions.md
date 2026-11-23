@@ -2803,3 +2803,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: the_far_gate and keepers_gate promised sections 17 and 26 while their targets were 16 and 25; progress uses the one-based bestDepth, so the board showed them claimable a section earlier than the text said.
 - **Decision**: Correct the two strings to sixteenth and twenty-fifth, keeping targets and bonus tiers unchanged. Pin with tests/sim/quest-section-wording.test.ts, which parses every depth quest's named section and compares it to its target.
 - **Consequences**: Warden's copy and the sim agree, and a future depth quest with a mismatched numeral fails a test. Verified live at 1280x720: the quest log rendered 'Reach the sixteenth section' at depth 16 and 'Reach the twenty-fifth section' at depth 25, with no stale ordinals and zero console errors.
+
+### ADR-157: Fragment locations never double the article
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The memories panel prefixed every sealed fragment habitat with 'the', but five shipped biome names already begin with 'The', producing 'Not yet found · the The Void Between'.
+- **Decision**: Add fragLocationHint(where) in Screens.ts: keep a leading 'The' from the biome name, otherwise add 'the'. Render the sealed location through it.
+- **Consequences**: All 40 sealed rows read cleanly. Pinned by tests/ui-frag-location.test.ts (4 tests). Verified live at 1280x720: zero doubled-article rows, 'Not yet found · The Void Between' and 'Not yet found · the Forgotten Ruins' both correct, zero console errors.

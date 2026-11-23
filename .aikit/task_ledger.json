@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795467876.4655561,
+    "updated_at": 1795468484.3109632,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795475076.4655561,
+    "lease_until": 1795475684.3109632,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[100/100] Optional stops no longer read like bonus requirements, zero defects (Cycle 204): floorObjectives().complete needs every fighting room cleared and every chest opened, and the HUD objectiveLine marks the well and archive as optional, but the map and pause panels used a second copy, objectiveSummary, that printed them inline - live at 1280x720 with 3/3 rooms cleared and the chest opened, the map read 'Rooms 3/3 - Chest opened - Well unused - Archive unread - bonus ready', two stops apparently outstanding beside an earned bonus, and the two copies had also drifted in wording. objectiveSummary now takes a FloorObjectives, keeps rooms and chest as the stated requirement and trails unused well/archive under an explicit optional: label after the status; both callers pass world.floorObjectives(). Verified live at 1280x720 and 844x390: the map and the pause panel both read 'Rooms 4/4 - Chest opened - bonus ready - optional: Well unused - Archive unread', no line or page overflow, and the phone map scrolls to the line. Gate-side: the rebuilt native helper now rejects a UTF-8 BOM in tests/view-player-hit-squash.test.ts (committed 17 Nov); stripped the three mark bytes with no behaviour change, after which 8/8 gates passed. Pinned by tests/ui-objective-summary.test.ts (5). checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795350271.6574986,
-      "timestamp_str": "2026-11-22 15:24:31",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -478,6 +460,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795467876.465556,
       "timestamp_str": "2026-11-24 00:04:36",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[113/113] Sealed fragments stop saying the The Void Between, zero defects (Cycle 217): the memories panel built its hint as 'Not yet found \u00b7 the WHERE', but five shipped biome names already begin with The, so every undiscovered fragment there rendered broken prose. New pure fragLocationHint(where) in Screens.ts keeps an existing leading The and adds 'the' only to bare names, and the panel renders through it. Verified live at 1280x720 in the Vite-served module by rendering the real memories screen with no fragments owned: 40 sealed-location rows, zero doubled articles, The Void Between reading 'Not yet found \u00b7 The Void Between' while the Forgotten Ruins kept 'Not yet found \u00b7 the Forgotten Ruins'; UI scroll width 1280 = client width, zero console errors. Pinned by tests/ui-frag-location.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        ".aikit/ui_task.json",
+        "tests/ui-frag-location.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795468484.3109632,
+      "timestamp_str": "2026-11-24 00:14:44",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

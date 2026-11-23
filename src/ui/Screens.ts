@@ -3270,6 +3270,14 @@ export function victoryScreen(
   );
 }
 
+/**
+ * A sealed fragment's location lead-in. Five biome names already begin with "The", so adding a
+ * second article produced "Not yet found · the The Void Between"; keep the name's own article.
+ */
+export function fragLocationHint(where: string): string {
+  return where.toLowerCase().startsWith('the ') ? where : `the ${where}`;
+}
+
 export function memoriesScreen(
   owned: readonly string[],
   bestiary: readonly string[],
@@ -3288,7 +3296,9 @@ export function memoriesScreen(
       const where = fragmentHabitat(id);
       return [
         h('div', { class: 'frag sealed' }, '· · ·'),
-        where ? h('div', { class: 'frag-location' }, `Not yet found · the ${where}`) : null,
+        where
+          ? h('div', { class: 'frag-location' }, `Not yet found · ${fragLocationHint(where)}`)
+          : null,
       ];
     });
     return h(
