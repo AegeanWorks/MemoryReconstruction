@@ -6841,3 +6841,23 @@ preview read "+41 health · +11% damage reduction · -7% move speed" (30 x 1.36 
 client width and zero console errors. Evidence: reports/cycle-ui-reforge-preview-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 214 - One voice for flow milestones
+### FIND
+Cycle 207 narrowed the shared `flowMilestone` announcer to the reachable 5/10 streaks, but `Hud.handle` kept a
+second table: `e.count === 3 || e.count === 6 || e.count === 10` toasted "Flow x1.15 / x1.30 / x1.50". The two
+contradicted each other - 3 and 6 announced a streak the shared announcer ignores, 5 was silent there, and 10
+printed two different toasts in the same frame. The HUD flow label already shows the live count and multiplier
+(`FLOW 5 · x1.25`), so the extra toast said nothing the player could not read.
+### IMPLEMENT
+- `Hud.ts`: delete the resonance-milestone toast branch; keep the separate `resonanceBreak` warning.
+  `App.dispatch` remains the single owner of streak announcements through `flowMilestone`.
+- `tests/ui-flow-toast.test.ts` (new, 4 tests): the reachable milestone set, the App call site, the absence of
+  the HUD's second table, and the survival of the flow-break warning.
+### RECORD
+Verified live at 1280x720 in the Vite-served module: feeding resonance events at 3, 5, 6 and 10 through a real
+`Hud` produced zero milestone toasts, a `resonanceBreak` still produced "Flow lost", and `flowMilestone` spoke
+only at 5 ("Flow quickens — x5") and 10 ("The deep notices — flow x10"). Zero console errors. Evidence:
+reports/cycle-ui-flow-toast-1280.png.
+### Gate results
+See the task summary.

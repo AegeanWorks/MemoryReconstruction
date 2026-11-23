@@ -257,8 +257,8 @@ export class Hud {
       if (e.type === 'notice') this.toast(e.text, true);
       if (e.type === 'fragmentFound') this.showFragment(e.fragmentId);
       if (e.type === 'levelUp') this.toast(`Level ${e.level}`);
-      if (e.type === 'resonance' && (e.count === 3 || e.count === 6 || e.count === 10))
-        this.toast(`Flow x${e.multiplier.toFixed(2)}`);
+      // Streak milestones are announced once by App.flowMilestone; the live multiplier already
+      // lives in the flow label, so a second toast here would only contradict it.
       if (e.type === 'resonanceBreak' && e.count >= 3) this.toast('Flow lost', true);
       if (e.type === 'lootSurge')
         this.toast(e.kind === 'jackpot' ? 'Memory surge!' : 'A rich vein', e.kind === 'jackpot');

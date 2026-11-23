@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795465730.6687646,
+    "updated_at": 1795466610.08697,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795472930.6687646,
+    "lease_until": 1795473810.08697,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[97/97] The map legend is generated from the room-kind table, zero defects (Cycle 201): mapScreen printed a hand-written legend while Minimap.ts drew from its own KIND_COLOR table, so of nine room kinds the legend named six and left out the colosseum and the sealed vault - both markers appeared on the canvas unexplained - the start room had no entry of its own despite sharing the cyan family with the well, and 'explored / archive' mixed a fill state with a room kind; nothing tied the two lists, so a tenth kind could reach the map unnamed. KIND_COLOR is now exported and KIND_LABEL plus KIND_TINT sit beside it, and mapLegend() builds the line from those tables so every drawn kind is named in table order; mapScreen renders it. Verified live at 844x390 and 1280x720 on a revealed Forgotten Ruins floor containing a colosseum: the crimson colosseum room draws and is named, the legend reads White/Blue/Grey-violet/Gold/Cyan/Red/Orange/Violet/Crimson/Amber plus hatch and exit, no horizontal overflow or clipping, and at 844x390 the screen scrolls to the full line. Pinned by tests/ui-map-legend.test.ts (6) plus an updated tests/ui-map-exit.test.ts reading the pale-diamond entry through mapLegend; the new suite guard builds real floor plans across 12 seeds per depth and requires a label for every kind. 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795331096.5445063,
-      "timestamp_str": "2026-11-22 10:04:56",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -457,6 +439,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795465730.6687646,
       "timestamp_str": "2026-11-23 23:28:50",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[110/110] One voice for flow milestones, zero defects (Cycle 214): Cycle 207 narrowed the shared flowMilestone announcer to reachable 5 and 10 streaks, but Hud.handle kept a second table at 3, 6 and 10 that toasted Flow x1.15 / x1.30 / x1.50. The surfaces contradicted: 3 and 6 announced a streak the announcer ignores, 5 was silent there, and 10 printed two different toasts in one frame, while the HUD flow label already showed the live count and multiplier. Removed the resonance-milestone toast branch from Hud.handle and left App.dispatch flowMilestone as the single announcer, keeping the separate Flow lost warning. Verified live at 1280x720 in the Vite-served module: feeding resonance events at 3, 5, 6 and 10 through a real Hud produced zero milestone toasts, resonanceBreak still showed Flow lost, and the shared announcer spoke only at 5 and 10, zero console errors. Pinned by tests/ui-flow-toast.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Hud.ts",
+        ".aikit/ui_task.json",
+        "tests/ui-flow-toast.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795466610.08697,
+      "timestamp_str": "2026-11-23 23:43:30",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

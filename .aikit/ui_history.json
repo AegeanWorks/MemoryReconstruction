@@ -4440,5 +4440,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "aac8bddd191204f76ba6caa38d1ea0023f775092846116b0ddaaf375cfb336a3",
     "baseline_digest": "03d1d945df9b482dff8c534d9dd74ab1a3c9a3697ff4eb946ee0f7269afe003f"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/Hud.ts",
+      "tests/ui-flow-toast.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "83c9765841fa59ebb86e689e0ae930b185b3b5e2",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795466053.087799,
+    "finished_at": 1795466708.6681147,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "ce299afc158218fd3b8fb0c5472b15a20b83fa802012a5549a227b1174f80a17",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795466708.6681182,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Hud.ts",
+        "tests/ui-flow-toast.test.ts"
+      ],
+      "scoped_digest": "8c74d94f395c1640fbd33a89df0382c19df1c242a45d600384b7c42300bf4524"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-flow-toast.test.ts",
+        "reason": "failing-first guard that the HUD stops announcing flow milestones the shared announcer owns"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "ce299afc158218fd3b8fb0c5472b15a20b83fa802012a5549a227b1174f80a17",
+    "baseline_digest": "aac8bddd191204f76ba6caa38d1ea0023f775092846116b0ddaaf375cfb336a3"
   }
 ]

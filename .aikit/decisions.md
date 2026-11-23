@@ -2782,3 +2782,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Reforge screen hardcoded '1 + 0.12 * rank' and a literal '+12%' note while equipment.ts owned REFORGE_STEP/REFORGE_MAX and applyEquipment clamped the rank. A retune would change applied stats while the preview and note stayed stale; a junk rank inflated the preview beyond what the sim applies.
 - **Decision**: Export reforgeScale(rank) from equipment.ts with floor and 0..REFORGE_MAX clamping; use it in applyEquipment and in the Reforge preview, and derive the note's percentage from Math.round(REFORGE_STEP * 100).
 - **Consequences**: The displayed preview and the applied stats cannot drift, and out-of-range ranks clamp identically. Pinned by tests/ui-reforge-preview.test.ts (3 tests). Verified live at 1280x720: a rank-3 Crystal Mail previews '+41 health · +11% damage reduction · -7% move speed' with a '+12%' note and three filled pips, zero console errors.
+
+### ADR-154: The flow announcer has one voice
+- **Date**: 2026-11-23
+- **Status**: Accepted
+- **Context**: Cycle 207 narrowed flowMilestone to the reachable 5/10 streaks, but Hud.handle kept its own 3/6/10 toast table. A 3- or 6-streak announced something the shared announcer ignores, 5 was silent there, and 10 produced two different toasts in one frame; the HUD flow label already displays the live count and multiplier.
+- **Decision**: Remove the resonance-milestone toast from Hud.handle and keep App.dispatch's flowMilestone announcement as the single source. Keep the flow-break warning.
+- **Consequences**: Streak announcements are consistent and reachable, with no duplicate toast at 10. Pinned by tests/ui-flow-toast.test.ts (4 tests). Verified live at 1280x720: Hud emitted no milestone toasts for 3/5/6/10, still warned 'Flow lost' on break, and the shared announcer spoke only at 5 and 10, zero console errors.
