@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795471152.257091,
+    "updated_at": 1795471938.8790846,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795478352.257091,
+    "lease_until": 1795479138.8790846,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,24 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:2",
-      "checklists": "passed",
-      "description": "[105/105] Permanent dash training reaches every world, feature (Cycle 209): Cycle 208 made Long Stride a level-up card, but Sanctuary rooms are built at depth 0 with no vestige upgrades, so the wider dash could never be felt outside a fight, and SanctuaryProgress had no dash field at all. SanctuaryProgress gains dashReach with DASH_TRAINING_COSTS (150, 300), dashTrainingTier (clamped 0..2), dashTrainingCost and buyDashTraining; createExpedition seeds dash_reach from the tier so every world including Sanctuary rooms starts trained; the meta schema gains dashReach (0..2, default 0) and defaultMeta starts at 0 so older saves migrate. The Training Yard gains a Dash reach row showing the current multiplier, pricing the next tier and reading Learned when finished; the handler buys through buyDashTraining, saves and toasts. Verified live at 1280x720: buttons 150 echoes -> 300 echoes -> Learned with echoes 1000 -> 850 -> 550, the row reads Dash reach x3, and in the Archive outside any fight one dash carried 103 px untrained, 205 px at tier 1 (1.99x) and 308 px at tier 2 (2.99x). Pinned by tests/sim/dash-training.test.ts (8). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "in_progress",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795379747.9836254,
-      "timestamp_str": "2026-11-22 23:35:47",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -516,6 +498,36 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795471152.257091,
       "timestamp_str": "2026-11-24 00:59:12",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[118/118] Rage finally speaks, zero defects (Cycle 222): toggling frenzy or berserker changed player state with no SimEvent, so view and audio could not mark the 1.6x damage commitment, and a frenzy break reused the generic notice blip. Added a rage event with mode and position, emitted on every stance cycle and on frenzy break, with distinct world rings/sparks and audio cues while keeping the text notice. Verified live in the Vite-served module: a rage press emitted one frenzy event and a real Effects produced one ring and 14 sparks, zero console errors. Pinned by tests/sim/rage-feedback.test.ts (4); the exhaustive audio sample map was extended with the new event. 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/audio/Sound.ts",
+        "src/sim/events.ts",
+        "src/sim/player.ts",
+        "src/sim/world.ts",
+        "src/view/Effects.ts",
+        "tests/audio-handle.test.ts",
+        ".aikit/ui_task.json",
+        "tests/sim/rage-feedback.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795471938.8790846,
+      "timestamp_str": "2026-11-24 01:12:18",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

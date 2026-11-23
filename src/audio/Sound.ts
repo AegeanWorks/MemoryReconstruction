@@ -312,6 +312,11 @@ export class Sound {
         case 'resonanceBreak':
           this.tone(240, 120, 0.3, 'sawtooth', 0.12);
           break;
+        case 'rage':
+          if (e.mode === 'frenzy') this.tone(220, 440, 0.22, 'sawtooth', 0.12);
+          else if (e.mode === 'berserker') this.chord([196, 247, 294], 0.42, 0.1);
+          else this.tone(300, 180, 0.18, 'triangle', 0.08);
+          break;
         case 'lootSurge':
           this.arpeggio(
             e.kind === 'jackpot' ? [659, 880, 1109, 1319, 1760] : [659, 880, 1109],

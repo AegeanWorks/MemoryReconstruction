@@ -7000,3 +7000,22 @@ Section 3 (ten rooms); existing colosseum wave/generation guards still pass. Zer
 reports/cycle-opening-floor-pacing-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 222 - Rage finally speaks
+### FIND
+The game's only explicit risk/reward toggle was feedback-silent in the world: pressing X changed `player.rage`
+with no event, so the view and audio had nothing to answer. The red HUD chip and faint edge tint were the only
+confirmation of a 1.6x damage commitment, and a frenzy breaking on a hit reused the generic notice blip.
+### IMPLEMENT
+- `events.ts`: new `{ type:'rage', mode: RageMode, x, y }` event; `player.ts` emits it whenever the stance cycles,
+  and `world.ts` emits a `none` event when frenzy is interrupted by a blow (keeping the text notice).
+- `Effects.ts`: a red ring plus sparks for frenzy, a slower gold ring for berserker, nothing on `none`.
+- `Sound.ts`: a rising saw note for frenzy, a low chord for berserker, a falling triangle note on break.
+- `tests/sim/rage-feedback.test.ts` (new, 4 tests): activation, all three cycle steps, the break event, and the
+  view/audio handlers.
+### RECORD
+Verified live in the Vite-served module: stepping a world with `rage: true` emitted a single `frenzy` event,
+feeding it to a real `Effects` produced one ring and 14 sparks, zero console errors. Evidence:
+reports/cycle-rage-feedback-1280.png.
+### Gate results
+See the task summary.

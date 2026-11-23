@@ -4830,5 +4830,67 @@
     "final_snapshot_entries": 0,
     "surface_digest": "ebf99c031edc534302b9a72f7a9bc7a07f381659ecaab0bc866ed151263832d3",
     "baseline_digest": "8bb80108617e2c52ebca23f10d08253f84136cd85332cfd6b6131488a1551521"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/audio/Sound.ts",
+      "src/sim/events.ts",
+      "src/sim/player.ts",
+      "src/sim/world.ts",
+      "src/view/Effects.ts",
+      "tests/audio-handle.test.ts",
+      "tests/sim/rage-feedback.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "6901cd10fdefb4bbfd2aeebf3c08679e3e6a6526",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795471384.0384443,
+    "finished_at": 1795472023.6150267,
+    "strikes": 1,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "708e22c046addffae54688c20da037f0e0e1d85a5bac9dd7fc8748b3f06d8dd9",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795472023.6150296,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/audio/Sound.ts",
+        "src/sim/events.ts",
+        "src/sim/player.ts",
+        "src/sim/world.ts",
+        "src/view/Effects.ts",
+        "tests/audio-handle.test.ts",
+        "tests/sim/rage-feedback.test.ts"
+      ],
+      "scoped_digest": "a291b009670a09bbf7b33b20dc08851e28e5567abcc0c2aa26ebbd1e2ec78c58"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/rage-feedback.test.ts",
+        "reason": "failing-first guard that rage changes emit an event the view and audio can answer"
+      },
+      {
+        "path": "tests/audio-handle.test.ts",
+        "reason": "extended the exhaustive SimEvent sample map with the new rage variant so typecheck stays sound"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "708e22c046addffae54688c20da037f0e0e1d85a5bac9dd7fc8748b3f06d8dd9",
+    "baseline_digest": "ebf99c031edc534302b9a72f7a9bc7a07f381659ecaab0bc866ed151263832d3"
   }
 ]

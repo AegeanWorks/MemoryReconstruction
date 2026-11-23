@@ -697,6 +697,7 @@ export class World implements Arena {
     if (p.rage === 'frenzy') {
       p.rage = rageAfterHit(p.rage);
       this.emit({ type: 'notice', text: 'Frenzy broken' });
+      this.emit({ type: 'rage', mode: p.rage, x: p.x, y: p.y });
     }
     const room = this.currentRoom();
     if (room && this.rooms[room.id].phase === 'active') this.roomDamage += taken;

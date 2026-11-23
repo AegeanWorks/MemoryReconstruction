@@ -308,6 +308,13 @@ export class Effects {
         case 'resonanceBreak':
           this.ring(playerX, playerY, 70, 0xff5a5a, 0.4);
           break;
+        case 'rage': {
+          if (e.mode === 'none') break;
+          const color = e.mode === 'frenzy' ? 0xff5a4a : 0xffd06a;
+          this.ring(e.x, e.y, e.mode === 'frenzy' ? 64 : 78, color, 0.45);
+          this.burst(e.x, e.y, color, e.mode === 'frenzy' ? 14 : 18, 140, 0.5, 4);
+          break;
+        }
         case 'roomLocked': {
           this.ring(e.x, e.y, 150, 0xff5a3a, 0.6);
           this.ring(e.x, e.y, 78, 0xffc84a, 0.4);

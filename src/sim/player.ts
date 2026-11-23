@@ -130,8 +130,12 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (p.dashCharges < s.dashCharges)
     p.dashCharges = Math.min(s.dashCharges, p.dashCharges + dt / s.dashRecharge);
   p.aim = angleBetween(p.x, p.y, input.aimX, input.aimY);
-  // One key walks none -> frenzy -> berserker -> none.
-  if (input.rage) p.rage = cycleRage(normalizeRage(p.rage));
+  // One key walks none -> frenzy -> berserker -> none. Announce the new stance so the view and
+  // audio can mark a commitment that is easy to miss in the middle of a fight.
+  if (input.rage) {
+    p.rage = cycleRage(normalizeRage(p.rage));
+    arena.emit({ type: 'rage', mode: p.rage, x: p.x, y: p.y });
+  }
 
   let moveX = input.moveX;
   let moveY = input.moveY;

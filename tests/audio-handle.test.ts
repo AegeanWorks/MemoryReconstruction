@@ -86,6 +86,7 @@ const SAMPLES: Samples = {
   levelUp: { type: 'levelUp', level: 3 },
   resonance: { type: 'resonance', count: 3, multiplier: 1.2 },
   resonanceBreak: { type: 'resonanceBreak', count: 4 },
+  rage: { type: 'rage', mode: 'frenzy', x: 0, y: 0 },
   graze: { type: 'graze', x: 0, y: 0 },
   clutchGraze: { type: 'clutchGraze', x: 0, y: 0 },
   lootSurge: { type: 'lootSurge', x: 0, y: 0, kind: 'jackpot', amount: 12 },

@@ -3,6 +3,7 @@
  * layer into sounds and the UI into messages; the sim never depends on them.
  */
 import type { AttackKind, HazardKind, InteractableKind, PickupKind } from './entities';
+import type { RageMode } from './rage';
 
 export type SimEvent =
   | {
@@ -49,6 +50,7 @@ export type SimEvent =
   | { type: 'levelUp'; level: number }
   | { type: 'resonance'; count: number; multiplier: number }
   | { type: 'resonanceBreak'; count: number }
+  | { type: 'rage'; mode: RageMode; x: number; y: number }
   | { type: 'graze'; x: number; y: number }
   | { type: 'clutchGraze'; x: number; y: number }
   | { type: 'lootSurge'; x: number; y: number; kind: 'rich' | 'jackpot'; amount: number }

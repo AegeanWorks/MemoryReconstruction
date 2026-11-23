@@ -2838,3 +2838,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The colosseum was placed on every roomy floor including the seven-room opening floor, where its 6-7 waves of 7-9 enemies made a slog before the walker had learned a second stance or met a boss.
 - **Decision**: Gate colosseum placement behind depth >= 1 in dungeon.ts, mirroring the arena's depth >= 2 rule; keep the wave count and all later-floor behaviour unchanged.
 - **Consequences**: Section 1 is a readable teaching floor while the colosseum remains a mid-run set-piece. Pinned by tests/sim/opening-floor-pacing.test.ts (2 tests). Verified live across ten seeds: zero colosseums at depth 0, ten at depth 2, zero console errors.
+
+### ADR-162: Rage changes emit a world event
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Toggling frenzy or berserker changed player state with no SimEvent, so neither the view nor the audio layer could mark the commitment; the break reused the generic notice blip.
+- **Decision**: Add a rage event carrying the new mode and position, emit it on every stance change and on frenzy break, and give it distinct view rings/sparks and audio cues while keeping the text notice.
+- **Consequences**: The headline risk toggle is now audible and visible in the world. Pinned by tests/sim/rage-feedback.test.ts (4 tests). Verified live: a frenzy press emitted one event and produced a ring and 14 sparks with zero console errors.
