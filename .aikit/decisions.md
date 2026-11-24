@@ -3132,3 +3132,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Notice Board summary printed meta.quests.claimed.length as "N chapters kept" beside a board that lists only real chapters, so a duplicated or invented claimed id read as more chapters kept than the quest log can show - a staged save with two real and three invented ids printed "5 chapters kept". Everything else in the quest system iterates QUESTS and membership-tests, so phantom ids were otherwise inert.
 - **Decision**: Add claimedChapterCount(claimed) in quests.ts, which counts only ids QUESTS defines, and render the Notice Board line through it.
 - **Consequences**: The summary agrees with the board and the quest log. Pinned by tests/quests-claimed-count.test.ts (4). Verified live: the same staged save printed "5 chapters kept" before the fix and "2 chapters kept" after, zero console errors, profile restored.
+
+### ADR-204: A saved run keeps its fragment lists a set of real memories
+- **Date**: 2026-11-25
+- **Status**: Accepted
+- **Context**: restoreRun normalised nearly every field of a run snapshot but kept fragmentsFound and knownFragments exactly as written. Both are sets of fragment ids by design: the world spreads them into an owned set, recordRun de-duplicates them into meta, and the HUD and death screen print fragmentsFound.length as "N memories this run". A duplicated pickup - or a stray non-string or invented entry - therefore read as more memories recovered than were, and survived into the meta merge.
+- **Decision**: At restore, both lists keep only string ids that MEMORY_FRAGMENTS defines, de-duplicated with the first occurrence's order preserved.
+- **Consequences**: The in-run count, the death screen and the meta merge agree with the memories actually recovered. Pinned by tests/restore-run-fragment-lists.test.ts (4). Verified live: a staged run with two real ids and one duplicate printed "3 memories this run" before the fix and "2 memories this run" after, zero console errors, profile restored.

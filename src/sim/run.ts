@@ -3,7 +3,7 @@
  * data, so saving a run is JSON.stringify and loading is JSON.parse plus
  * `restoreRun` (which recomputes derived stats).
  */
-import { FINAL_DEPTH } from './content';
+import { FINAL_DEPTH, MEMORY_FRAGMENTS } from './content';
 import type { Player } from './entities';
 import {
   EQUIPMENT_SLOTS,
@@ -450,9 +450,19 @@ export function restoreRun(data: unknown): RunState | undefined {
         }))
     : [];
   // Fragment lists the world spreads into a set on entry and pushes to
-  // during play; an older snapshot without them would crash on load.
-  run.fragmentsFound = Array.isArray(run.fragmentsFound) ? run.fragmentsFound : [];
-  run.knownFragments = Array.isArray(run.knownFragments) ? run.knownFragments : [];
+  // during play; an older snapshot without them would crash on load. They are
+  // sets of real fragment ids: a repeated pickup, an invented id or a stray
+  // non-string entry would otherwise inflate the HUD's "memories this run",
+  // the death screen's recovered count, and the merge into meta progress.
+  const fragments = new Set(MEMORY_FRAGMENTS.map((fragment) => fragment.id));
+  const fragmentIds = (value: unknown): string[] =>
+    Array.isArray(value)
+      ? Array.from(
+          new Set(value.filter((id): id is string => typeof id === 'string' && fragments.has(id)))
+        )
+      : [];
+  run.fragmentsFound = fragmentIds(run.fragmentsFound);
+  run.knownFragments = fragmentIds(run.knownFragments);
   // A snapshot written before mana flasks existed starts with the default flask.
   run.player.manaPotions =
     typeof run.player.manaPotions === 'number' && Number.isFinite(run.player.manaPotions)

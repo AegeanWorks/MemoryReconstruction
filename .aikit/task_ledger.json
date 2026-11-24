@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795563896.467757,
-    "owner": "kilo:mr261",
-    "lease_until": 1795571096.467757,
+    "updated_at": 1795564726.354571,
+    "owner": "kilo:mr262",
+    "lease_until": 1795571926.354571,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -64,6 +64,11 @@
         "agent": "kilo:mr261",
         "from": "kilo:mr260",
         "at": 1795563896.467757
+      },
+      {
+        "agent": "kilo:mr262",
+        "from": "kilo:mr261",
+        "at": 1795564726.354571
       }
     ],
     "workspaces": [
@@ -220,31 +225,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[144/144] Rapid Stance taps each advance one stance, zero defects (Cycle 248): TouchState.nextWeapon stored the computed result in the latch, so two taps before a sim step both read the stale live weapon and collapsed into one change. The next stance now chains from the pending latch when present. Verified live: three rapid taps chain 1->2->0 with the latch consuming 0, a single tap unchanged, zero console errors. Pinned by tests/input-touch-stance-repeat.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/input/touch.ts",
-        "tests/input-touch-stance-repeat.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795528428.3149033,
-      "timestamp_str": "2026-11-24 16:53:48",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -516,6 +496,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795563896.467757,
       "timestamp_str": "2026-11-25 02:44:56",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr262",
+      "checklists": "passed",
+      "continued_from": "kilo:mr261",
+      "description": "[158/158] A run cannot count the same memory twice, zero defects (Cycle 262): restoreRun normalised nearly every run field but kept fragmentsFound and knownFragments as written, though both are sets of real fragment ids - the world spreads them into an owned set, recordRun de-dupes them into meta, and the HUD and death screen print fragmentsFound.length as 'N memories this run'. A duplicate pickup read as two memories (a staged run showed '3 memories this run' for 2 real ids) and non-string or invented entries inflated the same count. One loader rule now keeps only string ids MEMORY_FRAGMENTS defines, de-duplicated in first-seen order, for both lists. Verified live: '3 memories this run' before, '2 memories this run' after, zero console errors, profile restored. Pinned by tests/restore-run-fragment-lists.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795564726.354571,
+      "timestamp_str": "2026-11-25 02:58:46",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -6763,5 +6763,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "89b1281f9fbad6c78300be123040183f53df16be58708835784bacedf7f2cb44",
     "baseline_digest": "5f8c83495f7dc2de746d5f8f6219ff920968d8fc490a9228da6972f27b11452a"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/run.ts",
+      "tests/restore-run-fragment-lists.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795564576.5577273,
+    "finished_at": 1795564600.72624,
+    "strikes": 0,
+    "reviewer": "kilo:mr262",
+    "review": {
+      "reviewer": "kilo:mr262",
+      "surface": "app",
+      "surface_digest": "ddee31c23f29f70c8e974b63616b53012c4cfdf583a5bfcb8561c7f7ed45688a",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795564600.7262418,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/run.ts",
+        "tests/restore-run-fragment-lists.test.ts"
+      ],
+      "scoped_digest": "eeb7f19c5e4d536c8f10cd7807c97fa20eefb3fc3379711be509305b7020ada6"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/restore-run-fragment-lists.test.ts",
+        "reason": "failing-first guard for the run memory count"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "ddee31c23f29f70c8e974b63616b53012c4cfdf583a5bfcb8561c7f7ed45688a",
+    "baseline_digest": "89b1281f9fbad6c78300be123040183f53df16be58708835784bacedf7f2cb44"
   }
 ]

@@ -7629,3 +7629,14 @@ The Notice Board summary line printed `meta.quests.claimed.length` as "N chapter
 Verified live in the served build through the real UI route (Continue, pause, abandon, the Sanctuary hub's notice station): the staged save printed "5 chapters kept" before the fix and "2 chapters kept" after, with zero console errors, and the profile meta and run were restored afterwards. Evidence: reports/cycle-claimed-chapters-before-1280.png and reports/cycle-claimed-chapters-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 262 - A run cannot count the same memory twice
+### FIND
+`restoreRun` normalises nearly every run field but kept `fragmentsFound` and `knownFragments` as written. Both are sets of fragment ids by design: the world spreads them into an owned set, `recordRun` de-duplicates them into meta, and both the HUD and the death screen print `fragmentsFound.length` as the memories recovered. A duplicated pickup therefore read as two memories - a staged run with two real ids and one duplicate showed "3 memories this run" - and a non-string or invented entry inflated the same count before the merge.
+### IMPLEMENT
+- `src/sim/run.ts`: one loader rule for both lists keeps only string ids `MEMORY_FRAGMENTS` defines, de-duplicated with the first occurrence's order preserved.
+- `tests/restore-run-fragment-lists.test.ts` (new, 4 tests): a repeated pickup counts once, non-string and invented entries are dropped, `knownFragments` follows the same rule, and a healthy run keeps its order.
+### RECORD
+Verified live in the served build: a staged run with `['fragment_001','fragment_001','fragment_002']` showed "3 memories this run" before the fix and "2 memories this run" after a cache-bypassed reload of the rebuilt bundle, with both restored lists normalised and zero console errors; the profile meta and run were restored afterwards. Evidence: reports/cycle-run-memory-count-before-1280.png and reports/cycle-run-memory-count-after-1280.png.
+### Gate results
+See the task summary.
