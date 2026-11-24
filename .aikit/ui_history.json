@@ -6115,5 +6115,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "d6e8cd7fccfc0c198a2b514267f30a4ac64cee8698814006a3dd6e5dbfdc70be",
     "baseline_digest": "f65c66d88b6f14436782e1c2b08064206c12387ed6692fd854a66d0aab0089ad"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      ".aikit/ui.json",
+      ".aikit/ui.json.mr-bak",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/quests.ts",
+      "tests/rush-future-timestamp.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "e55d3a3b5d2d9b7df296ed947cc6d915a897c573",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795529127.43691,
+    "finished_at": 1795529560.4969275,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "eb1542137fa0f1bb65571e4f40f7bc0db4098dd93d39dea9b66a7668cb6d3507",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795529560.4969304,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        ".aikit/ui.json.mr-bak",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/quests.ts",
+        "tests/rush-future-timestamp.test.ts"
+      ],
+      "scoped_digest": "e1ca22fafe30ecb45a32505b829dba046bd7ebae5c0b7dd5294019312ee748b2"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/rush-future-timestamp.test.ts",
+        "reason": "failing-first guard that rush rewards reject a future acceptedAt"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "eb1542137fa0f1bb65571e4f40f7bc0db4098dd93d39dea9b66a7668cb6d3507",
+    "baseline_digest": "d6e8cd7fccfc0c198a2b514267f30a4ac64cee8698814006a3dd6e5dbfdc70be"
   }
 ]
