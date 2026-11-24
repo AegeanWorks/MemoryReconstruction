@@ -6221,5 +6221,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "9ff5de4bdf85ac34e9027c1da078bacd94d6661cf3e71c4b6d22a7456329686b",
     "baseline_digest": "eb1542137fa0f1bb65571e4f40f7bc0db4098dd93d39dea9b66a7668cb6d3507"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      ".aikit/ui.json",
+      ".aikit/ui.json.mr-bak",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/world.ts",
+      "tests/sim/breakable-chain-double-loot.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "2a9c307acd45f37aeeae1884d842b8ea6063a30d",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795530949.761934,
+    "finished_at": 1795531304.4993412,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "b2914c3a5e56040603ab792568a1a184d48349f3508336414d9d721b003306fa",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795531304.4993448,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        ".aikit/ui.json.mr-bak",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        "tests/sim/breakable-chain-double-loot.test.ts"
+      ],
+      "scoped_digest": "bb72d4fca1e8686cb964b77746bfac476916d5f71e8e238be5c0cd6cd2377348"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/breakable-chain-double-loot.test.ts",
+        "reason": "failing-first guard that a chained breakable pays its loot only once"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "b2914c3a5e56040603ab792568a1a184d48349f3508336414d9d721b003306fa",
+    "baseline_digest": "9ff5de4bdf85ac34e9027c1da078bacd94d6661cf3e71c4b6d22a7456329686b"
   }
 ]
