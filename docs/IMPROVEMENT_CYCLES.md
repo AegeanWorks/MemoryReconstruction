@@ -7352,3 +7352,20 @@ Verified live in the Vite-served module at depth 26 / wave 3: multipliers were 2
 and 100 rooms. Zero console errors. Evidence: reports/cycle-endgame-damage-cap-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 243 - Authored enemy data no longer lies about defence
+### FIND
+Every enemy in both `enemies.json` copies authored `armor`, `resistance`, `knockbackResistance` and `aggroRange`,
+but the sim parser never read them: knockback resistance was derived from archetype, chase had no aggro-distance
+gate, and damage subtracted raw amounts. A designer raising those numbers would see no effect.
+### IMPLEMENT
+- Removed the four dead keys from all 105 enemies in `src/data/enemies.json` and `assets/data/enemies.json` (420
+  lines per file, formatting preserved). `content.ts` also drops the now-unused `aggroRange` from `RawEnemy`,
+  `toEnemyDef` and `EnemyDef` - it was copied into the def but never read by the sim. No gameplay value changed.
+- `tests/sim/enemy-dead-data.test.ts` (new, 2 tests): neither copy may reintroduce those unused fields.
+### RECORD
+Verified live in the Vite-served module: all 105 enemies loaded, with zero dead stat rows and zero dead aggro
+rows; sample stats were health 50 / maxHealth 50 / damage 10 / speed 80 / xp 25 / memory 5. Zero console errors.
+Evidence: reports/cycle-enemy-dead-data-1280.png.
+### Gate results
+See the task summary.

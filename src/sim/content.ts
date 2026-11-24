@@ -57,7 +57,6 @@ export interface EnemyDef {
   /** Pixels per second. */
   speed: number;
   radius: number;
-  aggroRange: number;
   attackRange: number;
   /** Seconds between attacks. */
   attackCooldown: number;
@@ -848,7 +847,7 @@ interface RawEnemy {
   name: string;
   description: string;
   stats: { health: number; damage: number; speed: number; xpValue: number };
-  ai: { behavior: string; aggroRange: number; attackRange: number; attackCooldown: number };
+  ai: { behavior: string; attackRange: number; attackCooldown: number };
   hitbox: { width: number };
   sprite: { height: number };
 }
@@ -869,7 +868,6 @@ function toEnemyDef(raw: RawEnemy, asBoss: boolean): EnemyDef {
     damage: Math.max(4, Math.round(raw.stats.damage * ENEMY_DAMAGE_SCALE)),
     speed: Math.round(raw.stats.speed * ENEMY_SPEED_SCALE),
     radius: Math.round(raw.hitbox.width / 2) * (asBoss ? 1.3 : 1),
-    aggroRange: Math.max(raw.ai.aggroRange, 260),
     attackRange: raw.ai.attackRange,
     attackCooldown: raw.ai.attackCooldown / ENEMY_ATTACK_SPEED_SCALE,
     xp: raw.stats.xpValue,

@@ -11,15 +11,11 @@
     "maxHealth": 50,
     "damage": 10,
     "speed": 80,
-    "armor": 5,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 25,
     "memoryValue": 5
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 200,
     "attackRange": 40,
     "attackCooldown": 1.5,
     "patrolRadius": 150
@@ -83,15 +79,11 @@
     "maxHealth": 200,
     "damage": 25,
     "speed": 50,
-    "armor": 30,
-    "resistance": 20,
-    "knockbackResistance": 60,
     "xpValue": 100,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "patrol_chase",
-    "aggroRange": 300,
     "attackRange": 60,
     "attackCooldown": 2.0,
     "patrolRadius": 200
@@ -156,15 +148,11 @@
     "maxHealth": 30,
     "damage": 15,
     "speed": 120,
-    "armor": 0,
-    "resistance": 10,
-    "knockbackResistance": 10,
     "xpValue": 15,
     "memoryValue": 10
    },
    "ai": {
     "behavior": "hit_and_run",
-    "aggroRange": 400,
     "attackRange": 80,
     "attackCooldown": 1.0,
     "patrolRadius": 300
@@ -216,15 +204,11 @@
     "maxHealth": 60,
     "damage": 12,
     "speed": 100,
-    "armor": 10,
-    "resistance": 15,
-    "knockbackResistance": 25,
     "xpValue": 30,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "territorial",
-    "aggroRange": 250,
     "attackRange": 50,
     "attackCooldown": 1.8,
     "patrolRadius": 180
@@ -273,15 +257,11 @@
     "maxHealth": 150,
     "damage": 20,
     "speed": 70,
-    "armor": 15,
-    "resistance": 40,
-    "knockbackResistance": 40,
     "xpValue": 80,
     "memoryValue": 25
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 350,
     "attackRange": 200,
     "attackCooldown": 2.5,
     "patrolRadius": 250
@@ -341,15 +321,11 @@
     "maxHealth": 80,
     "damage": 18,
     "speed": 90,
-    "armor": 15,
-    "resistance": 10,
-    "knockbackResistance": 30,
     "xpValue": 40,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "sound_hunter",
-    "aggroRange": 150,
     "attackRange": 45,
     "attackCooldown": 1.2,
     "patrolRadius": 100
@@ -402,15 +378,11 @@
     "maxHealth": 300,
     "damage": 30,
     "speed": 40,
-    "armor": 50,
-    "resistance": 50,
-    "knockbackResistance": 80,
     "xpValue": 150,
     "memoryValue": 40
    },
    "ai": {
     "behavior": "tank",
-    "aggroRange": 200,
     "attackRange": 80,
     "attackCooldown": 3.0,
     "patrolRadius": 150
@@ -470,15 +442,11 @@
     "maxHealth": 100,
     "damage": 22,
     "speed": 110,
-    "armor": 5,
-    "resistance": 30,
-    "knockbackResistance": 15,
     "xpValue": 60,
     "memoryValue": 30
    },
    "ai": {
     "behavior": "ambush",
-    "aggroRange": 300,
     "attackRange": 60,
     "attackCooldown": 1.5,
     "patrolRadius": 200
@@ -532,15 +500,11 @@
     "maxHealth": 180,
     "damage": 28,
     "speed": 85,
-    "armor": 25,
-    "resistance": 35,
-    "knockbackResistance": 45,
     "xpValue": 120,
     "memoryValue": 35
    },
    "ai": {
     "behavior": "duelist",
-    "aggroRange": 280,
     "attackRange": 70,
     "attackCooldown": 1.8,
     "patrolRadius": 200
@@ -601,15 +565,11 @@
     "maxHealth": 120,
     "damage": 20,
     "speed": 95,
-    "armor": 10,
-    "resistance": 60,
-    "knockbackResistance": 20,
     "xpValue": 90,
     "memoryValue": 45
    },
    "ai": {
     "behavior": "splitter",
-    "aggroRange": 300,
     "attackRange": 150,
     "attackCooldown": 2.0,
     "patrolRadius": 250
@@ -664,15 +624,11 @@
     "maxHealth": 250,
     "damage": 40,
     "speed": 100,
-    "armor": 20,
-    "resistance": 40,
-    "knockbackResistance": 50,
     "xpValue": 200,
     "memoryValue": 60
    },
    "ai": {
     "behavior": "relentless",
-    "aggroRange": 500,
     "attackRange": 80,
     "attackCooldown": 1.5,
     "patrolRadius": 400
@@ -740,15 +696,11 @@
     "maxHealth": 500,
     "damage": 35,
     "speed": 70,
-    "armor": 30,
-    "resistance": 50,
-    "knockbackResistance": 70,
     "xpValue": 500,
     "memoryValue": 200
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 600,
     "attackRange": 100,
     "attackCooldown": 2.0,
     "patrolRadius": 0
@@ -835,15 +787,11 @@
     "maxHealth": 1000,
     "damage": 50,
     "speed": 60,
-    "armor": 60,
-    "resistance": 60,
-    "knockbackResistance": 90,
     "xpValue": 1000,
     "memoryValue": 500
    },
    "ai": {
     "behavior": "final_boss",
-    "aggroRange": 800,
     "attackRange": 120,
     "attackCooldown": 1.0,
     "patrolRadius": 0
@@ -933,15 +881,11 @@
     "maxHealth": 80,
     "damage": 18,
     "speed": 85,
-    "armor": 0,
-    "resistance": 10,
-    "knockbackResistance": 5,
     "xpValue": 65,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 260,
     "attackRange": 240,
     "attackCooldown": 2.0,
     "patrolRadius": 120
@@ -977,15 +921,11 @@
     "maxHealth": 120,
     "damage": 24,
     "speed": 130,
-    "armor": 8,
-    "resistance": 15,
-    "knockbackResistance": 20,
     "xpValue": 80,
     "memoryValue": 10
    },
    "ai": {
     "behavior": "hit_and_run",
-    "aggroRange": 280,
     "attackRange": 60,
     "attackCooldown": 1.4,
     "patrolRadius": 160
@@ -1021,15 +961,11 @@
     "maxHealth": 160,
     "damage": 28,
     "speed": 92,
-    "armor": 14,
-    "resistance": 20,
-    "knockbackResistance": 35,
     "xpValue": 95,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 300,
     "attackRange": 48,
     "attackCooldown": 1.6,
     "patrolRadius": 160
@@ -1065,15 +1001,11 @@
     "maxHealth": 130,
     "damage": 24,
     "speed": 78,
-    "armor": 6,
-    "resistance": 25,
-    "knockbackResistance": 10,
     "xpValue": 100,
     "memoryValue": 14
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 300,
     "attackRange": 260,
     "attackCooldown": 1.9,
     "patrolRadius": 140
@@ -1109,15 +1041,11 @@
     "maxHealth": 180,
     "damage": 30,
     "speed": 125,
-    "armor": 16,
-    "resistance": 20,
-    "knockbackResistance": 20,
     "xpValue": 115,
     "memoryValue": 16
    },
    "ai": {
     "behavior": "ambush",
-    "aggroRange": 320,
     "attackRange": 70,
     "attackCooldown": 1.3,
     "patrolRadius": 180
@@ -1153,15 +1081,11 @@
     "maxHealth": 360,
     "damage": 34,
     "speed": 45,
-    "armor": 40,
-    "resistance": 30,
-    "knockbackResistance": 70,
     "xpValue": 145,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "tank",
-    "aggroRange": 280,
     "attackRange": 64,
     "attackCooldown": 2.3,
     "patrolRadius": 120
@@ -1197,15 +1121,11 @@
     "maxHealth": 200,
     "damage": 32,
     "speed": 105,
-    "armor": 18,
-    "resistance": 18,
-    "knockbackResistance": 30,
     "xpValue": 125,
     "memoryValue": 18
    },
    "ai": {
     "behavior": "territorial",
-    "aggroRange": 300,
     "attackRange": 52,
     "attackCooldown": 1.5,
     "patrolRadius": 200
@@ -1241,15 +1161,11 @@
     "maxHealth": 170,
     "damage": 28,
     "speed": 85,
-    "armor": 10,
-    "resistance": 30,
-    "knockbackResistance": 10,
     "xpValue": 135,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "splitter",
-    "aggroRange": 320,
     "attackRange": 230,
     "attackCooldown": 1.8,
     "patrolRadius": 150
@@ -1285,15 +1201,11 @@
     "maxHealth": 180,
     "damage": 34,
     "speed": 70,
-    "armor": 30,
-    "resistance": 30,
-    "knockbackResistance": 60,
     "xpValue": 380,
     "memoryValue": 50
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 400,
     "attackRange": 70,
     "attackCooldown": 1.8,
     "patrolRadius": 240
@@ -1329,15 +1241,11 @@
     "maxHealth": 210,
     "damage": 38,
     "speed": 58,
-    "armor": 36,
-    "resistance": 40,
-    "knockbackResistance": 80,
     "xpValue": 440,
     "memoryValue": 60
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 420,
     "attackRange": 80,
     "attackCooldown": 2.0,
     "patrolRadius": 240
@@ -1373,15 +1281,11 @@
     "maxHealth": 230,
     "damage": 40,
     "speed": 75,
-    "armor": 42,
-    "resistance": 42,
-    "knockbackResistance": 80,
     "xpValue": 500,
     "memoryValue": 70
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 420,
     "attackRange": 72,
     "attackCooldown": 1.9,
     "patrolRadius": 240
@@ -1417,15 +1321,11 @@
     "maxHealth": 250,
     "damage": 42,
     "speed": 62,
-    "armor": 38,
-    "resistance": 45,
-    "knockbackResistance": 90,
     "xpValue": 560,
     "memoryValue": 80
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 440,
     "attackRange": 76,
     "attackCooldown": 1.8,
     "patrolRadius": 240
@@ -1461,15 +1361,11 @@
     "maxHealth": 210,
     "damage": 34,
     "speed": 135,
-    "armor": 24,
-    "resistance": 20,
-    "knockbackResistance": 35,
     "xpValue": 130,
     "memoryValue": 16
    },
    "ai": {
     "behavior": "hit_and_run",
-    "aggroRange": 300,
     "attackRange": 62,
     "attackCooldown": 1.2,
     "patrolRadius": 170
@@ -1505,15 +1401,11 @@
     "maxHealth": 150,
     "damage": 30,
     "speed": 80,
-    "armor": 8,
-    "resistance": 30,
-    "knockbackResistance": 10,
     "xpValue": 140,
     "memoryValue": 18
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 320,
     "attackRange": 250,
     "attackCooldown": 1.8,
     "patrolRadius": 140
@@ -1549,15 +1441,11 @@
     "maxHealth": 270,
     "damage": 44,
     "speed": 68,
-    "armor": 44,
-    "resistance": 42,
-    "knockbackResistance": 85,
     "xpValue": 620,
     "memoryValue": 90
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 440,
     "attackRange": 78,
     "attackCooldown": 1.7,
     "patrolRadius": 240
@@ -1593,15 +1481,11 @@
     "maxHealth": 230,
     "damage": 34,
     "speed": 95,
-    "armor": 20,
-    "resistance": 22,
-    "knockbackResistance": 45,
     "xpValue": 145,
     "memoryValue": 18
    },
    "ai": {
     "behavior": "territorial",
-    "aggroRange": 300,
     "attackRange": 54,
     "attackCooldown": 1.5,
     "patrolRadius": 190
@@ -1637,15 +1521,11 @@
     "maxHealth": 170,
     "damage": 31,
     "speed": 82,
-    "armor": 10,
-    "resistance": 35,
-    "knockbackResistance": 15,
     "xpValue": 155,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 330,
     "attackRange": 240,
     "attackCooldown": 2.0,
     "patrolRadius": 150
@@ -1681,15 +1561,11 @@
     "maxHealth": 290,
     "damage": 46,
     "speed": 60,
-    "armor": 40,
-    "resistance": 50,
-    "knockbackResistance": 90,
     "xpValue": 680,
     "memoryValue": 100
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 450,
     "attackRange": 80,
     "attackCooldown": 1.8,
     "patrolRadius": 240
@@ -1725,15 +1601,11 @@
     "maxHealth": 170,
     "damage": 30,
     "speed": 95,
-    "armor": 12,
-    "resistance": 18,
-    "knockbackResistance": 20,
     "xpValue": 135,
     "memoryValue": 16
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 330,
     "attackRange": 270,
     "attackCooldown": 2.4,
     "patrolRadius": 160
@@ -1769,15 +1641,11 @@
     "maxHealth": 190,
     "damage": 32,
     "speed": 110,
-    "armor": 14,
-    "resistance": 22,
-    "knockbackResistance": 20,
     "xpValue": 145,
     "memoryValue": 18
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 340,
     "attackRange": 270,
     "attackCooldown": 2.2,
     "patrolRadius": 180
@@ -1813,15 +1681,11 @@
     "maxHealth": 330,
     "damage": 36,
     "speed": 72,
-    "armor": 36,
-    "resistance": 30,
-    "knockbackResistance": 65,
     "xpValue": 160,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "tank",
-    "aggroRange": 300,
     "attackRange": 66,
     "attackCooldown": 2.1,
     "patrolRadius": 140
@@ -1857,15 +1721,11 @@
     "maxHealth": 280,
     "damage": 46,
     "speed": 62,
-    "armor": 44,
-    "resistance": 46,
-    "knockbackResistance": 90,
     "xpValue": 700,
     "memoryValue": 100
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 460,
     "attackRange": 82,
     "attackCooldown": 1.8,
     "patrolRadius": 240
@@ -1901,15 +1761,11 @@
     "maxHealth": 185,
     "damage": 33,
     "speed": 92,
-    "armor": 16,
-    "resistance": 28,
-    "knockbackResistance": 18,
     "xpValue": 150,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 360,
     "attackRange": 280,
     "attackCooldown": 1.9,
     "patrolRadius": 160
@@ -1945,15 +1801,11 @@
     "maxHealth": 270,
     "damage": 38,
     "speed": 120,
-    "armor": 30,
-    "resistance": 25,
-    "knockbackResistance": 45,
     "xpValue": 165,
     "memoryValue": 22
    },
    "ai": {
     "behavior": "ambush",
-    "aggroRange": 320,
     "attackRange": 68,
     "attackCooldown": 1.5,
     "patrolRadius": 190
@@ -1989,15 +1841,11 @@
     "maxHealth": 310,
     "damage": 50,
     "speed": 66,
-    "armor": 48,
-    "resistance": 50,
-    "knockbackResistance": 95,
     "xpValue": 760,
     "memoryValue": 110
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 470,
     "attackRange": 84,
     "attackCooldown": 1.7,
     "patrolRadius": 240
@@ -2033,15 +1881,11 @@
     "maxHealth": 280,
     "damage": 38,
     "speed": 104,
-    "armor": 30,
-    "resistance": 30,
-    "knockbackResistance": 25,
     "xpValue": 185,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "wall_warden",
-    "aggroRange": 380,
     "attackRange": 320,
     "attackCooldown": 2.0,
     "patrolRadius": 180
@@ -2090,15 +1934,11 @@
     "maxHealth": 300,
     "damage": 38,
     "speed": 140,
-    "armor": 24,
-    "resistance": 26,
-    "knockbackResistance": 35,
     "xpValue": 165,
     "memoryValue": 22
    },
    "ai": {
     "behavior": "ambush",
-    "aggroRange": 340,
     "attackRange": 66,
     "attackCooldown": 1.3,
     "patrolRadius": 210
@@ -2134,15 +1974,11 @@
     "maxHealth": 210,
     "damage": 35,
     "speed": 82,
-    "armor": 12,
-    "resistance": 38,
-    "knockbackResistance": 12,
     "xpValue": 160,
     "memoryValue": 24
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 380,
     "attackRange": 300,
     "attackCooldown": 2.2,
     "patrolRadius": 160
@@ -2178,15 +2014,11 @@
     "maxHealth": 260,
     "damage": 42,
     "speed": 64,
-    "armor": 40,
-    "resistance": 45,
-    "knockbackResistance": 90,
     "xpValue": 720,
     "memoryValue": 110
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 480,
     "attackRange": 90,
     "attackCooldown": 1.8,
     "patrolRadius": 240
@@ -2222,15 +2054,11 @@
     "maxHealth": 320,
     "damage": 48,
     "speed": 55,
-    "armor": 50,
-    "resistance": 45,
-    "knockbackResistance": 100,
     "xpValue": 780,
     "memoryValue": 120
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 480,
     "attackRange": 96,
     "attackCooldown": 1.9,
     "patrolRadius": 240
@@ -2266,15 +2094,11 @@
     "maxHealth": 190,
     "damage": 30,
     "speed": 95,
-    "armor": 145,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 130,
     "memoryValue": 16
    },
    "ai": {
     "behavior": "storm_caller",
-    "aggroRange": 340,
     "attackRange": 300,
     "attackCooldown": 2.1,
     "patrolRadius": 180
@@ -2310,15 +2134,11 @@
     "maxHealth": 120,
     "damage": 22,
     "speed": 165,
-    "armor": 60,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 90,
     "memoryValue": 11
    },
    "ai": {
     "behavior": "relentless",
-    "aggroRange": 260,
     "attackRange": 42,
     "attackCooldown": 1.15,
     "patrolRadius": 180
@@ -2354,15 +2174,11 @@
     "maxHealth": 210,
     "damage": 34,
     "speed": 70,
-    "armor": 150,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 150,
     "memoryValue": 18
    },
    "ai": {
     "behavior": "sweeper",
-    "aggroRange": 400,
     "attackRange": 260,
     "attackCooldown": 2.4,
     "patrolRadius": 180
@@ -2398,15 +2214,11 @@
     "maxHealth": 300,
     "damage": 44,
     "speed": 118,
-    "armor": 90,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 175,
     "memoryValue": 21
    },
    "ai": {
     "behavior": "duelist",
-    "aggroRange": 320,
     "attackRange": 66,
     "attackCooldown": 1.7,
     "patrolRadius": 180
@@ -2442,15 +2254,11 @@
     "maxHealth": 320,
     "damage": 40,
     "speed": 62,
-    "armor": 170,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 180,
     "memoryValue": 22
    },
    "ai": {
     "behavior": "pillar_warden",
-    "aggroRange": 360,
     "attackRange": 240,
     "attackCooldown": 2.5,
     "patrolRadius": 180
@@ -2486,15 +2294,11 @@
     "maxHealth": 140,
     "damage": 28,
     "speed": 155,
-    "armor": 55,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 110,
     "memoryValue": 13
    },
    "ai": {
     "behavior": "ambush",
-    "aggroRange": 300,
     "attackRange": 52,
     "attackCooldown": 1.3,
     "patrolRadius": 180
@@ -2530,15 +2334,11 @@
     "maxHealth": 340,
     "damage": 42,
     "speed": 66,
-    "armor": 180,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 190,
     "memoryValue": 23
    },
    "ai": {
     "behavior": "pillar_warden",
-    "aggroRange": 380,
     "attackRange": 250,
     "attackCooldown": 2.6,
     "patrolRadius": 180
@@ -2574,15 +2374,11 @@
     "maxHealth": 230,
     "damage": 36,
     "speed": 88,
-    "armor": 160,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 165,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "wall_warden",
-    "aggroRange": 420,
     "attackRange": 280,
     "attackCooldown": 2.3,
     "patrolRadius": 180
@@ -2618,15 +2414,11 @@
     "maxHealth": 150,
     "damage": 26,
     "speed": 108,
-    "armor": 65,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 120,
     "memoryValue": 15
    },
    "ai": {
     "behavior": "bombardier",
-    "aggroRange": 380,
     "attackRange": 300,
     "attackCooldown": 1.9,
     "patrolRadius": 180
@@ -2662,15 +2454,11 @@
     "maxHealth": 180,
     "damage": 30,
     "speed": 135,
-    "armor": 65,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 125,
     "memoryValue": 15
    },
    "ai": {
     "behavior": "ambush",
-    "aggroRange": 280,
     "attackRange": 54,
     "attackCooldown": 1.4,
     "patrolRadius": 180
@@ -2706,15 +2494,11 @@
     "maxHealth": 260,
     "damage": 36,
     "speed": 128,
-    "armor": 70,
-    "resistance": 20,
-    "knockbackResistance": 30,
     "xpValue": 170,
     "memoryValue": 20
    },
    "ai": {
     "behavior": "duelist",
-    "aggroRange": 340,
     "attackRange": 70,
     "attackCooldown": 1.5,
     "patrolRadius": 200
@@ -2750,15 +2534,11 @@
     "maxHealth": 620,
     "damage": 34,
     "speed": 132,
-    "armor": 80,
-    "resistance": 25,
-    "knockbackResistance": 45,
     "xpValue": 600,
     "memoryValue": 80
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 420,
     "attackRange": 74,
     "attackCooldown": 1.25,
     "patrolRadius": 220
@@ -2800,15 +2580,11 @@
     "maxHealth": 70,
     "damage": 16,
     "speed": 165,
-    "armor": 10,
-    "resistance": 15,
-    "knockbackResistance": 15,
     "xpValue": 75,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "phase_stalker",
-    "aggroRange": 320,
     "attackRange": 55,
     "attackCooldown": 1.8,
     "patrolRadius": 160
@@ -2851,15 +2627,11 @@
     "maxHealth": 85,
     "damage": 20,
     "speed": 175,
-    "armor": 15,
-    "resistance": 20,
-    "knockbackResistance": 20,
     "xpValue": 90,
     "memoryValue": 16
    },
    "ai": {
     "behavior": "phase_stalker",
-    "aggroRange": 340,
     "attackRange": 55,
     "attackCooldown": 1.6,
     "patrolRadius": 180
@@ -2902,15 +2674,11 @@
     "maxHealth": 380,
     "damage": 32,
     "speed": 135,
-    "armor": 60,
-    "resistance": 30,
-    "knockbackResistance": 80,
     "xpValue": 550,
     "memoryValue": 75
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 420,
     "attackRange": 65,
     "attackCooldown": 1.2,
     "patrolRadius": 200
@@ -2959,15 +2727,11 @@
     "maxHealth": 440,
     "damage": 36,
     "speed": 130,
-    "armor": 70,
-    "resistance": 35,
-    "knockbackResistance": 85,
     "xpValue": 650,
     "memoryValue": 85
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 440,
     "attackRange": 70,
     "attackCooldown": 1.25,
     "patrolRadius": 220
@@ -3016,15 +2780,11 @@
     "maxHealth": 110,
     "damage": 15,
     "speed": 105,
-    "armor": 10,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 70,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 260,
     "attackRange": 42,
     "attackCooldown": 1.4,
     "patrolRadius": 150
@@ -3073,15 +2833,11 @@
     "maxHealth": 190,
     "damage": 22,
     "speed": 55,
-    "armor": 25,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 95,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "tank",
-    "aggroRange": 260,
     "attackRange": 55,
     "attackCooldown": 2.2,
     "patrolRadius": 150
@@ -3130,15 +2886,11 @@
     "maxHealth": 80,
     "damage": 14,
     "speed": 70,
-    "armor": 5,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 65,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 260,
     "attackRange": 260,
     "attackCooldown": 2.0,
     "patrolRadius": 150
@@ -3187,15 +2939,11 @@
     "maxHealth": 95,
     "damage": 16,
     "speed": 65,
-    "armor": 5,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 80,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "storm_caller",
-    "aggroRange": 260,
     "attackRange": 240,
     "attackCooldown": 2.4,
     "patrolRadius": 150
@@ -3244,15 +2992,11 @@
     "maxHealth": 130,
     "damage": 18,
     "speed": 100,
-    "armor": 12,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 85,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 260,
     "attackRange": 42,
     "attackCooldown": 1.3,
     "patrolRadius": 150
@@ -3301,15 +3045,11 @@
     "maxHealth": 95,
     "damage": 17,
     "speed": 75,
-    "armor": 5,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 80,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 260,
     "attackRange": 280,
     "attackCooldown": 1.9,
     "patrolRadius": 150
@@ -3358,15 +3098,11 @@
     "maxHealth": 220,
     "damage": 24,
     "speed": 95,
-    "armor": 20,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 110,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "relentless",
-    "aggroRange": 260,
     "attackRange": 60,
     "attackCooldown": 1.8,
     "patrolRadius": 150
@@ -3415,15 +3151,11 @@
     "maxHealth": 110,
     "damage": 19,
     "speed": 60,
-    "armor": 8,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 95,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "sweeper",
-    "aggroRange": 260,
     "attackRange": 220,
     "attackCooldown": 2.3,
     "patrolRadius": 150
@@ -3464,7 +3196,7 @@
   {
    "id": "drowned_blademaster",
    "name": "Drowned Blademaster",
-   "description": "The harbor's fallen sword-master. Three-swing forms, closing dashes, sweeping arcs and crushing slams — the complete art, drowned.",
+   "description": "The harbor's fallen sword-master. Three-swing forms, closing dashes, sweeping arcs and crushing slams â€” the complete art, drowned.",
    "type": "drowned_blademaster",
    "biome": "tide",
    "stats": {
@@ -3472,15 +3204,11 @@
     "maxHealth": 420,
     "damage": 30,
     "speed": 130,
-    "armor": 60,
-    "resistance": 5,
-    "knockbackResistance": 80,
     "xpValue": 550,
     "memoryValue": 75
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 260,
     "attackRange": 65,
     "attackCooldown": 1.2,
     "patrolRadius": 150
@@ -3529,15 +3257,11 @@
     "maxHealth": 480,
     "damage": 34,
     "speed": 125,
-    "armor": 60,
-    "resistance": 5,
-    "knockbackResistance": 80,
     "xpValue": 550,
     "memoryValue": 75
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 260,
     "attackRange": 70,
     "attackCooldown": 1.2,
     "patrolRadius": 150
@@ -3586,15 +3310,11 @@
     "maxHealth": 70,
     "damage": 11,
     "speed": 118,
-    "armor": 5,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 45,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "skitterer",
-    "aggroRange": 260,
     "attackRange": 36,
     "attackCooldown": 1.1,
     "patrolRadius": 150
@@ -3643,15 +3363,11 @@
     "maxHealth": 95,
     "damage": 14,
     "speed": 112,
-    "armor": 8,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 60,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "relentless",
-    "aggroRange": 260,
     "attackRange": 48,
     "attackCooldown": 1.6,
     "patrolRadius": 150
@@ -3700,15 +3416,11 @@
     "maxHealth": 85,
     "damage": 13,
     "speed": 95,
-    "armor": 6,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 55,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 260,
     "attackRange": 40,
     "attackCooldown": 1.3,
     "patrolRadius": 150
@@ -3757,15 +3469,11 @@
     "maxHealth": 90,
     "damage": 16,
     "speed": 72,
-    "armor": 5,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 75,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "storm_caller",
-    "aggroRange": 260,
     "attackRange": 240,
     "attackCooldown": 2.2,
     "patrolRadius": 150
@@ -3814,15 +3522,11 @@
     "maxHealth": 120,
     "damage": 18,
     "speed": 108,
-    "armor": 10,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 85,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 260,
     "attackRange": 42,
     "attackCooldown": 1.2,
     "patrolRadius": 150
@@ -3871,15 +3575,11 @@
     "maxHealth": 200,
     "damage": 22,
     "speed": 50,
-    "armor": 30,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 100,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "tank",
-    "aggroRange": 260,
     "attackRange": 55,
     "attackCooldown": 2.4,
     "patrolRadius": 150
@@ -3928,15 +3628,11 @@
     "maxHealth": 110,
     "damage": 15,
     "speed": 108,
-    "armor": 10,
-    "resistance": 5,
-    "knockbackResistance": 20,
     "xpValue": 65,
     "memoryValue": 8
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 300,
     "attackRange": 46,
     "attackCooldown": 1.5,
     "patrolRadius": 150
@@ -3985,15 +3681,11 @@
     "maxHealth": 280,
     "damage": 40,
     "speed": 116,
-    "armor": 85,
-    "resistance": 15,
-    "knockbackResistance": 30,
     "xpValue": 170,
     "memoryValue": 21
    },
    "ai": {
     "behavior": "duelist",
-    "aggroRange": 320,
     "attackRange": 66,
     "attackCooldown": 1.7,
     "patrolRadius": 180
@@ -4029,15 +3721,11 @@
     "maxHealth": 150,
     "damage": 18,
     "speed": 92,
-    "armor": 15,
-    "resistance": 5,
-    "knockbackResistance": 25,
     "xpValue": 85,
     "memoryValue": 10
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 300,
     "attackRange": 80,
     "attackCooldown": 1.9,
     "patrolRadius": 160
@@ -4086,15 +3774,11 @@
     "maxHealth": 460,
     "damage": 36,
     "speed": 95,
-    "armor": 50,
-    "resistance": 30,
-    "knockbackResistance": 85,
     "xpValue": 650,
     "memoryValue": 85
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 420,
     "attackRange": 75,
     "attackCooldown": 1.6,
     "patrolRadius": 200
@@ -4143,15 +3827,11 @@
     "maxHealth": 360,
     "damage": 48,
     "speed": 105,
-    "armor": 95,
-    "resistance": 40,
-    "knockbackResistance": 70,
     "xpValue": 300,
     "memoryValue": 24
    },
    "ai": {
     "behavior": "sweeper",
-    "aggroRange": 380,
     "attackRange": 74,
     "attackCooldown": 1.55,
     "patrolRadius": 210
@@ -4200,15 +3880,11 @@
     "maxHealth": 260,
     "damage": 38,
     "speed": 150,
-    "armor": 35,
-    "resistance": 30,
-    "knockbackResistance": 25,
     "xpValue": 260,
     "memoryValue": 22
    },
    "ai": {
     "behavior": "wall_warden",
-    "aggroRange": 380,
     "attackRange": 320,
     "attackCooldown": 1.85,
     "patrolRadius": 180
@@ -4257,15 +3933,11 @@
     "maxHealth": 1200,
     "damage": 54,
     "speed": 120,
-    "armor": 100,
-    "resistance": 75,
-    "knockbackResistance": 95,
     "xpValue": 1600,
     "memoryValue": 400
    },
    "ai": {
     "behavior": "final_boss",
-    "aggroRange": 560,
     "attackRange": 150,
     "attackCooldown": 1.05,
     "patrolRadius": 0
@@ -4320,15 +3992,11 @@
     "maxHealth": 190,
     "damage": 34,
     "speed": 120,
-    "armor": 25,
-    "resistance": 30,
-    "knockbackResistance": 20,
     "xpValue": 180,
     "memoryValue": 18
    },
    "ai": {
     "behavior": "wall_warden",
-    "aggroRange": 360,
     "attackRange": 320,
     "attackCooldown": 1.9,
     "patrolRadius": 180
@@ -4377,15 +4045,11 @@
     "maxHealth": 48,
     "damage": 9,
     "speed": 84,
-    "armor": 0,
-    "resistance": 0,
-    "knockbackResistance": 0,
     "xpValue": 40,
     "memoryValue": 5
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 320,
     "attackRange": 230,
     "attackCooldown": 2.4,
     "patrolRadius": 140
@@ -4421,15 +4085,11 @@
     "maxHealth": 150,
     "damage": 18,
     "speed": 102,
-    "armor": 12,
-    "resistance": 5,
-    "knockbackResistance": 15,
     "xpValue": 90,
     "memoryValue": 10
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 300,
     "attackRange": 48,
     "attackCooldown": 1.6,
     "patrolRadius": 150
@@ -4465,15 +4125,11 @@
     "maxHealth": 140,
     "damage": 26,
     "speed": 112,
-    "armor": 6,
-    "resistance": 5,
-    "knockbackResistance": 15,
     "xpValue": 100,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "ambush",
-    "aggroRange": 300,
     "attackRange": 56,
     "attackCooldown": 1.7,
     "patrolRadius": 140
@@ -4509,15 +4165,11 @@
     "maxHealth": 58,
     "damage": 10,
     "speed": 86,
-    "armor": 0,
-    "resistance": 0,
-    "knockbackResistance": 0,
     "xpValue": 48,
     "memoryValue": 6
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 320,
     "attackRange": 220,
     "attackCooldown": 2.4,
     "patrolRadius": 140
@@ -4553,15 +4205,11 @@
     "maxHealth": 72,
     "damage": 12,
     "speed": 90,
-    "armor": 0,
-    "resistance": 0,
-    "knockbackResistance": 0,
     "xpValue": 58,
     "memoryValue": 7
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 320,
     "attackRange": 240,
     "attackCooldown": 2.3,
     "patrolRadius": 140
@@ -4597,15 +4245,11 @@
     "maxHealth": 230,
     "damage": 24,
     "speed": 48,
-    "armor": 28,
-    "resistance": 10,
-    "knockbackResistance": 40,
     "xpValue": 130,
     "memoryValue": 14
    },
    "ai": {
     "behavior": "tank",
-    "aggroRange": 260,
     "attackRange": 58,
     "attackCooldown": 2.4,
     "patrolRadius": 150
@@ -4641,15 +4285,11 @@
     "maxHealth": 150,
     "damage": 19,
     "speed": 100,
-    "armor": 14,
-    "resistance": 8,
-    "knockbackResistance": 20,
     "xpValue": 95,
     "memoryValue": 10
    },
    "ai": {
     "behavior": "chase",
-    "aggroRange": 300,
     "attackRange": 50,
     "attackCooldown": 1.7,
     "patrolRadius": 150
@@ -4685,15 +4325,11 @@
     "maxHealth": 90,
     "damage": 21,
     "speed": 135,
-    "armor": 6,
-    "resistance": 5,
-    "knockbackResistance": 0,
     "xpValue": 110,
     "memoryValue": 11
    },
    "ai": {
     "behavior": "hit_and_run",
-    "aggroRange": 320,
     "attackRange": 46,
     "attackCooldown": 1.6,
     "patrolRadius": 150
@@ -4729,15 +4365,11 @@
     "maxHealth": 90,
     "damage": 13,
     "speed": 126,
-    "armor": 8,
-    "resistance": 5,
-    "knockbackResistance": 25,
     "xpValue": 55,
     "memoryValue": 10
    },
    "ai": {
     "behavior": "skitterer",
-    "aggroRange": 300,
     "attackRange": 38,
     "attackCooldown": 1.05,
     "patrolRadius": 170
@@ -4786,15 +4418,11 @@
     "maxHealth": 78,
     "damage": 16,
     "speed": 84,
-    "armor": 6,
-    "resistance": 15,
-    "knockbackResistance": 15,
     "xpValue": 65,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 340,
     "attackRange": 220,
     "attackCooldown": 2.1,
     "patrolRadius": 120
@@ -4843,15 +4471,11 @@
     "maxHealth": 135,
     "damage": 19,
     "speed": 138,
-    "armor": 10,
-    "resistance": 10,
-    "knockbackResistance": 30,
     "xpValue": 85,
     "memoryValue": 14
    },
    "ai": {
     "behavior": "hit_and_run",
-    "aggroRange": 320,
     "attackRange": 46,
     "attackCooldown": 1.2,
     "patrolRadius": 200
@@ -4900,15 +4524,11 @@
     "maxHealth": 105,
     "damage": 22,
     "speed": 96,
-    "armor": 12,
-    "resistance": 10,
-    "knockbackResistance": 20,
     "xpValue": 95,
     "memoryValue": 15
    },
    "ai": {
     "behavior": "ranged_support",
-    "aggroRange": 380,
     "attackRange": 240,
     "attackCooldown": 2.3,
     "patrolRadius": 150
@@ -4957,15 +4577,11 @@
     "maxHealth": 520,
     "damage": 40,
     "speed": 112,
-    "armor": 80,
-    "resistance": 45,
-    "knockbackResistance": 88,
     "xpValue": 800,
     "memoryValue": 100
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 460,
     "attackRange": 74,
     "attackCooldown": 1.3,
     "patrolRadius": 220
@@ -5014,15 +4630,11 @@
     "maxHealth": 560,
     "damage": 38,
     "speed": 100,
-    "armor": 70,
-    "resistance": 40,
-    "knockbackResistance": 80,
     "xpValue": 850,
     "memoryValue": 105
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 480,
     "attackRange": 220,
     "attackCooldown": 1.4,
     "patrolRadius": 200
@@ -5071,15 +4683,11 @@
     "maxHealth": 150,
     "damage": 22,
     "speed": 92,
-    "armor": 8,
-    "resistance": 8,
-    "knockbackResistance": 30,
     "xpValue": 80,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "laser_warden",
-    "aggroRange": 340,
     "attackRange": 330,
     "attackCooldown": 2.1,
     "patrolRadius": 200
@@ -5128,15 +4736,11 @@
     "maxHealth": 270,
     "damage": 26,
     "speed": 72,
-    "armor": 8,
-    "resistance": 8,
-    "knockbackResistance": 30,
     "xpValue": 80,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "stomper",
-    "aggroRange": 340,
     "attackRange": 150,
     "attackCooldown": 2.4,
     "patrolRadius": 200
@@ -5185,15 +4789,11 @@
     "maxHealth": 190,
     "damage": 19,
     "speed": 88,
-    "armor": 8,
-    "resistance": 8,
-    "knockbackResistance": 30,
     "xpValue": 80,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "slow_aura",
-    "aggroRange": 340,
     "attackRange": 52,
     "attackCooldown": 1.6,
     "patrolRadius": 200
@@ -5242,15 +4842,11 @@
     "maxHealth": 170,
     "damage": 24,
     "speed": 152,
-    "armor": 8,
-    "resistance": 8,
-    "knockbackResistance": 30,
     "xpValue": 80,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "charger",
-    "aggroRange": 340,
     "attackRange": 62,
     "attackCooldown": 1.9,
     "patrolRadius": 200
@@ -5299,15 +4895,11 @@
     "maxHealth": 120,
     "damage": 16,
     "speed": 96,
-    "armor": 8,
-    "resistance": 8,
-    "knockbackResistance": 30,
     "xpValue": 80,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "mud_spitter",
-    "aggroRange": 340,
     "attackRange": 270,
     "attackCooldown": 2.3,
     "patrolRadius": 200
@@ -5356,15 +4948,11 @@
     "maxHealth": 260,
     "damage": 41,
     "speed": 62,
-    "armor": 34,
-    "resistance": 42,
-    "knockbackResistance": 85,
     "xpValue": 470,
     "memoryValue": 64
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 430,
     "attackRange": 84,
     "attackCooldown": 1.9,
     "patrolRadius": 250
@@ -5400,15 +4988,11 @@
     "maxHealth": 275,
     "damage": 44,
     "speed": 68,
-    "armor": 36,
-    "resistance": 44,
-    "knockbackResistance": 88,
     "xpValue": 500,
     "memoryValue": 68
    },
    "ai": {
     "behavior": "boss",
-    "aggroRange": 440,
     "attackRange": 88,
     "attackCooldown": 1.8,
     "patrolRadius": 260
@@ -5444,15 +5028,11 @@
     "maxHealth": 140,
     "damage": 18,
     "speed": 86,
-    "armor": 10,
-    "resistance": 14,
-    "knockbackResistance": 30,
     "xpValue": 85,
     "memoryValue": 12
    },
    "ai": {
     "behavior": "chill_caster",
-    "aggroRange": 360,
     "attackRange": 230,
     "attackCooldown": 2.6,
     "patrolRadius": 210

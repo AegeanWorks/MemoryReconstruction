@@ -2992,3 +2992,17 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The run-wide roomsCleared counter never resets, so the documented 'twenty rooms double it' rule kept scaling into the final sections and late hits could exceed the maximum health ceiling.
 - **Decision**: Export ROOM_DAMAGE_CAP = 20 and cap only the room term of enemyDamageMultiplier; depth and wave scaling remain unchanged.
 - **Consequences**: Late-run damage stays within the range its own rule describes. Pinned by tests/sim/endgame-winnability.test.ts (2 tests). Verified live: multiplier 3.5 at 20, 40 and 100 rooms, zero console errors.
+
+### ADR-184: Enemy data authors only fields the sim reads
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: All 105 enemies in both data copies authored four defensive/AI fields the sim parser ignored, so tuning them had no effect.
+- **Decision**: Delete armor, resistance, knockbackResistance and aggroRange from both JSON copies and pin a guard against reintroducing them.
+- **Consequences**: Designers cannot tune dead knobs; no gameplay value changed. Pinned by tests/sim/enemy-dead-data.test.ts (2 tests). Verified live: 105 enemies loaded with zero dead fields and zero console errors.
+
+### ADR-185: Enemy data authors only fields the sim reads (supersedes ADR-184)
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: All 105 enemies in both data copies authored four defensive/AI fields the sim parser ignored: knockback resistance was derived from archetype, damage subtracted raw amounts, and aggroRange was copied into EnemyDef but never read.
+- **Decision**: Delete the four keys from both JSON copies, drop aggroRange from RawEnemy/toEnemyDef/EnemyDef, and pin a guard against reintroducing the data fields.
+- **Consequences**: Designers cannot tune dead knobs and the type no longer advertises one; no gameplay value changed. Pinned by tests/sim/enemy-dead-data.test.ts (2 tests). Verified live: 105 enemies loaded with zero dead fields and zero console errors.
