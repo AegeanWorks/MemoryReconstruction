@@ -5907,5 +5907,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "c31127ef166e5aa81c59f6d05e6e37f8631b515c325499e354ccf62da08cc74c",
     "baseline_digest": "c31127ef166e5aa81c59f6d05e6e37f8631b515c325499e354ccf62da08cc74c"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      ".aikit/ui.json",
+      ".aikit/ui.json.mr-bak",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/app/App.ts",
+      "tests/app-bounty-rollover.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "b95411d52f45db1b9d2382f89ac9443f7eda8f32",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795519924.8969395,
+    "finished_at": 1795522715.299984,
+    "strikes": 1,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "36b0c44e11769d4944b30287b4e3ba5bd93e68988faf0e04988afae930cda9c3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795522715.2999876,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        ".aikit/ui.json.mr-bak",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "tests/app-bounty-rollover.test.ts"
+      ],
+      "scoped_digest": "055403849820454b7c4c7b16467438413101458397b561fdfaf547dbe1a79939"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/app-bounty-rollover.test.ts",
+        "reason": "failing-first guard that recurring bounty kill guards use day-scoped progress"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "36b0c44e11769d4944b30287b4e3ba5bd93e68988faf0e04988afae930cda9c3",
+    "baseline_digest": "c31127ef166e5aa81c59f6d05e6e37f8631b515c325499e354ccf62da08cc74c"
   }
 ]
