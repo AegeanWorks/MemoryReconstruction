@@ -7452,3 +7452,19 @@ Verified live in the Vite-served module: three rapid taps chained 1 -> 2 -> 0 wi
 single tap from stance 1 still gave 2. Zero console errors. Evidence: reports/cycle-touch-stance-repeat-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 249 - Escape closes the in-run quest journal
+### FIND
+`Input` routes Escape/P to `onMenu('pause')` for any open screen, but that branch only closed `paused`, `map` and
+`inventory`. The in-run journal (`state === 'quests'`) was absent, so Escape was a no-op there - only J or the
+Back button closed it, despite Esc being documented as the close/menu key.
+### IMPLEMENT
+- `App.ts`: added `this.state === 'quests'` to the existing closeOverlay branch of `onMenu('pause')`.
+- `tests/journal-escape.test.ts` (new, 3 tests): Escape still routes to pause, the pause branch closes `quests`
+  through closeOverlay, and the other overlays still close.
+### RECORD
+Verified live on the running App instance: opening the journal gave state `quests`, the same `onMenu('pause')`
+handler Escape uses returned it to `playing`, and the inventory overlay still closed. Zero console errors.
+Evidence: reports/cycle-journal-escape-1280.png.
+### Gate results
+See the task summary.

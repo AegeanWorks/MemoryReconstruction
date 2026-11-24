@@ -3041,3 +3041,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: nextWeapon stored the computed result, so two Stance taps before a sim step both read the stale live weapon and collapsed into one change.
 - **Decision**: Base the next stance on the pending latch when present, otherwise on the live weapon, so each tap advances one stance.
 - **Consequences**: Rapid taps are no longer lost. Pinned by tests/input-touch-stance-repeat.test.ts (3 tests). Verified live: three taps chain 1->2->0 and a single tap is unchanged, zero console errors.
+
+### ADR-191: Escape closes the in-run journal
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Escape/P routes through onMenu('pause'), but that branch omitted the 'quests' state, so the in-run journal ignored the documented close key.
+- **Decision**: Add the 'quests' state to the existing closeOverlay branch of onMenu('pause'), reusing the same close path as the other overlays.
+- **Consequences**: Escape now closes the journal anywhere J opens it, and returns to the run (or sanctuary room) via the same resume path. Pinned by tests/journal-escape.test.ts (3 tests). Verified live: quests -> playing on pause, inventory still closes, zero console errors.

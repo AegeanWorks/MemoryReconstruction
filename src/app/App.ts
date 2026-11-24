@@ -1742,7 +1742,12 @@ export class App {
         if (this.world?.mode === 'sanctuary') this.resumeRoom();
         else if (!document.querySelector('.sanctuary-hub')) this.showHub();
       } else if (this.state === 'playing') this.pause();
-      else if (this.state === 'paused' || this.state === 'map' || this.state === 'inventory')
+      else if (
+        this.state === 'paused' ||
+        this.state === 'map' ||
+        this.state === 'inventory' ||
+        this.state === 'quests'
+      )
         closeOverlay();
     } else if (action === 'map') {
       if (this.state === 'playing' && this.world) {

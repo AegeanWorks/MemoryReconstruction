@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795528428.3149033,
+    "updated_at": 1795528910.729808,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795535628.3149033,
+    "lease_until": 1795536110.729808,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[131/131] Windups sound like the attack they telegraph, zero defects (Cycle 235): enemyWindup carried the AttackKind but Sound played one generic blip for all 25 kinds, so visual telegraphs had no audio counterpart until after the hit. Added exhaustive WINDUP_AUDIO keyed by AttackKind with distinct frequency/wave/duration shapes and looked it up in the enemyWindup case while keeping the shared windup throttle. Verified live in the Vite-served module: 25 cues with 25 distinct shapes (slam 90-220 square, beam 300-900 sine, quake 70-180 square, sweep 180-420 sawtooth), zero console errors. Pinned by tests/audio-windup-cues.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/audio/Sound.ts",
-        ".aikit/ui_task.json",
-        "tests/audio-windup-cues.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795487337.3669665,
-      "timestamp_str": "2026-11-24 05:28:57",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -542,6 +517,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795528428.3149033,
       "timestamp_str": "2026-11-24 16:53:48",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[145/145] Escape closes the in-run quest journal, zero defects (Cycle 249): Input routes Escape/P to onMenu('pause'), but that branch omitted the 'quests' state, so the journal ignored the documented close key. Added quests to the existing closeOverlay branch, reusing the same resume path as the other overlays. Verified live on the running App: journal opens 'quests', the Escape handler returns it to 'playing', inventory still closes, zero console errors. Pinned by tests/journal-escape.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "tests/journal-escape.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795528910.729808,
+      "timestamp_str": "2026-11-24 17:01:50",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
