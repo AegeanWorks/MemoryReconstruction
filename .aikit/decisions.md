@@ -3020,3 +3020,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The guardian theme never changed across phases while the visuals and sound sting marked enrage, leaving the fight's biggest beat without musical response.
 - **Decision**: Add a boss-enraged synthesized loop at 1.3x tempo with denser percussion, select it via an enraged flag in trackFor/playMusic, and switch on bossPhase 2 while keeping bossIntro on the original theme.
 - **Consequences**: The enrage now lands in music as well as visuals and SFX. Pinned by tests/music-enraged.test.ts (4 tests) with the guardian-theme test extended, not weakened. Verified live with both ids and a 529KB WAV fetch, zero console errors.
+
+### ADR-188: Bounty kill guards use day-scoped progress
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: After the first daily/weekly claim the stored claimed flag stayed true forever, so the kill guards in App ignored every subsequent kill and both recurring rewards became permanently unclaimable.
+- **Decision**: Derive the current day's/week's progress with bountyForDay before the guard, and increment that scoped progress, matching the display and claim paths.
+- **Consequences**: Recurring bounties reset correctly each period. Pinned by tests/app-bounty-rollover.test.ts (4 tests). Verified live with a stale true flag, a fresh 0/claimed:false new-day progress, and kills accumulating to 1, zero console errors.

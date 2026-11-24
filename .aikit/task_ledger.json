@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795516233.6301312,
+    "updated_at": 1795522760.1185634,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795523433.6301312,
+    "lease_until": 1795529960.1185634,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[128/128] Waves stop silently dropping enemies in cramped rooms, zero defects (Cycle 232): spawnPoint tried 40 tiles with a 140px clearance and returned undefined if all were too close, so a wave could plan N enemies, spawn fewer and still decrement its counter. Added a second 40-attempt pass with a body-sized player.radius + 16 clearance. Verified live in the Vite-served module with a cramped grid: ten consecutive spawn queries all returned a tile at 51-138px from the walker (radius 11), zero console errors. Pinned by tests/sim/spawn-fallback.test.ts (1). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/sim/world.ts",
-        ".aikit/ui_task.json",
-        "tests/sim/spawn-fallback.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795483891.0262148,
-      "timestamp_str": "2026-11-24 04:31:31",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -544,6 +519,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795516233.6301312,
       "timestamp_str": "2026-11-24 13:30:33",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[142/142] Recurring bounties survive their own claim, zero defects (Cycle 246): daily/weekly kill guards read the stored claimed flag, which claimDailyBounty/claimWeeklyBounty set true and nothing reset, so from period two onward every kill was ignored and both rewards were permanently unclaimable while the journal showed 0/12. Both guards now derive day/week-scoped progress via bountyForDay before checking claimed and incrementing. Verified live: stale flag true after claim, fresh new-day progress 0/claimed false, one kill advanced to 1, zero console errors. Pinned by tests/app-bounty-rollover.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "tests/app-bounty-rollover.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795522760.1185634,
+      "timestamp_str": "2026-11-24 15:19:20",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

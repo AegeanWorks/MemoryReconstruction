@@ -337,9 +337,10 @@ export class App {
           // Daily mark: every matching kill anywhere counts toward the board.
           const key = dailyKey();
           const contract = dailyBounty(key);
-          if (!e.boss && e.defId === contract.defId && !this.meta.dailyBounty.claimed) {
-            const progress =
-              this.meta.dailyBounty.key === key ? this.meta.dailyBounty.kills + 1 : 1;
+          // Scope the guard to today: yesterday's claimed flag must not stop today's hunt.
+          const daily = bountyForDay(this.meta.dailyBounty, key);
+          if (!e.boss && e.defId === contract.defId && !daily.claimed) {
+            const progress = daily.kills + 1;
             this.meta = {
               ...this.meta,
               dailyBounty: { key, kills: progress, claimed: false },
@@ -353,9 +354,10 @@ export class App {
           // Weekly contract: same kill-count pattern, one week per mark.
           const week = weeklyKey();
           const weekly = weeklyBounty(week);
-          if (!e.boss && e.defId === weekly.defId && !this.meta.weeklyBounty.claimed) {
-            const progress =
-              this.meta.weeklyBounty.key === week ? this.meta.weeklyBounty.kills + 1 : 1;
+          // Same rollover rule for the week: last week's claim cannot block this one.
+          const weeklyProgress = bountyForDay(this.meta.weeklyBounty, week);
+          if (!e.boss && e.defId === weekly.defId && !weeklyProgress.claimed) {
+            const progress = weeklyProgress.kills + 1;
             this.meta = {
               ...this.meta,
               weeklyBounty: { key: week, kills: progress, claimed: false },

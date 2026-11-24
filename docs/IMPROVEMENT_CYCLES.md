@@ -7403,3 +7403,22 @@ Verified live in the Vite-served module: `boss-ambient` on entry, `boss-enraged`
 new WAV fetched at 529,244 bytes. Zero console errors. Evidence: reports/cycle-enraged-music-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 246 - Recurring bounties survive their own claim
+### FIND
+The daily/weekly kill guards read `!this.meta.dailyBounty.claimed` / `!this.meta.weeklyBounty.claimed` from the
+stored key, but `claimDailyBounty`/`claimWeeklyBounty` set that flag to `true` and nothing ever resets it. From the
+second day/week onward every matching kill was ignored, so 0 kills accumulated and both recurring rewards became
+permanently unclaimable - while the journal honestly displayed `0/12 "Hunting"`. `bountyForDay` existed for
+exactly this rollover and was used for display and claim but not for the kill guard.
+### IMPLEMENT
+- `App.ts`: both `enemyDied` kill guards now derive day/week-scoped progress via `bountyForDay` first, check
+  `!progress.claimed`, and increment `progress.kills`. No other bounty logic changed.
+- `tests/app-bounty-rollover.test.ts` (new, 4 tests): the pure stale-flag trap for both cadences plus source
+  wiring assertions on both guards.
+### RECORD
+Verified live in the Vite-served module: yesterday's stored claim flag stayed true, the new day's scoped progress
+reset to `{kills:0, claimed:false}`, and one kill advanced it to 1. Zero console errors. Evidence:
+reports/cycle-bounty-rollover-1280.png.
+### Gate results
+See the task summary.
