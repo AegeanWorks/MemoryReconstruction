@@ -3006,3 +3006,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: All 105 enemies in both data copies authored four defensive/AI fields the sim parser ignored: knockback resistance was derived from archetype, damage subtracted raw amounts, and aggroRange was copied into EnemyDef but never read.
 - **Decision**: Delete the four keys from both JSON copies, drop aggroRange from RawEnemy/toEnemyDef/EnemyDef, and pin a guard against reintroducing the data fields.
 - **Consequences**: Designers cannot tune dead knobs and the type no longer advertises one; no gameplay value changed. Pinned by tests/sim/enemy-dead-data.test.ts (2 tests). Verified live: 105 enemies loaded with zero dead fields and zero console errors.
+
+### ADR-186: Reforge moves +1 integer mods
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: A +1 integer relic mod rounded back to +1 at every reforge rank, so ranks 1-3 bought nothing on that line despite the advertised per-rank bonus.
+- **Decision**: Round only +1 integer mods up to +2 when scale > 1, leaving larger mods and all other stats on their existing arithmetic.
+- **Consequences**: Every advertised reforge rank now moves every numeric mod; pinned balance relationships are untouched. Pinned by tests/sim/reforge-integer-mods.test.ts (2 tests). Verified live: 4->5 potions and 1->2 pierce with health scaling unchanged, zero console errors.

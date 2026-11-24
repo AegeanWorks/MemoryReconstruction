@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795504146.83393,
+    "updated_at": 1795509562.2008677,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795511346.83393,
+    "lease_until": 1795516762.2008677,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[126/126] Bosses no longer open with the same move every run, zero defects (Cycle 230): boss attacks were read from a static pattern starting at index zero, so the same boss from different seeds emitted an identical move order. spawnEnemy now seeds patternIndex from the run RNG over the authored pattern length for every boss except mirror_self, whose player-style opening is an existing pinned contract that was preserved rather than weakening its test. Verified live in the Vite-served module: a Dread Champion opened with combo, sweep, dashStrike and slam across eight seeds (four distinct first moves), all indices valid, zero console errors. Pinned by tests/sim/boss-pattern-rotation.test.ts (2); systems.test.ts unchanged. 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/sim/world.ts",
-        ".aikit/ui_task.json",
-        "tests/sim/boss-pattern-rotation.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795482056.8981602,
-      "timestamp_str": "2026-11-24 04:00:56",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -533,6 +508,33 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795504146.83393,
       "timestamp_str": "2026-11-24 10:09:06",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[140/140] Reforge also moves +1 integer relic mods, zero defects (Cycle 244): a +1 mod rounded back to +1 at every rank, so ranks 1-3 bought nothing on that line. applyMods now rounds only that case up to +2 when scale > 1; larger mods and all other stats keep their arithmetic (a broad rounding broke a pinned relic-comparison relationship and was narrowed, not weakened). Verified live: Mire Talisman potions 4->5 and Void Visor pierce 1->2 at rank 3 while health stayed 108->111, zero console errors. Pinned by tests/sim/reforge-integer-mods.test.ts (2). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/equipment.ts",
+        ".aikit/ui.json.mr-bak",
+        ".aikit/ui_task.json",
+        "tests/sim/reforge-integer-mods.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795509562.2008677,
+      "timestamp_str": "2026-11-24 11:39:22",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -7369,3 +7369,20 @@ rows; sample stats were health 50 / maxHealth 50 / damage 10 / speed 80 / xp 25 
 Evidence: reports/cycle-enemy-dead-data-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 244 - Reforge also moves +1 integer relic mods
+### FIND
+Reforge scaled numeric mods then rounded integers. A mod of +1 (Mire Talisman max potions, Void Visor bolt
+pierce) rounded back to +1 at every rank, so three ranks of echoes bought no benefit on that line while the panel
+advertised "+12% per rank".
+### IMPLEMENT
+- `equipment.ts`: in `applyMods`, only a positive integer mod of exactly +1 with scale > 1 rounds up to +2.
+  Larger integer mods and all other stats keep their previous arithmetic - the broad rounding attempt broke a
+  pinned relic-comparison relationship, so it was narrowed rather than weakening that test.
+- `tests/sim/reforge-integer-mods.test.ts` (new, 2 tests): both affected relics gain at rank three.
+### RECORD
+Verified live in the Vite-served module: Mire Talisman max potions went 4 to 5, Void Visor bolt pierce 1 to 2,
+while max health kept its old 108 to 111 scaling. Zero console errors. Evidence:
+reports/cycle-reforge-integer-mods-1280.png.
+### Gate results
+See the task summary.

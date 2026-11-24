@@ -222,7 +222,9 @@ export function setMods(equipped: EquipmentSlots | undefined): Partial<PlayerSta
 function applyMods(out: PlayerStats, mods: Partial<PlayerStats>, scale: number): void {
   for (const [key, raw] of Object.entries(mods)) {
     if (typeof raw !== 'number') continue;
-    const value = raw * scale;
+    // Reforge must move every mod it promises: a +1 integer mod rounded back to +1 left ranks
+    // 1-3 with no benefit on that line. Only that case rounds up, leaving larger mods untouched.
+    const value = INTEGER.has(key as keyof PlayerStats) && raw === 1 && scale > 1 ? 2 : raw * scale;
     const stat = key as keyof PlayerStats;
     const current = out[stat];
     if (typeof current !== 'number') continue;
