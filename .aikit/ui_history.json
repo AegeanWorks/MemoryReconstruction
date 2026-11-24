@@ -5388,5 +5388,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "c9f10ea591f5ad8828b152b12642425b7f29e84612b2e18fbbeacc5266b44575",
     "baseline_digest": "3fb186dcf3d0c0aca79100a96d8301b783e3e442cd596828df5ca226f52cdd16"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/Screens.ts",
+      "tests/ui-memory-teaser.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "8c0d18b72f3a771acbc7c6ac9dce319d3ef84ffc",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795484165.6705651,
+    "finished_at": 1795484923.1327245,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "88e0c039e4051534421247d57209025b05229da8d3fff7846e17219d475373a9",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795484923.1327274,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        "tests/ui-memory-teaser.test.ts"
+      ],
+      "scoped_digest": "944d61623768b925ace3405a7609ae7a0dffdfb3247ea61d7363fb69079ed861"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-memory-teaser.test.ts",
+        "reason": "failing-first guard that a partial memory core shows its connective thread"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "88e0c039e4051534421247d57209025b05229da8d3fff7846e17219d475373a9",
+    "baseline_digest": "c9f10ea591f5ad8828b152b12642425b7f29e84612b2e18fbbeacc5266b44575"
   }
 ]

@@ -7192,3 +7192,19 @@ tile at 51-138px from the walker (player radius 11), zero console errors. Eviden
 reports/cycle-spawn-fallback-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 233 - Partial memory cores give a thread
+### FIND
+A core memory rendered its full text only at 100% completion; at 4/5 the player saw four unrelated quotes and no
+thread tying them together, so the authored connective prose stayed invisible exactly while it could help.
+### IMPLEMENT
+- `Screens.ts`: new pure `coreTeaser(text)` returns the first sentence; the memories panel shows it as
+  `.memory-thread` for a core with at least one recovered fragment, keeping the full text gated at completion.
+- `tests/ui-memory-teaser.test.ts` (new, 3 tests): first-sentence extraction, a teaser for every authored core,
+  and the empty-vs-partial render condition.
+### RECORD
+Verified live in the Vite-served module: an empty core showed no thread, a core with one fragment showed
+"She walked when the world was whole." and still withheld the full text, zero console errors. Evidence:
+reports/cycle-memory-teaser-1280.png.
+### Gate results
+See the task summary.

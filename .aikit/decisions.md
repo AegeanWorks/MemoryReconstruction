@@ -2922,3 +2922,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: spawnPoint gave up after 40 attempts at a 140px clearance, so cramped rooms silently spawned fewer enemies than the wave planned.
 - **Decision**: Retry the same tile search with a body-sized player.radius + 16 clearance before returning undefined.
 - **Consequences**: Planned wave size is preserved in cramped rooms; the preferred distance still applies whenever possible. Pinned by tests/sim/spawn-fallback.test.ts (1 test). Verified live: ten cramped-room queries all returned tiles at 51-138px with zero console errors.
+
+### ADR-174: Partial memory cores show a connective thread
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Core prose was hidden until 100% completion, so a partially recovered core read as unrelated fragments with no hint of the story forming.
+- **Decision**: Add coreTeaser(text) and render the first sentence for cores with at least one recovered fragment; keep the full text gated at completion.
+- **Consequences**: The connective story is visible without spoiling the rest. Pinned by tests/ui-memory-teaser.test.ts (3 tests). Verified live: no teaser when empty, first-sentence thread when partial, full text withheld, zero console errors.

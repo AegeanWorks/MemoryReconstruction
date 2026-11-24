@@ -3278,6 +3278,11 @@ export function fragLocationHint(where: string): string {
   return where.toLowerCase().startsWith('the ') ? where : `the ${where}`;
 }
 
+/** The first sentence of a core's text: a thread for partially recovered memories. */
+export function coreTeaser(text: string): string {
+  return text.match(/^[^.!?]+[.!?]?/)?.[0]?.trim() ?? text;
+}
+
 export function memoriesScreen(
   owned: readonly string[],
   bestiary: readonly string[],
@@ -3322,7 +3327,11 @@ export function memoriesScreen(
           ...core.fragments.map((id) => h('i', { class: have.has(id) ? 'pip on' : 'pip' }))
         )
       ),
-      complete ? h('p', {}, core.text) : null,
+      complete
+        ? h('p', {}, core.text)
+        : found.length > 0
+          ? h('p', { class: 'memory-thread' }, coreTeaser(core.text))
+          : null,
       ...fragments
     );
   });
