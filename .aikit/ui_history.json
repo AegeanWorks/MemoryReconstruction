@@ -6063,5 +6063,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "f65c66d88b6f14436782e1c2b08064206c12387ed6692fd854a66d0aab0089ad",
     "baseline_digest": "46b2bd19c5933e7cfa7d742fbb88eab8399c5ffbe242a2995f066f1513db877d"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      ".aikit/ui.json",
+      ".aikit/ui.json.mr-bak",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/app/App.ts",
+      "tests/journal-escape.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "393ff31c7d3d6320958672b40dae69aab7c276f6",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795528535.7964048,
+    "finished_at": 1795528892.0109675,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "d6e8cd7fccfc0c198a2b514267f30a4ac64cee8698814006a3dd6e5dbfdc70be",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795528892.0109706,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        ".aikit/ui.json.mr-bak",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "tests/journal-escape.test.ts"
+      ],
+      "scoped_digest": "d39572cd487ae6674ab26ea0d6bbcdc4384d8225df2d97e618f58534f3ebc686"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/journal-escape.test.ts",
+        "reason": "failing-first guard that Escape closes the in-run quest journal"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "d6e8cd7fccfc0c198a2b514267f30a4ac64cee8698814006a3dd6e5dbfdc70be",
+    "baseline_digest": "f65c66d88b6f14436782e1c2b08064206c12387ed6692fd854a66d0aab0089ad"
   }
 ]
