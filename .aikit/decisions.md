@@ -2908,3 +2908,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Boss patterns always started at index zero, so the same boss fought from different seeds emitted the identical move order. Full-suite verification also showed the mirror's player-style opening is an existing pinned contract.
 - **Decision**: Seed the initial patternIndex from the run RNG for bosses, leaving the authored cycle and telegraphs intact; exempt the mirror so its pinned opening is preserved without weakening that test.
 - **Consequences**: Boss fights vary while remaining deterministic and readable. Pinned by tests/sim/boss-pattern-rotation.test.ts (2 tests) with systems.test.ts unchanged. Verified live: four distinct opening moves across eight seeds, zero console errors.
+
+### ADR-172: The Lamplighter finale carries the original flame
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The Lamplighter's second and third epilogues both ended on the lamps burning, so the final chapter restated the previous one instead of closing the arc.
+- **Decision**: Rewrite the final epilogue to tie the last lamp to the flame carried out of the first dark, and pin that every resident's chapter epilogues are distinct.
+- **Consequences**: The character arc escalates into the prologue's carried flame. Pinned by tests/story-epilogues.test.ts (2 tests). Verified live: the dialogue rendered the new line with no repeated image and zero console errors.

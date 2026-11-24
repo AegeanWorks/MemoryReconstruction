@@ -7160,3 +7160,19 @@ dashStrike and slam (four distinct first moves), all indices within the six-move
 Evidence: reports/cycle-boss-pattern-rotation-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 231 - The Lamplighter's last line is a culmination
+### FIND
+The Lamplighter's second and third epilogues reused the same image ("The lamps ... just burn"), so the closing line
+of the chapter flattened the character arc instead of escalating it.
+### IMPLEMENT
+- `quests.ts`: the final epilogue now ties the last lamp to the flame carried out of the first dark, echoing the
+  prologue rather than restating the previous chapter.
+- `tests/story-epilogues.test.ts` (new, 2 tests): every chapter has a distinct epilogue, and the finale neither
+  repeats the old image nor loses the flame/light imagery.
+### RECORD
+Verified live at 1280x720 in the Vite-served module with all Lamplighter chapters claimed: the dialogue rendered
+the new epilogue in full, no "just burn" line remained, UI scroll width 1280 = client width and zero console
+errors. Evidence: reports/cycle-story-epilogue-1280.png.
+### Gate results
+See the task summary.

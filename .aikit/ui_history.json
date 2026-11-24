@@ -5292,5 +5292,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "14cd3ada5d310099e73a8f6d54aaae99256de7663285386ec122ececbc388af3",
     "baseline_digest": "13bda03ce5171a69abd07f39c8f3898b5e44c9d6d7ecfe598d63d75c7ad9569a"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/quests.ts",
+      "tests/story-epilogues.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "af6f9df1c7daf0d21fa69abc28735cb62c77c43c",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795482320.6888323,
+    "finished_at": 1795483104.0838532,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "3fb186dcf3d0c0aca79100a96d8301b783e3e442cd596828df5ca226f52cdd16",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795483104.0838563,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/quests.ts",
+        "tests/story-epilogues.test.ts"
+      ],
+      "scoped_digest": "3762c30315155a06fee21774c5561da2e0c8b285bf35fa5143a64ade2b76ea6b"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/story-epilogues.test.ts",
+        "reason": "failing-first guard that each resident's final epilogue is distinct"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "3fb186dcf3d0c0aca79100a96d8301b783e3e442cd596828df5ca226f52cdd16",
+    "baseline_digest": "14cd3ada5d310099e73a8f6d54aaae99256de7663285386ec122ececbc388af3"
   }
 ]

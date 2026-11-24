@@ -307,7 +307,7 @@ export const QUEST_EPILOGUES: Record<string, string> = {
   keepers_gate:
     'The gate opened because you remembered it. I have never seen the Keeper’s door do that, and I have watched it a long time.',
   sixteen_lights:
-    'Eighteen guardians quiet. The lamps are not counting any more. They just burn for you.',
+    'Eighteen guardians quiet. The last lamp is lit from the flame you carried out of the first dark; it will not need lighting again.',
   full_table:
     'Six hearts at one table. Sit down. This is not a tale any more; it is the reason the house has a roof.',
 };
