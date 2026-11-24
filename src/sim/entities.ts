@@ -85,6 +85,8 @@ export interface Player {
   clutchUsed?: boolean;
   /** Burn, freeze and mud timers carried by the walker. */
   status?: StatusTimers;
+  /** Fractional burn damage waiting to be paid as a whole number. */
+  burnCarry?: number;
   /** Voluntary rage stance: frenzy breaks on a hit, berserker does not. */
   rage?: RageMode;
 }

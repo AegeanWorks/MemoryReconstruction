@@ -7484,3 +7484,23 @@ in-window acceptance still gave 50 echoes and 15 minutes, and expired/undefined 
 Evidence: reports/cycle-rush-future-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 251 - Player burn pays its documented damage over time
+### FIND
+`updatePlayerStatus` routed burn through `damagePlayer`, which rounds each 60 Hz tick's 0.1 damage up to 1 and
+then grants 0.75 s of i-frames. Three seconds of the documented `BURN_DPS = 6` dealt 4 HP, fired four
+`playerHurt` events and broke Frenzy, while enemies already used an accumulated `burnCarry` model.
+### IMPLEMENT
+- `entities.ts`: added `Player.burnCarry`, mirroring the enemy accumulator.
+- `world.ts`: `updatePlayerStatus` accumulates burn and pays whole damage through a new
+  `damagePlayerOverTime` that subtracts health, counts room damage, emits `hit` and shares the
+  extracted `settlePlayerDeath` - without i-frames, stagger, shake, `playerHurt` or rage break. Carry is
+  clamped to [0,1) and reset at burn end or death.
+- `tests/sim/player-burn-rate.test.ts` (new, 3 tests): 18 HP over 3 s, no hit cues, no i-frames/rage break,
+  carry reset.
+### RECORD
+Verified live in the Vite-served sim: 18 HP lost over 3 s (matching `BURN_DPS * 3`), zero `playerHurt` and
+`shake` events, i-frames 0, Frenzy intact, carry 0. Zero console errors. Evidence:
+reports/cycle-player-burn-rate-1280.png.
+### Gate results
+See the task summary.

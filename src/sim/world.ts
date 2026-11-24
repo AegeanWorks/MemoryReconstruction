@@ -731,9 +731,19 @@ export class World implements Arena {
     } else {
       this.hitstop(0.06);
     }
+    this.settlePlayerDeath();
+  }
+
+  /**
+   * Refuses death through a soul anchor, or records it. Shared by direct hits and
+   * damage over time so both endings are identical.
+   */
+  private settlePlayerDeath(): void {
+    const p = this.player;
+    if (p.health > 0) return;
     // Second wind (cyberpulse ADR-033 dead man's switch): a soul anchor
     // shatters instead of the walker, once per anchor, and refuses death.
-    if (p.health <= 0 && p.equipment.trinket?.defId === 'soul_anchor') {
+    if (p.equipment.trinket?.defId === 'soul_anchor') {
       p.equipment.trinket = null;
       refreshStats(p);
       p.health = Math.round(p.stats.maxHealth * 0.4);
@@ -745,16 +755,25 @@ export class World implements Arena {
       this.hitstop(0.2);
       return;
     }
-    if (p.health <= 0) {
-      p.action = 'dead';
-      p.swingTime = -1;
-      p.dashTime = 0;
-      // Death recap for the legacy screen: where the run fell.
-      const room = this.currentRoom();
-      if (room) this.run.deathRoom = room.kind;
-      this.run.deathSection = this.run.depth + 1;
-      this.emit({ type: 'playerDied' });
-    }
+    p.action = 'dead';
+    p.swingTime = -1;
+    p.dashTime = 0;
+    // Death recap for the legacy screen: where the run fell.
+    const room = this.currentRoom();
+    if (room) this.run.deathRoom = room.kind;
+    this.run.deathSection = this.run.depth + 1;
+    this.emit({ type: 'playerDied' });
+  }
+
+  /** Pays accumulated burn without the i-frames, stagger and hit cues of a blow. */
+  private damagePlayerOverTime(amount: number): void {
+    const p = this.player;
+    if (p.action === 'dead' || amount <= 0) return;
+    p.health = Math.max(0, p.health - amount);
+    const room = this.currentRoom();
+    if (room && this.rooms[room.id].phase === 'active') this.roomDamage += amount;
+    this.emit({ type: 'hit', x: p.x, y: p.y - p.radius, amount, crit: false, target: 'player' });
+    this.settlePlayerDeath();
   }
 
   spawnProjectile(projectile: Omit<Projectile, 'id' | 'hitIds'>): void {
@@ -1975,13 +1994,24 @@ export class World implements Arena {
     if (id) this.dropPickup('fragment', x, y, 1, id);
   }
 
-  /** Advances the walker's own statuses; burn ticks while not dodging. */
+  /** Advances the walker's own statuses; burn pays whole damage like an enemy's. */
   private updatePlayerStatus(dt: number): void {
     const p = this.player;
     const tick = tickStatus(p.status ?? NO_STATUS, dt);
     p.status = tick.status;
-    if (tick.burnDamage > 0 && p.action !== 'dead' && p.invulnerable <= 0)
-      this.damagePlayer(Math.max(1, Math.round(tick.burnDamage)), p.x, p.y, 0);
+    if (p.action === 'dead') {
+      p.burnCarry = 0;
+      return;
+    }
+    // Pay burn once enough has accumulated, so a 60 Hz tick does not round 0.1 up
+    // to 1 damage and grant hit i-frames that then suppress the rest of the burn.
+    const carry = (p.burnCarry ?? 0) + tick.burnDamage;
+    const whole = Math.floor(carry + 1e-9);
+    // Floor's epsilon nudge can leave a tiny negative residue; keep carry in [0, 1).
+    p.burnCarry = Math.max(0, carry - whole);
+    if (whole > 0) this.damagePlayerOverTime(whole);
+    // A burn that has just expired must not lend its leftover fraction to the next one.
+    if (tick.status.burn <= 0) p.burnCarry = 0;
   }
 
   private updateEnemies(dt: number): void {

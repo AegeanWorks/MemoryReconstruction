@@ -3055,3 +3055,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: rushBonus paid the +50% rush bonus for a future acceptedAt and rushRemaining showed more than 30 minutes left, because elapsed time had no lower bound.
 - **Decision**: Return no bonus when elapsed is negative, and cap rushRemaining at the full window.
 - **Consequences**: A clock change or imported future timestamp cannot earn an unearned rush bonus or show an impossible timer. Pinned by tests/rush-future-timestamp.test.ts (3 tests). Verified live: future 0/30min, in-window 50/15min unchanged, zero console errors.
+
+### ADR-193: Player burn uses the accumulated damage-over-time model
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Routing burn through damagePlayer rounded 0.1 per tick up to 1, then i-frames suppressed the rest: 4 HP instead of the documented 18 over three seconds, with full hit cues and a Frenzy break.
+- **Decision**: Add a Player burnCarry accumulator and pay whole burn through a dedicated path that subtracts health, emits hit and shares death settlement, without i-frames, stagger, shake, playerHurt or rage break.
+- **Consequences**: Burn now matches BURN_DPS for players just as it already did for enemies, and no longer masquerades as a string of attacks. Pinned by tests/sim/player-burn-rate.test.ts (3 tests). Verified live: 18 HP, zero hit cues, no i-frames, Frenzy intact, carry 0, zero console errors.

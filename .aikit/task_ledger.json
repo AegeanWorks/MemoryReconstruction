@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795529580.1559227,
+    "updated_at": 1795530858.6820595,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795536780.1559227,
+    "lease_until": 1795538058.6820595,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[133/133] Touch players no longer see keyboard key chips, zero defects (Cycle 237): the HUD hid .hint rows on coarse pointers but still printed WASD, LMB, Q/R/E and Tab chips in the vitals and menu rows. Added .key display none inside the existing coarse-pointer CSS media query; keyboard players unaffected. Verified live in two browser contexts: fine pointer at 1280x720 rendered the chips (display block), coarse pointer at 844x390 hid them (display none), zero console errors. Pinned by tests/ui-touch-key-hints.test.ts (2). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/ui.css",
-        ".aikit/ui_task.json",
-        "tests/ui-touch-key-hints.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795489786.0999963,
-      "timestamp_str": "2026-11-24 06:09:46",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -541,6 +516,32 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795529580.155923,
       "timestamp_str": "2026-11-24 17:13:00",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[147/147] Player burn pays its documented damage over time, zero defects (Cycle 251): burn went through damagePlayer, rounding 0.1 per 60Hz tick to 1 then granting 0.75s i-frames, so 3s of BURN_DPS=6 dealt 4 HP with four playerHurt events and a Frenzy break. Added Player.burnCarry and a damagePlayerOverTime path that pays whole accumulated damage without i-frames, stagger, shake, playerHurt or rage break, sharing extracted settlePlayerDeath. Verified live: 18 HP over 3s, zero hit cues, i-frames 0, Frenzy intact, carry 0, zero console errors. Pinned by tests/sim/player-burn-rate.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/entities.ts",
+        "src/sim/world.ts",
+        "tests/sim/player-burn-rate.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795530858.6820595,
+      "timestamp_str": "2026-11-24 17:34:18",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
