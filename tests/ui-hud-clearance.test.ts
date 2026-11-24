@@ -23,6 +23,11 @@ describe('HUD clearance', () => {
     expect(ruleBody(selector)).toContain('top: max(16%, 185px)');
   });
 
+  it('wraps the chip row and kit line inside the vitals plate', () => {
+    expect(ruleBody('.hud-row')).toContain('flex-wrap: wrap');
+    expect(ruleBody('.hud-kit')).toContain('white-space: normal');
+  });
+
   it('keeps the vitals panel in its original look (opaque plate, roomy spacing)', () => {
     const vitals = ruleBody('.hud-vitals');
     expect(vitals).toContain('rgba(14, 12, 24, 0.88)');

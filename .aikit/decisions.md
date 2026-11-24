@@ -2964,3 +2964,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Toast clearance was fixed at 140px before boss lore existed; the grown name/lore/health band reached 151-162px, so phase toasts obscured it.
 - **Decision**: Drop toasts below the boss stack only while .boss-bar is visible, using a :has selector, and update the stale clearance guard.
 - **Consequences**: The guardian stays readable through phase changes and kills with no cost outside boss fights. Pinned by tests/ui-hud-clearance.test.ts (3 tests). Verified live: 34px gap at 1280x720 and 23px at 844x390, zero console errors.
+
+### ADR-180: Vitals chips and kit line wrap inside the plate
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The chip row had no wrap above 560px and the kit line never wrapped, so simultaneous rage/status chips or a long kit string spilled out of the framed panel.
+- **Decision**: Allow wrapping at all widths for .hud-row and .hud-kit, reusing the layout already proven at ≤560px.
+- **Consequences**: The HUD reads as one framed cluster at both main viewports. Pinned by tests/ui-hud-clearance.test.ts (4 tests). Verified live: 0px overflow at 1280x720 and 844x390 with zero console errors.

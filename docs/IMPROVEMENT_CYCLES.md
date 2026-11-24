@@ -7292,3 +7292,18 @@ against a bar bottom of 151 (34px gap); at 844x390 it was 185 vs 162 (23px gap).
 reports/cycle-boss-toast-clearance-1280.png and -844.png.
 ### Gate results
 See the task summary.
+
+## Cycle 239 - The vitals cluster stays inside its plate
+### FIND
+`.hud-row` had no `flex-wrap` above 560px and `.hud-kit` used `white-space: nowrap`, so a rage/status chip load or a
+long kit string broke out of the 372px framed panel into the arena - the ≤560px rules already proved wrapping worked
+but never applied at the main viewports.
+### IMPLEMENT
+- `ui.css`: `.hud-row` now wraps with a tighter gap and `.hud-kit` wraps its text at every width.
+- `tests/ui-hud-clearance.test.ts`: guards both wrapped rules.
+### RECORD
+Verified live in two browser contexts with a worst-case kit string and all chip slots filled: at 1280x720 the
+372px panel and at 844x390 the 248px panel both reported 0px chip-row and kit-line overflow, wrapping enabled,
+zero console errors. Evidence: reports/cycle-vitals-wrap-1280.png and -844.png.
+### Gate results
+See the task summary.

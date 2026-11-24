@@ -5680,5 +5680,51 @@
     "final_snapshot_entries": 0,
     "surface_digest": "3ea95c79b26562636f213a85e5cc2597fd519ba8321e3bb440eb00cbf4128152",
     "baseline_digest": "2da3dccf09d09a18bf94dbf8dd2c835efb6c84d3a608fd4e6331939744411e95"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/ui.css",
+      "tests/ui-hud-clearance.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "142e3995a4a33dc2b9d56802c59e07fac3c3bae5",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795491624.8772767,
+    "finished_at": 1795492740.0793586,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "08acbce890aed0adcf43bdfbf021ff45b8c8e2b17467b40e8114c7c0bc14284d",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795492740.0793617,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/ui.css",
+        "tests/ui-hud-clearance.test.ts"
+      ],
+      "scoped_digest": "68c63f715a75bfb3dfa221acd554f4bc38c01f73aec5d8d8603fc77bdec7ff72"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-hud-clearance.test.ts",
+        "reason": "guard the wrapped vitals chip row and kit line"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "08acbce890aed0adcf43bdfbf021ff45b8c8e2b17467b40e8114c7c0bc14284d",
+    "baseline_digest": "3ea95c79b26562636f213a85e5cc2597fd519ba8321e3bb440eb00cbf4128152"
   }
 ]
