@@ -6273,5 +6273,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "b2914c3a5e56040603ab792568a1a184d48349f3508336414d9d721b003306fa",
     "baseline_digest": "9ff5de4bdf85ac34e9027c1da078bacd94d6661cf3e71c4b6d22a7456329686b"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      ".aikit/ui.json",
+      ".aikit/ui.json.mr-bak",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/audio/Sound.ts",
+      "tests/audio-track-race.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "2e54c09c71e5c5512450c5c6c71b52a6cdc77636",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795531418.4379373,
+    "finished_at": 1795531776.4392872,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "cccd38fa722e02406ba3c4e314d81a03e939ffec00d76b3bdcfce50283c83bfd",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795531776.4392905,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        ".aikit/ui.json.mr-bak",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/audio/Sound.ts",
+        "tests/audio-track-race.test.ts"
+      ],
+      "scoped_digest": "1b040bc070cb558d9d7a72c10d9583464e00c74fa798f20d1d3c5c98df898e63"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/audio-track-race.test.ts",
+        "reason": "failing-first guard that stale decodes cannot overwrite newer music requests"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "cccd38fa722e02406ba3c4e314d81a03e939ffec00d76b3bdcfce50283c83bfd",
+    "baseline_digest": "b2914c3a5e56040603ab792568a1a184d48349f3508336414d9d721b003306fa"
   }
 ]
