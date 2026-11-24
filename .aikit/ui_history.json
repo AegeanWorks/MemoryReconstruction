@@ -6373,5 +6373,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "38f84ac689cdd1f7ae18642fadfd7409816eeeada4a0eed06e9bceca3d4f3aaf",
     "baseline_digest": "cccd38fa722e02406ba3c4e314d81a03e939ffec00d76b3bdcfce50283c83bfd"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/world.ts",
+      "tests/sim/merchant-every-floor.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795546565.6306677,
+    "finished_at": 1795547421.693004,
+    "strikes": 0,
+    "reviewer": "kilo:mr255",
+    "review": {
+      "reviewer": "kilo:mr255",
+      "surface": "app",
+      "surface_digest": "2d93313845dcdb9f4f986e733cd192dc54743ed13ff806629087ca3c832913b3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795547421.6930065,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        "tests/sim/merchant-every-floor.test.ts"
+      ],
+      "scoped_digest": "00a22c192cf4bf5253b209e501220fac4fcfd14b2ead2139a05b05f336b29d9c"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/merchant-every-floor.test.ts",
+        "reason": "failing-first coverage for the guaranteed merchant on all depths"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "2d93313845dcdb9f4f986e733cd192dc54743ed13ff806629087ca3c832913b3",
+    "baseline_digest": "38f84ac689cdd1f7ae18642fadfd7409816eeeada4a0eed06e9bceca3d4f3aaf"
   }
 ]
