@@ -7337,3 +7337,18 @@ Vite-served module: worlds at depths 18, 24 and 26 all had finite entity positio
 errors. Evidence: reports/cycle-deep-fuzz-guard-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 242 - Late-run damage stops growing without bound
+### FIND
+`enemyDamageMultiplier` adds `ROOM_DAMAGE_STEP * roomsCleared` where the counter is run-wide and never resets,
+despite the comment saying "twenty rooms double it". By Section 27 a run with ~100 rooms cleared multiplied enemy
+damage by 7.5, so a single late hit exceeded the 260 health ceiling built from maximum Vitality.
+### IMPLEMENT
+- `content.ts`: export `ROOM_DAMAGE_CAP = 20` and cap the room term there; depth and wave growth are untouched.
+- `tests/sim/endgame-winnability.test.ts` (new, 2 tests): the multiplier stops at the cap and earlier growth still
+  applies.
+### RECORD
+Verified live in the Vite-served module at depth 26 / wave 3: multipliers were 2.75 at 5 rooms and 3.5 at 20, 40
+and 100 rooms. Zero console errors. Evidence: reports/cycle-endgame-damage-cap-1280.png.
+### Gate results
+See the task summary.

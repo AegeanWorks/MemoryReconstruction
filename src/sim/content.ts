@@ -124,6 +124,8 @@ export const ENEMY_XP_SCALE = 0.3;
 export const ENEMY_DAMAGE_DEPTH_SCALE = 0.05;
 /** Enemy damage added (additive) for every room cleared this run: twenty rooms double it. */
 export const ROOM_DAMAGE_STEP = 0.05;
+/** The counter is run-wide and never resets, so stop its contribution where the rule says it doubles. */
+export const ROOM_DAMAGE_CAP = 20;
 /** Enemy damage added (additive) for every wave after a room's first. */
 export const WAVE_DAMAGE_STEP = 0.1;
 /** Extra enemies each wave of a room brings after the first. */
@@ -137,7 +139,7 @@ export function enemyDamageMultiplier(depth: number, roomsCleared: number, wave 
   return (
     1 +
     ENEMY_DAMAGE_DEPTH_SCALE * depth +
-    ROOM_DAMAGE_STEP * roomsCleared +
+    ROOM_DAMAGE_STEP * Math.min(roomsCleared, ROOM_DAMAGE_CAP) +
     WAVE_DAMAGE_STEP * Math.max(0, wave - 1)
   );
 }

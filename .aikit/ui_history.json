@@ -5822,5 +5822,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3",
     "baseline_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/content.ts",
+      "tests/sim/endgame-winnability.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "cf3faf4688b25331da477b7a089ded6c4a9c6d7a",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795496247.54751,
+    "finished_at": 1795497764.5135787,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "849f936dd0c497773e5ee20471bb9f5c4280c79356cab49edae02be4d6664d14",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795497764.5135822,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/content.ts",
+        "tests/sim/endgame-winnability.test.ts"
+      ],
+      "scoped_digest": "736db0796cb9befb8be5b8f52ecc493d179aed0260ffb7be6b2ea4895a53e663"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/endgame-winnability.test.ts",
+        "reason": "failing-first guard that a checkpoint-built walker can survive and clear a finale-floor room"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "849f936dd0c497773e5ee20471bb9f5c4280c79356cab49edae02be4d6664d14",
+    "baseline_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3"
   }
 ]

@@ -2985,3 +2985,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The retained deep fuzz guard stopped at Section 19, leaving the peak-damage final sections outside its invariant checks.
 - **Decision**: Extend the depth sweep to 24 and 26 across all difficulties; no production change.
 - **Consequences**: Sections 25 and 27 are now covered by the same invariant guard. Verified: 396ms, >6000 steps, no violations, and live worlds at those depths had finite state with zero console errors.
+
+### ADR-183: Room-clear damage growth is capped at twenty rooms
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The run-wide roomsCleared counter never resets, so the documented 'twenty rooms double it' rule kept scaling into the final sections and late hits could exceed the maximum health ceiling.
+- **Decision**: Export ROOM_DAMAGE_CAP = 20 and cap only the room term of enemyDamageMultiplier; depth and wave scaling remain unchanged.
+- **Consequences**: Late-run damage stays within the range its own rule describes. Pinned by tests/sim/endgame-winnability.test.ts (2 tests). Verified live: multiplier 3.5 at 20, 40 and 100 rooms, zero console errors.
