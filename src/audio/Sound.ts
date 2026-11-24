@@ -142,6 +142,20 @@ export const WINDUP_AUDIO: Record<AttackKind, WindupAudio> = {
   bolt: { from: 1100, to: 500, duration: 0.12, wave: 'square', volume: 0.05 },
 };
 
+/** Each denied input gets its own short blip so a dropped press is distinguishable. */
+export const DENIED_AUDIO: Record<
+  Extract<SimEvent, { type: 'actionDenied' }>['action'],
+  { from: number; to: number }
+> = {
+  dash: { from: 170, to: 110 },
+  bolt: { from: 260, to: 210 },
+  bomb: { from: 140, to: 80 },
+  trap: { from: 200, to: 120 },
+  potion: { from: 320, to: 180 },
+  manaPotion: { from: 520, to: 300 },
+  art: { from: 120, to: 90 },
+};
+
 /**
  * Gate-spawn arrival cue: teleport spawns already announce themselves with
  * blink, but gate waves materialise silently. One quiet rising pop on its
@@ -432,16 +446,11 @@ export class Sound {
           this.tone(55, 50, 2.5, 'sawtooth', 0.18);
           this.tone(82, 80, 2.5, 'sine', 0.2);
           break;
-        case 'actionDenied':
-          this.tone(
-            e.action === 'bolt' ? 260 : 170,
-            e.action === 'bolt' ? 210 : 110,
-            0.06,
-            'square',
-            0.04,
-            `denied-${e.action}`
-          );
+        case 'actionDenied': {
+          const cue = DENIED_AUDIO[e.action];
+          this.tone(cue.from, cue.to, 0.06, 'square', 0.04, `denied-${e.action}`);
           break;
+        }
         case 'bossPhase':
           this.tone(80, 160, 0.6, 'sawtooth', 0.15);
           break;

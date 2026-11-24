@@ -229,7 +229,10 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
 
 function drinkPotion(arena: Arena): void {
   const p = arena.player;
-  if (p.potions <= 0 || p.health >= p.stats.maxHealth) return;
+  if (p.potions <= 0 || p.health >= p.stats.maxHealth) {
+    arena.emit({ type: 'actionDenied', action: 'potion' });
+    return;
+  }
   const healed = Math.min(
     p.stats.maxHealth - p.health,
     Math.round(p.stats.maxHealth * POTION_HEAL)
@@ -242,7 +245,10 @@ function drinkPotion(arena: Arena): void {
 
 function drinkManaPotion(arena: Arena): void {
   const p = arena.player;
-  if (p.manaPotions <= 0 || p.mana >= p.stats.maxMana) return;
+  if (p.manaPotions <= 0 || p.mana >= p.stats.maxMana) {
+    arena.emit({ type: 'actionDenied', action: 'manaPotion' });
+    return;
+  }
   const restored = Math.min(
     p.stats.maxMana - p.mana,
     Math.round(p.stats.maxMana * MANA_POTION_RESTORE)
@@ -341,7 +347,10 @@ function switchWeapon(arena: Arena, index: number): void {
 /** Player-thrown bomb: arcs toward the aim, fuses, hurts both sides. */
 function throwBomb(arena: Arena): void {
   const p = arena.player;
-  if (p.bombs <= 0) return;
+  if (p.bombs <= 0) {
+    arena.emit({ type: 'actionDenied', action: 'bomb' });
+    return;
+  }
   p.bombs--;
   const speed = 400;
   arena.spawnBomb(
@@ -358,7 +367,10 @@ function throwBomb(arena: Arena): void {
 /** Drops a trap just ahead of the player. It arms quickly and ignores sides. */
 function placeTrap(arena: Arena): void {
   const p = arena.player;
-  if (p.traps <= 0) return;
+  if (p.traps <= 0) {
+    arena.emit({ type: 'actionDenied', action: 'trap' });
+    return;
+  }
   p.traps--;
   arena.placePlayerTrap(p.x + Math.cos(p.aim) * 22, p.y + Math.sin(p.aim) * 22);
   arena.emit({ type: 'notice', text: 'Trap armed' });
@@ -369,7 +381,10 @@ const ART_COOLDOWN = 7;
 
 function useWeaponArt(arena: Arena): void {
   const p = arena.player;
-  if (p.artCooldown > 0 || p.action === 'dead') return;
+  if (p.artCooldown > 0 || p.action === 'dead') {
+    arena.emit({ type: 'actionDenied', action: 'art' });
+    return;
+  }
   const weapon = weaponDef(p.weapon);
   p.artCooldown = ART_COOLDOWN;
   p.swingTime = -1;

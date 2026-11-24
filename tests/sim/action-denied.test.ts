@@ -31,8 +31,38 @@ describe('denied actions emit a cue event', () => {
     expect(denied(events, 'bolt')).toBe(true);
   });
 
+  it('reports a bomb, trap, flask, mana flask and art that cannot fire', () => {
+    const cases = [
+      { input: { bomb: true }, action: 'bomb', setup: (w: World) => void (w.player.bombs = 0) },
+      { input: { trap: true }, action: 'trap', setup: (w: World) => void (w.player.traps = 0) },
+      {
+        input: { potion: true },
+        action: 'potion',
+        setup: (w: World) => void (w.player.potions = 0),
+      },
+      {
+        input: { manaPotion: true },
+        action: 'manaPotion',
+        setup: (w: World) => void (w.player.manaPotions = 0),
+      },
+      {
+        input: { art: true },
+        action: 'art',
+        setup: (w: World) => void (w.player.artCooldown = 2),
+      },
+    ];
+    for (const { input, action, setup } of cases) {
+      const world = new World(createRun(7, []));
+      world.enemies.length = 0;
+      setup(world);
+      const events = world.step({ ...NO_INPUT, ...input }, DT);
+      expect(denied(events, action), `${action} should report a denied input`).toBe(true);
+    }
+  });
+
   it('has a Sound case for the denied event', () => {
     const sound = readFileSync(join(__dirname, '../../src/audio/Sound.ts'), 'utf8');
     expect(sound).toContain("case 'actionDenied'");
+    expect(sound).toContain('DENIED_AUDIO[e.action]');
   });
 });

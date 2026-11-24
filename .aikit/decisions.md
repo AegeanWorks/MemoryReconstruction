@@ -2943,3 +2943,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Every windup event carried its attack kind but Sound played one generic tone, so visual telegraphs were not mirrored in audio until after the strike.
 - **Decision**: Add an exhaustive WINDUP_AUDIO table keyed by AttackKind and look it up in the enemyWindup case, keeping the shared windup throttle.
 - **Consequences**: A new attack kind cannot be silent until it gets a cue, and distinct tells are audible before the hit. Pinned by tests/audio-windup-cues.test.ts (3 tests). Verified live: 25 cues, 25 distinct shapes, zero console errors.
+
+### ADR-177: Every denied input has an audible cue
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Only dash and bolt emitted actionDenied; spent bombs, traps, flasks and cooling stance art silently swallowed the press.
+- **Decision**: Widen actionDenied to those five actions, emit at their early returns in player.ts, and add an exhaustive per-action frequency table in Sound.
+- **Consequences**: Dropped inputs are distinguishable from missed keys. Pinned by tests/sim/action-denied.test.ts (4 tests). Verified live: all five events emitted with seven distinct cues and zero console errors.

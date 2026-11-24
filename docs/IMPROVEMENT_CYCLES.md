@@ -7242,3 +7242,20 @@ beam 300→900 sine, quake 70→180 square, sweep 180→420 sawtooth and combo 2
 Evidence: reports/cycle-audio-windup-cues-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 236 - Denied inputs are no longer silent
+### FIND
+`actionDenied` covered only dash and bolt. Pressing G for a spent bomb, V on a stance-art cooldown, or a flask
+with none left simply returned from `player.ts`, so a dropped input was indistinguishable from a missed key.
+### IMPLEMENT
+- `events.ts`: widen the `actionDenied` action union to bomb, trap, potion, manaPotion and art.
+- `player.ts`: each of those five early returns now emits the cue event; no resource or cooldown logic changed.
+- `Sound.ts`: exhaustive `DENIED_AUDIO` frequency pairs per action, looked up in the existing case with its
+  per-action throttle.
+- `tests/sim/action-denied.test.ts`: extended with the five denied inputs and the audio lookup.
+### RECORD
+Verified live in the Vite-served module: all five spent/cooling-down inputs emitted their `actionDenied` events,
+and the audio table held seven distinct cues (dash, bolt, bomb, trap, potion, manaPotion, art). Zero console
+errors. Evidence: reports/cycle-action-denied-cues-1280.png.
+### Gate results
+See the task summary.

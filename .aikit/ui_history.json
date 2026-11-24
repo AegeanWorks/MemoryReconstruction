@@ -5536,5 +5536,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "98c894b701aa482c232e0f523ef1e4bc816901af164d83b1e77834b434001e6f",
     "baseline_digest": "46a704722d36dd297e802afeff74daf6c983a75c83ff6d59298ecfd7cd52e5ce"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/audio/Sound.ts",
+      "src/sim/events.ts",
+      "src/sim/player.ts",
+      "tests/sim/action-denied.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "57451c0adc27ab6030cc62d4955059b5c38996a9",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795487727.163348,
+    "finished_at": 1795488617.8621116,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "6f644ba669eb18d114211d8d08ecb8c81006b21c372fd40dee97422bad8fe8d8",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795488617.8621142,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/audio/Sound.ts",
+        "src/sim/events.ts",
+        "src/sim/player.ts",
+        "tests/sim/action-denied.test.ts"
+      ],
+      "scoped_digest": "3b7ce8a69800c8658615047c2d457de8ad045478acf9b64540d56482b66af7bf"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/action-denied.test.ts",
+        "reason": "extend the existing denied-action guard to potions, bombs, traps, mana flasks and stance art"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "6f644ba669eb18d114211d8d08ecb8c81006b21c372fd40dee97422bad8fe8d8",
+    "baseline_digest": "98c894b701aa482c232e0f523ef1e4bc816901af164d83b1e77834b434001e6f"
   }
 ]
