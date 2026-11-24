@@ -284,6 +284,13 @@ function counter(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 
+/** A carried supply is a whole, non-negative count no higher than its capacity. */
+function supply(value: unknown, cap: number): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.min(Math.floor(value), cap))
+    : 0;
+}
+
 /** Rebuilds derived fields after JSON.parse; returns undefined for unusable data. */
 export function restoreRun(data: unknown): RunState | undefined {
   if (!data || typeof data !== 'object') return undefined;
@@ -397,16 +404,12 @@ export function restoreRun(data: unknown): RunState | undefined {
   // Carried supplies cannot exceed the current capacity skills allow.
   const caps = run.player.stats;
   if (caps) {
-    // Health flasks are the fourth carried supply: cap them like the others, and never load a
-    // negative or non-finite count that the HUD would render as "-2/3" or "NaN/3".
-    const potions = run.player.potions;
-    run.player.potions =
-      typeof potions === 'number' && Number.isFinite(potions)
-        ? Math.max(0, Math.min(Math.floor(potions), caps.maxPotions ?? 3))
-        : 0;
-    run.player.manaPotions = Math.min(run.player.manaPotions, caps.maxManaFlask ?? 3);
-    run.player.bombs = Math.min(run.player.bombs ?? 0, caps.maxBombs ?? 4);
-    run.player.traps = Math.min(run.player.traps ?? 0, caps.maxTraps ?? 3);
+    // Every carried supply is capped like the others, and never loads a negative or non-finite
+    // count that the HUD would render as "-2/3" or "NaN/3".
+    run.player.potions = supply(run.player.potions, caps.maxPotions ?? 3);
+    run.player.manaPotions = supply(run.player.manaPotions, caps.maxManaFlask ?? 3);
+    run.player.bombs = supply(run.player.bombs, caps.maxBombs ?? 4);
+    run.player.traps = supply(run.player.traps, caps.maxTraps ?? 3);
   }
   run.player.status = normalizeStatus(run.player.status);
   run.player.rage = normalizeRage(run.player.rage);

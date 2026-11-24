@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795536391.779803,
+    "updated_at": 1795539978.5044277,
     "owner": "kilo:mr253",
-    "lease_until": 1795543591.779803,
+    "lease_until": 1795547178.5044277,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -185,33 +185,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[136/136] Reduced motion reaches the canvas too, zero defects (Cycle 240): prefers-reduced-motion only stilled CSS while idle enemies breathed and the darkness overlay pulsed each frame. Added shared prefersReducedMotion() in view/atmosphere.ts and skipped those two continuous motions in ActorView and Renderer, leaving one-shot tells intact. Verified live in two browser contexts: helper false with no preference, true with reducedMotion reduce, zero console errors. Pinned by tests/view-reduced-motion.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/view/ActorView.ts",
-        "src/view/Renderer.ts",
-        "src/view/atmosphere.ts",
-        ".aikit/ui_task.json",
-        "tests/view-reduced-motion.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795493997.2376356,
-      "timestamp_str": "2026-11-24 07:19:57",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -543,6 +516,24 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795536391.779803,
       "timestamp_str": "2026-11-24 19:06:31",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr253",
+      "checklists": "passed",
+      "description": "[150/150] Carried supplies load as usable counts, zero defects (Cycle 254): restoreRun floored and capped potions and mana flasks but only capped bombs and traps from above, so a hand-edited save loaded -3 bombs or a non-numeric trap count that the HUD printed as 'Bomb x-3/4 - Trap xNaN/3'. One supply(value, cap) helper now makes every carried supply a whole, finite count in [0, capacity]; anything else loads as zero. Verified live in the served build with a doctored slot save: before the fix the HUD read 'Bomb x-3/4 - Trap xNaN/3'; after, the same save loaded and read 'Bomb x0/4 - Trap x0/3', zero console errors. Pinned by tests/restore-run-supply-counts.test.ts (5). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795539978.5044277,
+      "timestamp_str": "2026-11-24 20:06:18",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

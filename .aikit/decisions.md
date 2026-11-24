@@ -3076,3 +3076,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The decode callback treated a different track id as 'superseded', so a stale decode could overwrite a newer request and a cancelled decode could restart music after stopMusic.
 - **Decision**: Give each playTrack a monotonic request ticket; ignore cached or decoded results whose ticket is stale, and invalidate tickets on stopMusic.
 - **Consequences**: Last-request-wins holds for both cached and decoded tracks, and stop cannot be undone by an in-flight load. Pinned by tests/audio-track-race.test.ts (2 tests). Verified live: newer track survives a stale decode, stop stays stopped, zero console errors.
+
+### ADR-196: Every carried supply loads as a usable count
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: restoreRun capped bombs and traps on the high side only, so a hand-edited save loaded a negative or non-numeric count; the HUD then rendered "Bomb x-3/4" and "Trap xNaN/3", unlike potions and mana flasks, which the loader already floors and bounds.
+- **Decision**: Clamp all four carried supplies through one supply() helper: a finite number is floored, floored at zero and capped at its capacity; anything else loads as zero.
+- **Consequences**: No save can make the HUD or a supply check read a negative or NaN count. Pinned by tests/restore-run-supply-counts.test.ts (5 tests). Verified live: the same doctored save rendered "Bomb x-3/4 - Trap xNaN/3" before the fix and "Bomb x0/4 - Trap x0/3" after, zero console errors.

@@ -7539,3 +7539,14 @@ when an older `ruins-ambient` decode resolved last, and `stopMusic()` left no tr
 finished. Zero console errors. Evidence: reports/cycle-audio-track-race-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 254 - A hand-edited save cannot load a negative or NaN supply
+### FIND
+`restoreRun` bounded potions and mana flasks to a whole count inside [0, capacity] (cycle 247), but bombs and traps were only capped from above: `Math.min(bombs ?? 0, maxBombs)` kept `-3` and turned a non-numeric value into `NaN`. The HUD gear line prints `Bomb x${bombs}/${maxBombs}`, so a doctored save rendered "Bomb x-3/4 · Trap xNaN/3", and the supply checks read nonsense counts.
+### IMPLEMENT
+- `src/sim/run.ts`: one `supply(value, cap)` helper floors, bounds and caps all four carried supplies; a non-numeric or non-finite value loads as zero.
+- `tests/restore-run-supply-counts.test.ts` (new, 5 tests): negative and non-numeric bombs and traps, plus the existing over-cap cap.
+### RECORD
+Verified live in the served build with a doctored slot save: before the fix the run HUD read "Bomb x-3/4 · Trap xNaN/3"; after the fix the same save loaded and read "Bomb x0/4 · Trap x0/3". Zero console errors. Evidence: reports/cycle-supply-floor-1280.png and reports/cycle-supply-floor-after-1280.png.
+### Gate results
+See the task summary.
