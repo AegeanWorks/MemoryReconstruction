@@ -3125,3 +3125,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Five displays printed meta.fragments.length raw as "Memories N/40" (title, Sanctuary ledger, Set Out, Saves summary, quest snapshot), so a duplicated or invented fragment id read as progress past the real total - a staged save with 47 entries rendered "Memories 47/40". The Memories panel and Bestiary already count through memoriesProgress and bestiaryProgress, which ignore unknown ids, so the displays disagreed with the panels on the same data. Filtering the list at the save boundary was rejected: crash recovery preserves a same-version save field by field (tests/save-newer-version.test.ts), and the display fix must not delete a player's list.
 - **Decision**: Every display count goes through memoriesProgress(meta.fragments).fragments; the stored list stays exactly as saved.
 - **Consequences**: Displays cannot report more memories than exist, and recovery still preserves the list verbatim. Pinned by tests/save-phantom-fragments.test.ts (4). Verified live: the staged 47-entry save rendered "Memories 47/40" before the fix and "Memories 2/40" after, zero console errors, profile meta restored.
+
+### ADR-203: The Notice Board counts only chapters the game defines
+- **Date**: 2026-11-25
+- **Status**: Accepted
+- **Context**: The Notice Board summary printed meta.quests.claimed.length as "N chapters kept" beside a board that lists only real chapters, so a duplicated or invented claimed id read as more chapters kept than the quest log can show - a staged save with two real and three invented ids printed "5 chapters kept". Everything else in the quest system iterates QUESTS and membership-tests, so phantom ids were otherwise inert.
+- **Decision**: Add claimedChapterCount(claimed) in quests.ts, which counts only ids QUESTS defines, and render the Notice Board line through it.
+- **Consequences**: The summary agrees with the board and the quest log. Pinned by tests/quests-claimed-count.test.ts (4). Verified live: the same staged save printed "5 chapters kept" before the fix and "2 chapters kept" after, zero console errors, profile restored.

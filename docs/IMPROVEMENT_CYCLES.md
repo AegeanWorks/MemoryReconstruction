@@ -7617,3 +7617,15 @@ Five displays printed `meta.fragments.length` directly as "Memories N/40": the t
 Verified live in the served build with a cache-bypassed reload: a staged slot with 47 fragment entries rendered "Memories 47/40" before the fix and "Memories 2/40" after, with zero console errors; the profile meta was restored afterwards. Evidence: reports/cycle-phantom-memories-before-1280.png and reports/cycle-phantom-memories-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 261 - Chapters kept counts only chapters the game has
+### FIND
+The Notice Board summary line printed `meta.quests.claimed.length` as "N chapters kept", while the board itself lists one note per real quest. A save carrying duplicated or invented claimed ids - which crash recovery legitimately preserves - reported more kept chapters than the quest log can show: a staged save with two real and three invented ids printed "5 chapters kept". The rest of the quest system iterates `QUESTS` and membership-tests, so phantom ids were inert everywhere else.
+### IMPLEMENT
+- `src/sim/quests.ts`: new `claimedChapterCount(claimed)` counts only ids `QUESTS` defines, once each.
+- `src/ui/Screens.ts`: the Notice Board line renders through the helper.
+- `tests/quests-claimed-count.test.ts` (new, 4 tests): a repeated id counts once, an invented id counts nothing, an empty or fully invented list counts zero, and every real chapter counts regardless of order.
+### RECORD
+Verified live in the served build through the real UI route (Continue, pause, abandon, the Sanctuary hub's notice station): the staged save printed "5 chapters kept" before the fix and "2 chapters kept" after, with zero console errors, and the profile meta and run were restored afterwards. Evidence: reports/cycle-claimed-chapters-before-1280.png and reports/cycle-claimed-chapters-after-1280.png.
+### Gate results
+See the task summary.

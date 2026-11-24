@@ -40,6 +40,7 @@ import {
 import {
   NPCS,
   QUESTS,
+  claimedChapterCount,
   nextQuestForNpc,
   questBoardEntries,
   questBonus,
@@ -2423,7 +2424,7 @@ export function noticeBoardScreen(
     h(
       'div',
       { class: 'meta-line' },
-      `${available.length} open notice${available.length === 1 ? '' : 's'} · ${active.length} in progress · ${meta.quests.claimed.length} chapters kept`
+      `${available.length} open notice${available.length === 1 ? '' : 's'} · ${active.length} in progress · ${claimedChapterCount(meta.quests.claimed)} chapters kept`
     ),
     active.length > 0
       ? h(

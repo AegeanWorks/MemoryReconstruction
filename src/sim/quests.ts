@@ -274,6 +274,16 @@ export function latestClaimedQuestForNpc(
   return undefined;
 }
 
+/**
+ * Chapters the game actually defines and the save has claimed. The Notice
+ * Board prints this as "N chapters kept" beside the quest log, which lists
+ * only real chapters, so a repeated or invented id must not inflate it.
+ */
+export function claimedChapterCount(claimed: readonly string[]): number {
+  const have = new Set(claimed);
+  return QUESTS.filter((quest) => have.has(quest.id)).length;
+}
+
 /** One closing line per chapter, shown once that chapter is turned in. */
 export const QUEST_EPILOGUES: Record<string, string> = {
   names:
