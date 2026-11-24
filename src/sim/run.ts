@@ -5,7 +5,13 @@
  */
 import { FINAL_DEPTH } from './content';
 import type { Player } from './entities';
-import { EQUIPMENT_SLOTS, emptyEquipment, equipmentExists } from './equipment';
+import {
+  EQUIPMENT_SLOTS,
+  REFORGE_MAX,
+  emptyEquipment,
+  equipmentExists,
+  type EquipmentItem,
+} from './equipment';
 import { createPlayer, refreshStats } from './player';
 import { Rng } from './rng';
 import { normalizeRage } from './rage';
@@ -284,6 +290,23 @@ function counter(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 
+/**
+ * A relic instance's reforge rank, clamped to the ranks the sim can hold.
+ * reforgeScale() floors with Math.floor, so a hand-edited string or NaN rank
+ * turned every numeric mod NaN and the HUD then read NaN vitals.
+ */
+function reforgeRank(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.min(REFORGE_MAX, Math.floor(value)))
+    : 0;
+}
+
+/** Repairs one relic instance's rank; an item that never had one keeps its shape. */
+function cleanRelic<T extends EquipmentItem>(item: T): T {
+  if (item.rank === undefined) return item;
+  return { ...item, rank: reforgeRank(item.rank) };
+}
+
 /** A carried supply is a whole, non-negative count no higher than its capacity. */
 function supply(value: unknown, cap: number): number {
   return typeof value === 'number' && Number.isFinite(value)
@@ -322,7 +345,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   // every equipmentDef call site — refreshStats here, then bag render, sell,
   // equip — so the load boundary drops them once instead of guarding callers.
   run.player.inventory = Array.isArray(run.player.inventory)
-    ? run.player.inventory.filter((i) => i && equipmentExists(i.defId))
+    ? run.player.inventory.filter((i) => i && equipmentExists(i.defId)).map(cleanRelic)
     : [];
   if (!run.player.equipment || typeof run.player.equipment !== 'object')
     run.player.equipment = emptyEquipment();
@@ -330,7 +353,8 @@ export function restoreRun(data: unknown): RunState | undefined {
     const worn = run.player.equipment[slot];
     if (worn && !equipmentExists(worn.defId)) run.player.equipment[slot] = null;
     // A save written before the head slot existed has no key for it.
-    else if (worn === undefined) run.player.equipment[slot] = null;
+    else if (!worn) run.player.equipment[slot] = null;
+    else run.player.equipment[slot] = cleanRelic(worn);
   }
   const health = run.player.health;
   const mana = run.player.mana;

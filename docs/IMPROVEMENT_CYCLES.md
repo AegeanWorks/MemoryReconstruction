@@ -7584,3 +7584,14 @@ See the task summary.
 Verified live in the served build through the Saves screen: a crafted save file imported into an empty slot reported "Imported into slot 2" and the row showed its 777 echoes with an expedition in progress; the slot was then deleted back to empty and slot 1 was untouched. Zero console errors. The quota-failure branch itself is proven by the controlled storage in the new test, since a real browser quota cannot be forced on demand. Evidence: reports/cycle-import-atomic-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 258 - A relic reforge rank from a save cannot poison the stats
+### FIND
+`restoreRun` already drops phantom relic ids, but it kept each relic instance exactly as written. `reforgeScale` computes `1 + 0.12 * Math.max(0, Math.min(3, Math.floor(rank)))`, and `Math.floor("abc")` is NaN, so a hand-edited `rank: "abc"` collapsed the clamp to NaN, multiplied every numeric mod to NaN, and `refreshStats` then read NaN vitals. The run HUD showed "NaN / NaN" health and the sim treated the walker as dead. Negative and fractional ranks also reached the equipment maths unclamped. `tests/restore-run-supplies.test.ts` and its siblings covered ids but never the rank field.
+### IMPLEMENT
+- `src/sim/run.ts`: one `reforgeRank(value)` clamp (whole number in 0..3, anything else 0) applied through `cleanRelic` to every worn slot and every carried bag item at load; an instance that never had a rank keeps its exact shape.
+- `tests/restore-run-relic-rank.test.ts` (new, 5 tests): non-numeric worn and carried ranks load as 0 with finite stats, an over-rank caps at 3 (matching a real rank-3 relic and a 1.36 scale), a negative or fractional rank floors into range, and a rankless relic is left untouched.
+### RECORD
+Verified live in the served build with a doctored slot save whose worn ember_ward had `rank: "abc"`: before the fix the run HUD read "NaN / NaN" health; after the fix the same save loaded with rank 0 and a finite 152 / 152, zero console errors, and the profile save was restored afterwards. Evidence: reports/cycle-relic-rank-before-1280.png and reports/cycle-relic-rank-after-1280.png.
+### Gate results
+See the task summary.

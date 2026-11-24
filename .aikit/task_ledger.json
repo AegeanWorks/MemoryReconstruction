@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795555350.2876644,
-    "owner": "kilo:mr257",
-    "lease_until": 1795562550.2876644,
+    "updated_at": 1795557700.0445185,
+    "owner": "kilo:mr258",
+    "lease_until": 1795564900.0445185,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -44,6 +44,11 @@
         "agent": "kilo:mr257",
         "from": "kilo:mr256",
         "at": 1795555350.2876644
+      },
+      {
+        "agent": "kilo:mr258",
+        "from": "kilo:mr257",
+        "at": 1795557700.0445185
       }
     ],
     "workspaces": [
@@ -200,33 +205,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[140/140] Reforge also moves +1 integer relic mods, zero defects (Cycle 244): a +1 mod rounded back to +1 at every rank, so ranks 1-3 bought nothing on that line. applyMods now rounds only that case up to +2 when scale > 1; larger mods and all other stats keep their arithmetic (a broad rounding broke a pinned relic-comparison relationship and was narrowed, not weakened). Verified live: Mire Talisman potions 4->5 and Void Visor pierce 1->2 at rank 3 while health stayed 108->111, zero console errors. Pinned by tests/sim/reforge-integer-mods.test.ts (2). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/sim/equipment.ts",
-        ".aikit/ui.json.mr-bak",
-        ".aikit/ui_task.json",
-        "tests/sim/reforge-integer-mods.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795509562.2008677,
-      "timestamp_str": "2026-11-24 11:39:22",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -531,6 +509,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795555350.2876644,
       "timestamp_str": "2026-11-25 00:22:30",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr258",
+      "checklists": "passed",
+      "continued_from": "kilo:mr257",
+      "description": "[154/154] A relic rank from a save cannot poison the stats, zero defects (Cycle 258): restoreRun dropped phantom relic ids but kept each instance as written, and reforgeScale() floors with Math.floor, so a hand-edited rank of 'abc' collapsed its clamp to NaN and every numeric mod - then the HUD vitals - became NaN. One reforgeRank() clamp (whole number 0..3, anything else 0) now normalises every worn and carried relic at load, leaving a rankless instance shaped as before. Verified live with a doctored slot save: before, the run HUD read 'NaN / NaN'; after, the same save loaded with rank 0 and finite 152 / 152, zero console errors, profile restored. Pinned by tests/restore-run-relic-rank.test.ts (5). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795557700.0445185,
+      "timestamp_str": "2026-11-25 01:01:40",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

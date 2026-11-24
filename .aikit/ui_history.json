@@ -6517,5 +6517,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "9fa942b7dad162da7b365b6dd7070286fba73bfc118862c2d8ac2d9d8dd5f2b3",
     "baseline_digest": "2d93313845dcdb9f4f986e733cd192dc54743ed13ff806629087ca3c832913b3"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/run.ts",
+      "tests/restore-run-relic-rank.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795557465.930325,
+    "finished_at": 1795557519.3355002,
+    "strikes": 0,
+    "reviewer": "kilo:mr258",
+    "review": {
+      "reviewer": "kilo:mr258",
+      "surface": "app",
+      "surface_digest": "f091547ae47ebd9a09e4c426d91300e8b3c39a368c2aaf6955831e5c6e790c5d",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795557519.3355024,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/run.ts",
+        "tests/restore-run-relic-rank.test.ts"
+      ],
+      "scoped_digest": "cba276ce2028bff74d543e5a322760fce36c7d9545094bb1b97f84bc75aff48c"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/restore-run-relic-rank.test.ts",
+        "reason": "failing-first guard for load-time reforge rank clamps"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "f091547ae47ebd9a09e4c426d91300e8b3c39a368c2aaf6955831e5c6e790c5d",
+    "baseline_digest": "9fa942b7dad162da7b365b6dd7070286fba73bfc118862c2d8ac2d9d8dd5f2b3"
   }
 ]
