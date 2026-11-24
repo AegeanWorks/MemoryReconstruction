@@ -5778,5 +5778,49 @@
     "final_snapshot_entries": 0,
     "surface_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3",
     "baseline_digest": "08acbce890aed0adcf43bdfbf021ff45b8c8e2b17467b40e8114c7c0bc14284d"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "tests/sim/world-input-fuzz-deep.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "195bd51d433e2ed9fb69a8be5b62786464a132ab",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795495096.841027,
+    "finished_at": 1795495983.0092301,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795495983.0092332,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "tests/sim/world-input-fuzz-deep.test.ts"
+      ],
+      "scoped_digest": "c42fb8f3c2d40ddd92e9c4272ca0955eaf1655e1002037b4afd295c245bf599c"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/world-input-fuzz-deep.test.ts",
+        "reason": "extend the deep random-play guard to the final sections 25 and 27"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3",
+    "baseline_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3"
   }
 ]

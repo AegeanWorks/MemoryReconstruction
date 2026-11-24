@@ -63,12 +63,12 @@ const INPUT_BASE = {
 };
 
 describe('random play in deep sections', () => {
-  it('keeps every invariant on all difficulties at sections 1 and 19', () => {
+  it('keeps every invariant on all difficulties at sections 1, 19, 25 and 27', () => {
     const violations: string[] = [];
     let simulated = 0;
 
     for (const difficulty of ['story', 'normal', 'nightmare'] as Difficulty[]) {
-      for (const depth of [0, 18]) {
+      for (const depth of [0, 18, 24, 26]) {
         for (let seed = 1; seed <= 10; seed++) {
           const random = rng(seed * 2246822519 + depth * 97);
           const run = createRun(seed, [], difficulty);

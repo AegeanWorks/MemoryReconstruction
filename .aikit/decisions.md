@@ -2978,3 +2978,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The OS reduced-motion preference only affected CSS; idle enemies breathed and the darkness overlay pulsed every frame.
 - **Decision**: Add a shared prefersReducedMotion helper in the view layer and skip those two continuous motions when it is true, leaving one-shot tells intact.
 - **Consequences**: Reduced-motion players get a still arena without losing readability cues. Pinned by tests/view-reduced-motion.test.ts (3 tests). Verified live under both emulation settings with zero console errors.
+
+### ADR-182: Deep random-play coverage reaches the finale
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The retained deep fuzz guard stopped at Section 19, leaving the peak-damage final sections outside its invariant checks.
+- **Decision**: Extend the depth sweep to 24 and 26 across all difficulties; no production change.
+- **Consequences**: Sections 25 and 27 are now covered by the same invariant guard. Verified: 396ms, >6000 steps, no violations, and live worlds at those depths had finite state with zero console errors.

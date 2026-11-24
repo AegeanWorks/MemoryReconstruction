@@ -7323,3 +7323,17 @@ Verified live in two browser contexts: with no preference the media query and he
 -reduced.png.
 ### Gate results
 See the task summary.
+
+## Cycle 241 - The deep fuzz guard reaches the final sections
+### FIND
+The retained random-play invariant test stopped at depth 18 (Section 19), leaving Sections 25 and 27 - where enemy
+damage and health peak - outside its coverage.
+### IMPLEMENT
+- `tests/sim/world-input-fuzz-deep.test.ts`: extend the depth sweep from `[0, 18]` to `[0, 18, 24, 26]` across all
+  three difficulties and update the test title. No production code changed.
+### RECORD
+The extended guard passed in 396ms with over 6000 simulated steps and no invariant violations. Verified live in the
+Vite-served module: worlds at depths 18, 24 and 26 all had finite entity positions and health with zero console
+errors. Evidence: reports/cycle-deep-fuzz-guard-1280.png.
+### Gate results
+See the task summary.
