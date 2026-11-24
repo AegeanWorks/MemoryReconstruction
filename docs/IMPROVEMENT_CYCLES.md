@@ -7562,3 +7562,14 @@ A depth/seed sweep of floor construction found that the promise "every floor kee
 Verified live on the depth-5 Echo Trial in the served build. Before the fix the room showed only WAYSTONE and WAYFARER; after the fix the wandering stall stands in the same room, and the run reported zero console errors. Evidence: reports/cycle-trial-merchant-before-1280.png and reports/cycle-trial-merchant-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 256 - The README names the finale section the game actually has
+### FIND
+The overview told a new player to "Defeat the First Memory on the twenty-fifth section to win". The descent has 27 sections: The Chitin Vault (24) and The Thunder Vault (25) were added past the old Sanctuary end, and the First Memory is the guardian of section 27 (`FLOOR_PLANS`, finale plan at depth 26). Section 25 is the Thunder Vault guardian, so the stated win condition pointed two sections early. A mechanical audit of the README counts found every other figure correct: 27 sections, 27 distinct guardians, 105 enemies, 16 biomes, 10 layouts, 34 music loops, 28 upgrades, 40 fragments, 12 core memories, 12 feats, 20 bag slots, 5 worn slots and 3 save slots.
+### IMPLEMENT
+- `README.md`: the win sentence now says the twenty-seventh section.
+- `tests/readme-win-section.test.ts` (new, 2 tests): the win ordinal is derived from the finale floor plan and compared with the README prose, and the stated section total is compared with the plan count, so a future section cannot leave the win condition behind.
+### RECORD
+Documentation-only change: the claimed section was checked against `FLOOR_PLANS` (27 plans, finale at depth 26, section 25 = The Thunder Vault) and every other numeric claim in the README was checked against its data source before the fix was written.
+### Gate results
+See the task summary.
