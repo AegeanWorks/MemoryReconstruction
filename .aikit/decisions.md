@@ -3048,3 +3048,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Escape/P routes through onMenu('pause'), but that branch omitted the 'quests' state, so the in-run journal ignored the documented close key.
 - **Decision**: Add the 'quests' state to the existing closeOverlay branch of onMenu('pause'), reusing the same close path as the other overlays.
 - **Consequences**: Escape now closes the journal anywhere J opens it, and returns to the run (or sanctuary room) via the same resume path. Pinned by tests/journal-escape.test.ts (3 tests). Verified live: quests -> playing on pause, inventory still closes, zero console errors.
+
+### ADR-192: Rush window rejects future acceptance timestamps
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: rushBonus paid the +50% rush bonus for a future acceptedAt and rushRemaining showed more than 30 minutes left, because elapsed time had no lower bound.
+- **Decision**: Return no bonus when elapsed is negative, and cap rushRemaining at the full window.
+- **Consequences**: A clock change or imported future timestamp cannot earn an unearned rush bonus or show an impossible timer. Pinned by tests/rush-future-timestamp.test.ts (3 tests). Verified live: future 0/30min, in-window 50/15min unchanged, zero console errors.

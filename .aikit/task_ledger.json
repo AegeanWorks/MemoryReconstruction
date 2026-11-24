@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795528910.729808,
+    "updated_at": 1795529580.1559227,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795536110.729808,
+    "lease_until": 1795536780.1559227,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,32 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[132/132] Denied inputs are no longer silent, zero defects (Cycle 236): actionDenied covered only dash and bolt, while spent bombs/traps/flasks and cooling stance art silently swallowed the press. Widened the event union to those five actions, emitted at each early return in player.ts with no resource logic changes, and added an exhaustive DENIED_AUDIO table in Sound. Verified live in the Vite-served module: all five inputs emitted their actionDenied events and the table held seven distinct cues, zero console errors. Pinned by tests/sim/action-denied.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/audio/Sound.ts",
-        "src/sim/events.ts",
-        "src/sim/player.ts",
-        "tests/sim/action-denied.test.ts",
-        ".aikit/ui_task.json"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795488471.539811,
-      "timestamp_str": "2026-11-24 05:47:51",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -542,6 +516,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795528910.729808,
       "timestamp_str": "2026-11-24 17:01:50",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[146/146] The rush window rejects a future timestamp, zero defects (Cycle 250): rushBonus paid +50% when now-acceptedAt was negative and rushRemaining showed more than 30 minutes left for a future acceptance. rushBonus now returns 0 when elapsed < 0 or > window; rushRemaining caps at RUSH_WINDOW_MS. Verified live: future timestamp gave 0 bonus and 30 minutes left, a real in-window acceptance still gave 50 echoes and 15 minutes, expired/undefined gave 0, zero console errors. Pinned by tests/rush-future-timestamp.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/quests.ts",
+        "tests/rush-future-timestamp.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795529580.155923,
+      "timestamp_str": "2026-11-24 17:13:00",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

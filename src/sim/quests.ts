@@ -418,7 +418,10 @@ export function rushBonus(
   now = Date.now()
 ): number {
   if (acceptedAt === undefined) return 0;
-  return now - acceptedAt <= RUSH_WINDOW_MS ? Math.round(rewardEchoes * RUSH_FRACTION) : 0;
+  const elapsed = now - acceptedAt;
+  // A future timestamp is not an acceptance: it must not buy the rush bonus.
+  if (elapsed < 0 || elapsed > RUSH_WINDOW_MS) return 0;
+  return Math.round(rewardEchoes * RUSH_FRACTION);
 }
 
 /** The payout terms a journal card shows, derived from the same constants the claim pays. */
@@ -430,7 +433,8 @@ export function questRewardNote(rewardEchoes: number): string {
 
 export function rushRemaining(acceptedAt: number | undefined, now = Date.now()): number {
   if (acceptedAt === undefined) return 0;
-  return Math.max(0, RUSH_WINDOW_MS - (now - acceptedAt));
+  // Cap the same way rushBonus guards: a future acceptance cannot show more than the full window.
+  return Math.min(RUSH_WINDOW_MS, Math.max(0, RUSH_WINDOW_MS - (now - acceptedAt)));
 }
 
 /** Whole minutes left in the rush window, for quest-panel copy. */

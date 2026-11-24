@@ -7468,3 +7468,19 @@ handler Escape uses returned it to `playing`, and the inventory overlay still cl
 Evidence: reports/cycle-journal-escape-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 250 - The rush window rejects a future timestamp
+### FIND
+`rushBonus` paid +50% whenever `now - acceptedAt <= 30m`, including a negative elapsed time; `rushRemaining`
+had no upper bound and showed 45 minutes left for an acceptance 15 minutes in the future. `acceptedAt` is a
+persisted non-negative integer, so a clock change or imported save could produce one.
+### IMPLEMENT
+- `quests.ts`: `rushBonus` returns 0 when elapsed < 0 (or > window); `rushRemaining` caps at `RUSH_WINDOW_MS`.
+- `tests/rush-future-timestamp.test.ts` (new, 3 tests): future timestamp, timer bound, and unchanged real-window
+  behaviour (in-window bonus, expired, undefined).
+### RECORD
+Verified live in the Vite-served module: a future `acceptedAt` gave 0 bonus and 30 minutes left, a real
+in-window acceptance still gave 50 echoes and 15 minutes, and expired/undefined gave 0. Zero console errors.
+Evidence: reports/cycle-rush-future-1280.png.
+### Gate results
+See the task summary.
