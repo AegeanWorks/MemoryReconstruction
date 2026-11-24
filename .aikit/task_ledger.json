@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795526035.1670506,
+    "updated_at": 1795528428.3149033,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795533235.1670506,
+    "lease_until": 1795535628.3149033,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,33 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[130/130] Minimap markers explain themselves, zero defects (Cycle 234): the HUD minimap drew gold/cyan ticks and pulsing rings with no caption, and the only legend was on the full Map screen naming room fills, so 'secrets left vs cleared' was undiscoverable. mapLegend now names the ring and both ticks; new minimapMarkerHint(world) drives a .hud-map-key caption in Hud that appears only while a marker is visible. Verified live in the Vite-served module with a real Hud: caption read 'Gold tick: cleared \u00b7 cyan tick: secrets left \u00b7 pulsing ring: unclaimed stop' (display block) with markers and was display none once all stops were claimed, zero console errors. Pinned by tests/ui-map-marker-key.test.ts (2). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/Hud.ts",
-        "src/ui/Minimap.ts",
-        "src/ui/ui.css",
-        ".aikit/ui_task.json",
-        "tests/ui-map-marker-key.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795486209.6839693,
-      "timestamp_str": "2026-11-24 05:10:09",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -544,6 +517,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795526035.1670506,
       "timestamp_str": "2026-11-24 16:13:55",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[144/144] Rapid Stance taps each advance one stance, zero defects (Cycle 248): TouchState.nextWeapon stored the computed result in the latch, so two taps before a sim step both read the stale live weapon and collapsed into one change. The next stance now chains from the pending latch when present. Verified live: three rapid taps chain 1->2->0 with the latch consuming 0, a single tap unchanged, zero console errors. Pinned by tests/input-touch-stance-repeat.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/input/touch.ts",
+        "tests/input-touch-stance-repeat.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795528428.3149033,
+      "timestamp_str": "2026-11-24 16:53:48",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

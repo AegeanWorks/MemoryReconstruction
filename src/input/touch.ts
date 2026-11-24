@@ -103,7 +103,10 @@ export class TouchState {
 
   /** Requests the next stance after `current` and returns its index. */
   nextWeapon(current: number): number {
-    const next = (current + 1) % WEAPON_COUNT;
+    // The latch holds the pending target, not the live world weapon: two taps before a sim step
+    // must chain (0 -> 1 -> 2), not both overwrite the latch with the same first result.
+    const base = this.latches.weapon >= 0 ? this.latches.weapon : current;
+    const next = (base + 1) % WEAPON_COUNT;
     this.latches.weapon = next;
     return next;
   }

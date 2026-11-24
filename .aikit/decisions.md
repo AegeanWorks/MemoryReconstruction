@@ -3034,3 +3034,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: restoreRun clamped mana flasks, bombs and traps but not health potions, so hand-edited saves rendered 999/3 or -2/3 through the trust boundary.
 - **Decision**: Clamp potions in the existing capacity block with a finite/floor guard and a zero lower bound.
 - **Consequences**: Every carried supply now loads within 0..capacity. Pinned by tests/restore-run-supplies.test.ts (3 tests). Verified live: 999->3, -2->0, NaN->0, healthy 2 unchanged, zero console errors.
+
+### ADR-190: Touch Stance taps chain from the pending latch
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: nextWeapon stored the computed result, so two Stance taps before a sim step both read the stale live weapon and collapsed into one change.
+- **Decision**: Base the next stance on the pending latch when present, otherwise on the live weapon, so each tap advances one stance.
+- **Consequences**: Rapid taps are no longer lost. Pinned by tests/input-touch-stance-repeat.test.ts (3 tests). Verified live: three taps chain 1->2->0 and a single tap is unchanged, zero console errors.

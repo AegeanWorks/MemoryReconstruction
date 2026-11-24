@@ -7437,3 +7437,18 @@ Verified live in the Vite-served module: 999 loaded as 3 (the cap), -2 as 0, NaN
 Zero console errors. Evidence: reports/cycle-restore-run-supplies-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 248 - Rapid Stance taps each advance one stance
+### FIND
+`TouchState.nextWeapon` stored the computed result in the weapon latch. Because `TouchControls` calls it with
+`currentWeapon()` (the live world weapon, which only changes when a sim step consumes the latch), two Stance taps
+in one frame both saw the same `current` and overwrote the latch with the same value - the second tap was lost.
+### IMPLEMENT
+- `touch.ts`: base the next stance on the pending latch when one exists (`latches.weapon >= 0`), else on `current`.
+- `tests/input-touch-stance-repeat.test.ts` (new, 3 tests): chained taps, wrap-around across two taps, and the
+  unchanged single-tap case.
+### RECORD
+Verified live in the Vite-served module: three rapid taps chained 1 -> 2 -> 0 with the latch consuming 0, and a
+single tap from stance 1 still gave 2. Zero console errors. Evidence: reports/cycle-touch-stance-repeat-1280.png.
+### Gate results
+See the task summary.
