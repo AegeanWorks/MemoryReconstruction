@@ -2382,7 +2382,11 @@ export class World implements Arena {
       return;
     }
     const index = this.hazards.indexOf(h);
-    if (index >= 0) this.hazards.splice(index, 1);
+    // A crystal chain can break this same hazard from inside its own dispatch. Guard against a
+    // stale snapshot calling us again so one action never pays the same loot twice.
+    if (index < 0) return;
+    this.hazards.splice(index, 1);
+    h.disabled = true;
     const at = this.safeDropPosition(h.x, h.y);
     if (h.kind === 'barrel') this.breakBarrel(h, at);
     else if (h.kind === 'crystal') this.breakCrystal(h, at);

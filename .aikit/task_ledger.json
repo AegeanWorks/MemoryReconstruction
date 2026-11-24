@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795530858.6820595,
+    "updated_at": 1795531327.3847065,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795538058.6820595,
+    "lease_until": 1795538527.3847065,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,30 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[134/134] Boss toasts clear the whole boss band, zero defects (Cycle 238): toast top was fixed at 140px before boss lore existed; the grown name/lore/health stack reaches 151px at 720p and 162px at 844x390, so phase toasts covered the guardian's identity and health. Added a boss-active :has rule dropping toasts to 185px and replaced the stale clearance guard. Verified live with a visible boss bar and two-line lore: 34px gap at 1280x720 and 23px at 844x390, zero console errors. Pinned by tests/ui-hud-clearance.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/ui.css",
-        "tests/ui-hud-clearance.test.ts",
-        ".aikit/ui_task.json"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795491138.21636,
-      "timestamp_str": "2026-11-24 06:32:18",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -542,6 +518,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795530858.6820595,
       "timestamp_str": "2026-11-24 17:34:18",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[148/148] A chained breakable pays its loot only once, zero defects (Cycle 252): hitHazards iterated a snapshot; a crystal flare removed and paid a nearby crate, then the stale snapshot re-damaged the same object and paid it again. damageHazard now returns early when the hazard is no longer active and marks it disabled at removal before dispatch. Verified live: one-shot crystal/crate pair burst each once with zero hazards left; a non-lethal hit on a 200HP crystal broke nothing; zero console errors. Pinned by tests/sim/breakable-chain-double-loot.test.ts (2). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui_history.json",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        "tests/sim/breakable-chain-double-loot.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795531327.3847065,
+      "timestamp_str": "2026-11-24 17:42:07",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

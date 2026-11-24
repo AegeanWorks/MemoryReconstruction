@@ -3062,3 +3062,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Routing burn through damagePlayer rounded 0.1 per tick up to 1, then i-frames suppressed the rest: 4 HP instead of the documented 18 over three seconds, with full hit cues and a Frenzy break.
 - **Decision**: Add a Player burnCarry accumulator and pay whole burn through a dedicated path that subtracts health, emits hit and shares death settlement, without i-frames, stagger, shake, playerHurt or rage break.
 - **Consequences**: Burn now matches BURN_DPS for players just as it already did for enemies, and no longer masquerades as a string of attacks. Pinned by tests/sim/player-burn-rate.test.ts (3 tests). Verified live: 18 HP, zero hit cues, no i-frames, Frenzy intact, carry 0, zero console errors.
+
+### ADR-194: Chained breakables pay their loot only once
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: A crystal flare broke a crate, but hitHazards' stale snapshot then re-damaged the same removed crate and paid its shards a second time from one action.
+- **Decision**: Return early when a hazard is no longer in the active list and mark it disabled at removal, before break dispatch.
+- **Consequences**: One swing pays each breakable once even when chains cascade. Pinned by tests/sim/breakable-chain-double-loot.test.ts (2 tests). Verified live: one crystal and one crate burst with zero hazards left; a non-lethal hit breaks nothing; zero console errors.

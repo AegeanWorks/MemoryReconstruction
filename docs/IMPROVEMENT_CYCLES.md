@@ -7504,3 +7504,21 @@ Verified live in the Vite-served sim: 18 HP lost over 3 s (matching `BURN_DPS * 
 reports/cycle-player-burn-rate-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 252 - A chained breakable pays its loot only once
+### FIND
+`hitHazards` iterates a snapshot of the hazards. When a crystal shattered, its flare broke a nearby crate via
+`damageHazard`, which removed the crate and paid its loot. The outer snapshot then reached the same stale crate
+object: `disabled` was still false, `indexOf` was -1 so no splice happened, but `breakCrate` still paid a second
+time. One swing produced two crate bursts and two sets of shards.
+### IMPLEMENT
+- `world.ts`: `damageHazard` returns early when the hazard is no longer in the active list, and marks it
+  `disabled` immediately after removal, before dispatch.
+- `tests/sim/breakable-chain-double-loot.test.ts` (new, 2 tests): one crate burst for the chained break, and the
+  crystal still bursts once.
+### RECORD
+Verified live in the Vite-served sim: a one-shot crystal/crate pair burst each exactly once and left zero hazards;
+a non-lethal hit on a 200-HP crystal broke nothing and left both hazards. Zero console errors. Evidence:
+reports/cycle-breakable-chain-1280.png.
+### Gate results
+See the task summary.
