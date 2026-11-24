@@ -2880,3 +2880,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: bossPhaseFor used literals while the boss bar's CSS phase markers hardcoded 60% and 30%, so a fight retune would leave the visual tell lying about when phases change.
 - **Decision**: Export BOSS_PHASE_THRESHOLDS from enemies.ts, use them in bossPhaseFor, write them as CSS custom properties from the Hud, and consume those variables in ui.css.
 - **Consequences**: The bar's marks and the phase changes move together. Pinned by tests/ui-boss-phase-ticks.test.ts (3 tests). Verified live: computed tick ratios 0.598/0.299 against thresholds 0.6/0.3, zero console errors.
+
+### ADR-168: Death Retry only exists when a checkpoint does
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Before the first checkpoint, Retry from Section 1 and Start from the Beginning both called startExpedition(0), so two differently labelled buttons performed the same wipe.
+- **Decision**: Add hasCheckpoint to deathScreen opts from checkpoint > 0 and hide the Retry button when false.
+- **Consequences**: The menu no longer implies a preserved checkpoint that does not exist. Pinned by tests/ui-death-retry.test.ts (3 tests). Verified live: two actions without a checkpoint, three with one, zero console errors.

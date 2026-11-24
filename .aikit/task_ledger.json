@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795477212.548369,
+    "updated_at": 1795478561.540509,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795484412.548369,
+    "lease_until": 1795485761.540509,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[110/110] One voice for flow milestones, zero defects (Cycle 214): Cycle 207 narrowed the shared flowMilestone announcer to reachable 5 and 10 streaks, but Hud.handle kept a second table at 3, 6 and 10 that toasted Flow x1.15 / x1.30 / x1.50. The surfaces contradicted: 3 and 6 announced a streak the announcer ignores, 5 was silent there, and 10 printed two different toasts in one frame, while the HUD flow label already showed the live count and multiplier. Removed the resonance-milestone toast branch from Hud.handle and left App.dispatch flowMilestone as the single announcer, keeping the separate Flow lost warning. Verified live at 1280x720 in the Vite-served module: feeding resonance events at 3, 5, 6 and 10 through a real Hud produced zero milestone toasts, resonanceBreak still showed Flow lost, and the shared announcer spoke only at 5 and 10, zero console errors. Pinned by tests/ui-flow-toast.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/ui/Hud.ts",
-        ".aikit/ui_task.json",
-        "tests/ui-flow-toast.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795466610.08697,
-      "timestamp_str": "2026-11-23 23:43:30",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -542,6 +517,32 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795477212.548369,
       "timestamp_str": "2026-11-24 02:40:12",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[124/124] No second start over on the death screen, zero defects (Cycle 228): before the first checkpoint the death screen offered both Retry from Section 1 and Start from the Beginning, but checkpointForDepth returned 0 and both handlers called startExpedition(0), so two differently labelled buttons wiped the run identically. Added hasCheckpoint to deathScreen opts from checkpoint > 0 and render the Retry button only when true. Verified live in the Vite-served module by rendering the real death screen both ways: two actions without a checkpoint, three with one, zero console errors. Pinned by tests/ui-death-retry.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        ".aikit/ui_task.json",
+        "tests/ui-death-retry.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795478561.540509,
+      "timestamp_str": "2026-11-24 03:02:41",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

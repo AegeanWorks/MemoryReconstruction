@@ -7109,3 +7109,19 @@ positions were 334.8px/167.4px of a 560px bar (ratios 0.598/0.299), matching the
 errors. Evidence: reports/cycle-boss-phase-ticks-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 228 - No second "start over" on the death screen
+### FIND
+Before the first checkpoint, the death screen offered both "Retry from Section 1" and "Start from the Beginning",
+but `checkpointForDepth` returned 0 and both handlers called `startExpedition(0)`. A new player who died early
+reasonably expected the Retry button to preserve something; it wiped the run identically.
+### IMPLEMENT
+- `Screens.ts`: `deathScreen` takes `hasCheckpoint` and renders the Retry button only when it is true.
+- `App.ts`: passes `hasCheckpoint: checkpoint > 0`.
+- `tests/ui-death-retry.test.ts` (new, 3 tests): the guard, the App flag, and the two unconditional actions.
+### RECORD
+Verified live in the Vite-served module by rendering the real death screen both ways: without a checkpoint the
+menu had exactly "Return to Sanctuary" and "Start from the Beginning"; with one it also had "Retry from Section
+1". Zero console errors. Evidence: reports/cycle-death-retry-1280.png.
+### Gate results
+See the task summary.

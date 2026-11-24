@@ -3177,6 +3177,8 @@ export function deathScreen(
     best: number;
     newFeats: readonly FeatDef[];
     checkpoint: number;
+    /** False before the first checkpoint, when Retry would be a second Start from the Beginning. */
+    hasCheckpoint: boolean;
     onRetry: () => void;
     onBeginning: () => void;
     onSanctuary: () => void;
@@ -3222,7 +3224,7 @@ export function deathScreen(
       'div',
       { class: 'menu' },
       button('Return to Sanctuary', opts.onSanctuary, 'btn primary'),
-      button(`Retry from Section ${opts.checkpoint}`, opts.onRetry),
+      opts.hasCheckpoint ? button(`Retry from Section ${opts.checkpoint}`, opts.onRetry) : null,
       button('Start from the Beginning', opts.onBeginning)
     )
   );

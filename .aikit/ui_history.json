@@ -5140,5 +5140,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "050994fde846a35e853d1c77b8efe33454e0e2aa835df509f763f6282e40a721",
     "baseline_digest": "078d636c6d9ec7e3d71338679fe88126a24eb54e42d6912489617b2647574204"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/app/App.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-death-retry.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "ec453d5f4f2c825c958d68654f26fcb5f43e3a42",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795477461.2414646,
+    "finished_at": 1795478669.5442822,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "561315cd4fff853f5d7ed1896fe202fc0f21cf689bf9ed282aa0fdbd0ed7bdf9",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795478669.5442863,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-death-retry.test.ts"
+      ],
+      "scoped_digest": "97c642ffff438324f1e9473d022d06cd586adf829019bab0d6bc62d37c777237"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-death-retry.test.ts",
+        "reason": "failing-first guard that the death screen hides Retry when no checkpoint exists"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "561315cd4fff853f5d7ed1896fe202fc0f21cf689bf9ed282aa0fdbd0ed7bdf9",
+    "baseline_digest": "050994fde846a35e853d1c77b8efe33454e0e2aa835df509f763f6282e40a721"
   }
 ]

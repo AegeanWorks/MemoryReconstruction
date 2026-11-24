@@ -1611,6 +1611,7 @@ export class App {
             best: this.meta.bestScore,
             newFeats: freshFeats,
             checkpoint: sectionNumber(checkpoint),
+            hasCheckpoint: checkpoint > 0,
             onRetry: () => this.click(() => this.startExpedition(checkpoint)),
             onBeginning: () => this.click(() => this.startExpedition(0)),
             onSanctuary: sanctuary,
