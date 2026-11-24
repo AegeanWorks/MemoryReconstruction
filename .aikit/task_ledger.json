@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795539978.5044277,
-    "owner": "kilo:mr253",
-    "lease_until": 1795547178.5044277,
+    "updated_at": 1795547835.8662236,
+    "owner": "kilo:mr255",
+    "lease_until": 1795555035.8662236,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -29,6 +29,11 @@
         "agent": "kilo:mr253",
         "from": "opencode:hy4-flash-free",
         "at": 1795536391.779803
+      },
+      {
+        "agent": "kilo:mr255",
+        "from": "kilo:mr253",
+        "at": 1795547835.8662236
       }
     ],
     "workspaces": [
@@ -185,29 +190,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[137/137] The deep fuzz guard reaches the final sections, zero defects (Cycle 241): the retained random-play invariant test stopped at depth 18, leaving Sections 25 and 27 outside coverage. Extended the depth sweep to [0, 18, 24, 26] across all difficulties; no production code changed. The guard passed in 396ms with over 6000 steps and no violations; live worlds at depths 18, 24 and 26 had finite entity state, zero console errors. Pinned by tests/sim/world-input-fuzz-deep.test.ts. 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "tests/sim/world-input-fuzz-deep.test.ts",
-        ".aikit/ui_task.json"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795495810.8045216,
-      "timestamp_str": "2026-11-24 07:50:10",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -534,6 +516,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795539978.5044277,
       "timestamp_str": "2026-11-24 20:06:18",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr255",
+      "checklists": "passed",
+      "continued_from": "kilo:mr253",
+      "description": "[151/151] Every floor keeps a reachable stall, zero defects (Cycle 255): placeInteractables promised one merchant per floor but only looked in treasure, shrine, library and combat rooms, so the four bossOnly Echo Trials (depths 5, 11, 17, 20) shipped with no merchant at all - 320 of 320 probed floors. The host search now falls back to the boss room, and the guaranteed stall is placed after the fixed entrance and lever prompts so unclaimedSpot can pick a tile more than one interact radius from every existing prompt. Verified live on the depth-5 Echo Trial: before, only WAYSTONE and WAYFARER; after, WANDERING MERCHANT stands in the same room at 768 and 1440, and portrait 390 shows the intended rotate overlay; zero console errors. Pinned by tests/sim/merchant-every-floor.test.ts (2). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795547835.8662236,
+      "timestamp_str": "2026-11-24 22:17:15",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -7550,3 +7550,15 @@ See the task summary.
 Verified live in the served build with a doctored slot save: before the fix the run HUD read "Bomb x-3/4 · Trap xNaN/3"; after the fix the same save loaded and read "Bomb x0/4 · Trap x0/3". Zero console errors. Evidence: reports/cycle-supply-floor-1280.png and reports/cycle-supply-floor-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 255 - The guaranteed merchant reaches the Echo Trials
+### FIND
+A depth/seed sweep of floor construction found that the promise "every floor keeps one stall outside the sealed vault" held only for ordinary floors. `placeInteractables` looked for a treasure, shrine, library or combat room to host the fallback stall; an Echo Trial is a boss-only floor whose single room is both the entrance and the boss arena, so the search came back empty. Depths 5, 11, 17 and 20 produced no merchant on 320 of 320 probed floors. `tests/sim/merchant-availability.test.ts` only ever built depth-0 floors, so nothing caught it.
+### IMPLEMENT
+- `src/sim/world.ts`: the host search now falls back to `this.floor.rooms[this.floor.bossRoom]`, and the guaranteed stall is placed after the waystone, wayfarer, ferryman and lever so it can see every fixed prompt.
+- `src/sim/world.ts`: new `unclaimedSpot(room, x, y)` picks the open tile nearest the preferred point that is more than one interact radius from every existing interactable, so a late stall cannot shadow the waystone or wayfarer in `nearbyInteractable`.
+- `tests/sim/merchant-every-floor.test.ts` (new, 2 tests): a merchant exists at every floor depth (including all four trials), and on the trial floors the stall and each neighbour each resolve as the nearby interactable from their own position.
+### RECORD
+Verified live on the depth-5 Echo Trial in the served build. Before the fix the room showed only WAYSTONE and WAYFARER; after the fix the wandering stall stands in the same room, and the run reported zero console errors. Evidence: reports/cycle-trial-merchant-before-1280.png and reports/cycle-trial-merchant-after-1280.png.
+### Gate results
+See the task summary.

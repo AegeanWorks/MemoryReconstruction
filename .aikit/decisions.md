@@ -3083,3 +3083,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: restoreRun capped bombs and traps on the high side only, so a hand-edited save loaded a negative or non-numeric count; the HUD then rendered "Bomb x-3/4" and "Trap xNaN/3", unlike potions and mana flasks, which the loader already floors and bounds.
 - **Decision**: Clamp all four carried supplies through one supply() helper: a finite number is floored, floored at zero and capped at its capacity; anything else loads as zero.
 - **Consequences**: No save can make the HUD or a supply check read a negative or NaN count. Pinned by tests/restore-run-supply-counts.test.ts (5 tests). Verified live: the same doctored save rendered "Bomb x-3/4 - Trap xNaN/3" before the fix and "Bomb x0/4 - Trap x0/3" after, zero console errors.
+
+### ADR-197: The guaranteed stall also reaches an Echo Trial
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: placeInteractables guarantees one reachable merchant per floor, but the host search only tried treasure, shrine, library and combat rooms. An Echo Trial is a single bossOnly floor whose one room is both the entrance and the boss arena, so the search found nothing and depths 5, 11, 17 and 20 shipped with no merchant on 320 of 320 probed floors. The coverage test only built depth-0 floors, so the gap was invisible.
+- **Decision**: Fall back to the boss room as the last host, and place the guaranteed stall after the fixed entrance and lever prompts so it can pick an open tile at least one interact radius from every existing interactable (unclaimedSpot).
+- **Consequences**: Every floor depth now has a merchant, and no stall can shadow the waystone or the wayfarer in nearbyInteractable. Pinned by tests/sim/merchant-every-floor.test.ts (2 tests, all depths plus prompt-resolution checks on the trial floors). Verified live on the depth-5 Echo Trial: before the fix the room held only the waystone and the wayfarer; after, the wandering stall stands in the same room, zero console errors.

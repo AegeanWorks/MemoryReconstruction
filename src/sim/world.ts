@@ -858,6 +858,38 @@ export class World implements Arena {
     return { x: c.x, y: c.y };
   }
 
+  /**
+   * The open tile nearest a preferred point that no interactable already
+   * claims. `nearbyInteractable` resolves the first fresh thing in range, so a
+   * second prompt within one interact radius would shadow the first: the
+   * walker could never reach whichever one sits later in the list.
+   */
+  private unclaimedSpot(room: Room, x: number, y: number): { x: number; y: number } {
+    const loX = room.x + 1;
+    const hiX = room.x + room.w - 2;
+    const loY = room.y + 1;
+    const hiY = room.y + room.h - 2;
+    const fromX = Math.max(loX, Math.min(hiX, Math.floor(x / TILE_SIZE)));
+    const fromY = Math.max(loY, Math.min(hiY, Math.floor(y / TILE_SIZE)));
+    let best: { x: number; y: number } | undefined;
+    let bestGap = Number.POSITIVE_INFINITY;
+    for (let ty = loY; ty <= hiY; ty++) {
+      for (let tx = loX; tx <= hiX; tx++) {
+        if (this.grid.isSolid(tx, ty)) continue;
+        const px = (tx + 0.5) * TILE_SIZE;
+        const py = (ty + 0.5) * TILE_SIZE;
+        if (this.interactables.some((i) => Math.hypot(i.x - px, i.y - py) <= INTERACT_RADIUS))
+          continue;
+        const gap = Math.hypot(tx - fromX, ty - fromY);
+        if (gap < bestGap) {
+          bestGap = gap;
+          best = { x: px, y: py };
+        }
+      }
+    }
+    return best ?? this.clampToRoomInterior(room, x, y);
+  }
+
   private placeInteractables(): void {
     for (const room of this.floor.rooms) {
       const c = roomCentrePx(room);
@@ -889,23 +921,6 @@ export class World implements Arena {
           { x: shelfR.x, y: shelfR.y, prop: 'furn_shelf', size: 56 },
           { x: table.x, y: table.y, prop: 'furn_table', size: 54 }
         );
-      }
-    }
-    // Every floor keeps one stall outside the sealed vault, so the shop is not
-    // a lottery locked behind a secret room. The vault merchant still exists
-    // as a bonus when its 35% roll lands.
-    if (!this.interactables.some((i) => i.kind === 'merchant')) {
-      const stallRoom =
-        this.floor.rooms.find((r) => r.kind === 'treasure') ??
-        this.floor.rooms.find((r) => r.kind === 'shrine') ??
-        this.floor.rooms.find((r) => r.kind === 'library') ??
-        this.floor.rooms.find((r) => r.kind === 'combat');
-      if (stallRoom) {
-        const stallCentre = roomCentrePx(stallRoom);
-        const stall = this.clampToRoomInterior(stallRoom, stallCentre.x - 72, stallCentre.y + 48);
-        this.addInteractable('merchant', stall.x, stall.y, 35 + 8 * this.run.depth, {
-          label: 'Wandering merchant',
-        });
       }
     }
     const start = this.floor.rooms[this.floor.startRoom];
@@ -940,6 +955,27 @@ export class World implements Arena {
         roomId: vault.id,
         label: 'Sealed vault',
       });
+    }
+    // Every floor keeps one stall outside the sealed vault, so the shop is not
+    // a lottery locked behind a secret room. The vault merchant still exists
+    // as a bonus when its 35% roll lands. Placed last, it can dodge the fixed
+    // entrance prompts; an Echo Trial has one room that is both the entrance
+    // and the boss arena, so that room is the last host to try.
+    if (!this.interactables.some((i) => i.kind === 'merchant')) {
+      const stallRoom =
+        this.floor.rooms.find((r) => r.kind === 'treasure') ??
+        this.floor.rooms.find((r) => r.kind === 'shrine') ??
+        this.floor.rooms.find((r) => r.kind === 'library') ??
+        this.floor.rooms.find((r) => r.kind === 'combat') ??
+        this.floor.rooms[this.floor.bossRoom];
+      if (stallRoom) {
+        const stallCentre = roomCentrePx(stallRoom);
+        const stall = this.unclaimedSpot(stallRoom, stallCentre.x - 72, stallCentre.y + 48);
+        this.addInteractable('merchant', stall.x, stall.y, 35 + 8 * this.run.depth, {
+          label: 'Wandering merchant',
+          roomId: stallRoom.id,
+        });
+      }
     }
   }
 
