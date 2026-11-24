@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795483012.0342755,
+    "updated_at": 1795483891.0262148,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795490212.0342755,
+    "lease_until": 1795491091.0262148,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,33 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[114/114] The Screen shake toggle stops view shake too, zero defects (Cycle 218): the setting only filtered sim shake events in App.dispatch, while crits, room locks, boss intros, blinks and the generic handler assigned Effects.shake directly and Renderer applied shakeOffset unconditionally, contradicting the settings label and README. Effects now has shakeEnabled with setShakeEnabled that also cancels an in-flight kick, all five shake sources funnel through one private addShake, and shakeOffset returns zero while disabled; Renderer stores screenShakeEnabled, applies it to new and live scenes, and App.applySettings calls renderer.setScreenShake. Verified live in the Vite-served module: with the setting off, a strength-12 shake left shakeOffset at x=0 y=0, and with it on the same event produced a real offset, zero console errors. Pinned by tests/ui-screen-shake.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/app/App.ts",
-        "src/view/Effects.ts",
-        "src/view/Renderer.ts",
-        ".aikit/ui_task.json",
-        "tests/ui-screen-shake.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795469408.2155097,
-      "timestamp_str": "2026-11-24 00:30:08",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -544,6 +517,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795483012.0342755,
       "timestamp_str": "2026-11-24 04:16:52",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[128/128] Waves stop silently dropping enemies in cramped rooms, zero defects (Cycle 232): spawnPoint tried 40 tiles with a 140px clearance and returned undefined if all were too close, so a wave could plan N enemies, spawn fewer and still decrement its counter. Added a second 40-attempt pass with a body-sized player.radius + 16 clearance. Verified live in the Vite-served module with a cramped grid: ten consecutive spawn queries all returned a tile at 51-138px from the walker (radius 11), zero console errors. Pinned by tests/sim/spawn-fallback.test.ts (1). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        ".aikit/ui_task.json",
+        "tests/sim/spawn-fallback.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795483891.0262148,
+      "timestamp_str": "2026-11-24 04:31:31",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -7176,3 +7176,19 @@ the new epilogue in full, no "just burn" line remained, UI scroll width 1280 = c
 errors. Evidence: reports/cycle-story-epilogue-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 232 - Waves stop silently dropping enemies in cramped rooms
+### FIND
+`spawnPoint` tried 40 random tiles with a 140px player clearance and returned `undefined` if all were too close,
+so a wave could plan N enemies, spawn fewer, and still decrement its counter - an invisible difficulty swing between
+seeds.
+### IMPLEMENT
+- `world.ts`: `spawnPoint` now retries the same 40 attempts with a body-sized `player.radius + 16` clearance before
+  giving up, so a walkable tile near the player is used instead of dropping the enemy.
+- `tests/sim/spawn-fallback.test.ts` (new, 1 test): with only tiles inside 140px walkable, a spot is still found.
+### RECORD
+Verified live in the Vite-served module with a cramped-room grid: ten consecutive spawn queries all returned a
+tile at 51-138px from the walker (player radius 11), zero console errors. Evidence:
+reports/cycle-spawn-fallback-1280.png.
+### Gate results
+See the task summary.

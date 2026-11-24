@@ -1551,13 +1551,17 @@ export class World implements Arena {
   /** A random open spot in the room, kept away from the player. */
   private spawnPoint(room: Room): { x: number; y: number } | undefined {
     const p = this.player;
-    for (let attempt = 0; attempt < 40; attempt++) {
-      const tx = this.rng.int(room.x + 1, room.x + room.w - 2);
-      const ty = this.rng.int(room.y + 1, room.y + room.h - 2);
-      const x = (tx + 0.5) * TILE_SIZE;
-      const y = (ty + 0.5) * TILE_SIZE;
-      if (this.grid.isSolid(tx, ty) || Math.hypot(x - p.x, y - p.y) < 140) continue;
-      return { x, y };
+    // In a cramped room every walkable tile may be inside the 140px comfort ring. Retry with a
+    // body-sized clearance rather than dropping the enemy from the wave entirely.
+    for (const clearance of [140, p.radius + 16]) {
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const tx = this.rng.int(room.x + 1, room.x + room.w - 2);
+        const ty = this.rng.int(room.y + 1, room.y + room.h - 2);
+        const x = (tx + 0.5) * TILE_SIZE;
+        const y = (ty + 0.5) * TILE_SIZE;
+        if (this.grid.isSolid(tx, ty) || Math.hypot(x - p.x, y - p.y) < clearance) continue;
+        return { x, y };
+      }
     }
     return undefined;
   }

@@ -2915,3 +2915,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The Lamplighter's second and third epilogues both ended on the lamps burning, so the final chapter restated the previous one instead of closing the arc.
 - **Decision**: Rewrite the final epilogue to tie the last lamp to the flame carried out of the first dark, and pin that every resident's chapter epilogues are distinct.
 - **Consequences**: The character arc escalates into the prologue's carried flame. Pinned by tests/story-epilogues.test.ts (2 tests). Verified live: the dialogue rendered the new line with no repeated image and zero console errors.
+
+### ADR-173: Wave spawns fall back to a nearby tile
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: spawnPoint gave up after 40 attempts at a 140px clearance, so cramped rooms silently spawned fewer enemies than the wave planned.
+- **Decision**: Retry the same tile search with a body-sized player.radius + 16 clearance before returning undefined.
+- **Consequences**: Planned wave size is preserved in cramped rooms; the preferred distance still applies whenever possible. Pinned by tests/sim/spawn-fallback.test.ts (1 test). Verified live: ten cramped-room queries all returned tiles at 51-138px with zero console errors.
