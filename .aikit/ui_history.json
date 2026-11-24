@@ -5586,5 +5586,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "6f644ba669eb18d114211d8d08ecb8c81006b21c372fd40dee97422bad8fe8d8",
     "baseline_digest": "98c894b701aa482c232e0f523ef1e4bc816901af164d83b1e77834b434001e6f"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/ui.css",
+      "tests/ui-touch-key-hints.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "03ba96eb2ca64d7b591f4b263c0a12c07eaa345e",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795488861.6518269,
+    "finished_at": 1795489976.0130463,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "2da3dccf09d09a18bf94dbf8dd2c835efb6c84d3a608fd4e6331939744411e95",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795489976.0130498,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/ui.css",
+        "tests/ui-touch-key-hints.test.ts"
+      ],
+      "scoped_digest": "22cd171981ea38b0dfc28261014ccca3179a376b5724dae5c9034038d9489da6"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-touch-key-hints.test.ts",
+        "reason": "failing-first guard that keyboard key chips are hidden on coarse pointers"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "2da3dccf09d09a18bf94dbf8dd2c835efb6c84d3a608fd4e6331939744411e95",
+    "baseline_digest": "6f644ba669eb18d114211d8d08ecb8c81006b21c372fd40dee97422bad8fe8d8"
   }
 ]

@@ -2950,3 +2950,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Only dash and bolt emitted actionDenied; spent bombs, traps, flasks and cooling stance art silently swallowed the press.
 - **Decision**: Widen actionDenied to those five actions, emit at their early returns in player.ts, and add an exhaustive per-action frequency table in Sound.
 - **Consequences**: Dropped inputs are distinguishable from missed keys. Pinned by tests/sim/action-denied.test.ts (4 tests). Verified live: all five events emitted with seven distinct cues and zero console errors.
+
+### ADR-178: Keyboard chips are hidden on touch devices
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The HUD hid hint rows on coarse pointers but still rendered WASD/Q/R/E/Tab chips that touch players cannot use.
+- **Decision**: Hide .key chips inside the existing coarse-pointer media query, leaving keyboard players unchanged.
+- **Consequences**: The touch HUD stops advertising keys that do not exist. Pinned by tests/ui-touch-key-hints.test.ts (2 tests). Verified live: fine pointer shows the chips, coarse pointer hides them, zero console errors.

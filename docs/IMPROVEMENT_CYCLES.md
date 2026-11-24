@@ -7259,3 +7259,19 @@ and the audio table held seven distinct cues (dash, bolt, bomb, trap, potion, ma
 errors. Evidence: reports/cycle-action-denied-cues-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 237 - Touch players no longer see keyboard key chips
+### FIND
+The HUD hid `.hint` rows on coarse pointers but still printed `.key` chips (WASD, LMB, Q/R/E, Tab) in the vitals
+and menu rows, where touch players have no such keys and the rail sat under their thumb.
+### IMPLEMENT
+- `ui.css`: add `.key { display: none; }` inside the existing `@media (pointer: coarse)` block; keyboard players
+  are unaffected.
+- `tests/ui-touch-key-hints.test.ts` (new, 2 tests): key chips still exist for keyboard players and are hidden by
+  the coarse-pointer rule.
+### RECORD
+Verified live in two browser contexts: at 1280x720 with a fine pointer the key chips rendered (`display: block`);
+with a coarse pointer at 844x390 the media query matched and they were hidden (`display: none`). Zero console
+errors. Evidence: reports/cycle-touch-key-hints-desktop-1280.png and -touch-1280.png.
+### Gate results
+See the task summary.

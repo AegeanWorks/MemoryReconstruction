@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795488471.539811,
+    "updated_at": 1795489786.0999963,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795495671.539811,
+    "lease_until": 1795496986.0999963,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,32 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[119/119] Resonance rings and stings share the announcer milestones, zero defects (Cycle 223): Cycle 214 made App flowMilestone the single announcer at 5 and 10, but Effects and Sound still gated their resonance ring and tone on 3, 6 or 10, so three surfaces disagreed about which streaks matter. Both layers now import flowMilestone from sim/feats and gate their cue on it. Verified live in the Vite-served module by feeding resonance counts 3, 5, 6 and 10 to a real Effects: rings were 0, 1, 0, 1 respectively, zero console errors. Pinned by tests/sim/resonance-cue.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/audio/Sound.ts",
-        "src/view/Effects.ts",
-        ".aikit/ui_task.json",
-        "tests/sim/resonance-cue.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795472557.739691,
-      "timestamp_str": "2026-11-24 01:22:37",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -539,6 +513,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795488471.539811,
       "timestamp_str": "2026-11-24 05:47:51",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[133/133] Touch players no longer see keyboard key chips, zero defects (Cycle 237): the HUD hid .hint rows on coarse pointers but still printed WASD, LMB, Q/R/E and Tab chips in the vitals and menu rows. Added .key display none inside the existing coarse-pointer CSS media query; keyboard players unaffected. Verified live in two browser contexts: fine pointer at 1280x720 rendered the chips (display block), coarse pointer at 844x390 hid them (display none), zero console errors. Pinned by tests/ui-touch-key-hints.test.ts (2). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/ui.css",
+        ".aikit/ui_task.json",
+        "tests/ui-touch-key-hints.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795489786.0999963,
+      "timestamp_str": "2026-11-24 06:09:46",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

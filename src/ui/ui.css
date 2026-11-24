@@ -3959,6 +3959,10 @@
   .hint {
     display: none;
   }
+  /* Key chips in the vitals and menu rows are the same problem: no keys to press. */
+  .key {
+    display: none;
+  }
   /* The field manual is the one hint a touch player still needs: it names their buttons, and it
      sits in the free band above the move stick rather than under it. */
   .hint.checklist {
