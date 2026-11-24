@@ -397,6 +397,13 @@ export function restoreRun(data: unknown): RunState | undefined {
   // Carried supplies cannot exceed the current capacity skills allow.
   const caps = run.player.stats;
   if (caps) {
+    // Health flasks are the fourth carried supply: cap them like the others, and never load a
+    // negative or non-finite count that the HUD would render as "-2/3" or "NaN/3".
+    const potions = run.player.potions;
+    run.player.potions =
+      typeof potions === 'number' && Number.isFinite(potions)
+        ? Math.max(0, Math.min(Math.floor(potions), caps.maxPotions ?? 3))
+        : 0;
     run.player.manaPotions = Math.min(run.player.manaPotions, caps.maxManaFlask ?? 3);
     run.player.bombs = Math.min(run.player.bombs ?? 0, caps.maxBombs ?? 4);
     run.player.traps = Math.min(run.player.traps ?? 0, caps.maxTraps ?? 3);

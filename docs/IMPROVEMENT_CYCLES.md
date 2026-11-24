@@ -7422,3 +7422,18 @@ reset to `{kills:0, claimed:false}`, and one kill advanced it to 1. Zero console
 reports/cycle-bounty-rollover-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 247 - The save trust boundary clamps health flasks too
+### FIND
+`restoreRun` clamped mana flasks, bombs and traps to their capacity but omitted `potions`, the fourth carried
+supply. A hand-edited or imported run with `potions: 999` or `-2` loaded straight through, and both the HUD and
+the inventory rendered `999/3` or `-2/3` - the trust boundary that normalises every other counter let this one
+escape.
+### IMPLEMENT
+- `run.ts`: clamp potions inside the existing `if (caps)` block with a finite/floor guard and a 0 lower bound.
+- `tests/restore-run-supplies.test.ts` (new, 3 tests): over-cap, negative and healthy counts.
+### RECORD
+Verified live in the Vite-served module: 999 loaded as 3 (the cap), -2 as 0, NaN as 0, and a healthy 2 stayed 2.
+Zero console errors. Evidence: reports/cycle-restore-run-supplies-1280.png.
+### Gate results
+See the task summary.

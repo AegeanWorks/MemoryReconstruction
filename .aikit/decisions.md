@@ -3027,3 +3027,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: After the first daily/weekly claim the stored claimed flag stayed true forever, so the kill guards in App ignored every subsequent kill and both recurring rewards became permanently unclaimable.
 - **Decision**: Derive the current day's/week's progress with bountyForDay before the guard, and increment that scoped progress, matching the display and claim paths.
 - **Consequences**: Recurring bounties reset correctly each period. Pinned by tests/app-bounty-rollover.test.ts (4 tests). Verified live with a stale true flag, a fresh 0/claimed:false new-day progress, and kills accumulating to 1, zero console errors.
+
+### ADR-189: Save restore clamps carried flasks like other supplies
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: restoreRun clamped mana flasks, bombs and traps but not health potions, so hand-edited saves rendered 999/3 or -2/3 through the trust boundary.
+- **Decision**: Clamp potions in the existing capacity block with a finite/floor guard and a zero lower bound.
+- **Consequences**: Every carried supply now loads within 0..capacity. Pinned by tests/restore-run-supplies.test.ts (3 tests). Verified live: 999->3, -2->0, NaN->0, healthy 2 unchanged, zero console errors.
