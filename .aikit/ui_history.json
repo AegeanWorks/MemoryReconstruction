@@ -5244,5 +5244,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "13bda03ce5171a69abd07f39c8f3898b5e44c9d6d7ecfe598d63d75c7ad9569a",
     "baseline_digest": "561315cd4fff853f5d7ed1896fe202fc0f21cf689bf9ed282aa0fdbd0ed7bdf9"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/world.ts",
+      "tests/sim/boss-pattern-rotation.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "f1a441f3978e2715ad167ae36ce558d0a702e206",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795480712.5520914,
+    "finished_at": 1795482166.8221855,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "14cd3ada5d310099e73a8f6d54aaae99256de7663285386ec122ececbc388af3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795482166.8221889,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        "tests/sim/boss-pattern-rotation.test.ts"
+      ],
+      "scoped_digest": "a3a4a04b73c229d6ff6bd5c45f0ef12f93ebe802de4bc5383563295ff9a280ab"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/boss-pattern-rotation.test.ts",
+        "reason": "failing-first guard that boss move order is seeded per fight"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "14cd3ada5d310099e73a8f6d54aaae99256de7663285386ec122ececbc388af3",
+    "baseline_digest": "13bda03ce5171a69abd07f39c8f3898b5e44c9d6d7ecfe598d63d75c7ad9569a"
   }
 ]

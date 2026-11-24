@@ -7142,3 +7142,21 @@ Verified live in the Vite-served module with a forced depth-10 storm: at the not
 Zero console errors. Evidence: reports/cycle-storm-warning-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 230 - Bosses no longer open with the same move every run
+### FIND
+Boss attacks were read from a static pattern in strict `patternIndex % length` order starting at zero, so two fights
+of the same boss from different seeds emitted the identical move sequence. The six-move climactic bosses were fully
+memorisable after one encounter, despite the rest of the run's variety.
+### IMPLEMENT
+- `world.ts`: when spawning a boss, seed `patternIndex` from the run's RNG over its authored pattern length; the
+  cycle itself and every telegraph stay unchanged and deterministic. The mirror keeps its authored player-style
+  opening, which an existing guard pins - that test was not weakened.
+- `tests/sim/boss-pattern-rotation.test.ts` (new, 2 tests): different seeds yield different openings within the
+  pattern bounds, and every authored move remains reachable from any rotation.
+### RECORD
+Verified live in the Vite-served module by spawning a Dread Champion across eight seeds: openings were combo, sweep,
+dashStrike and slam (four distinct first moves), all indices within the six-move pattern, zero console errors.
+Evidence: reports/cycle-boss-pattern-rotation-1280.png.
+### Gate results
+See the task summary.

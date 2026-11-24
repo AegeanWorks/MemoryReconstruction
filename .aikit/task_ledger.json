@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795480186.4455304,
+    "updated_at": 1795482056.8981602,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795487386.4455304,
+    "lease_until": 1795489256.8981602,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[112/112] The Warden section numbers match the gates he opens, zero defects (Cycle 216): the_far_gate promised the seventeenth section with target 16 and keepers_gate promised the twenty-sixth with target 25, while progress reads one-based bestDepth, so the board showed them claimable a section earlier than the prose said. Cycle 116 had edited one of them in lockstep, which is how the off-by-one survived. Corrected the two strings to sixteenth and twenty-fifth, leaving targets and bonus tiers intact (raising keepers_gate to 26 would erase its bonus at the depth cap). Verified live at 1280x720 in the Vite-served module with the real quest log at bestDepth 16 and 25: Far Gate read 'Reach the sixteenth section' and Keeper Gate read 'Reach the twenty-fifth section', no stale ordinals, UI scroll width 1280 = client width, zero console errors. Pinned by tests/sim/quest-section-wording.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/sim/quests.ts",
-        ".aikit/ui_task.json",
-        "tests/sim/quest-section-wording.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795467876.465556,
-      "timestamp_str": "2026-11-24 00:04:36",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -544,6 +519,31 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795480186.4455304,
       "timestamp_str": "2026-11-24 03:29:46",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[126/126] Bosses no longer open with the same move every run, zero defects (Cycle 230): boss attacks were read from a static pattern starting at index zero, so the same boss from different seeds emitted an identical move order. spawnEnemy now seeds patternIndex from the run RNG over the authored pattern length for every boss except mirror_self, whose player-style opening is an existing pinned contract that was preserved rather than weakening its test. Verified live in the Vite-served module: a Dread Champion opened with combo, sweep, dashStrike and slam across eight seeds (four distinct first moves), all indices valid, zero console errors. Pinned by tests/sim/boss-pattern-rotation.test.ts (2); systems.test.ts unchanged. 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        ".aikit/ui_task.json",
+        "tests/sim/boss-pattern-rotation.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795482056.8981602,
+      "timestamp_str": "2026-11-24 04:00:56",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -2894,3 +2894,17 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The storm's notice and three chasers arrived in the same frame while the elite ambush had a 0.6s window, making the surprise feel like a hit from nowhere.
 - **Decision**: Share SURPRISE_SPAWN_DELAY between the ambush delay and the storm pack's spawning state time so both surprises are readable before enemies engage.
 - **Consequences**: The storm is now a telegraphed set-piece rather than an instant ambush. Pinned by tests/sim/storm-warning.test.ts (2 tests). Verified live: spawning at 0.6s on the notice frame, still spawning one frame later, chasing after the window, zero console errors.
+
+### ADR-170: Boss openings are seeded, not scripted
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Boss patterns always started at index zero, so the same boss fought from different seeds emitted the identical move order and its climactic encounters were fully memorisable.
+- **Decision**: Seed the boss's initial patternIndex from the run RNG in spawnEnemy, leaving the authored cycle and telegraphs intact.
+- **Consequences**: Boss fights vary while remaining deterministic and readable; every move is still reachable. Pinned by tests/sim/boss-pattern-rotation.test.ts (2 tests). Verified live: four distinct opening moves across eight seeds, zero console errors.
+
+### ADR-171: Boss openings are seeded, with the mirror's opening preserved (supersedes ADR-170)
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Boss patterns always started at index zero, so the same boss fought from different seeds emitted the identical move order. Full-suite verification also showed the mirror's player-style opening is an existing pinned contract.
+- **Decision**: Seed the initial patternIndex from the run RNG for bosses, leaving the authored cycle and telegraphs intact; exempt the mirror so its pinned opening is preserved without weakening that test.
+- **Consequences**: Boss fights vary while remaining deterministic and readable. Pinned by tests/sim/boss-pattern-rotation.test.ts (2 tests) with systems.test.ts unchanged. Verified live: four distinct opening moves across eight seeds, zero console errors.

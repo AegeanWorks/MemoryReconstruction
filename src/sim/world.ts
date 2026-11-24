@@ -28,6 +28,7 @@ import {
 } from './sanctuary';
 import { createResident, stepResident, type ResidentState, type RoutePoint } from './residents';
 import {
+  BOSS_PATTERNS,
   createEnemy,
   killEnemy,
   MINE_RADIUS,
@@ -791,6 +792,13 @@ export class World implements Arena {
       (eliteOverride ??
         (depth > 0 && this.rng.chance(0.06 + 0.03 * depth + (nightmare ? 0.08 : 0))));
     const enemy = createEnemy(this.nextId++, enemyDef(defId, asBoss), x, y, roomId, scale, elite);
+    // Keep the authored move cycle readable but start at a seeded offset: two runs of the
+    // same boss should not open with the identical sequence. Every move stays reachable.
+    const pattern = BOSS_PATTERNS[defId];
+    // The mirror deliberately opens with a player-style swing (pinned in systems.test.ts), so
+    // keep its authored first move; every other boss starts at a seeded rotation.
+    if (asBoss && defId !== 'mirror_self' && pattern?.length)
+      enemy.patternIndex = this.rng.int(0, pattern.length - 1);
     // The mirror fights with your numbers: it has watched you grow. The cap
     // keeps a three-swing combo from deleting a fresh checkpoint player.
     if (defId === 'mirror_self')
