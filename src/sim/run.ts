@@ -356,6 +356,40 @@ export function restoreRun(data: unknown): RunState | undefined {
     else if (!worn) run.player.equipment[slot] = null;
     else run.player.equipment[slot] = cleanRelic(worn);
   }
+  // uid is the identity of a relic instance: equip, sell, discard and drag all
+  // resolve by it, so a repeated or fractional uid made an action hit the wrong
+  // relic, and a nextEquipmentId at or below a stored uid minted a duplicate on
+  // the next pickup. Give every instance a whole, unique id and park the
+  // counter past all of them.
+  const usedUids = new Set<number>();
+  const savedNext = run.player.nextEquipmentId;
+  let minted =
+    typeof savedNext === 'number' && Number.isInteger(savedNext) && savedNext > 0 ? savedNext : 1;
+  const claimUid = (value: unknown): number => {
+    if (typeof value === 'number' && Number.isInteger(value) && value > 0 && !usedUids.has(value)) {
+      usedUids.add(value);
+      return value;
+    }
+    while (usedUids.has(minted)) minted++;
+    usedUids.add(minted);
+    return minted++;
+  };
+  const withUid = <T extends EquipmentItem>(item: T): T => {
+    const uid = claimUid(item.uid);
+    return uid === item.uid ? item : { ...item, uid };
+  };
+  // Worn relics claim their ids first, so a clash in the bag never renames
+  // what the wanderer is actually wearing.
+  for (const slot of EQUIPMENT_SLOTS) {
+    const worn = run.player.equipment[slot];
+    if (worn) run.player.equipment[slot] = withUid(worn);
+  }
+  run.player.inventory = run.player.inventory.map(withUid);
+  const highestUid = usedUids.size > 0 ? Math.max(...usedUids) : 0;
+  run.player.nextEquipmentId =
+    typeof savedNext === 'number' && Number.isInteger(savedNext) && savedNext > highestUid
+      ? savedNext
+      : highestUid + 1;
   const health = run.player.health;
   const mana = run.player.mana;
   const dash = run.player.dashCharges;

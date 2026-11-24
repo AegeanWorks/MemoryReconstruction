@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795557700.0445185,
-    "owner": "kilo:mr258",
-    "lease_until": 1795564900.0445185,
+    "updated_at": 1795559339.5767217,
+    "owner": "kilo:mr259",
+    "lease_until": 1795566539.5767217,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -49,6 +49,11 @@
         "agent": "kilo:mr258",
         "from": "kilo:mr257",
         "at": 1795557700.0445185
+      },
+      {
+        "agent": "kilo:mr259",
+        "from": "kilo:mr258",
+        "at": 1795559339.5767217
       }
     ],
     "workspaces": [
@@ -205,40 +210,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[141/141] The guardian final phase has its own theme, zero defects (Cycle 245): trackFor returned boss-ambient for every boss event, so the enrage had no musical response. Added a synthesized boss-enraged loop at 1.3x tempo with denser percussion, selected via an enraged flag in trackFor/playMusic and switched on bossPhase 2 while bossIntro keeps the original theme. Verified live: boss-ambient on entry, boss-enraged with the flag, 529244-byte WAV fetched, zero console errors. Pinned by tests/music-enraged.test.ts (4) with the guardian-theme test extended not weakened; manifest 34 tracks. 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui.json",
-        "README.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "scripts/synthesize_music.py",
-        "src/app/App.ts",
-        "src/audio/Sound.ts",
-        "src/audio/music.ts",
-        "src/data/music.json",
-        "tests/music-tracks.test.ts",
-        ".aikit/ui.json.mr-bak",
-        ".aikit/ui_task.json",
-        "assets/music/boss-enraged.wav",
-        "tests/music-enraged.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795516233.6301312,
-      "timestamp_str": "2026-11-24 13:30:33",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -528,6 +499,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795557700.0445185,
       "timestamp_str": "2026-11-25 01:01:40",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr259",
+      "checklists": "passed",
+      "continued_from": "kilo:mr258",
+      "description": "[155/155] Every relic instance keeps one unambiguous uid, zero defects (Cycle 259): equip, sell, discard and drag all resolve a relic by uid, but restoreRun trusted both each stored uid and nextEquipmentId. Two bag relics sharing a uid made clicking the second mark BOTH boxes selected and name the first relic in the detail pane, so Sell or Discard acted on the wrong relic; a too-low nextEquipmentId minted duplicates on the next pickup, and a missing or fractional uid travelled as-is. Load now lets worn relics claim uids first, replaces any repeated or non-whole uid from the saved counter, and parks nextEquipmentId above every uid in use while preserving a healthy value. Verified live: before, clicking the second of two shared-uid relics selected both (aria-pressed on both); after, the same save loaded it as uid 10 and selected only it, zero console errors, profile restored. Pinned by tests/restore-run-relic-uids.test.ts (5). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795559339.5767217,
+      "timestamp_str": "2026-11-25 01:28:59",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

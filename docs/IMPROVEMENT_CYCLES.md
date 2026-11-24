@@ -7595,3 +7595,14 @@ See the task summary.
 Verified live in the served build with a doctored slot save whose worn ember_ward had `rank: "abc"`: before the fix the run HUD read "NaN / NaN" health; after the fix the same save loaded with rank 0 and a finite 152 / 152, zero console errors, and the profile save was restored afterwards. Evidence: reports/cycle-relic-rank-before-1280.png and reports/cycle-relic-rank-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 259 - Every relic instance keeps one unambiguous uid
+### FIND
+A relic's `uid` is its identity: equip, sell, discard and drag all resolve `findIndex(item.uid === uid)`. `restoreRun` trusted both the stored uid and `nextEquipmentId`. A save whose bag held two relics with the same uid made clicking the second highlight both boxes and name the first relic in the detail pane, so Sell or Discard acted on the wrong relic; a `nextEquipmentId` at or below a stored uid gave the next pickup a duplicate, and a missing or fractional uid travelled as-is. The earlier boundary tests covered phantom def ids but never identity.
+### IMPLEMENT
+- `src/sim/run.ts`: worn relics claim their uids first, repeated or non-whole uids are replaced from the saved counter, and `nextEquipmentId` is parked strictly above every uid in use while a healthy stored value is preserved.
+- `tests/restore-run-relic-uids.test.ts` (new, 5 tests): shared bag uids split apart, a worn/bag clash never renames the worn relic, a too-low counter is raised past every uid, missing/fractional/string uids become whole and unique, and a healthy load is left unchanged.
+### RECORD
+Verified live in the served build with a doctored save whose bag held Ember Charm and Thorn Ring under the same uid 9: before the fix, clicking the Thorn Ring box marked both relics selected (`aria-pressed` on both) because both resolved to `bag:9`; after the fix the same save loaded the Thorn Ring as uid 10 and clicking it selected only that box. Zero console errors; the profile save was restored afterwards. Evidence: reports/cycle-relic-uid-before-1280.png and reports/cycle-relic-uid-after-1280.png.
+### Gate results
+See the task summary.
