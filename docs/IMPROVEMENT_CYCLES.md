@@ -7522,3 +7522,20 @@ a non-lethal hit on a 200-HP crystal broke nothing and left both hazards. Zero c
 reports/cycle-breakable-chain-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 253 - Music requests are last-writer-wins
+### FIND
+`playTrack` checked `this.track?.id === track.id` to decide whether a decode was superseded. That confuses a
+*different* track with a *stale* one: if B started while A decoded, A's callback saw no track matching A and
+stopped B. With no track after `stopMusic()`, the same check let a cancelled decode start music.
+### IMPLEMENT
+- `Sound.ts`: added a monotonic `trackRequest`; each `playTrack` takes a ticket, and both the synchronous
+  cached-buffer play and the async decode callback ignore results whose ticket is no longer current.
+  `stopMusic()` increments the ticket to cancel in-flight loads.
+- `tests/audio-track-race.test.ts` (new, 2 tests): deferred fetches drive the stale-last and stop-cancel races.
+### RECORD
+Verified live in the served module with a deterministic fake context: a newer `forest-ambient` stayed playing
+when an older `ruins-ambient` decode resolved last, and `stopMusic()` left no track after its in-flight decode
+finished. Zero console errors. Evidence: reports/cycle-audio-track-race-1280.png.
+### Gate results
+See the task summary.

@@ -205,6 +205,8 @@ export class Sound {
   private pendingAmbience: { biome: BiomeId; tense: boolean } | undefined;
   /** A generated track currently looping, when one could be loaded. */
   private track: { id: string; stop(fadeOut: boolean): void } | undefined;
+  /** Monotonic id for music requests, so a stale decode cannot replace a newer one. */
+  private trackRequest = 0;
   /** Track ids that are known to be missing, so the loader asks once each. */
   private readonly missingTracks = new Set<string>();
   /** Decoded track buffers, keyed by URL, so a revisit does not refetch. */
@@ -792,6 +794,7 @@ export class Sound {
 
   /** Stops generated music and any procedural ambience. */
   stopMusic(): void {
+    this.trackRequest++;
     this.stopTrack();
     this.stopAmbience();
   }
@@ -807,10 +810,11 @@ export class Sound {
       return;
     }
     if (this.track?.id === track.id) return;
+    const request = ++this.trackRequest;
     const ctx = this.ctx;
     const play = (buffer: AudioBuffer): void => {
-      // The track may have been superseded while decoding.
-      if (this.track?.id === track.id) return;
+      // A newer request (or a stop) arrived while this one decoded; it wins.
+      if (request !== this.trackRequest || this.track?.id === track.id) return;
       this.stopTrack();
       const source = ctx.createBufferSource();
       source.buffer = buffer;
@@ -848,6 +852,7 @@ export class Sound {
       return;
     }
     void this.loadFirstTrack(urls).then((loaded) => {
+      if (request !== this.trackRequest) return;
       if (!loaded) {
         for (const url of urls) this.missingTracks.add(url);
         this.playAmbience(track.biome === 'boss' ? 'void' : track.biome, track.mode === 'battle');

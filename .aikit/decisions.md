@@ -3069,3 +3069,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: A crystal flare broke a crate, but hitHazards' stale snapshot then re-damaged the same removed crate and paid its shards a second time from one action.
 - **Decision**: Return early when a hazard is no longer in the active list and mark it disabled at removal, before break dispatch.
 - **Consequences**: One swing pays each breakable once even when chains cascade. Pinned by tests/sim/breakable-chain-double-loot.test.ts (2 tests). Verified live: one crystal and one crate burst with zero hazards left; a non-lethal hit breaks nothing; zero console errors.
+
+### ADR-195: Music requests use monotonic tickets
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The decode callback treated a different track id as 'superseded', so a stale decode could overwrite a newer request and a cancelled decode could restart music after stopMusic.
+- **Decision**: Give each playTrack a monotonic request ticket; ignore cached or decoded results whose ticket is stale, and invalidate tickets on stopMusic.
+- **Consequences**: Last-request-wins holds for both cached and decoded tracks, and stop cannot be undone by an in-flight load. Pinned by tests/audio-track-race.test.ts (2 tests). Verified live: newer track survives a stale decode, stop stays stopped, zero console errors.

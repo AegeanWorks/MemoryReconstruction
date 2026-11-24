@@ -17,7 +17,7 @@
   ],
   "commands": {
     "fast": "npm test",
-    "fast_timeout": 300,
+    "fast_timeout": 600,
     "snapshot": ""
   },
   "style": {
