@@ -17,7 +17,7 @@ import { NO_STATUS, statusLabel } from '../sim/status';
 import { weaponDef } from '../sim/weapons';
 import type { World } from '../sim/world';
 import { assetUrl, h } from './dom';
-import { drawMap } from './Minimap';
+import { drawMap, minimapMarkerHint } from './Minimap';
 
 interface Bar {
   root: HTMLElement;
@@ -76,6 +76,7 @@ export class Hud {
   /** Last tracker text, kept so a boss hiding it does not drop it. */
   private trackerText: string | null = null;
   private readonly minimap = h('canvas', { class: 'minimap', width: '190', height: '140' });
+  private readonly mapKey = h('div', { class: 'hud-map-key hidden' });
   private readonly shards = h('span');
   private readonly prompt = h('div', { class: 'prompt hidden' });
   private readonly toasts = h('div', { class: 'toasts' });
@@ -162,6 +163,7 @@ export class Hud {
       'div',
       { class: 'hud-map' },
       this.minimap,
+      this.mapKey,
       h('div', { class: 'hud-shards chip' }, shardIcon, this.shards)
     );
     this.root.append(
@@ -412,6 +414,9 @@ export class Hud {
     if (this.mapTimer <= 0) {
       this.mapTimer = 0.1;
       drawMap(this.minimap, world, this.time);
+      const hint = minimapMarkerHint(world);
+      if (this.mapKey.textContent !== hint) this.mapKey.textContent = hint ?? '';
+      this.mapKey.classList.toggle('hidden', !hint);
     }
   }
 

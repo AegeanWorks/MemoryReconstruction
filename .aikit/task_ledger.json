@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795484807.976531,
+    "updated_at": 1795486209.6839693,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795492007.976531,
+    "lease_until": 1795493409.6839693,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,32 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[116/116] The journal states what a task actually pays, zero defects (Cycle 220): a journal card showed only the base reward while a claim also paid a trust share and a rush bonus explained solely by a vanishing toast. Exported TRUST_FRACTION_PER_HEART and RUSH_FRACTION from quests.ts, used them in trustBonus and rushBonus, and added pure questRewardNote(rewardEchoes) stating the base plus both percentages and the 30m window; the journal .quest-giver line now uses it. Verified live at 1280x720 by rendering the real quest log: all 18 quest cards read e.g. 'The Archivist \u00b7 Chapter 1 of 3 \u00b7 60 echoes \u00b7 +50% within 30m \u00b7 +25% per trust heart', bounty cards unaffected, UI scroll width 1280 = client width, zero console errors. Pinned by tests/ui-quest-reward-note.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/sim/quests.ts",
-        "src/ui/Screens.ts",
-        ".aikit/ui_task.json",
-        "tests/ui-quest-reward-note.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795470689.3380003,
-      "timestamp_str": "2026-11-24 00:51:29",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -542,6 +516,33 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795484807.976531,
       "timestamp_str": "2026-11-24 04:46:47",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[130/130] Minimap markers explain themselves, zero defects (Cycle 234): the HUD minimap drew gold/cyan ticks and pulsing rings with no caption, and the only legend was on the full Map screen naming room fills, so 'secrets left vs cleared' was undiscoverable. mapLegend now names the ring and both ticks; new minimapMarkerHint(world) drives a .hud-map-key caption in Hud that appears only while a marker is visible. Verified live in the Vite-served module with a real Hud: caption read 'Gold tick: cleared \u00b7 cyan tick: secrets left \u00b7 pulsing ring: unclaimed stop' (display block) with markers and was display none once all stops were claimed, zero console errors. Pinned by tests/ui-map-marker-key.test.ts (2). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Hud.ts",
+        "src/ui/Minimap.ts",
+        "src/ui/ui.css",
+        ".aikit/ui_task.json",
+        "tests/ui-map-marker-key.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795486209.6839693,
+      "timestamp_str": "2026-11-24 05:10:09",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

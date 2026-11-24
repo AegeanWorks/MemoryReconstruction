@@ -2929,3 +2929,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Core prose was hidden until 100% completion, so a partially recovered core read as unrelated fragments with no hint of the story forming.
 - **Decision**: Add coreTeaser(text) and render the first sentence for cores with at least one recovered fragment; keep the full text gated at completion.
 - **Consequences**: The connective story is visible without spoiling the rest. Pinned by tests/ui-memory-teaser.test.ts (3 tests). Verified live: no teaser when empty, first-sentence thread when partial, full text withheld, zero console errors.
+
+### ADR-175: Minimap markers carry their own legend
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The HUD minimap's tick colours and pulsing rings had no explanation, leaving the 'secrets left vs cleared' signal undiscoverable without opening the full map.
+- **Decision**: Extend mapLegend with the two devices and show a short HUD caption only while minimapMarkerHint detects a visible marker.
+- **Consequences**: Markers are self-explanatory with no permanent HUD cost. Pinned by tests/ui-map-marker-key.test.ts (2 tests). Verified live: caption shown with markers and hidden without, zero console errors.

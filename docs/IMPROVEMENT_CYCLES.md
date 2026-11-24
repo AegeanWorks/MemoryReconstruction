@@ -7208,3 +7208,20 @@ Verified live in the Vite-served module: an empty core showed no thread, a core 
 reports/cycle-memory-teaser-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 234 - Minimap markers explain themselves
+### FIND
+The HUD minimap draws gold/cyan ticks for cleared rooms and pulsing rings for unclaimed stops, but no caption
+explained them; the only legend lived on the full Map screen and named room fills, not those devices. The
+cyan-vs-gold "secrets left vs done" distinction was effectively undiscoverable.
+### IMPLEMENT
+- `Minimap.ts`: `mapLegend()` now names the pulsing ring and both tick colours; new pure
+  `minimapMarkerHint(world)` returns a short caption only when such a marker is actually visible.
+- `Hud.ts` / `ui.css`: a `.hud-map-key` line under the minimap is toggled from the world state each map refresh.
+- `tests/ui-map-marker-key.test.ts` (new, 2 tests): legend clauses and the quiet-vs-visible condition.
+### RECORD
+Verified live in the Vite-served module with a real Hud: with markers the caption read "Gold tick: cleared · cyan
+tick: secrets left · pulsing ring: unclaimed stop" (display block); with all stops claimed and none cleared it was
+hidden (display none). Zero console errors. Evidence: reports/cycle-map-marker-key-1280.png.
+### Gate results
+See the task summary.

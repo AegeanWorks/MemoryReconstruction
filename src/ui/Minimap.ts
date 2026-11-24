@@ -57,8 +57,29 @@ export function mapLegend(): string {
   for (const kind of Object.keys(KIND_LABEL) as RoomKind[]) {
     entries.push(`${KIND_TINT[kind]}: ${KIND_LABEL[kind]}`);
   }
-  entries.push('Crimson hatch: reinforcement gate', 'Pale diamond: floor exit');
+  entries.push(
+    'Crimson hatch: reinforcement gate',
+    'Pale diamond: floor exit',
+    'pulsing ring: unclaimed stop',
+    'gold tick: cleared',
+    'cyan tick: secrets left'
+  );
   return entries.join('  ·  ');
+}
+
+/** The short HUD caption, shown only while a marker it explains is actually visible. */
+export function minimapMarkerHint(world: World): string | null {
+  const known = knownRooms(world);
+  const hasTick = world.floor.rooms.some(
+    (room, id) => room.kind === 'combat' && world.rooms[id]?.phase === 'cleared' && known.has(id)
+  );
+  const hasRing = world.interactables.some(
+    (item) =>
+      !item.used &&
+      ['chest', 'shrine', 'archive', 'lever', 'merchant', 'fountain'].includes(item.kind)
+  );
+  if (!hasTick && !hasRing) return null;
+  return 'Gold tick: cleared · cyan tick: secrets left · pulsing ring: unclaimed stop';
 }
 
 /** Rooms worth showing: visited ones and their direct neighbours. */

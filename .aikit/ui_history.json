@@ -5436,5 +5436,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "88e0c039e4051534421247d57209025b05229da8d3fff7846e17219d475373a9",
     "baseline_digest": "c9f10ea591f5ad8828b152b12642425b7f29e84612b2e18fbbeacc5266b44575"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/Hud.ts",
+      "src/ui/Minimap.ts",
+      "src/ui/ui.css",
+      "tests/ui-map-marker-key.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "c61d0ddffdc4aecc65fcc11f3fc884d8386d819e",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795485182.326603,
+    "finished_at": 1795486341.2994106,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "46a704722d36dd297e802afeff74daf6c983a75c83ff6d59298ecfd7cd52e5ce",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795486341.2994137,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Hud.ts",
+        "src/ui/Minimap.ts",
+        "src/ui/ui.css",
+        "tests/ui-map-marker-key.test.ts"
+      ],
+      "scoped_digest": "1aafc97d61174d6a4e19cc12bf93fa31aa778d9e678754f2ada9501fe367a901"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-map-marker-key.test.ts",
+        "reason": "failing-first guard that minimap markers explain themselves"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "46a704722d36dd297e802afeff74daf6c983a75c83ff6d59298ecfd7cd52e5ce",
+    "baseline_digest": "88e0c039e4051534421247d57209025b05229da8d3fff7846e17219d475373a9"
   }
 ]
