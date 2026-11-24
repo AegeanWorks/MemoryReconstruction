@@ -6167,5 +6167,59 @@
     "final_snapshot_entries": 0,
     "surface_digest": "eb1542137fa0f1bb65571e4f40f7bc0db4098dd93d39dea9b66a7668cb6d3507",
     "baseline_digest": "d6e8cd7fccfc0c198a2b514267f30a4ac64cee8698814006a3dd6e5dbfdc70be"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      ".aikit/ui.json",
+      ".aikit/ui.json.mr-bak",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/entities.ts",
+      "src/sim/world.ts",
+      "tests/sim/player-burn-rate.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "8240ce5d1e528b1c1046f8c0fe8d38a5ec8dc538",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795530158.1941638,
+    "finished_at": 1795530836.5338135,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "9ff5de4bdf85ac34e9027c1da078bacd94d6661cf3e71c4b6d22a7456329686b",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795530836.533817,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        ".aikit/ui.json.mr-bak",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/entities.ts",
+        "src/sim/world.ts",
+        "tests/sim/player-burn-rate.test.ts"
+      ],
+      "scoped_digest": "92869bd9ad1bd806b12f4481cbee0d2e2ac68e4511a87bb07b6d68d94b0fe4a3"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/player-burn-rate.test.ts",
+        "reason": "failing-first guard that player burn pays the documented 6 DPS without hit i-frames"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "9ff5de4bdf85ac34e9027c1da078bacd94d6661cf3e71c4b6d22a7456329686b",
+    "baseline_digest": "eb1542137fa0f1bb65571e4f40f7bc0db4098dd93d39dea9b66a7668cb6d3507"
   }
 ]
