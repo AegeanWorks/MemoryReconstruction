@@ -6011,5 +6011,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "46b2bd19c5933e7cfa7d742fbb88eab8399c5ffbe242a2995f066f1513db877d",
     "baseline_digest": "36b0c44e11769d4944b30287b4e3ba5bd93e68988faf0e04988afae930cda9c3"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      ".aikit/ui.json",
+      ".aikit/ui.json.mr-bak",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/input/touch.ts",
+      "tests/input-touch-stance-repeat.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "a7df91a8101ba1878491a235b9a6a37237571e1d",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795526449.2073267,
+    "finished_at": 1795528405.0210862,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "f65c66d88b6f14436782e1c2b08064206c12387ed6692fd854a66d0aab0089ad",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795528405.0210898,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/ui.json",
+        ".aikit/ui.json.mr-bak",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/input/touch.ts",
+        "tests/input-touch-stance-repeat.test.ts"
+      ],
+      "scoped_digest": "de07e450ebb6bdb75c6c630b971feca17cd3f46097b39d11528e61ef4b7a5752"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/input-touch-stance-repeat.test.ts",
+        "reason": "failing-first guard that rapid Stance taps each advance one stance"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "f65c66d88b6f14436782e1c2b08064206c12387ed6692fd854a66d0aab0089ad",
+    "baseline_digest": "46b2bd19c5933e7cfa7d742fbb88eab8399c5ffbe242a2995f066f1513db877d"
   }
 ]
