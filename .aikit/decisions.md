@@ -2936,3 +2936,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The HUD minimap's tick colours and pulsing rings had no explanation, leaving the 'secrets left vs cleared' signal undiscoverable without opening the full map.
 - **Decision**: Extend mapLegend with the two devices and show a short HUD caption only while minimapMarkerHint detects a visible marker.
 - **Consequences**: Markers are self-explanatory with no permanent HUD cost. Pinned by tests/ui-map-marker-key.test.ts (2 tests). Verified live: caption shown with markers and hidden without, zero console errors.
+
+### ADR-176: Windup audio is keyed by attack kind
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Every windup event carried its attack kind but Sound played one generic tone, so visual telegraphs were not mirrored in audio until after the strike.
+- **Decision**: Add an exhaustive WINDUP_AUDIO table keyed by AttackKind and look it up in the enemyWindup case, keeping the shared windup throttle.
+- **Consequences**: A new attack kind cannot be silent until it gets a cue, and distinct tells are audible before the hit. Pinned by tests/audio-windup-cues.test.ts (3 tests). Verified live: 25 cues, 25 distinct shapes, zero console errors.

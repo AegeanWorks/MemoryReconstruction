@@ -104,6 +104,44 @@ export const ENEMY_ATTACK_AUDIO: Record<AttackKind, EnemyAttackAudio> = {
   bolt: { op: 'tone', from: 880, to: 480, duration: 0.1, wave: 'sine', volume: 0.06, key: 'shot' },
 };
 
+/** Windup tells: the ear should distinguish a quake from a beam before either lands. */
+interface WindupAudio {
+  from: number;
+  to: number;
+  duration: number;
+  wave: OscillatorType;
+  volume: number;
+}
+
+/** Exhaustive by AttackKind so a new telegraph cannot be silent. */
+export const WINDUP_AUDIO: Record<AttackKind, WindupAudio> = {
+  strike: { from: 240, to: 520, duration: 0.18, wave: 'triangle', volume: 0.06 },
+  lunge: { from: 300, to: 640, duration: 0.16, wave: 'triangle', volume: 0.07 },
+  slam: { from: 90, to: 220, duration: 0.28, wave: 'square', volume: 0.09 },
+  shot: { from: 700, to: 300, duration: 0.15, wave: 'sine', volume: 0.05 },
+  spread: { from: 760, to: 340, duration: 0.17, wave: 'sine', volume: 0.05 },
+  ring: { from: 420, to: 700, duration: 0.22, wave: 'sine', volume: 0.05 },
+  charge: { from: 220, to: 500, duration: 0.24, wave: 'sawtooth', volume: 0.07 },
+  volley: { from: 820, to: 380, duration: 0.18, wave: 'sine', volume: 0.05 },
+  summon: { from: 200, to: 600, duration: 0.3, wave: 'triangle', volume: 0.06 },
+  beam: { from: 300, to: 900, duration: 0.3, wave: 'sine', volume: 0.06 },
+  mortar: { from: 240, to: 120, duration: 0.24, wave: 'square', volume: 0.07 },
+  mines: { from: 380, to: 160, duration: 0.2, wave: 'triangle', volume: 0.06 },
+  spiral: { from: 500, to: 900, duration: 0.26, wave: 'sine', volume: 0.05 },
+  blink: { from: 900, to: 1400, duration: 0.12, wave: 'sine', volume: 0.05 },
+  bomb: { from: 300, to: 120, duration: 0.22, wave: 'square', volume: 0.08 },
+  swarm: { from: 520, to: 260, duration: 0.2, wave: 'triangle', volume: 0.06 },
+  hook: { from: 420, to: 780, duration: 0.18, wave: 'triangle', volume: 0.06 },
+  quake: { from: 70, to: 180, duration: 0.32, wave: 'square', volume: 0.1 },
+  fan: { from: 640, to: 280, duration: 0.16, wave: 'sine', volume: 0.05 },
+  sweep: { from: 180, to: 420, duration: 0.26, wave: 'sawtooth', volume: 0.08 },
+  wall: { from: 140, to: 300, duration: 0.24, wave: 'square', volume: 0.08 },
+  pillars: { from: 120, to: 360, duration: 0.26, wave: 'square', volume: 0.09 },
+  combo: { from: 260, to: 700, duration: 0.2, wave: 'sawtooth', volume: 0.07 },
+  dashStrike: { from: 340, to: 820, duration: 0.18, wave: 'sawtooth', volume: 0.07 },
+  bolt: { from: 1100, to: 500, duration: 0.12, wave: 'square', volume: 0.05 },
+};
+
 /**
  * Gate-spawn arrival cue: teleport spawns already announce themselves with
  * blink, but gate waves materialise silently. One quiet rising pop on its
@@ -243,9 +281,11 @@ export class Sound {
         case 'bolt':
           this.tone(1200, 500, 0.12, 'square', 0.08);
           break;
-        case 'enemyWindup':
-          this.tone(260, 420, 0.25, 'triangle', 0.06, 'windup');
+        case 'enemyWindup': {
+          const cue = WINDUP_AUDIO[e.attack];
+          this.tone(cue.from, cue.to, cue.duration, cue.wave, cue.volume, 'windup');
           break;
+        }
         case 'enemySlash':
           this.whoosh(e.combo === 2 ? 0.11 : 0.08, 1150, 0.16);
           break;

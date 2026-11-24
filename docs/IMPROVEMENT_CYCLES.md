@@ -7225,3 +7225,20 @@ tick: secrets left · pulsing ring: unclaimed stop" (display block); with all st
 hidden (display none). Zero console errors. Evidence: reports/cycle-map-marker-key-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 235 - Windups sound like the attack they telegraph
+### FIND
+`enemyWindup` carried the exact `AttackKind` in its event, but `Sound.handle` played one generic 260→420Hz blip
+for every windup. The view drew distinct arcs, beams and quakes, so the ear got no usable tell until the strike's
+own sound - too late to dodge an off-screen attack.
+### IMPLEMENT
+- `Sound.ts`: new exhaustive `WINDUP_AUDIO: Record<AttackKind, ...>` with 25 distinct frequency/wave/duration
+  shapes (low square for quakes and slams, rising sine for beams and rings, sawtooth for sweeps and combos), and
+  `case 'enemyWindup'` looks up `e.attack` while keeping the shared `windup` throttle.
+- `tests/audio-windup-cues.test.ts` (new, 3 tests): exhaustive keys, varied shapes and the lookup/throttle wiring.
+### RECORD
+Verified live in the Vite-served module: 25 cues with 25 distinct shapes; samples included slam 90→220 square,
+beam 300→900 sine, quake 70→180 square, sweep 180→420 sawtooth and combo 260→700 sawtooth. Zero console errors.
+Evidence: reports/cycle-audio-windup-cues-1280.png.
+### Gate results
+See the task summary.

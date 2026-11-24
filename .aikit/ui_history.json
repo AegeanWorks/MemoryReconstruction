@@ -5488,5 +5488,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "46a704722d36dd297e802afeff74daf6c983a75c83ff6d59298ecfd7cd52e5ce",
     "baseline_digest": "88e0c039e4051534421247d57209025b05229da8d3fff7846e17219d475373a9"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/audio/Sound.ts",
+      "tests/audio-windup-cues.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "0b03c226419822d83913cdaa6654b29037c38ed5",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795486550.6037712,
+    "finished_at": 1795487510.5097477,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "98c894b701aa482c232e0f523ef1e4bc816901af164d83b1e77834b434001e6f",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795487510.5097513,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/audio/Sound.ts",
+        "tests/audio-windup-cues.test.ts"
+      ],
+      "scoped_digest": "726e47b2c533010d058d37009d4a8eb77d3010413e3243bdf5c8ca4c9076933c"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/audio-windup-cues.test.ts",
+        "reason": "failing-first guard that each enemy windup has a distinct audio cue"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "98c894b701aa482c232e0f523ef1e4bc816901af164d83b1e77834b434001e6f",
+    "baseline_digest": "46a704722d36dd297e802afeff74daf6c983a75c83ff6d59298ecfd7cd52e5ce"
   }
 ]
