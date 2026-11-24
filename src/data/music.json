@@ -296,6 +296,15 @@
    "prompt": "a towering guardian theme, slow heavy taiko, a low brass statement, a choir that never resolves",
    "theme": "boss battle music, enormous and inevitable",
    "duration": 50
+  },
+  {
+   "id": "boss-enraged",
+   "mode": "battle",
+   "biome": "boss",
+   "title": "guardian enraged theme",
+   "prompt": "the guardian theme pushed into a frenzy, driving taiko, hammered brass, a choir that finally breaks",
+   "theme": "boss final phase, urgent and overwhelming",
+   "duration": 50
   }
  ]
 }

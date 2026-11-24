@@ -7386,3 +7386,20 @@ while max health kept its old 108 to 111 scaling. Zero console errors. Evidence:
 reports/cycle-reforge-integer-mods-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 245 - The guardian's final phase has its own theme
+### FIND
+`trackFor` returned `boss-ambient` for every boss event, ignoring mode and phase. Every other channel marked the
+enrage (HUD toast, aura burst, Sound sting), but the music kept the same 12-second loop from entry to death.
+### IMPLEMENT
+- `music.json` adds a `boss-enraged` battle track; `synthesize_music.py` renders it from the guardian root at 1.3x
+  tempo with a hit on every half beat, and produced `assets/music/boss-enraged.wav`.
+- `music.ts` / `Sound.ts` take an optional `enraged` flag; `App.ts` switches music on `bossPhase === 2` while
+  `bossIntro` keeps the original theme.
+- `tests/music-enraged.test.ts` (new, 4 tests); the existing guardian-theme test was extended to assert both
+  intro and enraged ids rather than dropping its contract. README now says 34 loops.
+### RECORD
+Verified live in the Vite-served module: `boss-ambient` on entry, `boss-enraged` with the enraged flag, and the
+new WAV fetched at 529,244 bytes. Zero console errors. Evidence: reports/cycle-enraged-music-1280.png.
+### Gate results
+See the task summary.

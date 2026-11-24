@@ -46,9 +46,15 @@ export function musicUrls(id: string, base = '.'): string[] {
   return MUSIC_EXTENSIONS.map((ext) => `${base}/music/${id}.${ext}`);
 }
 
-/** The track for a biome and mode, or the guardian theme when a boss is up. */
-export function trackFor(biome: BiomeId, mode: MusicMode, boss = false): MusicTrack | undefined {
-  if (boss) return MUSIC_TRACKS.find((track) => track.id === 'boss-ambient');
+/** The track for a biome and mode, or the guardian theme (enraged at phase two) for a boss. */
+export function trackFor(
+  biome: BiomeId,
+  mode: MusicMode,
+  boss = false,
+  enraged = false
+): MusicTrack | undefined {
+  if (boss)
+    return MUSIC_TRACKS.find((track) => track.id === (enraged ? 'boss-enraged' : 'boss-ambient'));
   return MUSIC_TRACKS.find((track) => track.id === `${biome}-${mode}`);
 }
 

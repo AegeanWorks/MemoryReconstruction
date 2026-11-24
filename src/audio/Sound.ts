@@ -776,8 +776,13 @@ export class Sound {
    * keeps the room instead, so audio never goes silent just because a file is
    * absent. Boss rooms use the shared guardian theme.
    */
-  playMusic(biome: BiomeId, mode: 'ambient' | 'battle' = 'ambient', boss = false): void {
-    const track = trackFor(biome, mode, boss);
+  playMusic(
+    biome: BiomeId,
+    mode: 'ambient' | 'battle' = 'ambient',
+    boss = false,
+    enraged = false
+  ): void {
+    const track = trackFor(biome, mode, boss, enraged);
     if (!track) {
       this.playAmbience(biome, mode === 'battle');
       return;

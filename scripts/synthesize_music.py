@@ -168,6 +168,10 @@ def render(track: dict) -> tuple[array, float]:
             tone(at, 2.2, midi_to_hz(semitone, root) * 2, 0.075, "sine", 0.01)
     else:
         bpm, bass, hits = BATTLE.get(biome, BATTLE["ruins"])
+        if track_id == "boss-enraged":
+            # Same guardian root, but faster with a hit on every half beat.
+            bpm = round(bpm * 1.3)
+            hits = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]
         beat = beat_seconds(bpm)
         steps_per_bar = len(bass)
         step = beat / 2.0

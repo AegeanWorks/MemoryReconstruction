@@ -3013,3 +3013,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: A +1 integer relic mod rounded back to +1 at every reforge rank, so ranks 1-3 bought nothing on that line despite the advertised per-rank bonus.
 - **Decision**: Round only +1 integer mods up to +2 when scale > 1, leaving larger mods and all other stats on their existing arithmetic.
 - **Consequences**: Every advertised reforge rank now moves every numeric mod; pinned balance relationships are untouched. Pinned by tests/sim/reforge-integer-mods.test.ts (2 tests). Verified live: 4->5 potions and 1->2 pierce with health scaling unchanged, zero console errors.
+
+### ADR-187: Boss phase two gets its own music
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The guardian theme never changed across phases while the visuals and sound sting marked enrage, leaving the fight's biggest beat without musical response.
+- **Decision**: Add a boss-enraged synthesized loop at 1.3x tempo with denser percussion, select it via an enraged flag in trackFor/playMusic, and switch on bossPhase 2 while keeping bossIntro on the original theme.
+- **Consequences**: The enrage now lands in music as well as visuals and SFX. Pinned by tests/music-enraged.test.ts (4 tests) with the guardian-theme test extended, not weakened. Verified live with both ids and a 529KB WAV fetch, zero console errors.

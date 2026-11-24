@@ -19,11 +19,11 @@ describe('the soundtrack model', () => {
     }
   });
 
-  it('ships one shared guardian theme', () => {
+  it('ships a shared guardian theme plus its enraged variant', () => {
     const boss = MUSIC_TRACKS.filter((track) => track.biome === 'boss');
-    expect(boss).toHaveLength(1);
-    expect(boss[0].mode).toBe('battle');
-    expect(trackFor('ruins', 'ambient', true)).toBe(boss[0]);
+    expect(boss.map((track) => track.id).sort()).toEqual(['boss-ambient', 'boss-enraged']);
+    for (const track of boss) expect(track.mode).toBe('battle');
+    expect(trackFor('ruins', 'ambient', true)?.id).toBe('boss-ambient');
   });
 
   it('keys every track uniquely and describes it for the generator', () => {
