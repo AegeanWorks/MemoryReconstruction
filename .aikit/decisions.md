@@ -2971,3 +2971,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The chip row had no wrap above 560px and the kit line never wrapped, so simultaneous rage/status chips or a long kit string spilled out of the framed panel.
 - **Decision**: Allow wrapping at all widths for .hud-row and .hud-kit, reusing the layout already proven at ≤560px.
 - **Consequences**: The HUD reads as one framed cluster at both main viewports. Pinned by tests/ui-hud-clearance.test.ts (4 tests). Verified live: 0px overflow at 1280x720 and 844x390 with zero console errors.
+
+### ADR-181: Reduced motion stills the canvas as well as CSS
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The OS reduced-motion preference only affected CSS; idle enemies breathed and the darkness overlay pulsed every frame.
+- **Decision**: Add a shared prefersReducedMotion helper in the view layer and skip those two continuous motions when it is true, leaving one-shot tells intact.
+- **Consequences**: Reduced-motion players get a still arena without losing readability cues. Pinned by tests/view-reduced-motion.test.ts (3 tests). Verified live under both emulation settings with zero console errors.

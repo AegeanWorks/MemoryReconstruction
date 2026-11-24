@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795492547.022243,
+    "updated_at": 1795493997.2376356,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795499747.022243,
+    "lease_until": 1795501197.2376356,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,32 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[122/122] The Set Out rule states what the settlement pays, zero defects (Cycle 226): Cycle 203 made end screens itemise echoBreakdown but the pre-run Set Out line hardcoded the formula, so a rebalance of any factor would change echoes paid while the promise stayed stale. Added ECHO_RULES in hub.ts as the single owner of every factor; echoBreakdown and the new pure echoRuleNote both read from it, and Set Out renders the helper. Verified live at 1280x720 by opening the real expedition screen: the note was byte-identical to echoRuleNote, UI scroll width 1280 = client width, zero console errors. Pinned by tests/sim/echo-rule-note.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/sim/hub.ts",
-        "src/ui/Screens.ts",
-        ".aikit/ui_task.json",
-        "tests/sim/echo-rule-note.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795476121.4577718,
-      "timestamp_str": "2026-11-24 02:22:01",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -535,6 +509,33 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795492547.022243,
       "timestamp_str": "2026-11-24 06:55:47",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[136/136] Reduced motion reaches the canvas too, zero defects (Cycle 240): prefers-reduced-motion only stilled CSS while idle enemies breathed and the darkness overlay pulsed each frame. Added shared prefersReducedMotion() in view/atmosphere.ts and skipped those two continuous motions in ActorView and Renderer, leaving one-shot tells intact. Verified live in two browser contexts: helper false with no preference, true with reducedMotion reduce, zero console errors. Pinned by tests/view-reduced-motion.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/view/ActorView.ts",
+        "src/view/Renderer.ts",
+        "src/view/atmosphere.ts",
+        ".aikit/ui_task.json",
+        "tests/view-reduced-motion.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795493997.2376356,
+      "timestamp_str": "2026-11-24 07:19:57",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

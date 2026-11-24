@@ -9,7 +9,7 @@ import { Application, Container, Graphics, Sprite } from 'pixi.js';
 import type { SimEvent } from '../sim/events';
 import type { World } from '../sim/world';
 import { ActorView } from './ActorView';
-import { atmosphereFor } from './atmosphere';
+import { atmosphereFor, prefersReducedMotion } from './atmosphere';
 import { cameraFocus } from './camera';
 import { Effects } from './Effects';
 import { fxTextures } from './fxArt';
@@ -240,7 +240,7 @@ export class Renderer {
     // Dynamic breathing and atmospheric lighting
     const biome = scene.world.plan.biome;
     const baseDarkness = BIOME_ART[biome]?.darkness ?? 0.55;
-    const pulse = Math.sin(this.time * 1.8) * 0.02;
+    const pulse = prefersReducedMotion() ? 0 : Math.sin(this.time * 1.8) * 0.02;
     const flowRelief = Math.min(0.12, (scene.world.player.resonance / 10) * 0.12);
     this.darkness.alpha = Math.max(0.15, baseDarkness + pulse - flowRelief);
 

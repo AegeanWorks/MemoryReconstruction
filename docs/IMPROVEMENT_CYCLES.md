@@ -7307,3 +7307,19 @@ Verified live in two browser contexts with a worst-case kit string and all chip 
 zero console errors. Evidence: reports/cycle-vitals-wrap-1280.png and -844.png.
 ### Gate results
 See the task summary.
+
+## Cycle 240 - Reduced motion reaches the canvas too
+### FIND
+`prefers-reduced-motion` only stilled CSS animations; the view still breathed every idle enemy and pulsed the
+darkness overlay every frame, so a player who asked their OS for less motion got a moving arena.
+### IMPLEMENT
+- `view/atmosphere.ts`: new shared `prefersReducedMotion()` reading the media query once per call.
+- `ActorView.ts` / `Renderer.ts`: idle breathing and the darkness pulse are skipped when it is true; one-shot
+  informational tells (telegraphs, damage numbers, phase rings) stay untouched.
+- `tests/view-reduced-motion.test.ts` (new, 3 tests): the helper and both call sites.
+### RECORD
+Verified live in two browser contexts: with no preference the media query and helper were both false; with
+`reducedMotion: reduce` both were true. Zero console errors. Evidence: reports/cycle-reduced-motion-normal.png and
+-reduced.png.
+### Gate results
+See the task summary.

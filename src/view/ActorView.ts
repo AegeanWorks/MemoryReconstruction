@@ -32,6 +32,7 @@ import type { WeaponId } from '../sim/weapons';
 import { TILE_SIZE } from '../sim/tiles';
 import type { World } from '../sim/world';
 import { bossAuraTier } from './bossAura';
+import { prefersReducedMotion } from './atmosphere';
 import { hasWaterEffect } from './propFx';
 import { recolorFrames } from './armorTextures';
 import { fxTextures } from './fxArt';
@@ -813,7 +814,8 @@ export class ActorView {
       !staggered &&
       e.state !== 'spawning' &&
       e.state !== 'dying';
-    const breathe = calm ? 1 + Math.sin(this.time * 2.6 + e.id) * 0.022 : 1;
+    const breathe =
+      calm && !prefersReducedMotion() ? 1 + Math.sin(this.time * 2.6 + e.id) * 0.022 : 1;
     // Impact: a landed blow (flash is 0.1s) flattens and widens the body for a beat, so hits have
     // weight beyond the white flash. Not while dying, which has its own fade.
     const impact = e.state === 'dying' ? 0 : Math.max(0, Math.min(1, e.flash / 0.1));

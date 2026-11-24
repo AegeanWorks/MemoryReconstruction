@@ -5,6 +5,15 @@
  */
 import type { BiomeId } from '../sim/content';
 
+/** The OS preference, consulted by continuous canvas motion (CSS handles the DOM side). */
+export function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 export type AtmosphereTexture = 'spark' | 'flake' | 'petal' | 'smoke' | 'bubble';
 export type AtmosphereMotion = 'rise' | 'fall' | 'drift' | 'wander';
 export type AtmosphereBlend = 'add' | 'normal';

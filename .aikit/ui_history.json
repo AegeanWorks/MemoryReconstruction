@@ -5726,5 +5726,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "08acbce890aed0adcf43bdfbf021ff45b8c8e2b17467b40e8114c7c0bc14284d",
     "baseline_digest": "3ea95c79b26562636f213a85e5cc2597fd519ba8321e3bb440eb00cbf4128152"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/view/ActorView.ts",
+      "src/view/Renderer.ts",
+      "src/view/atmosphere.ts",
+      "tests/view-reduced-motion.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "1664db084589c7d539b7c7b2d3392fb8d73d878e",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795493024.5370383,
+    "finished_at": 1795494215.4093769,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795494215.40938,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/view/ActorView.ts",
+        "src/view/Renderer.ts",
+        "src/view/atmosphere.ts",
+        "tests/view-reduced-motion.test.ts"
+      ],
+      "scoped_digest": "660f90eb15fd7a349acf38510ee4b6065240f8f33b06c815f901e80587b98025"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/view-reduced-motion.test.ts",
+        "reason": "failing-first guard that canvas breathing and darkness pulsing respect reduced motion"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "4143df06146813e3513fced9eeed78b0705bd940bb5c906e4a30c65de36beee3",
+    "baseline_digest": "08acbce890aed0adcf43bdfbf021ff45b8c8e2b17467b40e8114c7c0bc14284d"
   }
 ]
