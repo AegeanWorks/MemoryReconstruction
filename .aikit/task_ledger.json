@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795559339.5767217,
-    "owner": "kilo:mr259",
-    "lease_until": 1795566539.5767217,
+    "updated_at": 1795562591.689168,
+    "owner": "kilo:mr260",
+    "lease_until": 1795569791.689168,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -54,6 +54,11 @@
         "agent": "kilo:mr259",
         "from": "kilo:mr258",
         "at": 1795559339.5767217
+      },
+      {
+        "agent": "kilo:mr260",
+        "from": "kilo:mr259",
+        "at": 1795562591.689168
       }
     ],
     "workspaces": [
@@ -210,31 +215,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[142/142] Recurring bounties survive their own claim, zero defects (Cycle 246): daily/weekly kill guards read the stored claimed flag, which claimDailyBounty/claimWeeklyBounty set true and nothing reset, so from period two onward every kill was ignored and both rewards were permanently unclaimable while the journal showed 0/12. Both guards now derive day/week-scoped progress via bountyForDay before checking claimed and incrementing. Verified live: stale flag true after claim, fresh new-day progress 0/claimed false, one kill advanced to 1, zero console errors. Pinned by tests/app-bounty-rollover.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/app/App.ts",
-        "tests/app-bounty-rollover.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795522760.1185634,
-      "timestamp_str": "2026-11-24 15:19:20",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -518,6 +498,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795559339.5767217,
       "timestamp_str": "2026-11-25 01:28:59",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr260",
+      "checklists": "passed",
+      "continued_from": "kilo:mr259",
+      "description": "[156/156] Displayed memory counts cannot exceed the memories that exist, zero defects (Cycle 260): five displays printed meta.fragments.length raw as 'Memories N/40' (title, Sanctuary ledger, Set Out, Saves summary, quest snapshot), so duplicated or invented fragment ids read as progress past the real total - a staged save showed 'Memories 47/40' - while the Memories panel and Bestiary already counted through memoriesProgress/bestiaryProgress. Every display now counts through memoriesProgress(meta.fragments).fragments and the stored list stays exactly as saved, because crash recovery preserves a same-version save field by field. Verified live with a cache-bypassed reload: 'Memories 47/40' before, 'Memories 2/40' after, zero console errors, profile restored. Pinned by tests/save-phantom-fragments.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795562591.689168,
+      "timestamp_str": "2026-11-25 02:23:11",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

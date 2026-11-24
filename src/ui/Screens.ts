@@ -338,7 +338,7 @@ export function titleScreen(opts: {
   onPrologue: () => void;
 }): HTMLElement {
   const { meta } = opts;
-  const recovered = meta.fragments.length;
+  const recovered = memoriesProgress(meta.fragments).fragments;
   const continueBtn = button('Continue', opts.onContinue);
   if (!opts.canContinue) continueBtn.disabled = true;
   return h(
@@ -521,7 +521,12 @@ export function hubScreen(opts: {
       { class: 'hub-ledger' },
       h('span', {}, 'Echoes ', h('b', {}, `${meta.echoes}`)),
       h('span', {}, 'Restored ', h('b', {}, `${restored}/${TOTAL_RESTORATION_LEVELS}`)),
-      h('span', {}, 'Memories ', h('b', {}, `${meta.fragments.length}/${MEMORY_FRAGMENTS.length}`)),
+      h(
+        'span',
+        {},
+        'Memories ',
+        h('b', {}, `${memoriesProgress(meta.fragments).fragments}/${MEMORY_FRAGMENTS.length}`)
+      ),
       h('span', {}, 'Checkpoint ', h('b', {}, `Section ${sectionNumber(meta.checkpoint)}`))
     ),
     h(
@@ -546,7 +551,10 @@ export function hubScreen(opts: {
       button('Set Out', opts.onExpedition, 'btn primary'),
       continueBtn,
       restBtn,
-      button(`Memories  ${meta.fragments.length}/${MEMORY_FRAGMENTS.length}`, opts.onMemories),
+      button(
+        `Memories  ${memoriesProgress(meta.fragments).fragments}/${MEMORY_FRAGMENTS.length}`,
+        opts.onMemories
+      ),
       button('Settings', opts.onSettings),
       button('Controls', opts.onControls),
       opts.onBack ? button('Back to the Sanctuary', opts.onBack) : null
@@ -583,7 +591,7 @@ export function sanctuaryScreen(opts: {
   const restored = restoredLevels(progress);
 
   const snapshot: QuestSnapshot = {
-    fragments: meta.fragments.length,
+    fragments: memoriesProgress(meta.fragments).fragments,
     kills: meta.kills,
     restored: restoredLevels(hubProgress(meta)),
     depth: meta.bestDepth,
@@ -752,7 +760,7 @@ export function sanctuaryScreen(opts: {
           'span',
           {},
           'Memories ',
-          h('b', {}, `${meta.fragments.length}/${MEMORY_FRAGMENTS.length}`)
+          h('b', {}, `${memoriesProgress(meta.fragments).fragments}/${MEMORY_FRAGMENTS.length}`)
         ),
         h('span', {}, 'Checkpoint ', h('b', {}, `Section ${sectionNumber(meta.checkpoint)}`)),
         h('span', {}, 'Best ', h('b', {}, `${meta.bestScore}`)),

@@ -7606,3 +7606,14 @@ A relic's `uid` is its identity: equip, sell, discard and drag all resolve `find
 Verified live in the served build with a doctored save whose bag held Ember Charm and Thorn Ring under the same uid 9: before the fix, clicking the Thorn Ring box marked both relics selected (`aria-pressed` on both) because both resolved to `bag:9`; after the fix the same save loaded the Thorn Ring as uid 10 and clicking it selected only that box. Zero console errors; the profile save was restored afterwards. Evidence: reports/cycle-relic-uid-before-1280.png and reports/cycle-relic-uid-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 260 - The memory count cannot exceed the memories that exist
+### FIND
+Five displays printed `meta.fragments.length` directly as "Memories N/40": the title screen, the Sanctuary ledger, Set Out, the Saves slot summary and the quest snapshot. A save carrying duplicated or invented fragment ids therefore reported progress past the real total; a staged slot with 47 entries showed "Memories 47/40". The Memories panel already counts through `memoriesProgress` and the Bestiary through `bestiaryProgress`, both of which ignore unknown ids, so the displays and the panels disagreed about the same data.
+### IMPLEMENT
+- `src/ui/Screens.ts` and `src/save/SaveStore.ts`: every memory count is now `memoriesProgress(meta.fragments).fragments`; the stored fragment list is left exactly as saved, because crash recovery preserves a same-version save field by field.
+- `tests/save-phantom-fragments.test.ts` (new, 4 tests): the slot summary reports only real memories for a doctored list, the loaded list itself is preserved verbatim, a healthy save agrees, and an empty slot reports zero.
+### RECORD
+Verified live in the served build with a cache-bypassed reload: a staged slot with 47 fragment entries rendered "Memories 47/40" before the fix and "Memories 2/40" after, with zero console errors; the profile meta was restored afterwards. Evidence: reports/cycle-phantom-memories-before-1280.png and reports/cycle-phantom-memories-after-1280.png.
+### Gate results
+See the task summary.

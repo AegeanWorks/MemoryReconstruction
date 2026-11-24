@@ -6613,5 +6613,105 @@
     "final_snapshot_entries": 0,
     "surface_digest": "ea0aa17c5fc89185dac0b82c593e85eab620cdff7ddd58982a1681e3e5492db1",
     "baseline_digest": "f091547ae47ebd9a09e4c426d91300e8b3c39a368c2aaf6955831e5c6e790c5d"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "src/ui/Screens.ts",
+      "tests/save-phantom-fragments.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795562044.7082229,
+    "finished_at": 1795562097.885529,
+    "strikes": 0,
+    "reviewer": "kilo:mr260",
+    "review": {
+      "reviewer": "kilo:mr260",
+      "surface": "app",
+      "surface_digest": "04bb9d40ef727673e3d20b1b8c192d7284ee17d2502cb1ec06a13c0477910fbe",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795562097.8855312,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "src/ui/Screens.ts",
+        "tests/save-phantom-fragments.test.ts"
+      ],
+      "scoped_digest": "e73a9cd93b97f8a74f2878bdcdf8b2ef13e923c402b09639820d4597276cba6f"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-phantom-fragments.test.ts",
+        "reason": "failing-first guard for the memory display count"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "04bb9d40ef727673e3d20b1b8c192d7284ee17d2502cb1ec06a13c0477910fbe",
+    "baseline_digest": "ea0aa17c5fc89185dac0b82c593e85eab620cdff7ddd58982a1681e3e5492db1"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "src/ui/Screens.ts",
+      "tests/save-phantom-fragments.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795562423.163079,
+    "finished_at": 1795562446.5022366,
+    "strikes": 0,
+    "reviewer": "kilo:mr260",
+    "review": {
+      "reviewer": "kilo:mr260",
+      "surface": "app",
+      "surface_digest": "5f8c83495f7dc2de746d5f8f6219ff920968d8fc490a9228da6972f27b11452a",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795562446.502239,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "src/ui/Screens.ts",
+        "tests/save-phantom-fragments.test.ts"
+      ],
+      "scoped_digest": "094350b9d0d558e149556f41204ada912ea3f05fcc7a87cc4ea7d440f886f922"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-phantom-fragments.test.ts",
+        "reason": "failing-first guard for the memory display count"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "5f8c83495f7dc2de746d5f8f6219ff920968d8fc490a9228da6972f27b11452a",
+    "baseline_digest": "ea0aa17c5fc89185dac0b82c593e85eab620cdff7ddd58982a1681e3e5492db1"
   }
 ]

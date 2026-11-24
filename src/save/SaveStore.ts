@@ -13,6 +13,7 @@
 import { z } from 'zod';
 import { REFORGE_MAX, equipmentExists } from '../sim/equipment';
 import { CAIRN_MAX, DASH_TRAINING_COSTS, checkpointForDepth, echoesEarned } from '../sim/hub';
+import { memoriesProgress } from '../sim/content';
 import { evaluateFeats, scoreRun } from '../sim/feats';
 import { MAX_TRUST } from '../sim/quests';
 import { MODIFIER_DEFS, carriedRelicIds, restoreRun, type RunState } from '../sim/run';
@@ -420,7 +421,7 @@ export class SaveStore {
         runs: meta.runs,
         bestDepth: meta.bestDepth,
         restorations: Object.values(meta.restorations).reduce((sum, level) => sum + level, 0),
-        fragments: meta.fragments.length,
+        fragments: memoriesProgress(meta.fragments).fragments,
         hasRun: !empty && this.hasRun(slot),
       };
     });
