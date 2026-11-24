@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795551044.0347896,
-    "owner": "kilo:mr256",
-    "lease_until": 1795558244.0347896,
+    "updated_at": 1795555350.2876644,
+    "owner": "kilo:mr257",
+    "lease_until": 1795562550.2876644,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -39,6 +39,11 @@
         "agent": "kilo:mr256",
         "from": "kilo:mr255",
         "at": 1795551044.0347896
+      },
+      {
+        "agent": "kilo:mr257",
+        "from": "kilo:mr256",
+        "at": 1795555350.2876644
       }
     ],
     "workspaces": [
@@ -195,33 +200,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[139/139] Authored enemy data no longer lies about defence, zero defects (Cycle 243): all 105 enemies in both enemies.json copies authored armor, resistance, knockbackResistance and aggroRange that the sim ignored. Removed the dead keys and dropped aggroRange from RawEnemy, toEnemyDef and EnemyDef. Verified live: 105 enemies loaded with zero dead stat/aggro rows, zero console errors. Pinned by tests/sim/enemy-dead-data.test.ts (2). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "assets/data/enemies.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/data/enemies.json",
-        "src/sim/content.ts",
-        ".aikit/ui_task.json",
-        "tests/sim/enemy-dead-data.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795504146.83393,
-      "timestamp_str": "2026-11-24 10:09:06",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -534,6 +512,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795551044.0347896,
       "timestamp_str": "2026-11-24 23:10:44",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr257",
+      "checklists": "passed",
+      "continued_from": "kilo:mr256",
+      "description": "[153/153] Save imports replace a slot as one unit, zero defects (Cycle 257): importSlot wrote the career and ignored the result of writing or removing the expedition, so a browser that refuses the large run blob on a full quota could pair the imported career with the previous expedition (and a refused removal could leave a run under a career that says there is none, which the Saves screen would offer to Continue). It now snapshots both slot keys, writes the career, then writes or removes the expedition and verifies the removal; any failure rolls both halves back and the slot is unchanged and unstamped. Verified live in the served build by importing a crafted file into an empty slot: 'Imported into slot 2' with the file's 777 echoes and its expedition, then deleted back to empty, slot 1 untouched, zero console errors; the quota branch is proven by the controlled storage in the new test. Pinned by tests/save-import-atomic.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795555350.2876644,
+      "timestamp_str": "2026-11-25 00:22:30",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

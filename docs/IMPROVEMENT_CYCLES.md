@@ -7573,3 +7573,14 @@ The overview told a new player to "Defeat the First Memory on the twenty-fifth s
 Documentation-only change: the claimed section was checked against `FLOOR_PLANS` (27 plans, finale at depth 26, section 25 = The Thunder Vault) and every other numeric claim in the README was checked against its data source before the fix was written.
 ### Gate results
 See the task summary.
+
+## Cycle 257 - A save import never pairs a new career with the old expedition
+### FIND
+`importSlot` replaced a slot in two writes: the career first, then the expedition (written, or removed when the file has none). The second result was never checked, and `remove` swallowed its own failure. A browser that accepts the small career write and refuses the large expedition blob (a full quota is exactly that shape) left the slot holding the imported career next to the previous expedition, and the Saves screen would then offer Continue for a run the imported career never had. The existing refusal tests only exercised invalid files, not a storage that accepts one half.
+### IMPLEMENT
+- `src/save/SaveStore.ts`: `importSlot` snapshots both slot keys, writes the career, then writes or removes the expedition and verifies the removal; any failure rolls both halves back and returns the storage refusal without stamping the slot.
+- `tests/save-import-atomic.test.ts` (new, 3 tests): a refused expedition write and a refused removal both leave the slot untouched, and a fully successful import still replaces both halves.
+### RECORD
+Verified live in the served build through the Saves screen: a crafted save file imported into an empty slot reported "Imported into slot 2" and the row showed its 777 echoes with an expedition in progress; the slot was then deleted back to empty and slot 1 was untouched. Zero console errors. The quota-failure branch itself is proven by the controlled storage in the new test, since a real browser quota cannot be forced on demand. Evidence: reports/cycle-import-atomic-1280.png.
+### Gate results
+See the task summary.

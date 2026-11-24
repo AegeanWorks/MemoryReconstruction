@@ -451,7 +451,9 @@ export class SaveStore {
   /**
    * Replaces a slot with a save file. Unlike loading, import is strict: a file that is not a save,
    * is from a newer version, or has any damaged field is refused with a reason and the slot is left
-   * as it was. The device's shared settings are kept.
+   * as it was. The device's shared settings are kept. Both halves are written as one unit: a
+   * browser that refuses the expedition half (or cannot drop the slot's old one) gets the slot
+   * rolled back instead of a fresh career paired with the previous run.
    */
   importSlot(slot: number, text: string): ImportResult {
     if (!isSlot(slot)) return { ok: false, reason: `There is no slot ${slot}.` };
@@ -482,10 +484,31 @@ export class SaveStore {
     if (head.run !== null && head.run !== undefined && !run) {
       return { ok: false, reason: 'This save is damaged (expedition).' };
     }
-    const ok = this.writeRaw(slotMetaKey(slot), JSON.stringify(dropPhantomRelics(meta.data)));
-    if (!ok) return { ok: false, reason: 'The browser refused to store the save; it may be full.' };
-    if (run) this.writeRaw(slotRunKey(slot), JSON.stringify(run));
-    else this.remove(slotRunKey(slot));
+    const full = 'The browser refused to store the save; it may be full.';
+    const metaKey = slotMetaKey(slot);
+    const runKey = slotRunKey(slot);
+    const previousMeta = this.readRaw(metaKey);
+    const previousRun = this.readRaw(runKey);
+    const rollback = (): void => {
+      if (previousMeta === undefined) this.remove(metaKey);
+      else this.writeRaw(metaKey, previousMeta);
+      if (previousRun === undefined) this.remove(runKey);
+      else this.writeRaw(runKey, previousRun);
+    };
+    if (!this.writeRaw(metaKey, JSON.stringify(dropPhantomRelics(meta.data))))
+      return { ok: false, reason: full };
+    if (run) {
+      if (!this.writeRaw(runKey, JSON.stringify(run))) {
+        rollback();
+        return { ok: false, reason: full };
+      }
+    } else {
+      this.remove(runKey);
+      if (this.readRaw(runKey) !== undefined) {
+        rollback();
+        return { ok: false, reason: full };
+      }
+    }
     this.stamp(slot, true);
     return { ok: true };
   }

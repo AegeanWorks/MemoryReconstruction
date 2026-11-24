@@ -6421,5 +6421,101 @@
     "final_snapshot_entries": 0,
     "surface_digest": "2d93313845dcdb9f4f986e733cd192dc54743ed13ff806629087ca3c832913b3",
     "baseline_digest": "38f84ac689cdd1f7ae18642fadfd7409816eeeada4a0eed06e9bceca3d4f3aaf"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "tests/save-import-atomic.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795552985.3635921,
+    "finished_at": 1795553348.4655042,
+    "strikes": 0,
+    "reviewer": "kilo:mr257",
+    "review": {
+      "reviewer": "kilo:mr257",
+      "surface": "app",
+      "surface_digest": "ab668c8d0e774167170b0018e4d1918f4876bbb352a83554aa05b034dd1371a7",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795553348.4655087,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "tests/save-import-atomic.test.ts"
+      ],
+      "scoped_digest": "11e683ace47449b9a94e088b868c5b30f551a7be06e9897225495e12642b2c7f"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-import-atomic.test.ts",
+        "reason": "failing-first guard for atomic save import"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "ab668c8d0e774167170b0018e4d1918f4876bbb352a83554aa05b034dd1371a7",
+    "baseline_digest": "2d93313845dcdb9f4f986e733cd192dc54743ed13ff806629087ca3c832913b3"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "tests/save-import-atomic.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795555469.3884685,
+    "finished_at": 1795555606.1870341,
+    "strikes": 0,
+    "reviewer": "kilo:mr257",
+    "review": {
+      "reviewer": "kilo:mr257",
+      "surface": "app",
+      "surface_digest": "9fa942b7dad162da7b365b6dd7070286fba73bfc118862c2d8ac2d9d8dd5f2b3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795555606.1870377,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "tests/save-import-atomic.test.ts"
+      ],
+      "scoped_digest": "56e4f70618a5db6d7d8100cf2846f0670d84f6d921cc92bd5c1dd6154410f3e6"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-import-atomic.test.ts",
+        "reason": "failing-first guard for atomic save import"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "9fa942b7dad162da7b365b6dd7070286fba73bfc118862c2d8ac2d9d8dd5f2b3",
+    "baseline_digest": "2d93313845dcdb9f4f986e733cd192dc54743ed13ff806629087ca3c832913b3"
   }
 ]
