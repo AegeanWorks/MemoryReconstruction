@@ -2887,3 +2887,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Before the first checkpoint, Retry from Section 1 and Start from the Beginning both called startExpedition(0), so two differently labelled buttons performed the same wipe.
 - **Decision**: Add hasCheckpoint to deathScreen opts from checkpoint > 0 and hide the Retry button when false.
 - **Consequences**: The menu no longer implies a preserved checkpoint that does not exist. Pinned by tests/ui-death-retry.test.ts (3 tests). Verified live: two actions without a checkpoint, three with one, zero console errors.
+
+### ADR-169: Memory storms telegraph before engaging
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: The storm's notice and three chasers arrived in the same frame while the elite ambush had a 0.6s window, making the surprise feel like a hit from nowhere.
+- **Decision**: Share SURPRISE_SPAWN_DELAY between the ambush delay and the storm pack's spawning state time so both surprises are readable before enemies engage.
+- **Consequences**: The storm is now a telegraphed set-piece rather than an instant ambush. Pinned by tests/sim/storm-warning.test.ts (2 tests). Verified live: spawning at 0.6s on the notice frame, still spawning one frame later, chasing after the window, zero console errors.

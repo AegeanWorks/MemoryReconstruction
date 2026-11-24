@@ -1554,6 +1554,9 @@ export class World implements Arena {
     return undefined;
   }
 
+  /** Warning window for both surprise branches: ambush delay and storm spawn-in. */
+  private static readonly SURPRISE_SPAWN_DELAY = 0.6;
+
   private clearRoom(room: Room): void {
     const state = this.rooms[room.id];
     // Surprise: a cleared room occasionally reveals a second, elite wave.
@@ -1566,7 +1569,7 @@ export class World implements Arena {
       state.ambushed = true;
       state.wavesLeft = 1;
       state.totalWaves = (state.totalWaves ?? 1) + 1;
-      state.spawnDelay = 0.6;
+      state.spawnDelay = World.SURPRISE_SPAWN_DELAY;
       for (let i = 0; i < 3; i++) {
         const spot = this.spawnPoint(room);
         if (!spot) continue;
@@ -1604,7 +1607,10 @@ export class World implements Arena {
           1,
           i === 0
         );
-        enemy.state = 'chase';
+        // Keep the pack in the telegraphed spawning state for the same window the ambush uses,
+        // so the notice is readable before three chasers are on top of the walker.
+        enemy.state = 'spawning';
+        enemy.stateTime = World.SURPRISE_SPAWN_DELAY;
       }
       this.emit({ type: 'notice', text: 'A memory storm breaks over the room.' });
       this.emit({ type: 'shake', strength: 7 });

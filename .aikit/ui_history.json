@@ -5190,5 +5190,59 @@
     "final_snapshot_entries": 0,
     "surface_digest": "561315cd4fff853f5d7ed1896fe202fc0f21cf689bf9ed282aa0fdbd0ed7bdf9",
     "baseline_digest": "050994fde846a35e853d1c77b8efe33454e0e2aa835df509f763f6282e40a721"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/world.ts",
+      "tests/sim/elite-flag-consistency.test.ts",
+      "tests/sim/storm-warning.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "606b80344ed8f676f9cce63c0f30fc787063527d",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795479047.1641524,
+    "finished_at": 1795480342.6230025,
+    "strikes": 1,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "13bda03ce5171a69abd07f39c8f3898b5e44c9d6d7ecfe598d63d75c7ad9569a",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795480342.6230059,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        "tests/sim/elite-flag-consistency.test.ts",
+        "tests/sim/storm-warning.test.ts"
+      ],
+      "scoped_digest": "3c5c0ad78b0debf22476a77d76b3995d5622c85e11572f8669ef3b8973fc31e3"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/storm-warning.test.ts",
+        "reason": "failing-first guard that a memory storm's pack spawns with a readable warning window"
+      },
+      {
+        "path": "tests/sim/elite-flag-consistency.test.ts",
+        "reason": "accept the storm pack's new telegraphed spawning state in the existing elite-stat guard"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "13bda03ce5171a69abd07f39c8f3898b5e44c9d6d7ecfe598d63d75c7ad9569a",
+    "baseline_digest": "561315cd4fff853f5d7ed1896fe202fc0f21cf689bf9ed282aa0fdbd0ed7bdf9"
   }
 ]

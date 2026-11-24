@@ -107,7 +107,10 @@ describe('every enemy the game marks elite also has elite stats', () => {
     w.player.x = (room.x + room.w / 2) * 32;
     w.player.y = (room.y + room.h / 2) * 32;
     w.clearRoom(room);
-    const storm = w.enemies.filter((e: any) => e.state === 'chase' || e.state === 'windup');
+    // The storm pack now telegraphs in 'spawning' for 0.6s before it chases.
+    const storm = w.enemies.filter(
+      (e: any) => e.state === 'spawning' || e.state === 'chase' || e.state === 'windup'
+    );
     expect(storm.length).toBeGreaterThan(1);
     for (const e of storm) {
       const ratio = e.maxHealth / BASE;

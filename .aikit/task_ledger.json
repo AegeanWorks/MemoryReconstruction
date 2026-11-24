@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795478561.540509,
+    "updated_at": 1795480186.4455304,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795485761.540509,
+    "lease_until": 1795487386.4455304,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[111/111] A newer-version save is no longer downgraded, zero defects (Cycle 215): import and run restore already refuse a save from a newer build, but parseMeta tried MetaSchema (version literal 1), failed on a v2 file, then field-wise recoverMeta kept its echoes and fragments and stamped them v1, so the next saveMeta rewrote the marker and dropped unknown fields. SaveStore now exports META_VERSION and uses it in the schema; parseMeta takes the slot, marks one whose meta version is newer and returns defaultMeta instead of recovering, and saveMeta refuses to write a marked slot. Same-version recovery is unchanged. Verified live in the Vite-served module with an in-memory store: a v2 blob loaded with fresh echoes (0) and no fragments, saveMeta returned false and left the raw v2 string byte-identical, while a same-version partial blob still recovered 777 echoes and its fragment, zero console errors. Pinned by tests/save-newer-version.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/save/SaveStore.ts",
-        ".aikit/ui_task.json",
-        "tests/save-newer-version.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795467261.1946995,
-      "timestamp_str": "2026-11-23 23:54:21",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -543,6 +518,32 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795478561.540509,
       "timestamp_str": "2026-11-24 03:02:41",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[125/125] A memory storm announces itself before it strikes, zero defects (Cycle 229): the late-run storm emitted its notice and shake in the same frame it spawned three chasers, while the elite ambush got a 0.6s window. Added a shared SURPRISE_SPAWN_DELAY = 0.6 used for both the ambush spawnDelay and the storm pack's spawning state time. Verified live in the Vite-served module with a forced depth-10 storm: at the notice all three enemies were spawning with 0.6s left, one frame later still spawning, after 0.75s all chasing, zero console errors. Pinned by tests/sim/storm-warning.test.ts (2) plus an updated elite-consistency guard. 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        "tests/sim/elite-flag-consistency.test.ts",
+        ".aikit/ui_task.json",
+        "tests/sim/storm-warning.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795480186.4455304,
+      "timestamp_str": "2026-11-24 03:29:46",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

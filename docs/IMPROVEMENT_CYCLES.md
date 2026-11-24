@@ -7125,3 +7125,20 @@ menu had exactly "Return to Sanctuary" and "Start from the Beginning"; with one 
 1". Zero console errors. Evidence: reports/cycle-death-retry-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 229 - A memory storm announces itself before it strikes
+### FIND
+The late-run memory storm emitted its notice and shake in the same frame it spawned three chasers, so the warning
+arrived with the attack. The elite ambush already got a 0.6s window, but the storm's enemies were switched straight
+to `chase` with `spawnDelay = 0`.
+### IMPLEMENT
+- `world.ts`: a shared `SURPRISE_SPAWN_DELAY = 0.6` now drives both the ambush's `spawnDelay` and the storm pack's
+  `spawning` state time; the storm keeps its enemies in the telegraphed `spawning` state for that window.
+- `tests/sim/storm-warning.test.ts` (new, 2 tests): the pack starts in `spawning` with >=0.5s left and activates only
+  after the window. The existing elite-consistency guard was updated to include the telegraphed state.
+### RECORD
+Verified live in the Vite-served module with a forced depth-10 storm: at the notice all three enemies were
+`spawning` with 0.6s left; one frame later they were still spawning, and after 0.75s all three were chasing.
+Zero console errors. Evidence: reports/cycle-storm-warning-1280.png.
+### Gate results
+See the task summary.
