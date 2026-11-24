@@ -7275,3 +7275,20 @@ with a coarse pointer at 844x390 the media query matched and they were hidden (`
 errors. Evidence: reports/cycle-touch-key-hints-desktop-1280.png and -touch-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 238 - Boss toasts clear the whole boss band
+### FIND
+The toast top was set to 140px from before boss lore existed. With a two-line lore the name/lore/health stack now
+ends near 151px at 720p and 162px at 844x390, so a phase-change or kill toast painted over the guardian's identity
+and health exactly when the player needed them.
+### IMPLEMENT
+- `ui.css`: add `#ui:has(.boss-bar:not(.hidden)) .toasts { top: max(16%, 185px); }`; the normal 140px position is
+  unchanged when no boss is present.
+- `tests/ui-hud-clearance.test.ts`: replaced the stale "140px clears the boss bar" comment with a guard for the
+  boss-active selector and its clearance value.
+### RECORD
+Verified live in two browser contexts with a visible boss bar and two-line lore: at 1280x720 the toast began at y=185
+against a bar bottom of 151 (34px gap); at 844x390 it was 185 vs 162 (23px gap). Zero console errors. Evidence:
+reports/cycle-boss-toast-clearance-1280.png and -844.png.
+### Gate results
+See the task summary.

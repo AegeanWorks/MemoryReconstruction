@@ -5634,5 +5634,51 @@
     "final_snapshot_entries": 0,
     "surface_digest": "2da3dccf09d09a18bf94dbf8dd2c835efb6c84d3a608fd4e6331939744411e95",
     "baseline_digest": "6f644ba669eb18d114211d8d08ecb8c81006b21c372fd40dee97422bad8fe8d8"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/ui.css",
+      "tests/ui-hud-clearance.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "fc28c547068244e9a33d4fb5290dbff9198be034",
+    "contract_hash": "7ecf92729eaf2290fd3251056e83c1c30d7999a30ab649c00df89ba761ce3b43",
+    "started_at": 1795490202.9539163,
+    "finished_at": 1795491377.4181252,
+    "strikes": 0,
+    "reviewer": "opencode:hy4-flash-free",
+    "review": {
+      "reviewer": "opencode:hy4-flash-free",
+      "surface": "app",
+      "surface_digest": "3ea95c79b26562636f213a85e5cc2597fd519ba8321e3bb440eb00cbf4128152",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795491377.418128,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/ui.css",
+        "tests/ui-hud-clearance.test.ts"
+      ],
+      "scoped_digest": "ed3e7486c79f09c1250fc6df9e43b8ac73613d99e8fe513f61f1637ede9c9bc6"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-hud-clearance.test.ts",
+        "reason": "update the stale toast clearance guard for the boss-lore stack"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "3ea95c79b26562636f213a85e5cc2597fd519ba8321e3bb440eb00cbf4128152",
+    "baseline_digest": "2da3dccf09d09a18bf94dbf8dd2c835efb6c84d3a608fd4e6331939744411e95"
   }
 ]

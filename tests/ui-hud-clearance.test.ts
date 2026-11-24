@@ -17,6 +17,12 @@ describe('HUD clearance', () => {
     expect(ruleBody('.toasts')).toContain('top: max(16%, min(140px, 24vh))');
   });
 
+  it('drops toasts below the boss name, lore and health band while a boss is alive', () => {
+    const selector = '#ui:has(.boss-bar:not(.hidden)) .toasts';
+    expect(css, `missing ${selector}`).toContain(selector);
+    expect(ruleBody(selector)).toContain('top: max(16%, 185px)');
+  });
+
   it('keeps the vitals panel in its original look (opaque plate, roomy spacing)', () => {
     const vitals = ruleBody('.hud-vitals');
     expect(vitals).toContain('rgba(14, 12, 24, 0.88)');

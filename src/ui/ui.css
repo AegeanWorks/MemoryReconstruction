@@ -556,6 +556,10 @@
   gap: 8px;
   justify-items: center;
 }
+/* Boss name, two-line lore and the health band stack to ~165px: drop toasts below them. */
+#ui:has(.boss-bar:not(.hidden)) .toasts {
+  top: max(16%, 185px);
+}
 .toast {
   max-width: 100%;
   font-family: var(--serif);

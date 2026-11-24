@@ -2957,3 +2957,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: The HUD hid hint rows on coarse pointers but still rendered WASD/Q/R/E/Tab chips that touch players cannot use.
 - **Decision**: Hide .key chips inside the existing coarse-pointer media query, leaving keyboard players unchanged.
 - **Consequences**: The touch HUD stops advertising keys that do not exist. Pinned by tests/ui-touch-key-hints.test.ts (2 tests). Verified live: fine pointer shows the chips, coarse pointer hides them, zero console errors.
+
+### ADR-179: Boss toasts clear the full boss stack
+- **Date**: 2026-11-24
+- **Status**: Accepted
+- **Context**: Toast clearance was fixed at 140px before boss lore existed; the grown name/lore/health band reached 151-162px, so phase toasts obscured it.
+- **Decision**: Drop toasts below the boss stack only while .boss-bar is visible, using a :has selector, and update the stale clearance guard.
+- **Consequences**: The guardian stays readable through phase changes and kills with no cost outside boss fights. Pinned by tests/ui-hud-clearance.test.ts (3 tests). Verified live: 34px gap at 1280x720 and 23px at 844x390, zero console errors.

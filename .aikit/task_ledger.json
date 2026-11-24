@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795489786.0999963,
+    "updated_at": 1795491138.21636,
     "owner": "opencode:hy4-flash-free",
-    "lease_until": 1795496986.0999963,
+    "lease_until": 1795498338.21636,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -180,31 +180,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[120/120] Melee boss approach follows the attack data, zero defects (Cycle 224): isMeleeBossId was a manual five-id whitelist while BOSS_PATTERNS held the real attack cycles; mirror_self ran combo and dashStrike with a 92px reach but was absent, so holdDistance kept it at 140px and every blade combo whiffed. Exported BOSS_PATTERNS as the shared table, added mirror_self to the melee ids, and pinned a guard deriving melee ids from combo/dashStrike patterns. Verified live in a real depth-7 world: mirror held 54px (dread champion 53px), caster forgotten 120px, all five melee ids classified, zero console errors. Pinned by tests/sim/melee-boss-approach.test.ts (2). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/sim/enemies.ts",
-        ".aikit/ui_task.json",
-        "tests/sim/melee-boss-approach.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795473557.7053857,
-      "timestamp_str": "2026-11-24 01:39:17",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -538,6 +513,30 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795489786.0999963,
       "timestamp_str": "2026-11-24 06:09:46",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[134/134] Boss toasts clear the whole boss band, zero defects (Cycle 238): toast top was fixed at 140px before boss lore existed; the grown name/lore/health stack reaches 151px at 720p and 162px at 844x390, so phase toasts covered the guardian's identity and health. Added a boss-active :has rule dropping toasts to 185px and replaced the stale clearance guard. Verified live with a visible boss bar and two-line lore: 34px gap at 1280x720 and 23px at 844x390, zero console errors. Pinned by tests/ui-hud-clearance.test.ts (3). 8/8 gates passed; checklists: passed.",
+      "files_affected": [
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/ui.css",
+        "tests/ui-hud-clearance.test.ts",
+        ".aikit/ui_task.json"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795491138.21636,
+      "timestamp_str": "2026-11-24 06:32:18",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
