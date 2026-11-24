@@ -6325,5 +6325,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "cccd38fa722e02406ba3c4e314d81a03e939ffec00d76b3bdcfce50283c83bfd",
     "baseline_digest": "b2914c3a5e56040603ab792568a1a184d48349f3508336414d9d721b003306fa"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/run.ts",
+      "tests/restore-run-supply-counts.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795538935.9822147,
+    "finished_at": 1795539715.545546,
+    "strikes": 1,
+    "reviewer": "kilo:mr254",
+    "review": {
+      "reviewer": "kilo:mr254",
+      "surface": "app",
+      "surface_digest": "38f84ac689cdd1f7ae18642fadfd7409816eeeada4a0eed06e9bceca3d4f3aaf",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795539715.5455482,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/run.ts",
+        "tests/restore-run-supply-counts.test.ts"
+      ],
+      "scoped_digest": "46687e46c36c89d8d2aff385ecb7f0b36cc51b167ac531c1e129cb8053ba10d4"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/restore-run-supply-counts.test.ts",
+        "reason": "failing-first guard that negative or non-numeric supply counts load as zero"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "38f84ac689cdd1f7ae18642fadfd7409816eeeada4a0eed06e9bceca3d4f3aaf",
+    "baseline_digest": "cccd38fa722e02406ba3c4e314d81a03e939ffec00d76b3bdcfce50283c83bfd"
   }
 ]
