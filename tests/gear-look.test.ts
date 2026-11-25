@@ -3,6 +3,7 @@ import equipmentJson from '../src/data/equipment.json';
 import {
   ARMOR_LOOKS,
   CAPE_LOOKS,
+  HEAD_LOOKS,
   TRINKET_LOOKS,
   gearLooks,
   recolorCapePixels,
@@ -36,9 +37,22 @@ describe('every worn relic has a look', () => {
       expect(TRINKET_LOOKS[item.id], `trinket ${item.id} has no look`).toBeDefined();
     }
   });
+  it('gives each head piece in equipment.json a silhouette', () => {
+    // The README promises "a worn head piece draws its own silhouette above the
+    // head". Armor, trinkets and capes each had this guard; head pieces did not,
+    // so a new head relic would render nothing with every test still green.
+    for (const item of items.filter((i) => i.slot === 'head')) {
+      expect(HEAD_LOOKS[item.id], `head piece ${item.id} has no silhouette`).toBeDefined();
+    }
+  });
   it('has no look for a relic that does not exist', () => {
     const ids = new Set(items.map((i) => i.id));
-    for (const id of [...Object.keys(ARMOR_LOOKS), ...Object.keys(TRINKET_LOOKS)]) {
+    for (const id of [
+      ...Object.keys(ARMOR_LOOKS),
+      ...Object.keys(TRINKET_LOOKS),
+      ...Object.keys(HEAD_LOOKS),
+      ...Object.keys(CAPE_LOOKS),
+    ]) {
       expect(ids.has(id), `${id} is not in equipment.json`).toBe(true);
     }
   });

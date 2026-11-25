@@ -136,15 +136,20 @@
         "agent": "kilo:mr277",
         "at": 1795609721.46056,
         "from": "kilo:mr276"
+      },
+      {
+        "agent": "kilo:mr278",
+        "at": 1795611305.85782,
+        "from": "kilo:mr277"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795616921.46056,
-    "owner": "kilo:mr277",
+    "lease_until": 1795618505.85782,
+    "owner": "kilo:mr278",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795609721.46056,
+    "updated_at": 1795611305.85782,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -299,25 +304,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr264",
-      "checklists": "passed",
-      "continued_from": "kilo:mr263",
-      "description": "[160/160] The feat header counts only feats the ladder shows, zero defects (Cycle 264): the hub feat section printed meta.feats.length as 'Feats N/12' while the chips beside it list only FEATS-defined ids, so a save with a repeated or invented feat id - which only hand-edited or imported saves carry, since evaluateFeats unions at settlement - showed a count the ladder could not reach: a staged save with 2 real feats, 1 duplicate and 2 invented printed 'Feats 5/12' beside 2 unlocked chips. New earnedFeatCount(earned) counts each FEATS id once and the header renders through it. Verified live: 'Feats 5/12' before, 'Feats 2/12' with exactly 2 unlocked chips after; zero console errors; profile restored. Pinned by tests/feats-earned-count.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795567778.746887,
-      "timestamp_str": "2026-11-25 03:49:38",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -565,6 +551,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795609721.46056,
       "timestamp_str": "2026-11-25 15:28:41",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr278",
+      "checklists": "passed",
+      "continued_from": "kilo:mr277",
+      "description": "[174/174] Head-piece silhouettes get the coverage the other slots had, zero defects (Cycle 278): the README promises 'a worn head piece draws its own silhouette above the head', and HEAD_LOOKS holds one entry per head relic today, but the coverage guard was missing - gear-look.test.ts asserted a look for every ARMOR and every TRINKET and gear-colors-from-icons.test.ts did the same for CAPES, while nothing asserted it for HEAD pieces. A new head relic would render no silhouette, gearLooks would quietly return head:null, and the whole suite would stay green (gearLook already degrades safely, so this is promise-coverage, not a crash). Added a head-piece coverage assertion beside the armor and trinket ones and widened the reverse check (every look must belong to a real relic) to HEAD_LOOKS and CAPE_LOOKS. No production change: all four head relics have looks today, so nothing was broken for players. Guard validated against a real gap by removing the void_visor entry - failed with 'head piece void_visor has no silhouette' (expected undefined not to be undefined), passed once restored (src restored exactly from git). 29 gear tests, typecheck, lint and 8/8 gates pass; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795611305.85782,
+      "timestamp_str": "2026-11-25 15:55:05",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

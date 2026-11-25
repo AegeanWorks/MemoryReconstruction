@@ -7809,3 +7809,13 @@ The deep fuzz covered positions and the core numbers but never reached the stall
 No defect found and no production change: 442 purchases, 1117 rerolls and 24960 audits ran with zero violations, so this cycle is coverage rather than a fix. The mutation check was informative about its own limits: removing the bomb capacity guard does not fail this fuzz because random play drains bombs before the cap is reached, while merchant-shop.test.ts catches it with "expected true to be false". The two layers are complementary, and the narrow per-contract tests remain the authority for each boundary. Typecheck, project lint and the fuzz pass.
 ### Gate results
 See the task summary.
+
+## Cycle 278 - Head-piece silhouettes get the coverage the other slots had
+### FIND
+The README promises "a worn head piece draws its own silhouette above the head", and `HEAD_LOOKS` holds one entry per head relic today. But the coverage guard was missing: `gear-look.test.ts` asserted a look for every **armor** and every **trinket**, and `gear-colors-from-icons.test.ts` did the same for **capes** - nothing asserted it for **head** pieces. A new head relic added to equipment.json would render no silhouette, `gearLooks` would quietly return `head: null`, and the whole suite would stay green. `src/view/gearLook.ts` already degrades safely (unknown id gives null), so this is a promise-coverage gap rather than a crash.
+### IMPLEMENT
+- `tests/gear-look.test.ts`: a head-piece coverage assertion beside the armor and trinket ones, and the reverse check (every look must belong to a real relic) widened to include `HEAD_LOOKS` and `CAPE_LOOKS`.
+### RECORD
+No production change: all four head relics have looks today, so nothing was broken for players. The guard was validated against a real gap by removing the `void_visor` entry, which failed the suite with "head piece void_visor has no silhouette" (`expected undefined not to be undefined`) and passed once restored. 29 gear tests, typecheck and project lint pass.
+### Gate results
+See the task summary.
