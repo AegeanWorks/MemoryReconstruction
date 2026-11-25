@@ -7664,3 +7664,15 @@ The hub's feat section header printed `meta.feats.length` as "Feats · N/12" whi
 Verified live in the served build: the staged save printed "Feats · 5/12" before the fix; the fixed bundle (cache-bypassed reload) printed "Feats · 2/12" with exactly two unlocked chips, zero console errors, and the profile meta was restored afterwards. Evidence: reports/cycle-feat-count-before-1280.png and reports/cycle-feat-count-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 265 - An orphaned expedition is never an undeletable empty slot
+### FIND
+`listSlots` derived `empty` from the career key and then reported `hasRun: !empty && this.hasRun(slot)`, so a slot holding only the expedition half was described as an empty slot with no expedition - and `SavesScreen` disabled Delete whenever `slot.empty`, making that storage impossible to free. `loadRun()` reads the run key with no reference to the career, so the title screen''s Continue could still offer the orphaned expedition the Saves screen called empty. The state is reachable: `deleteSlot` performs two removes whose failures are swallowed, a write can be interrupted between the two halves, and a key can be removed by hand.
+### IMPLEMENT
+- `src/save/SaveStore.ts`: `listSlots` reports `hasRun` from the run key alone.
+- `src/ui/SavesScreen.ts`: new pure `deleteSlotEnabled(slot)` returns true whenever the slot holds a career or an expedition, and the Delete button is gated by it instead of by `empty`.
+- `tests/save-orphan-run.test.ts` (new, 4 tests): an orphan run reports `hasRun`, its Delete is enabled and actually clears the key, an untouched slot keeps Delete disabled, and a normal career keeps it enabled.
+### RECORD
+Verified live in the served build. A slot 3 staged with an expedition but no career showed "Empty slot" with Delete disabled on the previous bundle; the fixed bundle (cache-bypassed reload, bundle hash confirmed) enabled Delete, and confirming it removed `slot3.run.v1` and greyed the button again. Zero console errors; the profile''s five slot keys and index were restored afterwards. Evidence: reports/cycle-orphan-run-before-1280.png, reports/cycle-orphan-run-after-1280.png, reports/cycle-orphan-run-cleared-1280.png.
+### Gate results
+See the task summary.

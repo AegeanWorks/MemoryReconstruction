@@ -6911,5 +6911,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "8b02f57e79431d3c025b24d6ffdbca36856dd7f3a9a7d83e79bfa941fbd834f1",
     "baseline_digest": "bab32deb6a45c750744ec6192d93013eb6e98b66ee673ef0a7d2ea1f633076fc"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "src/ui/SavesScreen.ts",
+      "tests/save-orphan-run.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795571002.9918067,
+    "finished_at": 1795571039.2785408,
+    "strikes": 0,
+    "reviewer": "kilo:mr265",
+    "review": {
+      "reviewer": "kilo:mr265",
+      "surface": "app",
+      "surface_digest": "c70d2461b8b54df20556ee75261092bff26888e101bb9afc85d0c78cfd6e9f86",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795571039.2785425,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "src/ui/SavesScreen.ts",
+        "tests/save-orphan-run.test.ts"
+      ],
+      "scoped_digest": "f6c24c8a559572360424c37611f48929e587b8733e315711cc904627ba509bba"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-orphan-run.test.ts",
+        "reason": "failing-first guard for orphaned expedition slots"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "c70d2461b8b54df20556ee75261092bff26888e101bb9afc85d0c78cfd6e9f86",
+    "baseline_digest": "8b02f57e79431d3c025b24d6ffdbca36856dd7f3a9a7d83e79bfa941fbd834f1"
   }
 ]

@@ -83,6 +83,15 @@ export function playSlotAction(slot: Pick<SlotSummary, 'active' | 'empty'>): {
   return { label: slot.empty ? 'Start here' : 'Play', disabled: false };
 }
 
+/**
+ * A slot may be deleted whenever it holds anything at all. Gating on the career
+ * alone left an orphaned expedition blob (career gone, run key present)
+ * undeletable, so its storage could never be freed.
+ */
+export function deleteSlotEnabled(slot: Pick<SlotSummary, 'empty' | 'hasRun'>): boolean {
+  return !slot.empty || slot.hasRun;
+}
+
 function slotCard(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement {
   const action = playSlotAction(slot);
   const play = button(action.label, () => opts.onPlay(slot.slot), 'btn small primary');
@@ -104,7 +113,7 @@ function slotCard(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement {
     () => opts.onDelete(slot.slot),
     'btn small'
   );
-  if (slot.empty && remove instanceof HTMLButtonElement) remove.disabled = true;
+  if (!deleteSlotEnabled(slot) && remove instanceof HTMLButtonElement) remove.disabled = true;
   return h(
     'div',
     { class: `panel save-slot${slot.active ? ' active' : ''}${slot.empty ? ' empty' : ''}` },

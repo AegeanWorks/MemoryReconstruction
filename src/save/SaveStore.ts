@@ -422,7 +422,10 @@ export class SaveStore {
         bestDepth: meta.bestDepth,
         restorations: Object.values(meta.restorations).reduce((sum, level) => sum + level, 0),
         fragments: memoriesProgress(meta.fragments).fragments,
-        hasRun: !empty && this.hasRun(slot),
+        // The run key is read directly by loadRun(), so report it even when the
+        // career is gone: an orphaned expedition is still playable from the
+        // title screen and must not be described as an empty slot.
+        hasRun: this.hasRun(slot),
       };
     });
   }
