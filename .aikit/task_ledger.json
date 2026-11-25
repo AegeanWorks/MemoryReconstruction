@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795566662.3257778,
-    "owner": "kilo:mr263",
-    "lease_until": 1795573862.3257778,
+    "updated_at": 1795567778.746887,
+    "owner": "kilo:mr264",
+    "lease_until": 1795574978.746887,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -74,6 +74,11 @@
         "agent": "kilo:mr263",
         "from": "kilo:mr262",
         "at": 1795566662.3257778
+      },
+      {
+        "agent": "kilo:mr264",
+        "from": "kilo:mr263",
+        "at": 1795567778.746887
       }
     ],
     "workspaces": [
@@ -230,31 +235,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[146/146] The rush window rejects a future timestamp, zero defects (Cycle 250): rushBonus paid +50% when now-acceptedAt was negative and rushRemaining showed more than 30 minutes left for a future acceptance. rushBonus now returns 0 when elapsed < 0 or > window; rushRemaining caps at RUSH_WINDOW_MS. Verified live: future timestamp gave 0 bonus and 30 minutes left, a real in-window acceptance still gave 50 echoes and 15 minutes, expired/undefined gave 0, zero console errors. Pinned by tests/rush-future-timestamp.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/sim/quests.ts",
-        "tests/rush-future-timestamp.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795529580.155923,
-      "timestamp_str": "2026-11-24 17:13:00",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -514,6 +494,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795566662.3257778,
       "timestamp_str": "2026-11-25 03:31:02",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr264",
+      "checklists": "passed",
+      "continued_from": "kilo:mr263",
+      "description": "[160/160] The feat header counts only feats the ladder shows, zero defects (Cycle 264): the hub feat section printed meta.feats.length as 'Feats N/12' while the chips beside it list only FEATS-defined ids, so a save with a repeated or invented feat id - which only hand-edited or imported saves carry, since evaluateFeats unions at settlement - showed a count the ladder could not reach: a staged save with 2 real feats, 1 duplicate and 2 invented printed 'Feats 5/12' beside 2 unlocked chips. New earnedFeatCount(earned) counts each FEATS id once and the header renders through it. Verified live: 'Feats 5/12' before, 'Feats 2/12' with exactly 2 unlocked chips after; zero console errors; profile restored. Pinned by tests/feats-earned-count.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795567778.746887,
+      "timestamp_str": "2026-11-25 03:49:38",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -3146,3 +3146,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: dropPhantomRelics dropped unknown vault ids but kept repeats, and sellRelic removed only the first occurrence. A hand-edited or imported save whose vault held the same relic twice therefore rendered two Set Out market rows and paid the sell price again on each sale - one relic, unlimited echoes - besides inflating the Reliquary listing and the vaultSize feat metric. recordRun already de-duplicates the vault, so repeats only enter through the save boundary.
 - **Decision**: De-duplicate the vault in dropPhantomRelics (first occurrence order kept, alongside the existing phantom filter), and make sellRelic remove every occurrence so an in-memory duplicate can never pay twice.
 - **Consequences**: A relic def is owned and sold once per save. Pinned by tests/save-vault-dedup.test.ts (5). Verified live: the same duplicated-vault save showed two Ember Ward rows at Set Out before the fix and one after, where a single sale paid 20 echoes once and removed the relic entirely, zero console errors.
+
+### ADR-206: The feat header counts only feats the ladder shows
+- **Date**: 2026-11-25
+- **Status**: Accepted
+- **Context**: The Sanctuary hub header printed meta.feats.length as "Feats N/12" while the chips below it list only real feats, so a save carrying a repeated or invented feat id showed a count the ladder could not reach - a staged save with two real feats, one duplicate and two invented printed "Feats 5/12" beside two unlocked chips. evaluateFeats unions on settlement, which is why only hand-edited or imported saves carry such ids.
+- **Decision**: Add earnedFeatCount(earned) in feats.ts, counting only ids FEATS defines once each, and render the header through it.
+- **Consequences**: The header always equals the number of unlocked chips. Pinned by tests/feats-earned-count.test.ts (4). Verified live: the staged save printed "Feats 5/12" before the fix and "Feats 2/12" with two unlocked chips after, zero console errors, profile restored.

@@ -6861,5 +6861,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "bab32deb6a45c750744ec6192d93013eb6e98b66ee673ef0a7d2ea1f633076fc",
     "baseline_digest": "ddee31c23f29f70c8e974b63616b53012c4cfdf583a5bfcb8561c7f7ed45688a"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/feats.ts",
+      "src/ui/Screens.ts",
+      "tests/feats-earned-count.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795567665.0051446,
+    "finished_at": 1795567688.255402,
+    "strikes": 0,
+    "reviewer": "kilo:mr264",
+    "review": {
+      "reviewer": "kilo:mr264",
+      "surface": "app",
+      "surface_digest": "8b02f57e79431d3c025b24d6ffdbca36856dd7f3a9a7d83e79bfa941fbd834f1",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795567688.2554042,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/feats.ts",
+        "src/ui/Screens.ts",
+        "tests/feats-earned-count.test.ts"
+      ],
+      "scoped_digest": "22be0ae6b91b11d27c684fdc087efa479b540d5204ee8669a13d58161bf9932a"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/feats-earned-count.test.ts",
+        "reason": "failing-first guard for the feat header count"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "8b02f57e79431d3c025b24d6ffdbca36856dd7f3a9a7d83e79bfa941fbd834f1",
+    "baseline_digest": "bab32deb6a45c750744ec6192d93013eb6e98b66ee673ef0a7d2ea1f633076fc"
   }
 ]

@@ -7652,3 +7652,15 @@ See the task summary.
 Verified live in the served build. With the vault staged as `['ember_ward','ember_ward','sun_core']`, the pre-fix bundle rendered two Ember Ward sell rows at Set Out; the fixed bundle (cache-bypassed reload) rendered one, and a single sale paid "Sell Ember Ward · 20 echoes" once, left the vault as `['sun_core']` and removed the row. Zero console errors; the profile meta was restored afterwards (its run counter advanced by one from the abandon used to reach the hub, which is an honest side effect of the check). Evidence: reports/cycle-vault-dup-before-1280.png and reports/cycle-vault-dup-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 264 - The feat header counts only feats the ladder shows
+### FIND
+The hub's feat section header printed `meta.feats.length` as "Feats · N/12" while the chips beside it list only feats `FEATS` defines. A save carrying a repeated or invented feat id - only hand-edited or imported saves do, since `evaluateFeats` unions at settlement - therefore showed a count the ladder could never reach: a staged save with two real feats, one duplicate and two invented ids printed "Feats · 5/12" next to two unlocked chips.
+### IMPLEMENT
+- `src/sim/feats.ts`: new `earnedFeatCount(earned)` counts only ids `FEATS` defines, once each.
+- `src/ui/Screens.ts`: the feat section header renders through the helper, so it agrees with the chips.
+- `tests/feats-earned-count.test.ts` (new, 4 tests): a repeated id counts once, an invented id counts nothing, an empty or fully invented list counts zero, and every real feat counts regardless of order.
+### RECORD
+Verified live in the served build: the staged save printed "Feats · 5/12" before the fix; the fixed bundle (cache-bypassed reload) printed "Feats · 2/12" with exactly two unlocked chips, zero console errors, and the profile meta was restored afterwards. Evidence: reports/cycle-feat-count-before-1280.png and reports/cycle-feat-count-after-1280.png.
+### Gate results
+See the task summary.

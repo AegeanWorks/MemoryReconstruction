@@ -92,6 +92,16 @@ export function featProgress(
 }
 
 /**
+ * Feats the ladder can actually show: ids FEATS defines, once each. The hub
+ * header prints this beside chips that list only real feats, so a repeated or
+ * invented id must not push the count past the total.
+ */
+export function earnedFeatCount(earned: readonly string[]): number {
+  const have = new Set(earned);
+  return FEATS.filter((feat) => have.has(feat.id)).length;
+}
+
+/**
  * Streak-announcer copy: names the flow streak at each milestone the fight can
  * actually reach. Resonance is clamped to `RESONANCE_MAX`, so the table stops
  * there; copy for longer streaks would be unreachable. Pure, so the App and the

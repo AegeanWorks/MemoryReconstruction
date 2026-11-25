@@ -18,7 +18,7 @@ import {
   type BestiaryFilter,
 } from '../sim/content';
 import { applyAspect } from '../sim/aspects';
-import { FEATS, featProgress, type FeatDef } from '../sim/feats';
+import { FEATS, earnedFeatCount, featProgress, type FeatDef } from '../sim/feats';
 import {
   INVENTORY_SLOTS,
   REFORGE_STEP,
@@ -788,7 +788,7 @@ export function sanctuaryScreen(opts: {
     ),
     h('div', { class: 'section-label' }, 'Residents'),
     h('div', { class: 'building-grid' }, ...cards),
-    h('div', { class: 'section-label' }, `Feats · ${meta.feats.length}/${FEATS.length}`),
+    h('div', { class: 'section-label' }, `Feats · ${earnedFeatCount(meta.feats)}/${FEATS.length}`),
     h(
       'div',
       {
