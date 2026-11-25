@@ -7754,3 +7754,15 @@ The README promises "every enemy attack has a red ground telegraph ... before it
 The guard was validated against real damage instead of assumed: raising the threshold to 200 frames made it fail and name the offenders ("scavenger hit on frame 120", "memory_echo hit on frame 119", "scavenger (elite) hit on frame 141"), proving the measurement works; restored to 21 frames it passes. Mechanics tier: 119 files / 624 tests pass, 68.9 s.
 ### Gate results
 See the task summary.
+
+## Cycle 273 - The floor bonus pays whichever step completes the objective
+### FIND
+`claimFloorBonus` was called from three places only: opening the chest, breaking a sealed cache, and the guardian's room clearing. Finishing a floor by clearing its last **combat** room, or an **arena** guardian, left the objective `complete` with `claimed: false`: the HUD and the pause panel showed it complete while the shard payout, the potion and the `floorsRestored` counter (worth 5 banked echoes) were never granted - permanently for that floor. The two existing tests both cleared the combat rooms before the guardian, so the ordering that breaks was untested.
+### IMPLEMENT
+- `src/sim/world.ts`: a room clear that completes the objective now settles it in the same place the guardian, chest and cache do; `claimFloorBonus` already refuses an incomplete or already-claimed floor, so the extra call site cannot double-pay.
+- `tests/sim/floor-bonus-ordering.test.ts` (new, 4 tests): last combat room after the guardian, an arena guardian as the final objective, the never-twice rule, and a README assertion that the overview no longer tells players to open the chest before the guardian (behaviour is deliberately order-free, per the existing chest-after-guardian test).
+- `README.md`: the objective sentence now says the order does not matter.
+### RECORD
+Verified live in the served bundle through window.__MR__ (the documented playtest handle), driving the real World. Staged a Section 1 floor with the chest open and two of three combat rooms cleared, entered the guardian's room, killed it (3/4), then entered and cleared the last combat room. Before the fix the section ended complete=true, claimed=false, restored=0; after the rebuilt bundle it ended complete=true, claimed=true, restored=1 with 222 shards, and the HUD line under the section title and the pause panel both read "Floor restored · bonus claimed". Checked at 768 and 1440 (portrait 390 correctly shows the rotate-device overlay), no horizontal overflow. The test was validated by reverting the sim change: both real-order cases fail without it.
+### Gate results
+See the task summary.

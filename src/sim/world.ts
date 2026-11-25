@@ -1701,6 +1701,12 @@ export class World implements Arena {
     }
     this.emit({ type: 'roomCleared', roomId: room.id });
     const c = roomCentrePx(room);
+    // Any room clear can be the one that completes the floor objective: the
+    // guardian may have fallen first, or an arena guardian may be the last
+    // thing standing. Settling it here as well as at the chest, a cache and the
+    // guardian means a completed objective is never left unclaimed - which used
+    // to forfeit its shards, potion and banked echoes.
+    if (this.floorObjectives().complete) this.claimFloorBonus(c);
     // Untouched health is its own reward: finishing a room clean pays extra.
     if (this.roomDamage === 0) {
       const shards =

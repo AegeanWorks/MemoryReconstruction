@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795591065.0123923,
-    "owner": "kilo:mr272",
-    "lease_until": 1795598265.0123923,
+    "updated_at": 1795599209.9154859,
+    "owner": "kilo:mr273",
+    "lease_until": 1795606409.9154859,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -119,6 +119,11 @@
         "agent": "kilo:mr272",
         "from": "kilo:mr271",
         "at": 1795591065.0123923
+      },
+      {
+        "agent": "kilo:mr273",
+        "from": "kilo:mr272",
+        "at": 1795599209.9154859
       }
     ],
     "workspaces": [
@@ -275,25 +280,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr259",
-      "checklists": "passed",
-      "continued_from": "kilo:mr258",
-      "description": "[155/155] Every relic instance keeps one unambiguous uid, zero defects (Cycle 259): equip, sell, discard and drag all resolve a relic by uid, but restoreRun trusted both each stored uid and nextEquipmentId. Two bag relics sharing a uid made clicking the second mark BOTH boxes selected and name the first relic in the detail pane, so Sell or Discard acted on the wrong relic; a too-low nextEquipmentId minted duplicates on the next pickup, and a missing or fractional uid travelled as-is. Load now lets worn relics claim uids first, replaces any repeated or non-whole uid from the saved counter, and parks nextEquipmentId above every uid in use while preserving a healthy value. Verified live: before, clicking the second of two shared-uid relics selected both (aria-pressed on both); after, the same save loaded it as uid 10 and selected only it, zero console errors, profile restored. Pinned by tests/restore-run-relic-uids.test.ts (5). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795559339.5767217,
-      "timestamp_str": "2026-11-25 01:28:59",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -541,6 +527,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795591065.0123923,
       "timestamp_str": "2026-11-25 10:17:45",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr273",
+      "checklists": "passed",
+      "continued_from": "kilo:mr272",
+      "description": "[169/169] The floor bonus pays whichever step completes the objective, zero defects (Cycle 273): claimFloorBonus ran from only the chest, a sealed cache and the guardian's room clear, so a floor finished by clearing its last COMBAT room (or an arena guardian) showed the objective complete in the HUD and pause panel while the shards, potion and floorsRestored counter - worth 5 banked echoes - were never paid, permanently. Both existing tests cleared combat rooms before the guardian, so the breaking order was untested. A room clear that completes the objective now settles it too; claimFloorBonus already refuses an incomplete or claimed floor so it cannot double-pay. The README sentence no longer says the chest must be opened before the guardian (behaviour is deliberately order-free, pinned by an existing chest-after-guardian test). Verified live in the built bundle via window.__MR__ driving the real World: staged Section 1 with chest open and 2 of 3 combat rooms cleared, killed the guardian (3/4), then cleared the last room - before: complete=true/claimed=false/restored=0; after: complete=true/claimed=true/restored=1 with 222 shards, and both the HUD line and pause panel read 'Floor restored \u00b7 bonus claimed'; 768/1440 clean, 390 shows the intended rotate overlay. Test validated by reverting the sim change. Pinned by tests/sim/floor-bonus-ordering.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795599209.915486,
+      "timestamp_str": "2026-11-25 12:33:29",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
