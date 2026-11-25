@@ -565,7 +565,10 @@ function recoverMeta(raw: unknown): Meta {
  * the Reliquary, the Reforge, or expedition start.
  */
 export function dropPhantomRelics(meta: Meta): Meta {
-  const vault = meta.vault.filter((defId) => equipmentExists(defId));
+  // A vault is a set of relic defs: the Reliquary lists it, the Set Out
+  // screen sells from it and feats count its length, so a repeated id would
+  // read as two owned relics and could be sold twice.
+  const vault = Array.from(new Set(meta.vault.filter((defId) => equipmentExists(defId))));
   const attunedRelic =
     meta.attunedRelic && equipmentExists(meta.attunedRelic) && vault.includes(meta.attunedRelic)
       ? meta.attunedRelic

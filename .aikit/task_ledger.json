@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795564726.354571,
-    "owner": "kilo:mr262",
-    "lease_until": 1795571926.354571,
+    "updated_at": 1795566662.3257778,
+    "owner": "kilo:mr263",
+    "lease_until": 1795573862.3257778,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -69,6 +69,11 @@
         "agent": "kilo:mr262",
         "from": "kilo:mr261",
         "at": 1795564726.354571
+      },
+      {
+        "agent": "kilo:mr263",
+        "from": "kilo:mr262",
+        "at": 1795566662.3257778
       }
     ],
     "workspaces": [
@@ -225,31 +230,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[145/145] Escape closes the in-run quest journal, zero defects (Cycle 249): Input routes Escape/P to onMenu('pause'), but that branch omitted the 'quests' state, so the journal ignored the documented close key. Added quests to the existing closeOverlay branch, reusing the same resume path as the other overlays. Verified live on the running App: journal opens 'quests', the Escape handler returns it to 'playing', inventory still closes, zero console errors. Pinned by tests/journal-escape.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/ui_history.json",
-        "docs/IMPROVEMENT_CYCLES.md",
-        "src/app/App.ts",
-        "tests/journal-escape.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795528910.729808,
-      "timestamp_str": "2026-11-24 17:01:50",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -515,6 +495,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795564726.354571,
       "timestamp_str": "2026-11-25 02:58:46",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr263",
+      "checklists": "passed",
+      "continued_from": "kilo:mr262",
+      "description": "[159/159] One vault relic cannot be sold twice, zero defects (Cycle 263): dropPhantomRelics filtered unknown vault ids but kept repeats, and sellRelic removed only the first occurrence, so a save whose vault held the same relic twice rendered two Set Out market rows for one relic and paid the sell price again on each sale - one relic, unlimited echoes - and the duplicate also inflated the Reliquary listing and the vaultSize feat metric. The loader now de-duplicates the vault (first-occurrence order, phantoms still dropped) and sellRelic removes every occurrence. Verified live: the same duplicated-vault save showed 2 Ember Ward rows before and 1 after, where one sale paid 'Sell Ember Ward - 20 echoes' once, left ['sun_core'] and removed the row; zero console errors; profile restored. Pinned by tests/save-vault-dedup.test.ts (5). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795566662.3257778,
+      "timestamp_str": "2026-11-25 03:31:02",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

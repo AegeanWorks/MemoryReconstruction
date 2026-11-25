@@ -320,7 +320,9 @@ export function sellRelic(
   const vault = progress.vault ?? [];
   const index = vault.indexOf(defId);
   if (price === undefined || index < 0) return undefined;
-  const remaining = [...vault.slice(0, index), ...vault.slice(index + 1)];
+  // A relic def is owned once, so every copy leaves together; a duplicated
+  // entry would otherwise survive the sale and be sold again for full price.
+  const remaining = vault.filter((id) => id !== defId);
   const ranks = { ...(progress.relicRanks ?? {}) };
   delete ranks[defId];
   return {

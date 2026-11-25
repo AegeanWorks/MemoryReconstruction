@@ -7640,3 +7640,15 @@ See the task summary.
 Verified live in the served build: a staged run with `['fragment_001','fragment_001','fragment_002']` showed "3 memories this run" before the fix and "2 memories this run" after a cache-bypassed reload of the rebuilt bundle, with both restored lists normalised and zero console errors; the profile meta and run were restored afterwards. Evidence: reports/cycle-run-memory-count-before-1280.png and reports/cycle-run-memory-count-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 263 - One vault relic cannot be sold twice
+### FIND
+`dropPhantomRelics` filtered unknown vault ids but kept repeats, and `sellRelic` removed only the first occurrence of the sold id. A save whose vault held the same relic twice - reachable by hand editing, by importing a crafted file, or by any path that bypasses `recordRun`'s de-duplicating merge - therefore rendered two Set Out market rows for one relic and paid the sell price again on each sale, minting unlimited echoes from a single relic. The same duplicate inflated the Reliquary listing and the `vaultSize` metric that feats read.
+### IMPLEMENT
+- `src/save/SaveStore.ts`: `dropPhantomRelics` now de-duplicates the vault as well as dropping phantom ids, keeping first-occurrence order.
+- `src/sim/hub.ts`: `sellRelic` removes every occurrence of the sold def, so an in-memory duplicate cannot survive a sale.
+- `tests/save-vault-dedup.test.ts` (new, 5 tests): the loader de-duplicates while still refusing phantoms, a second sale of a gone relic is refused, a duplicated vault pays the single price once, and a healthy vault keeps its order.
+### RECORD
+Verified live in the served build. With the vault staged as `['ember_ward','ember_ward','sun_core']`, the pre-fix bundle rendered two Ember Ward sell rows at Set Out; the fixed bundle (cache-bypassed reload) rendered one, and a single sale paid "Sell Ember Ward · 20 echoes" once, left the vault as `['sun_core']` and removed the row. Zero console errors; the profile meta was restored afterwards (its run counter advanced by one from the abandon used to reach the hub, which is an honest side effect of the check). Evidence: reports/cycle-vault-dup-before-1280.png and reports/cycle-vault-dup-after-1280.png.
+### Gate results
+See the task summary.

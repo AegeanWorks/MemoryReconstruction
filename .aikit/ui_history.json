@@ -6811,5 +6811,55 @@
     "final_snapshot_entries": 0,
     "surface_digest": "ddee31c23f29f70c8e974b63616b53012c4cfdf583a5bfcb8561c7f7ed45688a",
     "baseline_digest": "89b1281f9fbad6c78300be123040183f53df16be58708835784bacedf7f2cb44"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "src/sim/hub.ts",
+      "tests/save-vault-dedup.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795566401.0697694,
+    "finished_at": 1795566453.1238027,
+    "strikes": 0,
+    "reviewer": "kilo:mr263",
+    "review": {
+      "reviewer": "kilo:mr263",
+      "surface": "app",
+      "surface_digest": "bab32deb6a45c750744ec6192d93013eb6e98b66ee673ef0a7d2ea1f633076fc",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795566453.123806,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "src/sim/hub.ts",
+        "tests/save-vault-dedup.test.ts"
+      ],
+      "scoped_digest": "82827c4759a4607d25ed6b46ab5e0909f5a45ff71257d6cebec8ecddce143c25"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-vault-dedup.test.ts",
+        "reason": "failing-first guard for duplicated vault relics"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "bab32deb6a45c750744ec6192d93013eb6e98b66ee673ef0a7d2ea1f633076fc",
+    "baseline_digest": "ddee31c23f29f70c8e974b63616b53012c4cfdf583a5bfcb8561c7f7ed45688a"
   }
 ]
