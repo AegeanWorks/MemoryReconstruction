@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795580391.0433674,
-    "owner": "kilo:mr268",
-    "lease_until": 1795587591.0433674,
+    "updated_at": 1795581950.122207,
+    "owner": "kilo:mr269",
+    "lease_until": 1795589150.122207,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -99,6 +99,11 @@
         "agent": "kilo:mr268",
         "from": "kilo:mr267",
         "at": 1795580391.0433674
+      },
+      {
+        "agent": "kilo:mr269",
+        "from": "kilo:mr268",
+        "at": 1795581950.122207
       }
     ],
     "workspaces": [
@@ -255,25 +260,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr255",
-      "checklists": "passed",
-      "continued_from": "kilo:mr253",
-      "description": "[151/151] Every floor keeps a reachable stall, zero defects (Cycle 255): placeInteractables promised one merchant per floor but only looked in treasure, shrine, library and combat rooms, so the four bossOnly Echo Trials (depths 5, 11, 17, 20) shipped with no merchant at all - 320 of 320 probed floors. The host search now falls back to the boss room, and the guaranteed stall is placed after the fixed entrance and lever prompts so unclaimedSpot can pick a tile more than one interact radius from every existing prompt. Verified live on the depth-5 Echo Trial: before, only WAYSTONE and WAYFARER; after, WANDERING MERCHANT stands in the same room at 768 and 1440, and portrait 390 shows the intended rotate overlay; zero console errors. Pinned by tests/sim/merchant-every-floor.test.ts (2). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795547835.8662236,
-      "timestamp_str": "2026-11-24 22:17:15",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -521,6 +507,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795580391.0433674,
       "timestamp_str": "2026-11-25 07:19:51",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr269",
+      "checklists": "passed",
+      "continued_from": "kilo:mr268",
+      "description": "[165/165] One bad heart never costs the other residents their friendship, zero defects (Cycle 269): MetaSchema validates trust as ONE record, so a single heart outside 0..3 failed the whole field and field-wise recovery reset it to {} - every resident lost every heart, and the NPC page rendered an empty trust line for someone the save said was a friend. Two smaller holes: questSnapshot and the hub summed EVERY key in trust, so a phantom resident worth 3 hearts pushed trust quests toward a completion nobody earned, and trustLevel returned NaN for a non-finite heart. trustLevel is now the single rule (whole 0..MAX_TRUST, non-finite 0); trustHearts sums it over NPCS ids only and both metrics use it; trustRecord repairs the record at both parseMeta paths (real residents, hearts floored/clamped, same object when clean). Verified live: trust { archivist: 2, smith: 9 } rendered an empty trust line before and two filled hearts of three with '+30 echo friends' share on claims' after; meta restored. Pinned by tests/save-trust-sanitize.test.ts (8). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795581950.122207,
+      "timestamp_str": "2026-11-25 07:45:50",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

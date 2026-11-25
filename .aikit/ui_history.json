@@ -7105,5 +7105,57 @@
     "final_snapshot_entries": 0,
     "surface_digest": "16e2cca9c5dcdc6d993929d19d5d315b95abe345bcf3861c66d95c9cdfdf67fd",
     "baseline_digest": "7f4489db18198fa16625b82d5f384918f32bb1dee2da2f6a38f38987ffeb7714"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "src/sim/quests.ts",
+      "src/ui/Screens.ts",
+      "tests/save-trust-sanitize.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795581631.1196647,
+    "finished_at": 1795581727.7524383,
+    "strikes": 0,
+    "reviewer": "kilo:mr269",
+    "review": {
+      "reviewer": "kilo:mr269",
+      "surface": "app",
+      "surface_digest": "198a660a1c38b2a9ad5db8d6e362812f7b8c9c7b5a808838808dc3c7f99ef69e",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795581727.7524424,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "src/sim/quests.ts",
+        "src/ui/Screens.ts",
+        "tests/save-trust-sanitize.test.ts"
+      ],
+      "scoped_digest": "5a03641734d8eea7139092563922967ebbb374aa10dce6fa74534a0d64b4fa46"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-trust-sanitize.test.ts",
+        "reason": "failing-first guard for per-resident trust repair"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "198a660a1c38b2a9ad5db8d6e362812f7b8c9c7b5a808838808dc3c7f99ef69e",
+    "baseline_digest": "16e2cca9c5dcdc6d993929d19d5d315b95abe345bcf3861c66d95c9cdfdf67fd"
   }
 ]

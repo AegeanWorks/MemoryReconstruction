@@ -15,7 +15,7 @@ import { REFORGE_MAX, equipmentExists } from '../sim/equipment';
 import { CAIRN_MAX, DASH_TRAINING_COSTS, checkpointForDepth, echoesEarned } from '../sim/hub';
 import { memoriesProgress } from '../sim/content';
 import { evaluateFeats, scoreRun } from '../sim/feats';
-import { MAX_TRUST } from '../sim/quests';
+import { MAX_TRUST, trustRecord } from '../sim/quests';
 import { MODIFIER_DEFS, carriedRelicIds, restoreRun, type RunState } from '../sim/run';
 
 const META_KEY = 'memory-reconstruction.meta.v1'; // aikit:allow-secret
@@ -366,7 +366,11 @@ export class SaveStore {
       }
     }
     const parsed = MetaSchema.safeParse(raw);
-    return parsed.success ? dropPhantomRelics(parsed.data) : recoverMeta(raw);
+    // The trust record is validated whole, so one out-of-range heart would
+    // otherwise reset every resident; repair it entry by entry on every path.
+    return parsed.success
+      ? dropPhantomRelics({ ...parsed.data, trust: trustRecord(parsed.data.trust) })
+      : recoverMeta(raw);
   }
 
   loadMeta(slot = this.activeSlot): Meta {
@@ -558,6 +562,9 @@ function recoverMeta(raw: unknown): Meta {
   out.dailyBounty = recoverFields(obj.dailyBounty, BountySchema.shape, base.dailyBounty);
   out.weeklyBounty = recoverFields(obj.weeklyBounty, BountySchema.shape, base.weeklyBounty);
   out.daily = recoverFields(obj.daily, DailySchema.shape, base.daily);
+  // Recover the residents one by one: a single bad heart fails the whole
+  // record above and must not cost the other friendships.
+  out.trust = trustRecord(obj.trust);
   return dropPhantomRelics(out as Meta);
 }
 

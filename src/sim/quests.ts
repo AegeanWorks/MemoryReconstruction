@@ -402,8 +402,49 @@ export type QuestState = 'available' | 'accepted' | 'ready' | 'done';
 /** Highest trust heart a resident can reach; also the save schema's cap. */
 export const MAX_TRUST = 3;
 
+/** Hearts are a legal whole count 0..MAX_TRUST: a fractional or non-finite value reads as a legal one. */
 export function trustLevel(meta: { trust: Record<string, number> }, npcId: string): number {
-  return Math.max(0, Math.min(MAX_TRUST, meta.trust[npcId] ?? 0));
+  const raw = meta.trust[npcId] ?? 0;
+  return typeof raw === 'number' && Number.isFinite(raw)
+    ? Math.max(0, Math.min(MAX_TRUST, Math.floor(raw)))
+    : 0;
+}
+
+/**
+ * Hearts earned across every resident the game defines. Phantom keys are
+ * ignored: the trust quests count hearts, so an invented resident would push a
+ * quest toward a completion nobody earned.
+ */
+export function trustHearts(trust: Record<string, number> | undefined): number {
+  let total = 0;
+  for (const npcId of Object.keys(NPCS)) total += trustLevel({ trust: trust ?? {} }, npcId);
+  return total;
+}
+
+/**
+ * A legal trust record from untrusted data: only real residents, each a whole
+ * number of hearts in 0..MAX_TRUST. Applied at the save boundary so one bad
+ * entry repairs itself instead of resetting every resident's hearts (the meta
+ * schema validates the record whole) and a phantom resident cannot linger.
+ * Returns the same object when nothing needed changing.
+ */
+export function trustRecord(trust: unknown): Record<string, number> {
+  const source = trust && typeof trust === 'object' && !Array.isArray(trust) ? trust : {};
+  const out: Record<string, number> = {};
+  let changed = false;
+  for (const npcId of Object.keys(NPCS)) {
+    const raw = (source as Record<string, unknown>)[npcId];
+    if (raw === undefined) continue;
+    const hearts =
+      typeof raw === 'number' && Number.isFinite(raw)
+        ? Math.max(0, Math.min(MAX_TRUST, Math.floor(raw)))
+        : 0;
+    out[npcId] = hearts;
+    if (hearts !== raw) changed = true;
+  }
+  const keys = Object.keys(source).length;
+  if (!changed && keys === Object.keys(out).length) return source as Record<string, number>;
+  return out;
 }
 
 /** Claim bonus echoes from trust: a fraction of the base reward per heart. */
@@ -955,10 +996,6 @@ export function questSnapshot(
   depth = 0,
   bosses = 0
 ): QuestSnapshot {
-  const trust = Object.values(progress.trust ?? {}).reduce(
-    (sum, hearts) => sum + Math.max(0, Math.min(3, hearts)),
-    0
-  );
   return {
     fragments: fragments.length,
     kills,
@@ -967,7 +1004,7 @@ export function questSnapshot(
     bosses,
     elites: Math.max(0, progress.eliteKills ?? 0),
     relics: new Set(progress.vault ?? []).size,
-    trust,
+    trust: trustHearts(progress.trust),
   };
 }
 

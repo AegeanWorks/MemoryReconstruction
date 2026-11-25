@@ -7709,3 +7709,16 @@ See the task summary.
 Verified live in the served build. With career kills 10 and a run crediting 2.5, the previous bundle stored `kills: 12.5` on abandon and, after a reload, the hub's Slayer chip read "Slayer - 0/500" - the career total gone. The fixed bundle (asset hash changed) stored `kills: 12` and the chip read "Slayer - 12/500". The profile's slot meta and run were restored from a session backup afterwards. Evidence: reports/cycle-run-stats-before-1280.png and reports/cycle-run-stats-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 269 - One bad heart never costs the other residents their friendship
+### FIND
+`MetaSchema` validates `trust` as one record, so a single heart outside 0..3 failed the whole field; `recoverMeta` then restored the field-wise default, `{}`, and **every** resident lost every heart - the NPC dialogue page rendered an empty trust line for a resident the save said was a friend. Two smaller holes sat beside it: `questSnapshot` and the hub snapshot summed *every* key in `trust`, so a phantom resident id worth three hearts pushed the trust quests toward a completion nobody earned, and `trustLevel` returned `NaN` for a non-finite heart.
+### IMPLEMENT
+- `src/sim/quests.ts`: `trustLevel` is now the single rule (whole hearts 0..MAX_TRUST, non-finite reads as 0); new `trustHearts(trust)` sums it over `NPCS` ids only; new `trustRecord(trust)` repairs a record at the save boundary (real residents only, each heart floored and clamped) and returns the same object when clean.
+- `src/save/SaveStore.ts`: `trustRecord` runs on both the schema-valid and the field-recovery path of `parseMeta`.
+- `src/sim/quests.ts` + `src/ui/Screens.ts`: `questSnapshot` and the hub snapshot both count through `trustHearts`.
+- `tests/save-trust-sanitize.test.ts` (new, 8 tests): a bad heart keeps the good residents, fractional/negative hearts become legal, a phantom resident is dropped, a healthy record is untouched, the metric ignores phantom ids, clamps/floors, cannot exceed the real maximum, and `questSnapshot` agrees with `trustHearts`.
+### RECORD
+Verified live in the served build. With `trust: { archivist: 2, smith: 9 }` staged, the previous bundle rendered an empty trust line on the Archivist's page; the rebuilt bundle (asset hash changed) rendered two filled hearts of three with "+30 echo friends' share on claims". Zero console errors; the profile meta was restored from a session backup afterwards. Evidence: reports/cycle-trust-repair-before-1280.png and reports/cycle-trust-repair-after-1280.png.
+### Gate results
+See the task summary.

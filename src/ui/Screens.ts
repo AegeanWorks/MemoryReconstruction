@@ -49,6 +49,7 @@ import {
   questRawProgress,
   questRewardNote,
   relicRequestStatus,
+  trustHearts,
   requestForNpc,
   type DailyBounty,
   type QuestDef,
@@ -621,10 +622,7 @@ export function sanctuaryScreen(opts: {
     bosses: meta.bossKills,
     elites: meta.eliteKills,
     relics: new Set(meta.vault).size,
-    trust: Object.values(meta.trust).reduce(
-      (sum, hearts) => sum + Math.max(0, Math.min(3, hearts)),
-      0
-    ),
+    trust: trustHearts(meta.trust),
   };
   const cards = SANCTUARY_BUILDINGS.map((building) => {
     const npc = NPCS[building.id];
