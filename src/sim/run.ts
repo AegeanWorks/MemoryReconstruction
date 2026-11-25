@@ -314,6 +314,17 @@ function supply(value: unknown, cap: number): number {
     : 0;
 }
 
+/**
+ * A live vital: the stored value capped from above. A value at or below zero
+ * cannot be a real walker (the sim ends the run at zero), so it is corrupt and
+ * refills to the current capacity instead of loading a dead, negative bar.
+ */
+function vital(value: unknown, cap: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? Math.min(value, cap)
+    : cap;
+}
+
 /** Rebuilds derived fields after JSON.parse; returns undefined for unusable data. */
 export function restoreRun(data: unknown): RunState | undefined {
   if (!data || typeof data !== 'object') return undefined;
@@ -407,17 +418,16 @@ export function restoreRun(data: unknown): RunState | undefined {
   if (!run.player.stats || typeof run.player.stats !== 'object')
     run.player.stats = computeStats(run.player.upgrades);
   refreshStats(run.player);
-  run.player.health = Number.isFinite(health)
-    ? Math.min(health, run.player.stats.maxHealth)
-    : run.player.stats.maxHealth;
+  run.player.health = vital(health, run.player.stats.maxHealth);
   // Vitals missing or corrupt on an older snapshot refill to full instead
   // of loading as NaN, which would silently kill the dash and corrupt the HUD.
-  run.player.mana = Number.isFinite(mana)
-    ? Math.min(mana, run.player.stats.maxMana)
-    : run.player.stats.maxMana;
-  run.player.dashCharges = Number.isFinite(dash)
-    ? Math.min(dash, run.player.stats.dashCharges)
-    : run.player.stats.dashCharges;
+  run.player.mana = vital(mana, run.player.stats.maxMana);
+  run.player.dashCharges = vital(dash, run.player.stats.dashCharges);
+  // The wallet and progression counters are printed raw by the HUD and the
+  // shop, so a hand-edited negative or non-numeric value must not load.
+  run.player.shards = counter(run.player.shards);
+  run.player.xp = counter(run.player.xp);
+  run.player.level = Math.max(1, Math.floor(counter(run.player.level)));
   run.player.resonance ??= 0;
   run.player.resonanceTime ??= 0;
   run.player.attackBuffer ??= 0;

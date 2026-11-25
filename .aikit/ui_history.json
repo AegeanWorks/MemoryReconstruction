@@ -6961,5 +6961,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "c70d2461b8b54df20556ee75261092bff26888e101bb9afc85d0c78cfd6e9f86",
     "baseline_digest": "8b02f57e79431d3c025b24d6ffdbca36856dd7f3a9a7d83e79bfa941fbd834f1"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/run.ts",
+      "tests/restore-run-vitals.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795572442.6448543,
+    "finished_at": 1795572584.8749788,
+    "strikes": 0,
+    "reviewer": "kilo:mr266",
+    "review": {
+      "reviewer": "kilo:mr266",
+      "surface": "app",
+      "surface_digest": "0428aee86aecb28afc0504bb531db9699184a8e66d38105e37a15b55e748acde",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795572584.8749824,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/run.ts",
+        "tests/restore-run-vitals.test.ts"
+      ],
+      "scoped_digest": "ce9b736af1ee2ac50274fe8c21896310fe4f5c77f2425369af8039a83d432577"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/restore-run-vitals.test.ts",
+        "reason": "failing-first guard for corrupt vitals and wallet"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "0428aee86aecb28afc0504bb531db9699184a8e66d38105e37a15b55e748acde",
+    "baseline_digest": "c70d2461b8b54df20556ee75261092bff26888e101bb9afc85d0c78cfd6e9f86"
   }
 ]

@@ -7676,3 +7676,14 @@ See the task summary.
 Verified live in the served build. A slot 3 staged with an expedition but no career showed "Empty slot" with Delete disabled on the previous bundle; the fixed bundle (cache-bypassed reload, bundle hash confirmed) enabled Delete, and confirming it removed `slot3.run.v1` and greyed the button again. Zero console errors; the profile''s five slot keys and index were restored afterwards. Evidence: reports/cycle-orphan-run-before-1280.png, reports/cycle-orphan-run-after-1280.png, reports/cycle-orphan-run-cleared-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 266 - A corrupt save cannot load a dead walker or a negative wallet
+### FIND
+`restoreRun` capped the three vitals only from above, so a negative health survived the load: the HUD printed "Level -3", "-40 / 155" and "-8 / 60", the bar rendered backwards, and the very first frame's zero-health check ended the expedition on arrival. `shards`, `xp` and `level` were never repaired, so "-90" shards both printed in the HUD and blocked every purchase at the stall. The supply fix (cycle 254) had floored only the four crate counts, leaving the player block itself open.
+### IMPLEMENT
+- `src/sim/run.ts`: one `vital(value, cap)` rule caps a finite positive value and refills anything corrupt (negative, zero, NaN, non-numeric) to the current capacity, applied to health, mana and dash charges; `shards` and `xp` use the existing `counter()` floor, and `level` floors at 1.
+- `tests/restore-run-vitals.test.ts` (new, 6 tests): negative health, mana and dash refill; negative shards, xp and level repair; non-numeric shards load as 0; a healthy walker is untouched.
+### RECORD
+Verified live in the served build: the staged corrupt run rendered "Level -3 ... -40 / 155 ... -8 / 60" before the fix; the rebuilt bundle (fresh URL, asset hash confirmed) rendered "Level 1 ... 155 / 155 ... 60 / 60" with shards and xp saved as 0, zero console errors, and the profile's run was restored afterwards. Evidence: reports/cycle-vitals-before-1280.png and reports/cycle-vitals-after-1280.png.
+### Gate results
+See the task summary.
