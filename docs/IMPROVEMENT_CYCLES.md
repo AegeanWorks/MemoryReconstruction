@@ -7788,3 +7788,14 @@ See the task summary.
 No user-visible behaviour change; the removed pass only re-read values the surviving pass had already repaired. The new assertion was validated against a real regression: swapping `measure()` for `count()` for `damageDealt` failed with "expected 900 to be 900.75 // Object.is equality", then passed once restored. All 28 save-boundary tests pass and typecheck is clean.
 ### Gate results
 See the task summary.
+
+## Cycle 276 - A disarmed room stays quiet however the flag is read
+### FIND
+`disableHazards` marks mud and ice as disabled and sets their timer to 0. `updateHazards` honours `disabled`, but `updateGround` - which owns the mud/ice status pass - never read the flag. The patch stopped affecting the walker only as a side effect of the timer reset making the next pass splice it out. That is invisible from `updateGround` and one tidy-up away from breaking the lever's promise: with the timer reset removed, a disabled ice patch froze the walker for 1.2 s and a mud patch slowed it for 0.35 s, while the rest of the suite stayed green.
+### IMPLEMENT
+- `src/sim/world.ts`: `updateGround` now honours `disabled` explicitly and purges the patch, so "disabled means inert" is true locally rather than by remote side effect; the timer reset stays for telegraph cleanup.
+- `tests/sim/hazard-disabled.test.ts` (new, 4 tests): a live ice patch freezes and a live mud patch slows (proving the measurement works), and a levers' patch does neither.
+### RECORD
+No player-visible behaviour change: the lever already worked via the timer reset. This is hardening plus a guard. Both directions were verified against real code changes, not assumed: removing the timer reset made the two disarmed cases fail with "expected 1.2 to be +0" and "expected 0.35 to be +0"; after adding the explicit check, removing the timer reset again still passed, proving the new guard holds on its own. Typecheck, project lint and the 55-test sim subset pass.
+### Gate results
+See the task summary.

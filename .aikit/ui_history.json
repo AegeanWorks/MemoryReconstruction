@@ -7441,5 +7441,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "cd1df75056cff1d9a988cedcf5ec5985699d42309b192eb187121c33cb836dbd",
     "baseline_digest": "a0b9b4648e6db0663b04c489670ebb44452c6ebe9c4bd8317460c3c8d709d197"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/world.ts",
+      "tests/sim/hazard-disabled.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795607217.1846292,
+    "finished_at": 1795607293.4749563,
+    "strikes": 0,
+    "reviewer": "kilo:mr276",
+    "review": {
+      "reviewer": "kilo:mr276",
+      "surface": "app",
+      "surface_digest": "51c7ccd0d3f62f19e3139c61d9550ab5464a0a3627c09a69ea01a2523dc39bc0",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795607293.4749599,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/world.ts",
+        "tests/sim/hazard-disabled.test.ts"
+      ],
+      "scoped_digest": "21474a2c1d1539e30202fb742de77c8e4f97790fd4b702d2906aecdc95f6f631"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/hazard-disabled.test.ts",
+        "reason": "guard that a disarmed ground patch is inert"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "51c7ccd0d3f62f19e3139c61d9550ab5464a0a3627c09a69ea01a2523dc39bc0",
+    "baseline_digest": "cd1df75056cff1d9a988cedcf5ec5985699d42309b192eb187121c33cb836dbd"
   }
 ]

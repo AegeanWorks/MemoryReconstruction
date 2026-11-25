@@ -2187,6 +2187,12 @@ export class World implements Arena {
     for (let i = this.hazards.length - 1; i >= 0; i--) {
       const h = this.hazards[i];
       if (h.kind !== 'mud' && h.kind !== 'ice') continue;
+      // A levers' patch is inert: purge it here rather than relying only on the
+      // timer reset, so a disarmed room cannot keep freezing or slowing anyone.
+      if (h.disabled) {
+        this.hazards.splice(i, 1);
+        continue;
+      }
       h.timer -= dt;
       if (h.timer <= 0) {
         this.hazards.splice(i, 1);
@@ -2575,6 +2581,7 @@ export class World implements Arena {
         h.disabled = true;
         // A hazard disarmed mid-warning must not leave a dead telegraph ring.
         h.phase = 'idle';
+        // Clears the telegraph timing and lets the ground pass purge the patch.
         h.timer = 0;
       }
   }
