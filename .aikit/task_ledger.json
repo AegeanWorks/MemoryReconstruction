@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795581950.122207,
-    "owner": "kilo:mr269",
-    "lease_until": 1795589150.122207,
+    "updated_at": 1795583607.8807354,
+    "owner": "kilo:mr270",
+    "lease_until": 1795590807.8807354,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -104,6 +104,11 @@
         "agent": "kilo:mr269",
         "from": "kilo:mr268",
         "at": 1795581950.122207
+      },
+      {
+        "agent": "kilo:mr270",
+        "from": "kilo:mr269",
+        "at": 1795583607.8807354
       }
     ],
     "workspaces": [
@@ -260,25 +265,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr256",
-      "checklists": "passed",
-      "continued_from": "kilo:mr255",
-      "description": "[152/152] The README win condition matches the game, zero defects (Cycle 256): the overview told players to defeat the First Memory on the twenty-fifth section, but the Chitin Vault and Thunder Vault pushed the finale to section 27 and section 25 is now the Thunder Vault guardian, so the stated goal was two sections early. Corrected to twenty-seventh and pinned with tests/readme-win-section.test.ts (2), which derives the win ordinal and the section total from FLOOR_PLANS so a future section cannot leave the win condition behind. A count audit checked every other README figure (27 sections, 27 guardians, 105 enemies, 16 biomes, 10 layouts, 34 loops, 28 upgrades, 40 fragments, 12 cores, 12 feats, 20 bag, 5 worn, 3 slots) and all matched. 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795551044.0347896,
-      "timestamp_str": "2026-11-24 23:10:44",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -526,6 +512,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795581950.122207,
       "timestamp_str": "2026-11-25 07:45:50",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr270",
+      "checklists": "passed",
+      "continued_from": "kilo:mr269",
+      "description": "[166/166] A damaged progress record no longer costs the player all of it, zero defects (Cycle 270): MetaSchema validates each progress record as ONE field, so one invalid entry failed the whole record and recoverMeta fell back to the default - bestiaryKills { scavenger: 30, guardian: 2.7 } loaded with the Bestiary reading 'Defeated x0' for a species killed 30 times, restorations { hearth: 2, armory: 1.5 } reset every echo-bought structure, one out-of-range relicRanks value reset every forged relic, a fractional accept time dropped every rush stamp, and one bad daily best dropped the day ledger (trust had this shape until cycle 269). One repairRecord (real keys, floored/clamped values, same object when clean) now backs restorationRecord (per-structure maxLevel), bestiaryKillRecord (real species), questTimeRecord (real quests), daily.best and relicRanks (owned, 0..REFORGE_MAX, clamped in dropPhantomRelics too), all applied on both parseMeta paths. Verified live: 'Defeated x0' before, 'Defeated x30' after, and restorations { hearth: 2, armory: 1.5 } read '3/12 restored'; slot normalised afterwards. Pinned by tests/save-record-repair.test.ts (8). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795583607.8807354,
+      "timestamp_str": "2026-11-25 08:13:27",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

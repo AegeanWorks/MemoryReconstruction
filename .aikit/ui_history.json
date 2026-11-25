@@ -7157,5 +7157,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "198a660a1c38b2a9ad5db8d6e362812f7b8c9c7b5a808838808dc3c7f99ef69e",
     "baseline_digest": "16e2cca9c5dcdc6d993929d19d5d315b95abe345bcf3861c66d95c9cdfdf67fd"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/save/SaveStore.ts",
+      "tests/save-record-repair.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795583479.6145265,
+    "finished_at": 1795583509.3394113,
+    "strikes": 0,
+    "reviewer": "kilo:mr270",
+    "review": {
+      "reviewer": "kilo:mr270",
+      "surface": "app",
+      "surface_digest": "326ba94b798e93c1f4e93250c631148c8a87b14f8f062d23043c4cea8d6245b3",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795583509.3394136,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/save/SaveStore.ts",
+        "tests/save-record-repair.test.ts"
+      ],
+      "scoped_digest": "decc38bf4a836ee75d42cf050030c01ad9e1779f261de0150f3fb5f6ba6bb938"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-record-repair.test.ts",
+        "reason": "failing-first guard for entry-by-entry record repair"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "326ba94b798e93c1f4e93250c631148c8a87b14f8f062d23043c4cea8d6245b3",
+    "baseline_digest": "198a660a1c38b2a9ad5db8d6e362812f7b8c9c7b5a808838808dc3c7f99ef69e"
   }
 ]

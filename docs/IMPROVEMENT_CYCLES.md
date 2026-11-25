@@ -7722,3 +7722,14 @@ See the task summary.
 Verified live in the served build. With `trust: { archivist: 2, smith: 9 }` staged, the previous bundle rendered an empty trust line on the Archivist's page; the rebuilt bundle (asset hash changed) rendered two filled hearts of three with "+30 echo friends' share on claims". Zero console errors; the profile meta was restored from a session backup afterwards. Evidence: reports/cycle-trust-repair-before-1280.png and reports/cycle-trust-repair-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 270 - A damaged progress record no longer costs the player all of it
+### FIND
+`MetaSchema` validates every progress record as one field, so one invalid entry failed the whole record and `recoverMeta` fell back to the field default. A save holding `bestiaryKills: { scavenger: 30, guardian: 2.7 }` loaded with the Bestiary reading "Defeated x0" for a species killed 30 times; `restorations: { hearth: 2, armory: 1.5 }` reset every structure bought with echoes; one out-of-range `relicRanks` value reset every forged relic; a fractional quest accept time dropped every rush timestamp; one bad daily best dropped the day ledger. Trust had the same shape until cycle 269; the other five records did not.
+### IMPLEMENT
+- `src/save/SaveStore.ts`: one `repairRecord(source, allows, clamp)` (real keys only, values floored and clamped, same object when clean) plus keyed repairs: `restorationRecord` (each level inside its own `maxLevel`), `bestiaryKillRecord` (real species), `questTimeRecord` (real quests), `daily.best` (non-negative) and `relicRanks` (owned relics, `0..REFORGE_MAX`, clamped in `dropPhantomRelics` too). All run on both `parseMeta` paths.
+- `tests/save-record-repair.test.ts` (new, 8 tests): fractional and absurd restoration levels, fractional bestiary counts, out-of-range forge rank, damaged daily best, fractional accept time, phantom keys in every record, and a clean save left untouched.
+### RECORD
+Verified live in the served build. With `bestiaryKills: { scavenger: 30, guardian: 2.7 }` staged, the previous bundle showed "Defeated x0" on the Scavenger card; the rebuilt bundle (asset hash changed) showed "Defeated x30", and the hub read "3/12 restored" from `{ hearth: 2, armory: 1.5 }` (hearth kept whole, armory floored to its legal 1). Zero console errors; the scratch slot was normalised to the repaired values afterwards.
+### Gate results
+See the task summary.

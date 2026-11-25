@@ -12,10 +12,16 @@
  */
 import { z } from 'zod';
 import { REFORGE_MAX, equipmentExists } from '../sim/equipment';
-import { CAIRN_MAX, DASH_TRAINING_COSTS, checkpointForDepth, echoesEarned } from '../sim/hub';
-import { memoriesProgress } from '../sim/content';
+import {
+  CAIRN_MAX,
+  DASH_TRAINING_COSTS,
+  RESTORATIONS,
+  checkpointForDepth,
+  echoesEarned,
+} from '../sim/hub';
+import { allEnemyIds, memoriesProgress } from '../sim/content';
 import { evaluateFeats, scoreRun } from '../sim/feats';
-import { MAX_TRUST, trustRecord } from '../sim/quests';
+import { MAX_TRUST, QUESTS, trustRecord } from '../sim/quests';
 import { MODIFIER_DEFS, carriedRelicIds, restoreRun, type RunState } from '../sim/run';
 
 const META_KEY = 'memory-reconstruction.meta.v1'; // aikit:allow-secret
@@ -366,10 +372,23 @@ export class SaveStore {
       }
     }
     const parsed = MetaSchema.safeParse(raw);
-    // The trust record is validated whole, so one out-of-range heart would
-    // otherwise reset every resident; repair it entry by entry on every path.
+    // Records are validated whole, so one bad value would otherwise reset all
+    // of it; repair each entry on every path instead.
     return parsed.success
-      ? dropPhantomRelics({ ...parsed.data, trust: trustRecord(parsed.data.trust) })
+      ? dropPhantomRelics({
+          ...parsed.data,
+          trust: trustRecord(parsed.data.trust),
+          restorations: restorationRecord(parsed.data.restorations),
+          bestiaryKills: bestiaryKillRecord(parsed.data.bestiaryKills),
+          quests: {
+            ...parsed.data.quests,
+            acceptedAt: questTimeRecord(parsed.data.quests.acceptedAt),
+          },
+          daily: {
+            ...parsed.data.daily,
+            best: repairRecord(parsed.data.daily.best, () => true, whole),
+          },
+        })
       : recoverMeta(raw);
   }
 
@@ -562,10 +581,98 @@ function recoverMeta(raw: unknown): Meta {
   out.dailyBounty = recoverFields(obj.dailyBounty, BountySchema.shape, base.dailyBounty);
   out.weeklyBounty = recoverFields(obj.weeklyBounty, BountySchema.shape, base.weeklyBounty);
   out.daily = recoverFields(obj.daily, DailySchema.shape, base.daily);
-  // Recover the residents one by one: a single bad heart fails the whole
-  // record above and must not cost the other friendships.
+  // Recover each record entry by entry: a single bad value fails the whole
+  // record above and must not cost the player everything it held.
   out.trust = trustRecord(obj.trust);
+  out.restorations = restorationRecord(obj.restorations);
+  out.bestiaryKills = bestiaryKillRecord(obj.bestiaryKills);
+  // Reforge ranks are bought with echoes and the schema caps them, so one
+  // out-of-range rank must not cost every forged relic its rank.
+  const ownedNow = new Set(Array.isArray(out.vault) ? (out.vault as string[]) : []);
+  out.relicRanks = repairRecord(
+    obj.relicRanks,
+    (key) => ownedNow.has(key),
+    (value) => Math.max(0, Math.min(REFORGE_MAX, value))
+  );
+  const questsRaw = (obj.quests ?? {}) as Record<string, unknown>;
+  out.quests = {
+    ...(out.quests as Meta['quests']),
+    acceptedAt: questTimeRecord(questsRaw.acceptedAt),
+  };
+  const dailyRaw = (obj.daily ?? {}) as Record<string, unknown>;
+  out.daily = {
+    ...(out.daily as Meta['daily']),
+    best: repairRecord(dailyRaw.best, () => true, whole),
+  };
   return dropPhantomRelics(out as Meta);
+}
+
+/**
+ * A progress record repaired entry by entry. The meta schema validates each
+ * record whole, so one fractional or out-of-range value failed the whole field
+ * and field-wise recovery reset all of it: every restoration the player bought
+ * with echoes, every lifetime bestiary defeat, every reforge rank and every
+ * daily best score vanished together. Keys the game does not define are
+ * dropped; each value is floored and clamped by the caller. Returns the same
+ * object when nothing needed changing, so a clean save is untouched.
+ */
+function repairRecord(
+  source: unknown,
+  allows: (key: string) => boolean,
+  clamp: (value: number) => number
+): Record<string, number> {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return {};
+  const input = source as Record<string, unknown>;
+  const out: Record<string, number> = {};
+  let changed = false;
+  let kept = 0;
+  for (const [key, raw] of Object.entries(input)) {
+    if (!allows(key)) {
+      changed = true;
+      continue;
+    }
+    kept++;
+    const value =
+      typeof raw === 'number' && Number.isFinite(raw) ? clamp(Math.floor(raw)) : clamp(0);
+    out[key] = value;
+    if (value !== raw) changed = true;
+  }
+  return !changed && kept === Object.keys(input).length ? (input as Record<string, number>) : out;
+}
+
+const whole = (value: number): number => Math.max(0, value);
+
+/** Restorations: real structures only, each level inside its own maximum. */
+function restorationRecord(source: unknown): Record<string, number> {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return {};
+  const input = source as Record<string, unknown>;
+  const out: Record<string, number> = {};
+  let changed = false;
+  let kept = 0;
+  for (const def of RESTORATIONS) {
+    if (!(def.id in input)) continue;
+    kept++;
+    const raw = input[def.id];
+    const level =
+      typeof raw === 'number' && Number.isFinite(raw)
+        ? Math.max(0, Math.min(def.maxLevel, Math.floor(raw)))
+        : 0;
+    out[def.id] = level;
+    if (level !== raw) changed = true;
+  }
+  return !changed && kept === Object.keys(input).length ? (input as Record<string, number>) : out;
+}
+
+/** Bestiary defeats: real species only, each a whole non-negative count. */
+function bestiaryKillRecord(source: unknown): Record<string, number> {
+  const real = new Set(allEnemyIds());
+  return repairRecord(source, (key) => real.has(key), whole);
+}
+
+/** Quest accept times: real quests only, each a whole non-negative timestamp. */
+function questTimeRecord(source: unknown): Record<string, number> {
+  const ids = new Set(QUESTS.map((quest) => quest.id));
+  return repairRecord(source, (key) => ids.has(key), whole);
 }
 
 /**
@@ -589,12 +696,19 @@ export function dropPhantomRelics(meta: Meta): Meta {
   const owned = new Set(vault);
   const relicRanks: Record<string, number> = {};
   for (const [defId, rank] of Object.entries(meta.relicRanks)) {
-    if (owned.has(defId)) relicRanks[defId] = rank;
+    if (!owned.has(defId)) continue;
+    // A rank is bought with echoes and the schema caps it, so an out-of-range
+    // value would otherwise fail the whole record and reset every rank.
+    relicRanks[defId] =
+      typeof rank === 'number' && Number.isFinite(rank)
+        ? Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank)))
+        : 0;
   }
   if (
     vault.length === meta.vault.length &&
     attunedRelic === meta.attunedRelic &&
-    Object.keys(relicRanks).length === Object.keys(meta.relicRanks).length
+    Object.keys(relicRanks).length === Object.keys(meta.relicRanks).length &&
+    Object.entries(relicRanks).every(([id, rank]) => meta.relicRanks[id] === rank)
   )
     return meta;
   return { ...meta, vault, attunedRelic, relicRanks };
