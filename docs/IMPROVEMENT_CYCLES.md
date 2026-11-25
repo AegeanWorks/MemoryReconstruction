@@ -7744,3 +7744,13 @@ See the task summary.
 Verified live in the served build. With `fragments: ['fragment_001', 5]` staged, the previous bundle showed "Memories 0/40"; the rebuilt bundle (asset hash changed) showed "Memories 1/40", and the Bestiary tab read "1 / 105 recorded" from `bestiary: ['scavenger', null]`. Zero console errors; the scratch slot was rewritten with the repaired lists afterwards. Evidence: reports/cycle-list-repair-before-1280.png and reports/cycle-list-repair-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 272 - The no-contact-damage promise now has a guard
+### FIND
+The README promises "every enemy attack has a red ground telegraph ... before it lands; enemies never deal contact damage", and `src/sim/enemies.ts` restates the rule at the top of the module. No test guarded it: the combat tests each target a named species and attack, so a new species or a new elite variant with a proximity tick would break the promise with the whole suite green. A sweep of all 105 species as both base and elite variants plus all 27 guardians - each spawned exactly on an idle walker in a stripped world - found no violation: the earliest hit landed on frame 119 of 180 (about two seconds), far past any legal windup.
+### IMPLEMENT
+- `tests/sim/no-contact-damage.test.ts` (new, 2 tests): every species base and elite, and every guardian, spawned on an idle walker; the test fails if health drops inside the first 0.35 s (below the shortest documented windup of 0.4 s) or if health ever becomes non-finite.
+### RECORD
+The guard was validated against real damage instead of assumed: raising the threshold to 200 frames made it fail and name the offenders ("scavenger hit on frame 120", "memory_echo hit on frame 119", "scavenger (elite) hit on frame 141"), proving the measurement works; restored to 21 frames it passes. Mechanics tier: 119 files / 624 tests pass, 68.9 s.
+### Gate results
+See the task summary.
