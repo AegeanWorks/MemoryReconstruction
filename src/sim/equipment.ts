@@ -184,22 +184,37 @@ export function setForRelic(defId: string): RelicSet | undefined {
   return SET_BY_PIECE.get(defId);
 }
 
-/** How many pieces of this set are worn, even before the two-piece bonus starts. */
-export function wornSetCount(set: RelicSet, equipped: EquipmentSlots | undefined): number {
+/**
+ * How many pieces of this set are worn, even before the two-piece bonus starts.
+ * Pass the held weapon to count only the pieces that are actually live: a
+ * stance-locked relic is worn but dark, and the sheet must not promise a
+ * three-piece bonus the simulation will not pay.
+ */
+export function wornSetCount(
+  set: RelicSet,
+  equipped: EquipmentSlots | undefined,
+  weapon?: string
+): number {
   if (!equipped) return 0;
+  const live = weapon === undefined ? equipped : (liveEquipment(equipped, weapon) ?? equipped);
   const worn = new Set(
-    EQUIPMENT_SLOTS.map((slot) => equipped[slot]?.defId).filter((id): id is string => !!id)
+    EQUIPMENT_SLOTS.map((slot) => live[slot]?.defId).filter((id): id is string => !!id)
   );
   return set.pieces.filter((piece) => worn.has(piece)).length;
 }
 
-/** Every set with at least two pieces worn, and how many are worn. */
+/**
+ * Every set with at least two pieces live, and how many are live. Pass the
+ * held weapon so a stance-dark piece is not counted: the bag chip and the relic
+ * sheet must state the count the simulation will actually pay for.
+ */
 export function activeSets(
-  equipped: EquipmentSlots | undefined
+  equipped: EquipmentSlots | undefined,
+  weapon?: string
 ): Array<{ set: RelicSet; count: number }> {
   const out: Array<{ set: RelicSet; count: number }> = [];
   for (const set of RELIC_SETS) {
-    const count = wornSetCount(set, equipped);
+    const count = wornSetCount(set, equipped, weapon);
     if (count >= 2) out.push({ set, count });
   }
   return out;

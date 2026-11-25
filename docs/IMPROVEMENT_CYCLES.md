@@ -7819,3 +7819,15 @@ The README promises "a worn head piece draws its own silhouette above the head",
 No production change: all four head relics have looks today, so nothing was broken for players. The guard was validated against a real gap by removing the `void_visor` entry, which failed the suite with "head piece void_visor has no silhouette" (`expected undefined not to be undefined`) and passed once restored. 29 gear tests, typecheck and project lint pass.
 ### Gate results
 See the task summary.
+
+## Cycle 279 - A set count never promises pieces the stance has darkened
+### FIND
+`applyEquipment` counts set bonuses over `liveEquipment()` - a stance-locked relic is worn but dark and contributes nothing - while the bag chip (`activeSets(p.equipment)`) and the relic sheet (`wornSetCount(set, equipped)`) counted over the raw worn slots. Three of the four sets carry a greatsword-only piece (`ember_core`, `void_cleaver`, `colossus_plate`), so under the sword or spear stance a fully worn set displayed "3/3" and listed the three-piece bonus while only the two-piece applied. Measured on a fully worn Reliquary: 0.080 damage reduction and 144 health under the sword against 0.240 and 184 under the greatsword. The **deltas in the very same card** were already stance-aware, so the sheet contradicted itself.
+### IMPLEMENT
+- `src/sim/equipment.ts`: `wornSetCount` and `activeSets` take an optional `weapon` and count over `liveEquipment` when given; the two-argument form is unchanged so `applyEquipment`'s already-filtered calls keep their meaning.
+- `src/ui/Screens.ts`: `detailCard` takes the held weapon and passes it to both set counts, and `inventoryScreen` passes `p.weapon` to `activeSets`.
+- `tests/sim/set-count-stance.test.ts` (new, 6 tests): live versus dark counts per stance, agreement with the applied stats, the unchanged two-argument form, an unrestricted set staying at 3 under every stance, the bag-chip count, and all three greatsword-bearing sets.
+### RECORD
+Verified live in the served build with a staged run (sword, fully worn Reliquary). Before the fix the chip read "Reliquary 3/3" and the sheet "Reliquary · 3/3 worn" with the three-piece bonus listed; after the rebuilt bundle (asset hash changed from main-COVGUcK1 to main-BZHjzYUS) the same setup read "Reliquary 2/3" and "2/3 worn", and switching the same save to the greatsword restored "Reliquary 3/3", proving the real three-piece case is intact. 1498 tests, lint and typecheck pass; the profile run was restored from a backup afterwards.
+### Gate results
+See the task summary.

@@ -1775,7 +1775,7 @@ export function inventoryScreen(
   const p = world.player;
   const s = p.stats;
   const bank = bankSummary(world.run);
-  const wornSets = activeSets(p.equipment);
+  const wornSets = activeSets(p.equipment, p.weapon);
   const statChip = (label: string, value: string): HTMLElement =>
     h('span', { class: 'gear-stat' }, h('b', {}, value), ` ${label}`);
   // One path for the grid, its double click and the detail pane, so the messages cannot drift apart.
@@ -2032,7 +2032,7 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
           .map((wid) => weaponName(wid))
           .join(' or ')} stance`
       : `Worn · ${slot}`;
-    return detailCard(item, wornNote, [], p.equipment, true, unequip);
+    return detailCard(item, wornNote, [], p.equipment, true, p.weapon, unequip);
   }
   const item = kind === 'bag' ? p.inventory.find((i) => `${i.uid}` === id) : undefined;
   if (!item) {
@@ -2098,6 +2098,7 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
     deltas,
     hypothetical,
     false,
+    p.weapon,
     equipBtn,
     sell,
     discard
@@ -2130,14 +2131,21 @@ function detailCard(
   deltas: HTMLElement[],
   equipped: EquipmentSlots,
   worn: boolean,
+  weapon: string,
   ...actions: HTMLElement[]
 ): HTMLElement {
   const def = equipmentDef(item.defId);
   const set = setForRelic(def.id);
-  const setCount = set ? wornSetCount(set, equipped) : 0;
+  // Count only the pieces the stance keeps live, so the line matches the
+  // bonuses applyEquipment actually pays.
+  const setCount = set ? wornSetCount(set, equipped, weapon) : 0;
   // A worn piece is already counted; a bag piece is compared against the same
   // block with its own slot cleared, so the line can name both counts.
-  const setNow = !set ? 0 : worn ? setCount : wornSetCount(set, omitSlot(equipped, def.slot));
+  const setNow = !set
+    ? 0
+    : worn
+      ? setCount
+      : wornSetCount(set, omitSlot(equipped, def.slot), weapon);
   const setLine = set
     ? h(
         'div',
