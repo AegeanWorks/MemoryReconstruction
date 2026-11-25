@@ -7395,5 +7395,51 @@
     "final_snapshot_entries": 0,
     "surface_digest": "a0b9b4648e6db0663b04c489670ebb44452c6ebe9c4bd8317460c3c8d709d197",
     "baseline_digest": "37dd0359bafb83fb1e216866bc10fb0a25b28baa3de0ad1792138236030971b3"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/run.ts",
+      "tests/restore-run-stats.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795604444.2062662,
+    "finished_at": 1795604555.063258,
+    "strikes": 0,
+    "reviewer": "kilo:mr275",
+    "review": {
+      "reviewer": "kilo:mr275",
+      "surface": "app",
+      "surface_digest": "cd1df75056cff1d9a988cedcf5ec5985699d42309b192eb187121c33cb836dbd",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795604555.0632613,
+      "scoped_paths": [
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/run.ts",
+        "tests/restore-run-stats.test.ts"
+      ],
+      "scoped_digest": "32d51f1ad37ec27d1e503cd03caacf8b14515d041a9e6bd86b21eeb30e1ab947"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/restore-run-stats.test.ts",
+        "reason": "fractional measurement guard for the single stats pass"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "cd1df75056cff1d9a988cedcf5ec5985699d42309b192eb187121c33cb836dbd",
+    "baseline_digest": "a0b9b4648e6db0663b04c489670ebb44452c6ebe9c4bd8317460c3c8d709d197"
   }
 ]

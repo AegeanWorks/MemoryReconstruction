@@ -85,17 +85,21 @@ describe('a saved run cannot corrupt the career counters it settles into', () =>
   });
 
   it('leaves a healthy run stats untouched', () => {
+    // elapsed and damageDealt are genuine measurements, not counters: the
+    // death recap prints them and they legitimately hold fractions. A future
+    // "simplification" that routed them through count() would truncate them,
+    // so this test fails if that happens.
     const restored = runWith({
       kills: 17,
       grazes: 9,
       bestResonance: 4,
       elapsed: 123.5,
-      damageDealt: 900,
+      damageDealt: 900.75,
     });
     expect(restored.stats.kills).toBe(17);
     expect(restored.stats.grazes).toBe(9);
     expect(restored.stats.bestResonance).toBe(4);
     expect(restored.stats.elapsed).toBe(123.5);
-    expect(restored.stats.damageDealt).toBe(900);
+    expect(restored.stats.damageDealt).toBe(900.75);
   });
 });

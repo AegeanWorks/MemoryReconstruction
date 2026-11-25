@@ -7777,3 +7777,14 @@ See the task summary.
 The test failed first on the pre-fix code (`expected false to be true` at the claim) and passes after. Every route to a completed objective is now covered by this file: the last combat room after the guardian, an arena guardian, the never-twice rule, the mimic chest and the README wording guard. Typecheck clean; the full gate set runs before the commit.
 ### Gate results
 See the task summary.
+
+## Cycle 275 - One normalisation pass for run stats
+### FIND
+`restoreRun` normalised the run's stats twice. ADR-210 added the `RUN_COUNTERS` pass (`count()` per counter, `measure()` for elapsed and damageDealt), but an older pass below it still re-applied `counter()` to thirteen of the same fields. The two helpers disagree by design - `count()` floors, `counter()` does not - so the passes were not interchangeable. Today the older pass is a no-op on already-normalised values, but it is a trap: a maintainer deleting "the duplicate" could remove the stricter pass and silently restore the career-corruption bug from cycle 268 (a fractional counter settling into the strict meta schema and resetting a career total to 0).
+### IMPLEMENT
+- `src/sim/run.ts`: removed the redundant `counter()` pass and left a comment marking the `RUN_COUNTERS` pass as the only place, naming the hazard.
+- `tests/restore-run-stats.test.ts`: the healthy-run case now uses a fractional `damageDealt` (900.75) and asserts it exactly, so routing the measurements through the flooring `count()` fails loudly.
+### RECORD
+No user-visible behaviour change; the removed pass only re-read values the surviving pass had already repaired. The new assertion was validated against a real regression: swapping `measure()` for `count()` for `damageDealt` failed with "expected 900 to be 900.75 // Object.is equality", then passed once restored. All 28 save-boundary tests pass and typecheck is clean.
+### Gate results
+See the task summary.

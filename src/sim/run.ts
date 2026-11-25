@@ -472,20 +472,10 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.dashHits ??= [];
   run.player.stagger ??= 0;
   if (run.difficulty !== 'story' && run.difficulty !== 'nightmare') run.difficulty = 'normal';
-  // Core counters the sim increments every frame and the death recap reads.
-  run.stats.kills = counter(run.stats.kills);
-  run.stats.elapsed = counter(run.stats.elapsed);
-  run.stats.damageDealt = counter(run.stats.damageDealt);
-  run.stats.roomsCleared = counter(run.stats.roomsCleared);
-  run.stats.grazes = counter(run.stats.grazes);
-  run.stats.bestResonance = counter(run.stats.bestResonance);
-  run.stats.surges = counter(run.stats.surges);
-  run.stats.floorsRestored = counter(run.stats.floorsRestored);
-  run.stats.bossKills = counter(run.stats.bossKills);
-  run.stats.eliteKills = counter(run.stats.eliteKills);
-  run.stats.clutchKills = counter(run.stats.clutchKills);
-  run.stats.colosseumsWon = counter(run.stats.colosseumsWon);
-  run.stats.onboarding = counter(run.stats.onboarding);
+  // Stat counters are normalised once, in the RUN_COUNTERS pass above. Do not
+  // add a second pass here: `count` floors and `counter` does not, so the two
+  // would disagree, and dropping the stricter pass would restore the career
+  // corruption fixed by ADR-210.
   run.pendingChoices = Array.isArray(run.pendingChoices)
     ? run.pendingChoices
         .filter((choice): choice is UpgradeChoice => !!choice && Array.isArray(choice.options))
