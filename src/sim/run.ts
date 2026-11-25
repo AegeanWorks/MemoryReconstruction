@@ -307,6 +307,32 @@ function cleanRelic<T extends EquipmentItem>(item: T): T {
   return { ...item, rank: reforgeRank(item.rank) };
 }
 
+/** Run counters that must load as whole, non-negative numbers.
+ * Kept as a list so the restore rule and its test cannot drift apart. */
+const RUN_COUNTERS = [
+  'kills',
+  'roomsCleared',
+  'grazes',
+  'bestResonance',
+  'surges',
+  'floorsRestored',
+  'bossKills',
+  'eliteKills',
+  'colosseumsWon',
+  'clutchKills',
+  'onboarding',
+] as const satisfies ReadonlyArray<keyof RunStats>;
+
+/** A whole, non-negative count: a fractional, negative or non-numeric value loads as a legal integer. */
+function count(value: unknown): number {
+  return Math.floor(counter(value));
+}
+
+/** A non-negative measurement: fractional values pass, anything else loads as 0. */
+function measure(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
 /** A carried supply is a whole, non-negative count no higher than its capacity. */
 function supply(value: unknown, cap: number): number {
   return typeof value === 'number' && Number.isFinite(value)
@@ -352,6 +378,15 @@ export function restoreRun(data: unknown): RunState | undefined {
   // A snapshot without a stats block is unusable, not just old: the sim
   // increments counters on it every frame, so reject instead of crashing.
   if (!run.stats || typeof run.stats !== 'object') return undefined;
+  // Every counter here settles into the strict meta schema (kills, boss and
+  // elite kills), feeds the echo and score formulas (grazes, restores, surges,
+  // best resonance) or the HUD. saveMeta writes without validating, so a
+  // crafted or imported run carrying a negative, fractional or null counter
+  // made that career total reset to 0 - or the banked echoes vanish - the next
+  // time the slot was read. Whole, non-negative is the only legal shape.
+  for (const key of RUN_COUNTERS) run.stats[key] = count(run.stats[key]);
+  run.stats.elapsed = measure(run.stats.elapsed);
+  run.stats.damageDealt = measure(run.stats.damageDealt);
   // Phantom relic ids (hand-edited or forward-incompatible saves) would crash
   // every equipmentDef call site — refreshStats here, then bag render, sell,
   // equip — so the load boundary drops them once instead of guarding callers.

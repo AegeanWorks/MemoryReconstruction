@@ -7698,3 +7698,14 @@ See the task summary.
 Verified live in the served build. With the sword stance and Storm Dial (needs the spear) in the bag, double-clicking its box showed "Equipped Storm Dial." while the box was still present, on the previous bundle; the rebuilt bundle (asset hash changed) showed "Storm Dial stays in the bag until you switch to its stance." with the relic still carried. A normal Ember Charm still equipped and left the bag ("Equipped Ember Charm."). Evidence: reports/cycle-equip-locked-before-1280.png and reports/cycle-equip-locked-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 268 - A saved run can no longer wipe the career counters it settles into
+### FIND
+`restoreRun` required a `stats` block but trusted every number in it. When a run settles, `recordRun` adds `kills`, `bossKills` and `eliteKills` straight into the meta, and `echoesEarned` reads `grazes`, `floorsRestored`, `surges` and `bestResonance`; `saveMeta` writes the result **without validating**, while `MetaSchema` is strict (`z.number().int().min(0)`). A crafted or imported run carrying `kills: 2.5` therefore wrote `kills: 12.5`, and the next `loadMeta` failed the schema and field-wise-recovered that counter to **0** - silently erasing the career total (banked echoes are exposed the same way through the echo formula). The import path accepts any run `restoreRun` accepts, so a save file reached it.
+### IMPLEMENT
+- `src/sim/run.ts`: one `RUN_COUNTERS` list (kills, roomsCleared, grazes, bestResonance, surges, floorsRestored, bossKills, eliteKills, colosseumsWon, clutchKills, onboarding) loaded through `count()` (whole, non-negative); the two genuine measurements `elapsed` and `damageDealt` through `measure()` (finite, non-negative).
+- `tests/restore-run-stats.test.ts` (new, 4 tests): every stat loads as a whole non-negative number for a fully poisoned block; a poisoned run settles into a career that still loads (corruption may credit the legal whole part but never subtract or reset); banked echoes cannot go backwards; a healthy run is untouched.
+### RECORD
+Verified live in the served build. With career kills 10 and a run crediting 2.5, the previous bundle stored `kills: 12.5` on abandon and, after a reload, the hub's Slayer chip read "Slayer - 0/500" - the career total gone. The fixed bundle (asset hash changed) stored `kills: 12` and the chip read "Slayer - 12/500". The profile's slot meta and run were restored from a session backup afterwards. Evidence: reports/cycle-run-stats-before-1280.png and reports/cycle-run-stats-after-1280.png.
+### Gate results
+See the task summary.

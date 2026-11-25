@@ -7057,5 +7057,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "7f4489db18198fa16625b82d5f384918f32bb1dee2da2f6a38f38987ffeb7714",
     "baseline_digest": "0428aee86aecb28afc0504bb531db9699184a8e66d38105e37a15b55e748acde"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/sim/run.ts",
+      "tests/restore-run-stats.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795579797.7266824,
+    "finished_at": 1795580079.0048125,
+    "strikes": 0,
+    "reviewer": "kilo:mr268",
+    "review": {
+      "reviewer": "kilo:mr268",
+      "surface": "app",
+      "surface_digest": "16e2cca9c5dcdc6d993929d19d5d315b95abe345bcf3861c66d95c9cdfdf67fd",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795580079.0048172,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/sim/run.ts",
+        "tests/restore-run-stats.test.ts"
+      ],
+      "scoped_digest": "1d21c5bdeac82467b60ab16c4a1cbdaaa0e139fc5f4ffd84681d4caa77665ab5"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/restore-run-stats.test.ts",
+        "reason": "failing-first guard for career counters settled from a run"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "16e2cca9c5dcdc6d993929d19d5d315b95abe345bcf3861c66d95c9cdfdf67fd",
+    "baseline_digest": "7f4489db18198fa16625b82d5f384918f32bb1dee2da2f6a38f38987ffeb7714"
   }
 ]
