@@ -7799,3 +7799,13 @@ See the task summary.
 No player-visible behaviour change: the lever already worked via the timer reset. This is hardening plus a guard. Both directions were verified against real code changes, not assumed: removing the timer reset made the two disarmed cases fail with "expected 1.2 to be +0" and "expected 0.35 to be +0"; after adding the explicit check, removing the timer reset again still passed, proving the new guard holds on its own. Typecheck, project lint and the 55-test sim subset pass.
 ### Gate results
 See the task summary.
+
+## Cycle 277 - A broad economy and wardrobe fuzz over shop and reroll paths
+### FIND
+The deep fuzz covered positions and the core numbers but never reached the stall, the reroll, bag overflow, supply caps or relic identity; the shop rules were pinned only one boundary at a time. Probing for a real exploit found none - every purchaser path already refuses correctly (sold, unaffordable, at capacity, nowhere to keep a relic) and full-bag relic pickups auto-equip, join the bag, or sell for shards as documented.
+### IMPLEMENT
+- `tests/sim/economy-fuzz.test.ts` (new): random play across story/normal/nightmare and sections 1, 7, 15 and 25, buying from the guaranteed merchant and rerolling offers (XP granted the way a kill does, so the reroll path is actually reached), with an audit after every step for supply caps, bag size, shards, resonance, uid uniqueness across worn and carried relics, valid relic defs, forge ranks and `nextEquipmentId`. The test asserts its own coverage (over 20 purchases, at least one reroll, over 5000 audits) so it cannot become a silent no-op.
+### RECORD
+No defect found and no production change: 442 purchases, 1117 rerolls and 24960 audits ran with zero violations, so this cycle is coverage rather than a fix. The mutation check was informative about its own limits: removing the bomb capacity guard does not fail this fuzz because random play drains bombs before the cap is reached, while merchant-shop.test.ts catches it with "expected true to be false". The two layers are complementary, and the narrow per-contract tests remain the authority for each boundary. Typecheck, project lint and the fuzz pass.
+### Gate results
+See the task summary.

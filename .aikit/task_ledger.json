@@ -1,146 +1,150 @@
 {
-  "version": 1,
   "active_task": {
-    "task_id": "proper-game-audit",
-    "last_phase": "phase 4",
     "active_phase": 4,
-    "status": "in_progress",
-    "updated_at": 1795607539.0500553,
-    "owner": "kilo:mr276",
-    "lease_until": 1795614739.0500553,
-    "started_by": "claude-code:027ae79e",
     "continuations": [
       {
         "agent": "kilo:1f247de1",
-        "from": "claude-code:027ae79e",
-        "at": 1795067713.9504883
+        "at": 1795067713.9504883,
+        "from": "claude-code:027ae79e"
       },
       {
         "agent": "kilo:2",
-        "from": "kilo:1f247de1",
-        "at": 1795305458.811626
+        "at": 1795305458.811626,
+        "from": "kilo:1f247de1"
       },
       {
         "agent": "opencode:hy4-flash-free",
-        "from": "kilo:2",
-        "at": 1795459800.4485998
+        "at": 1795459800.4485998,
+        "from": "kilo:2"
       },
       {
         "agent": "kilo:mr253",
-        "from": "opencode:hy4-flash-free",
-        "at": 1795536391.779803
+        "at": 1795536391.779803,
+        "from": "opencode:hy4-flash-free"
       },
       {
         "agent": "kilo:mr255",
-        "from": "kilo:mr253",
-        "at": 1795547835.8662236
+        "at": 1795547835.8662236,
+        "from": "kilo:mr253"
       },
       {
         "agent": "kilo:mr256",
-        "from": "kilo:mr255",
-        "at": 1795551044.0347896
+        "at": 1795551044.0347896,
+        "from": "kilo:mr255"
       },
       {
         "agent": "kilo:mr257",
-        "from": "kilo:mr256",
-        "at": 1795555350.2876644
+        "at": 1795555350.2876644,
+        "from": "kilo:mr256"
       },
       {
         "agent": "kilo:mr258",
-        "from": "kilo:mr257",
-        "at": 1795557700.0445185
+        "at": 1795557700.0445185,
+        "from": "kilo:mr257"
       },
       {
         "agent": "kilo:mr259",
-        "from": "kilo:mr258",
-        "at": 1795559339.5767217
+        "at": 1795559339.5767217,
+        "from": "kilo:mr258"
       },
       {
         "agent": "kilo:mr260",
-        "from": "kilo:mr259",
-        "at": 1795562591.689168
+        "at": 1795562591.689168,
+        "from": "kilo:mr259"
       },
       {
         "agent": "kilo:mr261",
-        "from": "kilo:mr260",
-        "at": 1795563896.467757
+        "at": 1795563896.467757,
+        "from": "kilo:mr260"
       },
       {
         "agent": "kilo:mr262",
-        "from": "kilo:mr261",
-        "at": 1795564726.354571
+        "at": 1795564726.354571,
+        "from": "kilo:mr261"
       },
       {
         "agent": "kilo:mr263",
-        "from": "kilo:mr262",
-        "at": 1795566662.3257778
+        "at": 1795566662.3257778,
+        "from": "kilo:mr262"
       },
       {
         "agent": "kilo:mr264",
-        "from": "kilo:mr263",
-        "at": 1795567778.746887
+        "at": 1795567778.746887,
+        "from": "kilo:mr263"
       },
       {
         "agent": "kilo:mr265",
-        "from": "kilo:mr264",
-        "at": 1795571203.1879187
+        "at": 1795571203.187919,
+        "from": "kilo:mr264"
       },
       {
         "agent": "kilo:mr266",
-        "from": "kilo:mr265",
-        "at": 1795573203.6373813
+        "at": 1795573203.6373813,
+        "from": "kilo:mr265"
       },
       {
         "agent": "kilo:mr267",
-        "from": "kilo:mr266",
-        "at": 1795577813.1386144
+        "at": 1795577813.1386144,
+        "from": "kilo:mr266"
       },
       {
         "agent": "kilo:mr268",
-        "from": "kilo:mr267",
-        "at": 1795580391.0433674
+        "at": 1795580391.0433674,
+        "from": "kilo:mr267"
       },
       {
         "agent": "kilo:mr269",
-        "from": "kilo:mr268",
-        "at": 1795581950.122207
+        "at": 1795581950.122207,
+        "from": "kilo:mr268"
       },
       {
         "agent": "kilo:mr270",
-        "from": "kilo:mr269",
-        "at": 1795583607.8807354
+        "at": 1795583607.8807354,
+        "from": "kilo:mr269"
       },
       {
         "agent": "kilo:mr271",
-        "from": "kilo:mr270",
-        "at": 1795587957.5569985
+        "at": 1795587957.5569985,
+        "from": "kilo:mr270"
       },
       {
         "agent": "kilo:mr272",
-        "from": "kilo:mr271",
-        "at": 1795591065.0123923
+        "at": 1795591065.0123923,
+        "from": "kilo:mr271"
       },
       {
         "agent": "kilo:mr273",
-        "from": "kilo:mr272",
-        "at": 1795599209.9154859
+        "at": 1795599209.915486,
+        "from": "kilo:mr272"
       },
       {
         "agent": "kilo:mr274",
-        "from": "kilo:mr273",
-        "at": 1795601513.9634998
+        "at": 1795601513.9634998,
+        "from": "kilo:mr273"
       },
       {
         "agent": "kilo:mr275",
-        "from": "kilo:mr274",
-        "at": 1795604963.8878813
+        "at": 1795604963.8878813,
+        "from": "kilo:mr274"
       },
       {
         "agent": "kilo:mr276",
-        "from": "kilo:mr275",
-        "at": 1795607539.0500553
+        "at": 1795607539.0500553,
+        "from": "kilo:mr275"
+      },
+      {
+        "agent": "kilo:mr277",
+        "at": 1795609721.46056,
+        "from": "kilo:mr276"
       }
     ],
+    "last_phase": "phase 4",
+    "lease_until": 1795616921.46056,
+    "owner": "kilo:mr277",
+    "started_by": "claude-code:027ae79e",
+    "status": "in_progress",
+    "task_id": "proper-game-audit",
+    "updated_at": 1795609721.46056,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -295,25 +299,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr263",
-      "checklists": "passed",
-      "continued_from": "kilo:mr262",
-      "description": "[159/159] One vault relic cannot be sold twice, zero defects (Cycle 263): dropPhantomRelics filtered unknown vault ids but kept repeats, and sellRelic removed only the first occurrence, so a save whose vault held the same relic twice rendered two Set Out market rows for one relic and paid the sell price again on each sale - one relic, unlimited echoes - and the duplicate also inflated the Reliquary listing and the vaultSize feat metric. The loader now de-duplicates the vault (first-occurrence order, phantoms still dropped) and sellRelic removes every occurrence. Verified live: the same duplicated-vault save showed 2 Ember Ward rows before and 1 after, where one sale paid 'Sell Ember Ward - 20 echoes' once, left ['sun_core'] and removed the row; zero console errors; profile restored. Pinned by tests/save-vault-dedup.test.ts (5). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795566662.3257778,
-      "timestamp_str": "2026-11-25 03:31:02",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -496,7 +481,7 @@
       "agent": "kilo:mr273",
       "checklists": "passed",
       "continued_from": "kilo:mr272",
-      "description": "[169/169] The floor bonus pays whichever step completes the objective, zero defects (Cycle 273): claimFloorBonus ran from only the chest, a sealed cache and the guardian's room clear, so a floor finished by clearing its last COMBAT room (or an arena guardian) showed the objective complete in the HUD and pause panel while the shards, potion and floorsRestored counter - worth 5 banked echoes - were never paid, permanently. Both existing tests cleared combat rooms before the guardian, so the breaking order was untested. A room clear that completes the objective now settles it too; claimFloorBonus already refuses an incomplete or claimed floor so it cannot double-pay. The README sentence no longer says the chest must be opened before the guardian (behaviour is deliberately order-free, pinned by an existing chest-after-guardian test). Verified live in the built bundle via window.__MR__ driving the real World: staged Section 1 with chest open and 2 of 3 combat rooms cleared, killed the guardian (3/4), then cleared the last room - before: complete=true/claimed=false/restored=0; after: complete=true/claimed=true/restored=1 with 222 shards, and both the HUD line and pause panel read 'Floor restored \u00b7 bonus claimed'; 768/1440 clean, 390 shows the intended rotate overlay. Test validated by reverting the sim change. Pinned by tests/sim/floor-bonus-ordering.test.ts (4). 8/8 gates passed; checklists: passed.",
+      "description": "[169/169] The floor bonus pays whichever step completes the objective, zero defects (Cycle 273): claimFloorBonus ran from only the chest, a sealed cache and the guardian's room clear, so a floor finished by clearing its last COMBAT room (or an arena guardian) showed the objective complete in the HUD and pause panel while the shards, potion and floorsRestored counter - worth 5 banked echoes - were never paid, permanently. Both existing tests cleared combat rooms before the guardian, so the breaking order was untested. A room clear that completes the objective now settles it too; claimFloorBonus already refuses an incomplete or claimed floor so it cannot double-pay. The README sentence no longer says the chest must be opened before the guardian (behaviour is deliberately order-free, pinned by an existing chest-after-guardian test). Verified live in the built bundle via window.__MR__ driving the real World: staged Section 1 with chest open and 2 of 3 combat rooms cleared, killed the guardian (3/4), then cleared the last room - before: complete=true/claimed=false/restored=0; after: complete=true/claimed=true/restored=1 with 222 shards, and both the HUD line and pause panel read 'Floor restored · bonus claimed'; 768/1440 clean, 390 shows the intended rotate overlay. Test validated by reverting the sim change. Pinned by tests/sim/floor-bonus-ordering.test.ts (4). 8/8 gates passed; checklists: passed.",
       "files_affected": [],
       "phase": "phase 4",
       "phase_num": 4,
@@ -567,6 +552,26 @@
           "path": "projects/MemoryReconstruction"
         }
       ]
+    },
+    {
+      "agent": "kilo:mr277",
+      "checklists": "passed",
+      "continued_from": "kilo:mr276",
+      "description": "[173/173] A broad economy and wardrobe fuzz over shop and reroll paths, zero defects (Cycle 277): the deep fuzz covered positions and core numbers but never reached the stall, reroll, bag overflow, supply caps or relic identity, and the shop rules were pinned only one boundary at a time. Probing for a real exploit found NONE - every purchaser path already refuses correctly (sold, unaffordable, at capacity, nowhere to keep a relic) and full-bag relic pickups auto-equip, join the bag, or sell for shards as documented. Added tests/sim/economy-fuzz.test.ts: random play across story/normal/nightmare and sections 1/7/15/25, buying from the guaranteed merchant and rerolling offers (XP granted the way a kill does so the reroll path is actually reached), auditing every step for supply caps, bag size, shards, resonance, uid uniqueness across worn and carried relics, valid relic defs, forge ranks and nextEquipmentId; it asserts its own coverage (>20 purchases, >0 rerolls, >5000 audits) so it cannot become a silent no-op. 442 purchases, 1117 rerolls, 24960 audits, zero violations - this is coverage, not a fix. Mutation check documented its own limits honestly: removing the bomb capacity guard does NOT fail this fuzz (random play drains bombs before the cap) but DOES fail merchant-shop.test.ts ('expected true to be false'), so the layers are complementary. No production change. 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795609721.46056,
+      "timestamp_str": "2026-11-25 15:28:41",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
     }
-  ]
+  ],
+  "version": 1
 }
