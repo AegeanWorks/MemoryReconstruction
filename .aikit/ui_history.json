@@ -7009,5 +7009,53 @@
     "final_snapshot_entries": 0,
     "surface_digest": "0428aee86aecb28afc0504bb531db9699184a8e66d38105e37a15b55e748acde",
     "baseline_digest": "c70d2461b8b54df20556ee75261092bff26888e101bb9afc85d0c78cfd6e9f86"
+  },
+  {
+    "schema": 1,
+    "surface": "app",
+    "mode": "visual",
+    "visual_change": true,
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "src/ui/Screens.ts",
+      "tests/ui-equip-note.test.ts"
+    ],
+    "no_visual_reason": "",
+    "baseline_commit": "HEAD",
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "started_at": 1795576955.6256452,
+    "finished_at": 1795577077.5449924,
+    "strikes": 0,
+    "reviewer": "kilo:mr267",
+    "review": {
+      "reviewer": "kilo:mr267",
+      "surface": "app",
+      "surface_digest": "7f4489db18198fa16625b82d5f384918f32bb1dee2da2f6a38f38987ffeb7714",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "visual": true,
+      "reviewed_at": 1795577077.5449953,
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "src/ui/Screens.ts",
+        "tests/ui-equip-note.test.ts"
+      ],
+      "scoped_digest": "7d2339ae04502dfc9cb5da6277db80d5e3305dbacfedb719bb6d1627bfef9ae0"
+    },
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-equip-note.test.ts",
+        "reason": "failing-first guard for the truthful equip note"
+      }
+    ],
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "surface_digest": "7f4489db18198fa16625b82d5f384918f32bb1dee2da2f6a38f38987ffeb7714",
+    "baseline_digest": "0428aee86aecb28afc0504bb531db9699184a8e66d38105e37a15b55e748acde"
   }
 ]

@@ -7687,3 +7687,14 @@ See the task summary.
 Verified live in the served build: the staged corrupt run rendered "Level -3 ... -40 / 155 ... -8 / 60" before the fix; the rebuilt bundle (fresh URL, asset hash confirmed) rendered "Level 1 ... 155 / 155 ... 60 / 60" with shards and xp saved as 0, zero console errors, and the profile's run was restored afterwards. Evidence: reports/cycle-vitals-before-1280.png and reports/cycle-vitals-after-1280.png.
 ### Gate results
 See the task summary.
+
+## Cycle 267 - The relic sheet stops claiming an equip the sim refused
+### FIND
+`equipItem` returns false for a weapon-locked relic (and emits the notice naming the stance it needs) and for one no longer carried. `equipFromBag` ignored that result and answered "Equipped X"; with an occupied slot it also claimed the old relic "returned to the bag". The detail pane disables its Equip button when the stance does not match, but the bag's **double-click** and a **drag onto the wanderer** reach the same handler with no lock gate - so a spear-locked Storm Dial under the sword stance reported a successful equip that never happened, contradicting both the bag's own "Needs the spear stance" rule and the sim's notice.
+### IMPLEMENT
+- `src/ui/Screens.ts`: new pure `equipNote(outcome, name, previousName?)` (equipped / swapped / locked / missing) and `equipFromBag` now branches on `world.equipItem(uid)`'s return value.
+- `tests/ui-equip-note.test.ts` (new, 5 tests): a refusal never says "Equipped" and names the stance, a relic that left the bag is reported, a swap names both relics, a plain equip reads plainly, and an empty slot never mentions a returned relic.
+### RECORD
+Verified live in the served build. With the sword stance and Storm Dial (needs the spear) in the bag, double-clicking its box showed "Equipped Storm Dial." while the box was still present, on the previous bundle; the rebuilt bundle (asset hash changed) showed "Storm Dial stays in the bag until you switch to its stance." with the relic still carried. A normal Ember Charm still equipped and left the bag ("Equipped Ember Charm."). Evidence: reports/cycle-equip-locked-before-1280.png and reports/cycle-equip-locked-after-1280.png.
+### Gate results
+See the task summary.

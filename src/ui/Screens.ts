@@ -257,6 +257,28 @@ export function rowActionLabel(verb: string, subject: string, detail?: string): 
 }
 
 /**
+ * The line the relic sheet shows after Equip. Only a real equip may claim one:
+ * a weapon-locked relic is refused by the sim (which also toasts the stance it
+ * needs), and the sheet used to answer "Equipped X" beside that refusal.
+ */
+export function equipNote(
+  outcome: 'equipped' | 'swapped' | 'locked' | 'missing',
+  name: string,
+  previousName?: string
+): string {
+  switch (outcome) {
+    case 'missing':
+      return 'That relic is no longer carried.';
+    case 'locked':
+      return `${name} stays in the bag until you switch to its stance.`;
+    case 'swapped':
+      return `Equipped ${name}; ${previousName} returned to the bag.`;
+    case 'equipped':
+      return `Equipped ${name}.`;
+  }
+}
+
+/**
  * The checkpoint bank stores relic kinds, not items, so two copies of one relic
  * bank once. Every count the player reads has to say "kind" or a walker holding
  * two copies is told one relic is at risk while two would be lost.
@@ -1762,17 +1784,22 @@ export function inventoryScreen(
   const equipFromBag = (uid: number): void => {
     const item = p.inventory.find((i) => i.uid === uid);
     if (!item) {
-      onChanged('That relic is no longer carried.');
+      onChanged(equipNote('missing', ''));
       return;
     }
     const def = equipmentDef(item.defId);
     const worn = p.equipment[def.slot];
-    world.equipItem(uid);
+    // The sim refuses a weapon-locked relic (and toasts the stance it needs),
+    // so the sheet must not answer "Equipped" beside that refusal.
+    if (!world.equipItem(uid)) {
+      onChanged(equipNote('locked', def.name));
+      return;
+    }
     selectedRelic = `worn:${def.slot}`;
     onChanged(
       worn
-        ? `Equipped ${def.name}; ${equipmentDef(worn.defId).name} returned to the bag.`
-        : `Equipped ${def.name}.`
+        ? equipNote('swapped', def.name, equipmentDef(worn.defId).name)
+        : equipNote('equipped', def.name)
     );
   };
   const unequipSlot = (slot: EquipmentSlot): void => {
