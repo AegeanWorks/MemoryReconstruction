@@ -7733,3 +7733,14 @@ See the task summary.
 Verified live in the served build. With `bestiaryKills: { scavenger: 30, guardian: 2.7 }` staged, the previous bundle showed "Defeated x0" on the Scavenger card; the rebuilt bundle (asset hash changed) showed "Defeated x30", and the hub read "3/12 restored" from `{ hearth: 2, armory: 1.5 }` (hearth kept whole, armory floored to its legal 1). Zero console errors; the scratch slot was normalised to the repaired values afterwards.
 ### Gate results
 See the task summary.
+
+## Cycle 271 - One stray value no longer wipes a whole progress list
+### FIND
+`MetaSchema` validates each id list as `z.array(z.string())`, which fails as a unit: one non-string entry reset the whole list. A save holding `fragments: ['fragment_001', 5]` loaded with the title reading "Memories 0/40" - the real memory gone - and the identical shape cost the entire Bestiary record (`bestiary: ['scavenger', null]`), every earned feat (`feats: ['slayer', 7]`), and both NPC tallies. Import refuses such files, so the route is a hand-edited or partly corrupted slot; the cost is the total loss of a progress list. This is the array half of the shape ADR-211 and ADR-212 fixed for records and trust.
+### IMPLEMENT
+- `src/save/SaveStore.ts`: one `stringList(value)` keeps every string entry in order (repeats preserved, matching ADR-202's verbatim stored list) and drops everything else, returning the same array when clean. Applied to `fragments`, `bestiary`, `feats`, `trustGifted` and `relicRequests` on both `parseMeta` paths.
+- `tests/save-list-repair.test.ts` (new, 6 tests): memories, bestiary, feats and both NPC tallies survive a stray value, order and repeats are preserved in a clean list, and a saved run's own fragment lists agree with the same rule.
+### RECORD
+Verified live in the served build. With `fragments: ['fragment_001', 5]` staged, the previous bundle showed "Memories 0/40"; the rebuilt bundle (asset hash changed) showed "Memories 1/40", and the Bestiary tab read "1 / 105 recorded" from `bestiary: ['scavenger', null]`. Zero console errors; the scratch slot was rewritten with the repaired lists afterwards. Evidence: reports/cycle-list-repair-before-1280.png and reports/cycle-list-repair-after-1280.png.
+### Gate results
+See the task summary.

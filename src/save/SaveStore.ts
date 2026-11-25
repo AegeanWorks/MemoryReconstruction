@@ -377,6 +377,11 @@ export class SaveStore {
     return parsed.success
       ? dropPhantomRelics({
           ...parsed.data,
+          fragments: stringList(parsed.data.fragments),
+          bestiary: stringList(parsed.data.bestiary),
+          feats: stringList(parsed.data.feats),
+          trustGifted: stringList(parsed.data.trustGifted),
+          relicRequests: stringList(parsed.data.relicRequests),
           trust: trustRecord(parsed.data.trust),
           restorations: restorationRecord(parsed.data.restorations),
           bestiaryKills: bestiaryKillRecord(parsed.data.bestiaryKills),
@@ -581,6 +586,13 @@ function recoverMeta(raw: unknown): Meta {
   out.dailyBounty = recoverFields(obj.dailyBounty, BountySchema.shape, base.dailyBounty);
   out.weeklyBounty = recoverFields(obj.weeklyBounty, BountySchema.shape, base.weeklyBounty);
   out.daily = recoverFields(obj.daily, DailySchema.shape, base.daily);
+  // A list fails as a unit in the schema above, so one bad entry must not cost
+  // the rest of it.
+  out.fragments = stringList(obj.fragments);
+  out.bestiary = stringList(obj.bestiary);
+  out.feats = stringList(obj.feats);
+  out.trustGifted = stringList(obj.trustGifted);
+  out.relicRequests = stringList(obj.relicRequests);
   // Recover each record entry by entry: a single bad value fails the whole
   // record above and must not cost the player everything it held.
   out.trust = trustRecord(obj.trust);
@@ -638,6 +650,20 @@ function repairRecord(
     if (value !== raw) changed = true;
   }
   return !changed && kept === Object.keys(input).length ? (input as Record<string, number>) : out;
+}
+
+/**
+ * A list of ids repaired entry by entry. z.array(z.string()) fails as a unit,
+ * so one stray null or number reset the whole list: every recovered memory, the
+ * whole Bestiary record, every earned feat and both NPC tallies vanished
+ * together. Entries that are not strings are dropped; order and repeats are
+ * preserved (the stored memory list is kept verbatim, see ADR-202). Returns the
+ * same array when nothing needed changing.
+ */
+function stringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out = value.filter((entry): entry is string => typeof entry === 'string');
+  return out.length === value.length ? (value as string[]) : out;
 }
 
 const whole = (value: number): number => Math.max(0, value);

@@ -5,9 +5,9 @@
     "last_phase": "phase 4",
     "active_phase": 4,
     "status": "in_progress",
-    "updated_at": 1795583607.8807354,
-    "owner": "kilo:mr270",
-    "lease_until": 1795590807.8807354,
+    "updated_at": 1795587957.5569985,
+    "owner": "kilo:mr271",
+    "lease_until": 1795595157.5569985,
     "started_by": "claude-code:027ae79e",
     "continuations": [
       {
@@ -109,6 +109,11 @@
         "agent": "kilo:mr270",
         "from": "kilo:mr269",
         "at": 1795583607.8807354
+      },
+      {
+        "agent": "kilo:mr271",
+        "from": "kilo:mr270",
+        "at": 1795587957.5569985
       }
     ],
     "workspaces": [
@@ -265,25 +270,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr257",
-      "checklists": "passed",
-      "continued_from": "kilo:mr256",
-      "description": "[153/153] Save imports replace a slot as one unit, zero defects (Cycle 257): importSlot wrote the career and ignored the result of writing or removing the expedition, so a browser that refuses the large run blob on a full quota could pair the imported career with the previous expedition (and a refused removal could leave a run under a career that says there is none, which the Saves screen would offer to Continue). It now snapshots both slot keys, writes the career, then writes or removes the expedition and verifies the removal; any failure rolls both halves back and the slot is unchanged and unstamped. Verified live in the served build by importing a crafted file into an empty slot: 'Imported into slot 2' with the file's 777 echoes and its expedition, then deleted back to empty, slot 1 untouched, zero console errors; the quota branch is proven by the controlled storage in the new test. Pinned by tests/save-import-atomic.test.ts (3). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795555350.2876644,
-      "timestamp_str": "2026-11-25 00:22:30",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -531,6 +517,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795583607.8807354,
       "timestamp_str": "2026-11-25 08:13:27",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr271",
+      "checklists": "passed",
+      "continued_from": "kilo:mr270",
+      "description": "[167/167] One stray value no longer wipes a whole progress list, zero defects (Cycle 271): MetaSchema validates each id list as z.array(z.string()), which fails as a UNIT, so a single non-string entry reset the whole list - fragments ['fragment_001', 5] loaded with the title reading 'Memories 0/40' (the real memory gone), and the same shape cost the entire Bestiary record, every earned feat and both NPC tallies at once. This is the array half of the shape ADR-211/212 fixed for records; import refuses such files, so the route is a hand-edited or partly corrupted slot, and the cost is total loss of a progress list. One stringList(value) now keeps every string entry in order (repeats preserved per ADR-202) and drops the rest, returning the same array when clean, applied to fragments, bestiary, feats, trustGifted and relicRequests on both parseMeta paths. Verified live: 'Memories 0/40' before, 'Memories 1/40' after, Bestiary '1 / 105 recorded'; slot rewritten repaired. Pinned by tests/save-list-repair.test.ts (6). 8/8 gates passed; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795587957.5569985,
+      "timestamp_str": "2026-11-25 09:25:57",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
