@@ -151,6 +151,25 @@ describe('the floor bonus is paid whichever room completes the objective', () =>
     expect(world.run.stats.floorsRestored).toBe(1);
   }, 120000);
 
+  it('pays when a mimic chest is the last thing the floor was waiting for', () => {
+    // The mimic branch returns before the chest's own claim call, so a chest
+    // that turns out to be a mimic as the last objective step completed the
+    // floor and paid nothing.
+    const world = newWorld();
+    for (const room of objectiveRooms(world)) world.rooms[room.id].phase = 'cleared';
+    const chest = world.interactables.find((i) => i.kind === 'chest')!;
+    chest.mimic = true;
+    world.player.x = chest.x;
+    world.player.y = chest.y + 20;
+    world.step({ ...NO_INPUT, interact: true }, DT);
+    clearChoices(world);
+    stepFor(world, 1);
+
+    expect(world.floorObjectives().complete).toBe(true);
+    expect(world.floorObjectives().claimed).toBe(true);
+    expect(world.run.stats.floorsRestored).toBe(1);
+  }, 120000);
+
   it('keeps the README from promising a chest-before-guardian order', () => {
     // The bonus pays whichever of the last room, the chest or the guardian
     // completes the set (the chest-after-guardian case is deliberately

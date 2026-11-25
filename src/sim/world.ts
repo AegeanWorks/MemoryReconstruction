@@ -1252,6 +1252,11 @@ export class World implements Arena {
         enemy.state = 'chase';
         this.emit({ type: 'notice', text: 'The chest was a mimic!' });
         this.emit({ type: 'shake', strength: 8 });
+        // The mimic branch returns before the chest's own claim call below, so
+        // a chest that turns out to be a mimic as the last objective step would
+        // complete the floor and pay nothing.
+        if (this.floorObjectives().complete)
+          this.claimFloorBonus({ x: target.x, y: target.y + 24 });
         return;
       }
       this.run.pendingChoices.push({

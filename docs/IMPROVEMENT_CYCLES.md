@@ -7766,3 +7766,14 @@ See the task summary.
 Verified live in the served bundle through window.__MR__ (the documented playtest handle), driving the real World. Staged a Section 1 floor with the chest open and two of three combat rooms cleared, entered the guardian's room, killed it (3/4), then entered and cleared the last combat room. Before the fix the section ended complete=true, claimed=false, restored=0; after the rebuilt bundle it ended complete=true, claimed=true, restored=1 with 222 shards, and the HUD line under the section title and the pause panel both read "Floor restored · bonus claimed". Checked at 768 and 1440 (portrait 390 correctly shows the rotate-device overlay), no horizontal overflow. The test was validated by reverting the sim change: both real-order cases fail without it.
 ### Gate results
 See the task summary.
+
+## Cycle 274 - A mimic chest still pays the floor bonus
+### FIND
+`interact()` handles a chest by setting `used` and then claiming the floor bonus after the loot. The **mimic** case sets `used`, spawns its elite and returns **before** that claim. Since `used` is exactly what `floorObjectives()` counts, a chest that turned out to be a mimic as the last objective step completed the floor - the HUD showed it complete - and paid nothing: no shards, no potion, no `floorsRestored` (worth 5 banked echoes). Same family as cycle 273, a different early return.
+### IMPLEMENT
+- `src/sim/world.ts`: the mimic branch settles a completed objective before returning, with the same spot offset the normal chest path uses. `claimFloorBonus` still refuses an incomplete or already-claimed floor, so no double pay.
+- `tests/sim/floor-bonus-ordering.test.ts`: one new test forces a mimic chest as the final objective step and requires `claimed` and `floorsRestored` to be set.
+### RECORD
+The test failed first on the pre-fix code (`expected false to be true` at the claim) and passes after. Every route to a completed objective is now covered by this file: the last combat room after the guardian, an arena guardian, the never-twice rule, the mimic chest and the README wording guard. Typecheck clean; the full gate set runs before the commit.
+### Gate results
+See the task summary.
