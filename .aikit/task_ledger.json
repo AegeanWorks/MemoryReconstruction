@@ -156,15 +156,20 @@
         "agent": "kilo:mr281",
         "at": 1795676521.62479,
         "from": "kilo:mr280"
+      },
+      {
+        "agent": "kilo:mr282",
+        "at": 1795677590.88297,
+        "from": "kilo:mr281"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795683721.62479,
-    "owner": "kilo:mr281",
+    "lease_until": 1795684790.88297,
+    "owner": "kilo:mr282",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795676521.62479,
+    "updated_at": 1795677590.88297,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -319,25 +324,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr268",
-      "checklists": "passed",
-      "continued_from": "kilo:mr267",
-      "description": "[164/164] A saved run cannot wipe the career counters it settles into, zero defects (Cycle 268): restoreRun required a stats block but trusted every number, and when a run settles recordRun adds kills/bossKills/eliteKills straight into the meta while echoesEarned reads grazes/restores/surges/resonance - all written through saveMeta WITHOUT validation, against a strict z.number().int().min(0) schema. A crafted or imported run crediting 2.5 kills wrote meta.kills 12.5, and the next load field-wise-recovered it to 0, silently erasing the career total (the import path accepts any run restoreRun accepts). One RUN_COUNTERS list now loads every counter through count() (whole, non-negative) and elapsed/damageDealt through measure() (finite, non-negative); corruption may credit the legal whole part but can never subtract from or reset a total. Verified live: career 10 kills plus a 2.5-kill run stored 12.5 and the hub Slayer chip read 'Slayer - 0/500' after reload before; 12 with 'Slayer - 12/500' after; profile restored. Pinned by tests/restore-run-stats.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795580391.0433674,
-      "timestamp_str": "2026-11-25 07:19:51",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -585,6 +571,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795676521.62479,
       "timestamp_str": "2026-11-26 10:02:01",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr282",
+      "checklists": "passed",
+      "continued_from": "kilo:mr281",
+      "description": "[178/178] Every enemy sprite key is pinned to the atlas, zero defects (Cycle 282): toEnemyDef resolves art as SPRITE_KEYS[id] ?? id and the atlas is camelCase, so a species missing from SPRITE_KEYS resolves to its snake_case id, misses the atlas, and - because ActorView falls back with sprites.enemies[..] ?? sprites.enemies.scavenger - renders SILENTLY as a scavenger. assets.test.ts only checks the atlas's referenced image files exist; nothing verified each of the 105 species resolves to a key the atlas holds. No defect found (all 105 map correctly), so this is coverage for a silent-failure path. Added tests/enemy-sprites.test.ts (2): every species resolves to an atlas entry (mirror exempt - ActorView builds it from the player sheet) and every guardian resolves under both asBoss values. Guard validated by removing the memory_echo mapping ('memory_echo -> memory_echo'), then restored with src/ verified clean. 1507 tests, lint, typecheck, 8/8 gates; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795677590.88297,
+      "timestamp_str": "2026-11-26 10:19:50",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

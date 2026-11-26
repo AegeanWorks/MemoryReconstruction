@@ -7852,3 +7852,13 @@ See the task summary.
 Verified live in the served build against a staged career with `bestResonance: 10`: the hub read "Best flow x10" before the fix and "Best flow x1.50" after the rebuilt bundle (asset hash main-BZHjzYUS to main-TR3cri_O), matching the death screen and the live HUD. The profile meta was restored from a backup afterwards. 1505 tests, lint and typecheck pass.
 ### Gate results
 See the task summary.
+
+## Cycle 282 - Every enemy sprite key is pinned to the atlas
+### FIND
+`toEnemyDef` resolves art as `SPRITE_KEYS[id] ?? id`, and the atlas is keyed in camelCase. A species missing from `SPRITE_KEYS` therefore resolves to its snake_case id, misses the atlas, and - since `ActorView` falls back with `sprites.enemies[e.def.sprite] ?? sprites.enemies.scavenger` - renders **silently as a scavenger**. `assets.test.ts` only checks that the atlas's own referenced image files exist on disk; nothing verified that each of the 105 species resolves to a key the atlas holds. Checking found no defect - all 105 map correctly - so this is coverage for a silent failure, not a fix.
+### IMPLEMENT
+- `tests/enemy-sprites.test.ts` (new, 2 tests): every species resolves to an atlas entry (with `mirror` exempt, since `ActorView` builds it from the player's stance sheet), and every guardian resolves under both `asBoss` values so no boss can quietly wear scavenger art.
+### RECORD
+No production change. The guard was validated against a real gap by removing the `memory_echo` mapping from `SPRITE_KEYS`, which failed with "memory_echo -> memory_echo", then restored with `src/` verified clean. 1507 tests, lint and typecheck pass.
+### Gate results
+See the task summary.
