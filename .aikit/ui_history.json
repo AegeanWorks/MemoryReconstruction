@@ -7863,5 +7863,51 @@
     "surface": "app",
     "surface_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/resume-world.test.ts",
+        "reason": "resume path integration guard"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "tests/sim/resume-world.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795687338.16476,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795687338.15887,
+      "reviewer": "kilo:mr285",
+      "scoped_digest": "4390d8855e6653884a259dca6efb6262e0ae22a532047282ad39a657c89fd9de",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "tests/sim/resume-world.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
+      "visual": true
+    },
+    "reviewer": "kilo:mr285",
+    "schema": 1,
+    "started_at": 1795687306.11355,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
+    "visual_change": true
   }
 ]

@@ -171,15 +171,20 @@
         "agent": "kilo:mr284",
         "at": 1795680584.73529,
         "from": "kilo:mr283"
+      },
+      {
+        "agent": "kilo:mr285",
+        "at": 1795687443.53951,
+        "from": "kilo:mr284"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795687784.73529,
-    "owner": "kilo:mr284",
+    "lease_until": 1795694643.53951,
+    "owner": "kilo:mr285",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795680584.73529,
+    "updated_at": 1795687443.53951,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -334,25 +339,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr271",
-      "checklists": "passed",
-      "continued_from": "kilo:mr270",
-      "description": "[167/167] One stray value no longer wipes a whole progress list, zero defects (Cycle 271): MetaSchema validates each id list as z.array(z.string()), which fails as a UNIT, so a single non-string entry reset the whole list - fragments ['fragment_001', 5] loaded with the title reading 'Memories 0/40' (the real memory gone), and the same shape cost the entire Bestiary record, every earned feat and both NPC tallies at once. This is the array half of the shape ADR-211/212 fixed for records; import refuses such files, so the route is a hand-edited or partly corrupted slot, and the cost is total loss of a progress list. One stringList(value) now keeps every string entry in order (repeats preserved per ADR-202) and drops the rest, returning the same array when clean, applied to fragments, bestiary, feats, trustGifted and relicRequests on both parseMeta paths. Verified live: 'Memories 0/40' before, 'Memories 1/40' after, Bestiary '1 / 105 recorded'; slot rewritten repaired. Pinned by tests/save-list-repair.test.ts (6). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795587957.5569985,
-      "timestamp_str": "2026-11-25 09:25:57",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -600,6 +586,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795680584.73529,
       "timestamp_str": "2026-11-26 11:09:44",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr285",
+      "checklists": "passed",
+      "continued_from": "kilo:mr284",
+      "description": "[181/181] A saved expedition resumes into a playable world, zero defects (Cycle 285): Continue runs new World(this.store.loadRun()) and saves are written only at a section entrance or on rest, but that resume path had NO test - a break there destroys the player's expedition, the most severe failure the game can have. Reasoning also settled a suspicion worth recording: because saves land at entrances and bonusClaimed is a fresh per-World field, resuming replays the section from its start and cannot re-pay the floor bonus. (The browser check I started was interrupted when the Playwright MCP server dropped, so the invariant is pinned as a unit integration test instead - more durable.) Added tests/sim/resume-world.test.ts (4): a saved run rebuilds the same section (depth, seed, biome) with the walker on open ground and the guaranteed stall and waystone present; a second of play runs clean; the floor bonus is unclaimed on arrival with floorsRestored 0; and weapon, shards and health survive the round trip. Guard validated by forcing shards to 0 in restoreRun ('expected +0 to be 77'); src restored from git, verified clean. 1517 tests, lint, typecheck, 8/8 gates; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795687443.53951,
+      "timestamp_str": "2026-11-26 13:04:03",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

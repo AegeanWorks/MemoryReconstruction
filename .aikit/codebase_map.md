@@ -14,7 +14,7 @@
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`8` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`396` file(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`397` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 

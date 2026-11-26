@@ -7883,3 +7883,13 @@ An end-to-end smoke test of the built bundle (title, Sanctuary, Set Out, movemen
 No production change. The guard was validated by removing the `shift()` from `applyChoice`, which failed with "a pick spends one card: expected 1 to be +0" and "expected true to be false"; `src/` was then restored with git and verified clean. My first unbounded version of the drain loop hung on that mutation rather than failing, so the loops are now capped at 20 iterations - a hang tells a maintainer nothing.
 ### Gate results
 See the task summary.
+
+## Cycle 285 - A saved expedition resumes into a playable world
+### FIND
+Continue rebuilds the world with `new World(this.store.loadRun())`, and saves are written only at a section entrance or on rest. That resume path had no test, even though a break there destroys the player's expedition. Reasoning also settled a suspicion worth recording: because saves land at entrances and `bonusClaimed` is a fresh per-World field, resuming replays the section from its start and cannot re-pay the floor bonus. (The browser check I started was interrupted when the Playwright MCP server dropped, so the invariant is pinned as a unit integration test instead - more durable than a manual check anyway.)
+### IMPLEMENT
+- `tests/sim/resume-world.test.ts` (new, 4 tests): a saved run loads and rebuilds the same section (depth, seed, biome) with the walker on open ground and the guaranteed stall and waystone present; a second of play runs clean; the floor bonus is unclaimed on arrival with `floorsRestored` at 0; and the walker's weapon, shards and health survive the round trip.
+### RECORD
+No production change. The guard was validated by forcing `shards` to 0 in `restoreRun`, which failed with "expected +0 to be 77"; `src/` was restored from git and verified clean. 1517 tests, lint and typecheck pass.
+### Gate results
+See the task summary.
