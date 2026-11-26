@@ -7831,3 +7831,13 @@ See the task summary.
 Verified live in the served build with a staged run (sword, fully worn Reliquary). Before the fix the chip read "Reliquary 3/3" and the sheet "Reliquary · 3/3 worn" with the three-piece bonus listed; after the rebuilt bundle (asset hash changed from main-COVGUcK1 to main-BZHjzYUS) the same setup read "Reliquary 2/3" and "2/3 worn", and switching the same save to the greatsword restored "Reliquary 3/3", proving the real three-piece case is intact. 1498 tests, lint and typecheck pass; the profile run was restored from a backup afterwards.
 ### Gate results
 See the task summary.
+
+## Cycle 280 - Every stance art is pinned to land, bound and cool down
+### FIND
+The README promises every stance has a weapon art. All three live in one function with hand-tuned numbers (sword nova 120 at 1.35x, greatsword quake 165 at 1.75x, spear 150-px line at 1.85x) and no test checked that an art actually connects - a radius, angle or cooldown typo would leave an art useless with the suite green. Probing found no defect: all three land and all three respect their bounds.
+### IMPLEMENT
+- `tests/sim/weapon-art.test.ts` (new, 3 tests): each stance art damages an enemy in front of the walker at a reachable distance, does not reach past its own radius (sword 200 px, spear 260 px), and cannot be refired while on cooldown.
+### RECORD
+No production change; this is coverage for a documented promise. Two fixture traps were found and are documented in the test: `damageEnemy` returns 0 for an enemy still in its `spawning` fade-in (by design), so the fixture steps past it, and `updatePlayer` recomputes aim from the input pointer, so the fixture aims through the frame instead of setting `player.aim` - my first attempt fired the spear art at -2.46 rad and reported a false "no damage". The guard was validated by shrinking the greatsword radius 165 -> 50, which failed with "greatsword art did no damage", then restored (src/ verified clean). 1501 tests, lint and typecheck pass.
+### Gate results
+See the task summary.

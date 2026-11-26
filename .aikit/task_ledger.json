@@ -146,15 +146,20 @@
         "agent": "kilo:mr279",
         "at": 1795614536.2882,
         "from": "kilo:mr278"
+      },
+      {
+        "agent": "kilo:mr280",
+        "at": 1795674692.7939,
+        "from": "kilo:mr279"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795621736.2882,
-    "owner": "kilo:mr279",
+    "lease_until": 1795681892.7939,
+    "owner": "kilo:mr280",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795614536.2882,
+    "updated_at": 1795674692.7939,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -309,25 +314,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr266",
-      "checklists": "passed",
-      "continued_from": "kilo:mr265",
-      "description": "[162/162] A corrupt save cannot load a dead walker or a negative wallet, zero defects (Cycle 266): restoreRun capped health, mana and dash charges from above only, so a negative health survived - the HUD read 'Level -3', '-40 / 155', '-8 / 60' with a backwards bar and the first frame's zero-health check ended the expedition on arrival - and shards, xp and level were never repaired, so '-90' shards both printed in the HUD and blocked every purchase. One vital(value, cap) rule now caps a finite positive value and refills anything corrupt to capacity for health/mana/dash, shards and xp floor through counter(), and level floors at 1. Verified live: the corrupt run rendered 'Level -3 / -40 / 155 / -8 / 60' before and 'Level 1 / 155 / 155 / 60 / 60' with shards and xp 0 after; zero console errors; profile run restored. Pinned by tests/restore-run-vitals.test.ts (6). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795573203.6373813,
-      "timestamp_str": "2026-11-25 05:20:03",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -575,6 +561,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795614536.2882,
       "timestamp_str": "2026-11-25 16:48:56",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr280",
+      "checklists": "passed",
+      "continued_from": "kilo:mr279",
+      "description": "[176/176] Every stance art is pinned to land, bound and cool down, zero defects (Cycle 280): the README promises every stance has a weapon art on V; all three live in one function with hand-tuned numbers (sword nova 120 at 1.35x, greatsword quake 165 at 1.75x, spear 150-px line at 1.85x) and no test checked an art actually connects - a radius, angle or cooldown typo would leave an art useless with the suite green. Probing found NO defect: all three land and respect their bounds, so this is coverage. Added tests/sim/weapon-art.test.ts (3): each stance art damages an enemy in front of the walker at a reachable distance, does not reach past its own radius (sword 200px, spear 260px), and cannot be refired while on cooldown. Two fixture traps documented: damageEnemy returns 0 for an enemy still in its spawning fade-in (by design) so the fixture steps past it, and updatePlayer recomputes aim from the input pointer so the fixture aims through the frame - my first attempt fired the spear art at -2.46 rad and falsely reported 'no damage'. Guard validated by shrinking the greatsword radius 165->50 ('greatsword art did no damage'), then restored with src/ verified clean. 1501 tests, lint, typecheck, 8/8 gates; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795674692.7939,
+      "timestamp_str": "2026-11-26 09:31:32",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

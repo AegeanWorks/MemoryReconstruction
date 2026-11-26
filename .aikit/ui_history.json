@@ -7629,5 +7629,51 @@
     "surface": "app",
     "surface_digest": "d2f4bf6bf7c40ccedb2412cdc7b803da28656f4f9c613073c367c77f85e7de67",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/weapon-art.test.ts",
+        "reason": "weapon art reach and cooldown guard"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "d2f4bf6bf7c40ccedb2412cdc7b803da28656f4f9c613073c367c77f85e7de67",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "tests/sim/weapon-art.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795674550.4638,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795674550.45852,
+      "reviewer": "kilo:mr280",
+      "scoped_digest": "d6985b85aaea18be978450c353db10dfe92194d57ff92c1ce8f7ec33ee3be300",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "tests/sim/weapon-art.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "d2f4bf6bf7c40ccedb2412cdc7b803da28656f4f9c613073c367c77f85e7de67",
+      "visual": true
+    },
+    "reviewer": "kilo:mr280",
+    "schema": 1,
+    "started_at": 1795674517.65657,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "d2f4bf6bf7c40ccedb2412cdc7b803da28656f4f9c613073c367c77f85e7de67",
+    "visual_change": true
   }
 ]
