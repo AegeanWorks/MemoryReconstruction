@@ -7817,5 +7817,51 @@
     "surface": "app",
     "surface_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sim/level-up-drain.test.ts",
+        "reason": "level-up card drain guard"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "docs/IMPROVEMENT_CYCLES.md",
+      "tests/sim/level-up-drain.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795680441.46827,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795680441.46262,
+      "reviewer": "kilo:mr284",
+      "scoped_digest": "daf16f87f1143d5ba89a2f6d9cbed190ffbf7d98a3866b32115df486ed612c17",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "docs/IMPROVEMENT_CYCLES.md",
+        "tests/sim/level-up-drain.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
+      "visual": true
+    },
+    "reviewer": "kilo:mr284",
+    "schema": 1,
+    "started_at": 1795680400.62155,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
+    "visual_change": true
   }
 ]

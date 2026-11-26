@@ -7873,3 +7873,13 @@ See the task summary.
 My first version of this test asserted that every `SANCTUARY_STATIONS` entry has dedicated station art and failed on `restoration`. That was a mistake in the test, not a defect: `SANCTUARY_STATIONS` are hub **menu** entries, while world `structure` interactables carry a RESTORATIONS id (hearth, armory, infirmary, wellspring, watchtower, bulwark, vault) or one of training/meditation/noticeboard. The corrected test uses RESTORATIONS. The guard was validated by pointing `hearth` at `station_ghost`, which failed with "hearth -> station_ghost", then restored. 1510 tests pass.
 ### Gate results
 See the task summary.
+
+## Cycle 284 - Each level-up card is spent exactly once
+### FIND
+An end-to-end smoke test of the built bundle (title, Sanctuary, Set Out, movement and attack, bag open and close, pause and resume, death recap, return to hub) ran with **zero page errors** and every screen behaved as documented - including the death recap correctly hiding "Retry" when no checkpoint had been reached. Two apparent anomalies were both harness artifacts, not game defects: a pending count that looked stuck because my scripted clicks came faster than the deliberate-click guard (`ARM_MS` 550 plus 8 px of pointer travel or `SETTLE_MS` 1500) and without pointer movement, and a level-up that did not fire because assigning `player.xp` directly bypasses the check that lives inside `grantXp`. With correct spacing the drain was exactly one card and one stack per pick. The sim half of that loop had no test.
+### IMPLEMENT
+- `tests/sim/level-up-drain.test.ts` (new, 3 tests): each pick spends exactly one pending card and grants exactly one stack; play resumes when the last card is spent; an empty offer (possible after a restore) is dismissed without a stack. Both drain loops are bounded so a regression fails instead of hanging.
+### RECORD
+No production change. The guard was validated by removing the `shift()` from `applyChoice`, which failed with "a pick spends one card: expected 1 to be +0" and "expected true to be false"; `src/` was then restored with git and verified clean. My first unbounded version of the drain loop hung on that mutation rather than failing, so the loops are now capped at 20 iterations - a hang tells a maintainer nothing.
+### Gate results
+See the task summary.

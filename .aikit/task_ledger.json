@@ -166,15 +166,20 @@
         "agent": "kilo:mr283",
         "at": 1795678442.40665,
         "from": "kilo:mr282"
+      },
+      {
+        "agent": "kilo:mr284",
+        "at": 1795680584.73529,
+        "from": "kilo:mr283"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795685642.40665,
-    "owner": "kilo:mr283",
+    "lease_until": 1795687784.73529,
+    "owner": "kilo:mr284",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795678442.40665,
+    "updated_at": 1795680584.73529,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -329,25 +334,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr270",
-      "checklists": "passed",
-      "continued_from": "kilo:mr269",
-      "description": "[166/166] A damaged progress record no longer costs the player all of it, zero defects (Cycle 270): MetaSchema validates each progress record as ONE field, so one invalid entry failed the whole record and recoverMeta fell back to the default - bestiaryKills { scavenger: 30, guardian: 2.7 } loaded with the Bestiary reading 'Defeated x0' for a species killed 30 times, restorations { hearth: 2, armory: 1.5 } reset every echo-bought structure, one out-of-range relicRanks value reset every forged relic, a fractional accept time dropped every rush stamp, and one bad daily best dropped the day ledger (trust had this shape until cycle 269). One repairRecord (real keys, floored/clamped values, same object when clean) now backs restorationRecord (per-structure maxLevel), bestiaryKillRecord (real species), questTimeRecord (real quests), daily.best and relicRanks (owned, 0..REFORGE_MAX, clamped in dropPhantomRelics too), all applied on both parseMeta paths. Verified live: 'Defeated x0' before, 'Defeated x30' after, and restorations { hearth: 2, armory: 1.5 } read '3/12 restored'; slot normalised afterwards. Pinned by tests/save-record-repair.test.ts (8). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795583607.8807354,
-      "timestamp_str": "2026-11-25 08:13:27",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -595,6 +581,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795678442.40665,
       "timestamp_str": "2026-11-26 10:34:02",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr284",
+      "checklists": "passed",
+      "continued_from": "kilo:mr283",
+      "description": "[180/180] Each level-up card is spent exactly once, zero defects (Cycle 284): an end-to-end smoke test of the built bundle (title, Sanctuary, Set Out, movement/attack, bag open/close, pause/resume, death recap, return to hub) ran with ZERO page errors and every screen behaved as documented - including the death recap correctly hiding 'Retry' when no checkpoint was reached. Two apparent anomalies were BOTH harness artifacts, not game defects: a pending count that looked stuck because my scripted clicks came faster than the deliberate-click guard (ARM_MS 550 plus 8px pointer travel or SETTLE_MS 1500) without pointer movement, and a level-up that did not fire because assigning player.xp directly bypasses the check inside grantXp. With correct spacing the drain was exactly one card and one stack per pick - but the sim half had no test, so added tests/sim/level-up-drain.test.ts (3): one card spent and one stack granted per pick, play resumes after the last card, an empty offer dismissed without a stack; both drain loops bounded so a regression fails rather than hangs. Guard validated by removing shift() from applyChoice ('a pick spends one card: expected 1 to be +0'); my first unbounded version HUNG on that mutation, which is why loops are now capped. src restored from git and verified clean. 1513 tests, lint, typecheck, 8/8 gates; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795680584.73529,
+      "timestamp_str": "2026-11-26 11:09:44",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
