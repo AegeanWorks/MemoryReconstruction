@@ -785,7 +785,7 @@ export function sanctuaryScreen(opts: {
         ),
         h('span', {}, 'Checkpoint ', h('b', {}, `Section ${sectionNumber(meta.checkpoint)}`)),
         h('span', {}, 'Best ', h('b', {}, `${meta.bestScore}`)),
-        h('span', {}, 'Best flow ', h('b', {}, `x${meta.bestResonance}`)),
+        h('span', {}, 'Best flow ', h('b', {}, flowLabel(meta.bestResonance))),
         h(
           'span',
           {},
@@ -2106,6 +2106,17 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
 }
 
 /**
+ * The best-flow figure as a multiplier, never the raw streak count. The hub
+ * used to print `x${bestResonance}`, so a full streak read "Best flow x10"
+ * (implying a 10x multiplier) while the death screen printed "x1.50" for the
+ * same achievement and the live HUD read "FLOW 10 - x1.50". Both screens now
+ * share this one formatter so they cannot drift apart again.
+ */
+export function flowLabel(count: number): string {
+  return `x${resonanceMultiplier(count).toFixed(2)}`;
+}
+
+/**
  * The set line on a relic sheet. `withThis` is the count the set reaches if the
  * viewed relic is worn, so a bag piece that completes a set says so instead of
  * quoting the count without it.
@@ -3163,7 +3174,7 @@ function runStats(run: RunState): HTMLElement {
     ['Level', `${run.player.level}`],
     ['Enemies defeated', `${run.stats.kills}`],
     ['Rooms cleared', `${run.stats.roomsCleared}`],
-    ['Best flow', `x${resonanceMultiplier(run.stats.bestResonance).toFixed(2)}`],
+    ['Best flow', flowLabel(run.stats.bestResonance)],
     ['Near misses', `${run.stats.grazes}`],
     ['Loot surges', `${run.stats.surges}`],
     ['Floors restored', `${run.stats.floorsRestored}`],

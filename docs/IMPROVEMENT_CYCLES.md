@@ -7841,3 +7841,14 @@ The README promises every stance has a weapon art. All three live in one functio
 No production change; this is coverage for a documented promise. Two fixture traps were found and are documented in the test: `damageEnemy` returns 0 for an enemy still in its `spawning` fade-in (by design), so the fixture steps past it, and `updatePlayer` recomputes aim from the input pointer, so the fixture aims through the frame instead of setting `player.aim` - my first attempt fired the spear art at -2.46 rad and reported a false "no damage". The guard was validated by shrinking the greatsword radius 165 -> 50, which failed with "greatsword art did no damage", then restored (src/ verified clean). 1501 tests, lint and typecheck pass.
 ### Gate results
 See the task summary.
+
+## Cycle 281 - The best-flow figure reads as a multiplier on every screen
+### FIND
+`bestResonance` is a streak **count** (0..10), and `resonanceMultiplier` is `1 + count*0.05`, so a full streak is x1.50. The death screen printed the multiplier and the live HUD printed both count and multiplier, but the Sanctuary hub printed the raw count behind an "x" - "Best flow **x10**" - which reads as a 10x multiplier the game never applies. The same career statistic therefore disagreed between two screens, and the hub's version was wrong.
+### IMPLEMENT
+- `src/ui/Screens.ts`: a shared `flowLabel(count)` (multiplier, two decimals, clamped through `resonanceMultiplier`) is used by both the hub's "Best flow" line and the death screen's recap row.
+- `tests/ui-flow-label.test.ts` (new, 4 tests): a full streak reads `x1.50` and never `x10`, the formatter agrees with `resonanceMultiplier` for every reachable streak, a fresh career reads `x1.00`, and a corrupt count clamps instead of printing an impossible multiplier.
+### RECORD
+Verified live in the served build against a staged career with `bestResonance: 10`: the hub read "Best flow x10" before the fix and "Best flow x1.50" after the rebuilt bundle (asset hash main-BZHjzYUS to main-TR3cri_O), matching the death screen and the live HUD. The profile meta was restored from a backup afterwards. 1505 tests, lint and typecheck pass.
+### Gate results
+See the task summary.

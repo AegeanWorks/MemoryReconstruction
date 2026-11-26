@@ -151,15 +151,20 @@
         "agent": "kilo:mr280",
         "at": 1795674692.7939,
         "from": "kilo:mr279"
+      },
+      {
+        "agent": "kilo:mr281",
+        "at": 1795676521.62479,
+        "from": "kilo:mr280"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795681892.7939,
-    "owner": "kilo:mr280",
+    "lease_until": 1795683721.62479,
+    "owner": "kilo:mr281",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795674692.7939,
+    "updated_at": 1795676521.62479,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -314,25 +319,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr267",
-      "checklists": "passed",
-      "continued_from": "kilo:mr266",
-      "description": "[163/163] The relic sheet never claims an equip the sim refused, zero defects (Cycle 267): equipItem returns false for a weapon-locked relic (toasting the stance it needs) and for one no longer carried, but equipFromBag ignored that and always answered 'Equipped X' (plus 'Y returned to the bag' when a slot was occupied). The detail pane disables Equip for a locked relic, but the bag's double-click and drag-onto-the-wanderer reach the same handler with no lock gate, so a spear-locked Storm Dial under the sword stance reported a successful equip that never happened. A pure equipNote() (equipped/swapped/locked/missing) now maps the real outcome and equipFromBag branches on equipItem()'s return value. Verified live: 'Equipped Storm Dial.' with the relic still in the bag before, 'Storm Dial stays in the bag until you switch to its stance.' after; a normal Ember Charm still equipped and left the bag. Pinned by tests/ui-equip-note.test.ts (5). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795577813.1386144,
-      "timestamp_str": "2026-11-25 06:36:53",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -580,6 +566,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795674692.7939,
       "timestamp_str": "2026-11-26 09:31:32",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr281",
+      "checklists": "passed",
+      "continued_from": "kilo:mr280",
+      "description": "[177/177] The best-flow figure reads as a multiplier on every screen, zero defects (Cycle 281): bestResonance is a streak COUNT (0..10) and resonanceMultiplier is 1 + count*0.05, so a full streak is x1.50. The death screen printed the multiplier ('Best flow x1.50') and the live HUD printed both ('FLOW 10 · x1.50'), but the Sanctuary hub interpolated the RAW count behind an 'x' - 'Best flow x10' - implying a 10x multiplier the game never applies; the same career stat disagreed between two screens and the hub was simply wrong. One shared flowLabel(count) (multiplier, two decimals, clamped through resonanceMultiplier) now serves both the hub line and the death recap, so they cannot drift apart. Verified live with a staged bestResonance of 10: 'Best flow x10' before, 'Best flow x1.50' after (asset hash main-BZHjzYUS -> main-TR3cri_O), matching the death screen and HUD; profile meta restored. Pinned by tests/ui-flow-label.test.ts (4: x1.50 never x10, agrees with resonanceMultiplier for every reachable streak, x1.00 for a fresh career, corrupt counts clamp). 1505 tests, lint, typecheck, 8/8 gates; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795676521.62479,
+      "timestamp_str": "2026-11-26 10:02:01",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
