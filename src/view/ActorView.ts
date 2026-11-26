@@ -129,7 +129,7 @@ function residentMotion(sprite: Sprite, it: Interactable, time: number): void {
 }
 
 /** Which prop sheet (and glow) an interactable uses. */
-function interactableLook(it: Interactable): { prop: string; size: number; glow: number } {
+export function interactableLook(it: Interactable): { prop: string; size: number; glow: number } {
   if (it.kind === 'chest') return { prop: 'memory_chest', size: 64, glow: 0xffd98a };
   // A sealed cache: same chest, blood-red glow, because breaking it is a choice.
   if (it.kind === 'cache')

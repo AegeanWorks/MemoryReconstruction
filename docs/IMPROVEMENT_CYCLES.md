@@ -7862,3 +7862,14 @@ See the task summary.
 No production change. The guard was validated against a real gap by removing the `memory_echo` mapping from `SPRITE_KEYS`, which failed with "memory_echo -> memory_echo", then restored with `src/` verified clean. 1507 tests, lint and typecheck pass.
 ### Gate results
 See the task summary.
+
+## Cycle 283 - Every interactable and resident resolves to a real prop
+### FIND
+`ActorView` draws an interactable's sprite only `if (texture)`, so a kind whose prop key is missing from `sprite_atlas.json` renders as a bare glow - an **invisible** merchant, chest or waystone - and `assets.test.ts` (which only checks the atlas's own referenced files exist) would stay green. The mapping lived in a module-private `interactableLook`, so nothing could test the 14 simulated kinds, the 6 residents or the 7 restorable structures. Checking found no defect: every key resolves today.
+### IMPLEMENT
+- `src/view/ActorView.ts`: `interactableLook` is exported (a pure key-to-prop mapping; no behaviour change - the whole diff is the `export` keyword).
+- `tests/interactable-props.test.ts` (new, 3 tests): every simulated kind maps to an existing prop, every `SANCTUARY_BUILDINGS` resident sprite exists, and every `RESTORATIONS` id resolves to its own `station_*` silhouette rather than the shared fountain fallback.
+### RECORD
+My first version of this test asserted that every `SANCTUARY_STATIONS` entry has dedicated station art and failed on `restoration`. That was a mistake in the test, not a defect: `SANCTUARY_STATIONS` are hub **menu** entries, while world `structure` interactables carry a RESTORATIONS id (hearth, armory, infirmary, wellspring, watchtower, bulwark, vault) or one of training/meditation/noticeboard. The corrected test uses RESTORATIONS. The guard was validated by pointing `hearth` at `station_ghost`, which failed with "hearth -> station_ghost", then restored. 1510 tests pass.
+### Gate results
+See the task summary.

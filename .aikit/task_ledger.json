@@ -161,15 +161,20 @@
         "agent": "kilo:mr282",
         "at": 1795677590.88297,
         "from": "kilo:mr281"
+      },
+      {
+        "agent": "kilo:mr283",
+        "at": 1795678442.40665,
+        "from": "kilo:mr282"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795684790.88297,
-    "owner": "kilo:mr282",
+    "lease_until": 1795685642.40665,
+    "owner": "kilo:mr283",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795677590.88297,
+    "updated_at": 1795678442.40665,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -324,25 +329,6 @@
       "task_id": "proper-game-audit",
       "timestamp": 1794938411.165542,
       "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr269",
-      "checklists": "passed",
-      "continued_from": "kilo:mr268",
-      "description": "[165/165] One bad heart never costs the other residents their friendship, zero defects (Cycle 269): MetaSchema validates trust as ONE record, so a single heart outside 0..3 failed the whole field and field-wise recovery reset it to {} - every resident lost every heart, and the NPC page rendered an empty trust line for someone the save said was a friend. Two smaller holes: questSnapshot and the hub summed EVERY key in trust, so a phantom resident worth 3 hearts pushed trust quests toward a completion nobody earned, and trustLevel returned NaN for a non-finite heart. trustLevel is now the single rule (whole 0..MAX_TRUST, non-finite 0); trustHearts sums it over NPCS ids only and both metrics use it; trustRecord repairs the record at both parseMeta paths (real residents, hearts floored/clamped, same object when clean). Verified live: trust { archivist: 2, smith: 9 } rendered an empty trust line before and two filled hearts of three with '+30 echo friends' share on claims' after; meta restored. Pinned by tests/save-trust-sanitize.test.ts (8). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795581950.122207,
-      "timestamp_str": "2026-11-25 07:45:50",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
@@ -590,6 +576,25 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795677590.88297,
       "timestamp_str": "2026-11-26 10:19:50",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "kilo:mr283",
+      "checklists": "passed",
+      "continued_from": "kilo:mr282",
+      "description": "[179/179] Every interactable and resident resolves to a real prop, zero defects (Cycle 283): ActorView draws an interactable sprite only IF (texture), so a kind whose prop key is missing from sprite_atlas.json renders as a bare glow - an INVISIBLE merchant, chest or waystone - while assets.test.ts (which only checks the atlas's own referenced files exist) stays green. interactableLook was module-private, so nothing could test the 14 simulated kinds, the 6 residents or the 7 restorable structures. No defect found: every key resolves today. Exported interactableLook (pure key->prop mapping; the entire src diff is the 'export' keyword) and added tests/interactable-props.test.ts (3): every simulated kind maps to an existing prop, every SANCTUARY_BUILDINGS residentSprite exists, every RESTORATIONS id resolves to its own station_* silhouette rather than the shared fountain fallback. My first version wrongly asserted SANCTUARY_STATIONS (hub MENU entries) have station art and failed on 'restoration' - a test category error, not a defect; corrected to RESTORATIONS. Guard validated by pointing hearth at station_ghost ('hearth -> station_ghost'), then restored. 1510 tests, lint, typecheck, 8/8 gates; checklists: passed.",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795678442.40665,
+      "timestamp_str": "2026-11-26 10:34:02",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
