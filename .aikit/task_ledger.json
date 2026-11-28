@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795915528.28687,
+    "lease_until": 1795915816.42201,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795908328.28687,
+    "updated_at": 1795908616.42201,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,59 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[189/189] Honest combat tells and clean music transitions, zero defects (Cycle 293): the combat audit found the three-hit combo mutating facing each step so only two of three telegraphed lanes were swung, a 600px warning lane against a 620px sim beam, one centre-ray sweep clip understating the arc near walls, and a 120px slam ring for blasts up to 280px; the audio audit found no fade-out on track swaps, fallback leaving the old track looping, and timers scheduling notes into a suspended context. Added tests/combat-audio-honesty.test.ts (8): failed 8/8 on old source and now 8/8 green with 26/26 in neighbouring combat and music guards. Combo facing is no longer mutated, BEAM_LENGTH is shared by sim and view, sweep clips nine rays across the span, enemyAttack carries the slam radius used by Effects, track stops ramp their gain to zero, fallback stops the old track, and bell/rhythm timers skip suspended frames; percussion ghost hits removed. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "src/audio/Sound.ts",
-        "src/sim/enemies.ts",
-        "src/sim/events.ts",
-        "src/view/ActorView.ts",
-        "src/view/Effects.ts",
-        "tests/combat-audio-honesty.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795904997.05472,
-      "timestamp_str": "2026-11-29 01:29:57",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 294 fixes codex and hub misreads from the swarm: guardian stats, mirror art, replay depth, live bonus notes and station names.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Codex numbers and art match the world, Replay returns to the section shown on the chip, bonus progress reads live, and each station has a distinct accessible name.",
-        "mitigation": "Five failing-first guards, existing codex/quest suites, UI contract, full gates.",
-        "risks": "contract: onReplay gains a depth argument; dependency: none; concurrency: none; state: no save-format change.",
-        "why": "The codex quoted base stats for boss-scaled guardians and showed no art for mirror species, Replay ignored the recorded section, the Notice Board froze its bonus line, and station buttons had fused accessible names."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "f37d34ab2caf18025bac3b0e1961a1780dba4e1fd94637a995503ed03dc3fdb5",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795905450.97581,
-      "timestamp_str": "2026-11-29 01:37:30",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -726,6 +673,71 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795908328.28687,
       "timestamp_str": "2026-11-29 02:25:28",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 301 aligns synthesized battle loops to whole bars so no beat is cut or trailed at the seam.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "All 34 shipped tracks loop on whole bars and --verify rejects any future drift.",
+        "mitigation": "Two failing-first guards, deterministic regeneration, --verify on all 34 tracks, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: generated audio only.",
+        "why": "A fixed 8s render length does not divide into most BPM bar grids, so loops ended mid-bar with a dead tail or a cut beat."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "e187da5993c21ba7d964dcf063eaa990d35f6f8839c3bd76150457800a2ace77",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795908615.93148,
+      "timestamp_str": "2026-11-29 02:30:15",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[197/197] Seamless battle loops, zero defects (Cycle 301): render sized every track to a fixed 8s (12s boss) buffer then rounded bars to fit, so ruins ended with a 1.08s drone tail and forest cut a bar mid-beat. Added tests/music-loop-alignment.test.ts (2): failed 2/2 on old script, now 2/2 with 24/24 in neighbouring music guards. loop_seconds_for() now derives the render length from whole bars before allocating the buffer, render and verify share it, and --verify rejects a loop mismatch over 20ms. Regenerated all 34 tracks; python scripts/synthesize_music.py --verify reports 34/34 playable with aligned durations. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "assets/music/abyss-battle.wav",
+        "assets/music/ash-battle.wav",
+        "assets/music/bloom-battle.wav",
+        "assets/music/boss-ambient.wav",
+        "assets/music/boss-enraged.wav",
+        "assets/music/catacomb-battle.wav",
+        "assets/music/caves-battle.wav",
+        "assets/music/crystal-battle.wav",
+        "assets/music/forest-battle.wav",
+        "assets/music/frost-battle.wav",
+        "assets/music/hive-battle.wav",
+        "assets/music/mire-battle.wav",
+        "assets/music/ruins-battle.wav",
+        "assets/music/sanctuary-battle.wav",
+        "assets/music/storm-battle.wav",
+        "assets/music/tide-battle.wav",
+        "assets/music/void-battle.wav",
+        "scripts/synthesize_music.py",
+        "tests/music-loop-alignment.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795908616.42201,
+      "timestamp_str": "2026-11-29 02:30:16",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -90,6 +90,28 @@ def beat_seconds(bpm: int) -> float:
 def midi_to_hz(semitone: float, root: float) -> float:
     return root * (2 ** (semitone / 12.0))
 
+def loop_seconds_for(track: dict) -> tuple[float, str]:
+    """Whole-bar loop length and render mode, shared by render() and verify().
+
+    Rounding bars to a fixed 8 s used to cut the last beat or leave a dead
+    tail; the loop must contain an integer number of authored bars.
+    """
+    track_id = track["id"]
+    mode = track["mode"]
+    biome = track.get("biome", "ruins")
+    seconds = LOOP_SECONDS.get(mode, 8.0)
+    if track_id.startswith("boss"):
+        seconds = 12.0
+        mode = "battle"
+    if mode == "battle":
+        bpm, bass, _ = BATTLE.get(biome, BATTLE["ruins"])
+        if track_id == "boss-enraged":
+            bpm = round(bpm * 1.3)
+        beat = beat_seconds(bpm)
+        bar_time = (beat / 2.0) * len(bass)
+        seconds = max(1, round(seconds / bar_time)) * bar_time
+    return seconds, mode
+
 
 def render(track: dict) -> tuple[array, float]:
     """Render one track into a mono float buffer that loops seamlessly."""
@@ -97,11 +119,8 @@ def render(track: dict) -> tuple[array, float]:
     mode = track["mode"]
     biome = track.get("biome", "ruins")
     root = ROOTS.get(biome, 110.0)
-    seconds = LOOP_SECONDS.get(mode, 8.0)
-    if track_id.startswith("boss"):
-        seconds = 12.0
-        mode = "battle"
-    total = int(seconds * RATE)
+    seconds, mode = loop_seconds_for(track)
+    total = int(round(seconds * RATE))
     buf = [0.0] * total
     rng = random.Random(f"{track_id}:{mode}")
 
@@ -177,8 +196,9 @@ def render(track: dict) -> tuple[array, float]:
         step = beat / 2.0
         bar_steps = steps_per_bar
         bar_time = step * bar_steps
+        # seconds is already a whole number of bars, from loop_seconds_for().
         bars = max(1, round(seconds / bar_time))
-        loop = bars * bar_time
+        loop = seconds
         # Drone bed, quieter than ambient so the rhythm carries.
         for n in range(total):
             t = n / RATE
@@ -258,6 +278,12 @@ def verify(tracks: list[dict]) -> int:
             rate = handle.getframerate()
             frames = handle.getnframes()
             raw = handle.readframes(frames)
+        duration = frames / rate
+        expected, _ = loop_seconds_for(track)
+        if abs(duration - expected) > 0.02:
+            print(f"[FAIL] {track['id']}: loop mismatch {duration:.3f}s vs {expected:.3f}s")
+            problems += 1
+            continue
         peak = 0
         for (value,) in struct.iter_unpack("<h", raw):
             peak = max(peak, abs(value))

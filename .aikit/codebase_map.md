@@ -8,13 +8,13 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `8`
 - **Total Classes**: `0`
-- **Total Top-Level Functions**: `113`
+- **Total Top-Level Functions**: `114`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5468`
+- **Total Source Lines**: `5494`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`8` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`412` file(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`413` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 
@@ -194,11 +194,12 @@
 ### [`scripts/synthesize_music.py`](scripts/synthesize_music.py)
 > *Synthesize the game's soundtrack locally, with no provider keys.*
 
-**Size**: `306` lines
+**Size**: `332` lines
 
 **Functions:**
 - `def beat_seconds(bpm)`
 - `def midi_to_hz(semitone, root)`
+- `def loop_seconds_for(track)` - *Whole-bar loop length and render mode, shared by render() and verify().*
 - `def render(track)` - *Render one track into a mono float buffer that loops seamlessly.*
 - `def write_wav(path, pcm)`
 - `def readTracks()`
