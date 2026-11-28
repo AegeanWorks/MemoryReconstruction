@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795905936.94876,
+    "lease_until": 1795907933.04767,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795898736.94876,
+    "updated_at": 1795900733.04767,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,44 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "kilo:mr273",
-      "checklists": "passed",
-      "continued_from": "kilo:mr272",
-      "description": "[169/169] The floor bonus pays whichever step completes the objective, zero defects (Cycle 273): claimFloorBonus ran from only the chest, a sealed cache and the guardian's room clear, so a floor finished by clearing its last COMBAT room (or an arena guardian) showed the objective complete in the HUD and pause panel while the shards, potion and floorsRestored counter - worth 5 banked echoes - were never paid, permanently. Both existing tests cleared combat rooms before the guardian, so the breaking order was untested. A room clear that completes the objective now settles it too; claimFloorBonus already refuses an incomplete or claimed floor so it cannot double-pay. The README sentence no longer says the chest must be opened before the guardian (behaviour is deliberately order-free, pinned by an existing chest-after-guardian test). Verified live in the built bundle via window.__MR__ driving the real World: staged Section 1 with chest open and 2 of 3 combat rooms cleared, killed the guardian (3/4), then cleared the last room - before: complete=true/claimed=false/restored=0; after: complete=true/claimed=true/restored=1 with 222 shards, and both the HUD line and pause panel read 'Floor restored · bonus claimed'; 768/1440 clean, 390 shows the intended rotate overlay. Test validated by reverting the sim change. Pinned by tests/sim/floor-bonus-ordering.test.ts (4). 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795599209.915486,
-      "timestamp_str": "2026-11-25 12:33:29",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr274",
-      "checklists": "passed",
-      "continued_from": "kilo:mr273",
-      "description": "[170/170] A mimic chest still pays the floor bonus, zero defects (Cycle 274): interact() sets a chest's used flag and claims the floor bonus after the loot, but the MIMIC case sets used, spawns its elite and returns BEFORE that claim - and used is exactly what floorObjectives() counts. So a chest that turned out to be a mimic as the last objective step completed the floor (HUD showed it complete) and paid nothing: no shards, no potion, no floorsRestored, hence no 5 banked echoes. Same family as cycle 273, a different early return. The mimic branch now settles a completed objective before returning, using the same spot offset as the normal chest path; claimFloorBonus still refuses an incomplete or claimed floor so it cannot double-pay. With this every route to a completed objective settles it: room clears, the guardian, the cache, the chest and the mimic. Verified failing-first (the new test failed at the claim on pre-fix code) and pinned by tests/sim/floor-bonus-ordering.test.ts (5: last combat room, arena guardian, never-twice, mimic chest, README wording). Lint caught a Prettier line length on the new call which was fixed and the surface review re-recorded. 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795601513.9634998,
-      "timestamp_str": "2026-11-25 13:11:53",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "kilo:mr275",
@@ -625,6 +587,99 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795898736.94876,
       "timestamp_str": "2026-11-28 23:45:36",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 287 lifts every item icon and the walker's own model: ENEMY frames already get a rim light so mobs and bosses read against dark tiles, but PLAYER frames and all 28 relic icons do not, and the art generator's manifest omits six props it actually writes. Add the same finishing pass to both generators, regenerate deterministically, pin the guard failing-first and verify montages plus the running game.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "All 28 relic icons and all 10 player stance sheets gain a consistent lit edge, and the manifest matches the generated art, with no gameplay or contract change.",
+        "mitigation": "Write the failing guard first, regenerate with the deterministic seed, inspect before/after montages and live captures, then run the full gate set.",
+        "risks": "contract: none, generated art and metadata only; dependency: Pillow already declared and used by both generators; concurrency: none; state: relic_colors.json is regenerated from icons and pinned by gear-colour tests.",
+        "why": "Item icons in dark inventory boxes and the walker on dark floors read flatter than mobs and bosses, which already get a lit edge; the generated prop manifest is also six entries behind the art."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "7bc8c769f00495ec2ae1b5a4031e97ba82c75b5a091f91e63f2e17d925ab21e5",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795899572.5759,
+      "timestamp_str": "2026-11-28 23:59:32",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[183/183] Every item icon and the walker get the lit edge mobs and bosses already had, zero defects (Cycle 287): rim_light was only called from enemy_frame, so the ten player stance sheets and all 28 relic icons stayed flat against dark floors and dark inventory boxes; the art generator also wrote six prop files without listing them in assets/manifest.json. Added tests/art-finishing-pass.test.ts (3): fails on old generators (no rim_light in player_frame, none in the icon main loop, six missing manifest keys), then green (21/21 with the existing gear-colour, relic-icon, enemy-sprite and asset guards). Both generators now call the shared finishing pass; assets regenerated deterministically, manifest updated, docs/Graphics.md documents both commands and the pass. Before/after evidence: docs/qa/cycle287-player-rim.png and cycle287-relic-rim.png; live capture in The Archive confirms the cyan edge renders on the walker. Relic colour metadata was left at its committed values: the rim shifts dominant hues by under 1 degree and only hue is consumed, and a 50-file regenerated surface exceeds the UI contract's 12-file visual-task budget, so no contract drift was introduced. npm test 1520 passed, mechanics 650 passed, typecheck/lint/build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "assets/data/graphics.assets.json",
+        "assets/data/sprite_atlas.json",
+        "assets/manifest.json",
+        "assets/sprites/player/attack.png",
+        "assets/sprites/player/attack_greatsword.png",
+        "assets/sprites/player/attack_spear.png",
+        "assets/sprites/player/dash.png",
+        "assets/sprites/player/idle.png",
+        "assets/sprites/player/idle_greatsword.png",
+        "assets/sprites/player/idle_spear.png",
+        "assets/sprites/player/walk.png",
+        "assets/sprites/player/walk_greatsword.png",
+        "assets/sprites/player/walk_spear.png",
+        "assets/sprites/ui/relic_bog_crown.png",
+        "assets/sprites/ui/relic_choir_staff.png",
+        "assets/sprites/ui/relic_clockwork_gear.png",
+        "assets/sprites/ui/relic_colossus_plate.png",
+        "assets/sprites/ui/relic_crystal_mail.png",
+        "assets/sprites/ui/relic_duelist_mantle.png",
+        "assets/sprites/ui/relic_echo_dagger.png",
+        "assets/sprites/ui/relic_ember_charm.png",
+        "assets/sprites/ui/relic_ember_core.png",
+        "assets/sprites/ui/relic_ember_drape.png",
+        "assets/sprites/ui/relic_ember_ward.png",
+        "assets/sprites/ui/relic_iron_helm.png",
+        "assets/sprites/ui/relic_mire_talisman.png",
+        "assets/sprites/ui/relic_oracle_circlet.png",
+        "assets/sprites/ui/relic_rusted_edge.png",
+        "assets/sprites/ui/relic_scavenger_vest.png",
+        "assets/sprites/ui/relic_scout_hood.png",
+        "assets/sprites/ui/relic_soul_anchor.png",
+        "assets/sprites/ui/relic_storm_dial.png",
+        "assets/sprites/ui/relic_sun_core.png",
+        "assets/sprites/ui/relic_tattered_cloak.png",
+        "assets/sprites/ui/relic_thorn_ring.png",
+        "assets/sprites/ui/relic_tide_lens.png",
+        "assets/sprites/ui/relic_tidecloak.png",
+        "assets/sprites/ui/relic_void_cleaver.png",
+        "assets/sprites/ui/relic_void_mantle.png",
+        "assets/sprites/ui/relic_void_shroud.png",
+        "assets/sprites/ui/relic_void_visor.png",
+        "docs/Graphics.md",
+        "scripts/generate_art_assets.py",
+        "scripts/generate_relic_icons.py",
+        "docs/qa/cycle287-player-rim.png",
+        "docs/qa/cycle287-relic-rim.png",
+        "tests/art-finishing-pass.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795900733.04767,
+      "timestamp_str": "2026-11-29 00:18:53",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

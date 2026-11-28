@@ -10,11 +10,11 @@
 - **Total Classes**: `0`
 - **Total Top-Level Functions**: `113`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5338`
+- **Total Source Lines**: `5355`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`8` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`398` file(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`399` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 
@@ -39,7 +39,7 @@
 ### [`scripts/generate_art_assets.py`](scripts/generate_art_assets.py)
 > *Generate the Memory Reconstruction art set.*
 
-**Size**: `3893` lines
+**Size**: `3897` lines
 
 **Functions:**
 - `def rgba(color, alpha)`
@@ -142,7 +142,7 @@
 ### [`scripts/generate_relic_icons.py`](scripts/generate_relic_icons.py)
 > *Draw one icon per relic in src/data/equipment.json into assets/sprites/ui/relic_<id>.png,*
 
-**Size**: `427` lines
+**Size**: `440` lines
 
 **Functions:**
 - `def _diagonal_blade(d, tip, hilt, half_width, fill, edge, guard, grip, pommel)` - *A straight blade from hilt to tip with a crossguard, grip and pommel.*

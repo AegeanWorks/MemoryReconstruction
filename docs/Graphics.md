@@ -44,6 +44,20 @@ assets/
   sprites/particles/             spark, smoke, blood, magic
 ```
 
+Item icons have their own deterministic generator:
+
+```bash
+python scripts/generate_relic_icons.py
+```
+
+It writes one 64px icon per relic in `assets/sprites/ui/` and records each icon's
+dominant colour in `src/data/relic_colors.json`, which is what tints the worn
+robe and cloak. Both generators share one finishing pass, `rim_light`: mobs and
+bosses have always used it to keep their top-left silhouette edge readable on
+dark floors, and the walker's ten stance sheets and all relic icons now get the
+same lift before they are written. Before/after evidence:
+`docs/qa/cycle287-player-rim.png` and `docs/qa/cycle287-relic-rim.png`.
+
 ### Atlas model
 
 `sprite_atlas.json` is the single source of truth for presentation:
