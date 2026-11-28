@@ -1,142 +1,142 @@
 {
  "bog_crown": {
-  "hue": 80.0,
-  "sat": 0.6,
-  "val": 0.588
- },
- "choir_staff": {
-  "hue": 27.6,
-  "sat": 0.521,
+  "hue": 84.0,
+  "sat": 0.372,
   "val": 0.475
  },
+ "choir_staff": {
+  "hue": 25.9,
+  "sat": 0.361,
+  "val": 0.478
+ },
  "clockwork_gear": {
-  "hue": 41.0,
-  "sat": 0.526,
-  "val": 0.447
+  "hue": 41.2,
+  "sat": 0.356,
+  "val": 0.529
  },
  "colossus_plate": {
-  "hue": 216.0,
-  "sat": 0.2,
-  "val": 0.588
+  "hue": 221.1,
+  "sat": 0.216,
+  "val": 0.345
  },
  "crystal_mail": {
-  "hue": 194.3,
-  "sat": 0.633,
-  "val": 0.651
+  "hue": 197.5,
+  "sat": 0.458,
+  "val": 0.471
  },
  "duelist_mantle": {
-  "hue": 352.7,
-  "sat": 0.786,
-  "val": 0.659
+  "hue": 342.4,
+  "sat": 0.4,
+  "val": 0.333
  },
  "echo_dagger": {
-  "hue": 40.5,
-  "sat": 0.459,
-  "val": 1.0
+  "hue": 208.6,
+  "sat": 0.382,
+  "val": 0.216
  },
  "ember_charm": {
-  "hue": 18.1,
-  "sat": 0.809,
-  "val": 0.902
+  "hue": 29.6,
+  "sat": 0.469,
+  "val": 0.561
  },
  "ember_core": {
-  "hue": 15.0,
-  "sat": 0.86,
-  "val": 0.839
+  "hue": 11.3,
+  "sat": 0.486,
+  "val": 0.427
  },
  "ember_drape": {
   "hue": 0.0,
-  "sat": 0.771,
-  "val": 0.549
- },
- "ember_ward": {
-  "hue": 3.6,
-  "sat": 0.72,
-  "val": 0.729
- },
- "iron_helm": {
-  "hue": 216.0,
-  "sat": 0.225,
-  "val": 0.435
- },
- "mire_talisman": {
-  "hue": 105.4,
-  "sat": 0.378,
-  "val": 0.384
- },
- "oracle_circlet": {
-  "hue": 40.5,
-  "sat": 0.459,
-  "val": 1.0
- },
- "rusted_edge": {
-  "hue": 26.5,
-  "sat": 0.453,
+  "sat": 0.773,
   "val": 0.588
  },
+ "ember_ward": {
+  "hue": 0.0,
+  "sat": 0.604,
+  "val": 0.584
+ },
+ "iron_helm": {
+  "hue": 221.2,
+  "sat": 0.2,
+  "val": 0.314
+ },
+ "mire_talisman": {
+  "hue": 112.5,
+  "sat": 0.264,
+  "val": 0.357
+ },
+ "oracle_circlet": {
+  "hue": 34.3,
+  "sat": 0.318,
+  "val": 0.259
+ },
+ "rusted_edge": {
+  "hue": 26.8,
+  "sat": 0.348,
+  "val": 0.631
+ },
  "scavenger_vest": {
-  "hue": 30.0,
-  "sat": 0.496,
-  "val": 0.475
+  "hue": 24.5,
+  "sat": 0.234,
+  "val": 0.369
  },
  "scout_hood": {
-  "hue": 89.2,
-  "sat": 0.355,
-  "val": 0.431
+  "hue": 82.4,
+  "sat": 0.285,
+  "val": 0.702
  },
  "soul_anchor": {
-  "hue": 0.0,
-  "sat": 0.0,
-  "val": 0.0
+  "hue": 252.0,
+  "sat": 0.152,
+  "val": 0.902
  },
  "storm_dial": {
-  "hue": 216.0,
-  "sat": 0.494,
-  "val": 0.318
+  "hue": 214.3,
+  "sat": 0.224,
+  "val": 0.612
  },
  "sun_core": {
-  "hue": 42.9,
-  "sat": 0.765,
-  "val": 0.969
+  "hue": 43.5,
+  "sat": 0.669,
+  "val": 0.961
  },
  "tattered_cloak": {
-  "hue": 26.5,
-  "sat": 0.473,
+  "hue": 22.9,
+  "sat": 0.231,
   "val": 0.357
  },
  "thorn_ring": {
-  "hue": 110.0,
-  "sat": 0.5,
-  "val": 0.471
+  "hue": 112.8,
+  "sat": 0.362,
+  "val": 0.541
  },
  "tide_lens": {
-  "hue": 204.4,
-  "sat": 0.687,
-  "val": 0.827
+  "hue": 209.3,
+  "sat": 0.651,
+  "val": 0.247
  },
  "tidecloak": {
-  "hue": 213.5,
-  "sat": 0.732,
-  "val": 0.557
+  "hue": 215.2,
+  "sat": 0.518,
+  "val": 0.439
  },
  "void_cleaver": {
-  "hue": 263.5,
-  "sat": 0.622,
-  "val": 0.29
+  "hue": 258.6,
+  "sat": 0.483,
+  "val": 0.235
  },
  "void_mantle": {
-  "hue": 264.8,
-  "sat": 0.644,
-  "val": 0.176
+  "hue": 260.8,
+  "sat": 0.338,
+  "val": 0.302
  },
  "void_shroud": {
-  "hue": 263.5,
-  "sat": 0.638,
-  "val": 0.314
+  "hue": 260.0,
+  "sat": 0.4,
+  "val": 0.353
  },
  "void_visor": {
-  "hue": 260.0,
-  "sat": 0.529,
-  "val": 0.267
+  "hue": 258.9,
+  "sat": 0.427,
+  "val": 0.322
  }
 }

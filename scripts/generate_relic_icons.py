@@ -78,7 +78,7 @@ def rusted_edge(img, d) -> None:
 def echo_dagger(img, d) -> None:
     glow(img, lambda g: ellipse(g, CELL, 0.42, 0.18, 0.80, 0.56, fill=(111, 231, 255, 110)), 3)
     _diagonal_blade(d, (0.70, 0.30), (0.40, 0.60), 0.05, (170, 236, 255), (255, 255, 255),
-                    GOLD, (42, 38, 54), (111, 231, 255))
+                    (150, 190, 210), (42, 38, 54), (111, 231, 255))
     _diagonal_blade(d, (0.80, 0.20), (0.56, 0.44), 0.035, (111, 231, 255, 120), (210, 250, 255, 140),
                     (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0))
 
@@ -393,6 +393,11 @@ def dominantColor(img) -> dict[str, float]:
     """
     hist: Counter[int] = Counter()
     samples: dict[int, tuple[float, float, float]] = {}
+    # Pale icons (the Soul Anchor) have no saturated pixel at all. Keep the
+    # opaque pixels too, so they get their own colour instead of the zero
+    # fallback that used to mislabel the whole relic as black.
+    opaque: Counter[int] = Counter()
+    opaque_samples: dict[int, tuple[float, float, float]] = {}
     px = img.load()
     for y in range(img.height):
         for x in range(img.width):
@@ -400,14 +405,20 @@ def dominantColor(img) -> dict[str, float]:
             if a < 200:
                 continue
             h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            # 12-degree buckets keep one gradient from splitting into a dozen
+            # single-pixel hues (the Echo Dagger's cyan used to lose to its guard).
+            bucket = round(h * 360 / 12)
+            opaque[bucket] += 1
+            opaque_samples.setdefault(bucket, (h * 360, s, v))
             if s < 0.2 or v < 0.12:
                 continue
-            bucket = round(h * 360)
             hist[bucket] += 1
             samples.setdefault(bucket, (h * 360, s, v))
-    if not hist:
+    chosen = hist if hist else opaque
+    palette = samples if hist else opaque_samples
+    if not chosen:
         return {"hue": 0.0, "sat": 0.0, "val": 0.0}
-    hue, sat, val = samples[hist.most_common(1)[0][0]]
+    hue, sat, val = palette[chosen.most_common(1)[0][0]]
     return {"hue": round(hue, 1), "sat": round(sat, 3), "val": round(val, 3)}
 
 

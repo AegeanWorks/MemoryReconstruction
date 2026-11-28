@@ -7967,5 +7967,79 @@
     "surface": "app",
     "surface_digest": "17422211d10b12c33d92639da9f9d8c1643eaa5e2bf4fe9c6a9599af4fdcdd3f",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "baseline_commit": "09e7727324ff85cccbe69891073934c9c92c18e2",
+    "baseline_digest": "98f0eb1a5e7f89687dcdcd5252c0581501e125d1cfc97862fc0a05a75131fea8",
+    "changed_paths": [],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795901901.18924,
+    "mode": "visual",
+    "no_change_reason": "agent review of the committed seven dedicated boss sheets, sprite-atlas mapping and before/after evidence montage",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795901901.18924,
+      "reviewer": "opencode:hy4-flash-free",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "98f0eb1a5e7f89687dcdcd5252c0581501e125d1cfc97862fc0a05a75131fea8",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795901857.41106,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "98f0eb1a5e7f89687dcdcd5252c0581501e125d1cfc97862fc0a05a75131fea8",
+    "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/view-actor-polish.test.ts",
+        "reason": "failing-first guard for animation, headwear and boss-tint fixes"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "98f0eb1a5e7f89687dcdcd5252c0581501e125d1cfc97862fc0a05a75131fea8",
+    "changed_paths": [
+      "src/sim/content.ts",
+      "src/view/ActorView.ts",
+      "tests/view-actor-polish.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795902307.47299,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795902307.47161,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "1cec2aa54f9d89e680f1187aa9f18d2a07d6fbf2f8d650a7cc8cf3ab18076ce6",
+      "scoped_paths": [
+        "src/sim/content.ts",
+        "src/view/ActorView.ts",
+        "tests/view-actor-polish.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "f844ffb330dda8b0c6f7693238d8c3957c141098ef8c42be3d6bfe1fd85173d5",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795902217.92085,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "f844ffb330dda8b0c6f7693238d8c3957c141098ef8c42be3d6bfe1fd85173d5",
+    "visual_change": true
   }
 ]

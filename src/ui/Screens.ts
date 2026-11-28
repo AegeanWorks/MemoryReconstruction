@@ -521,8 +521,7 @@ export function hubScreen(opts: {
       rebuild
     );
   });
-  const continueBtn = button('Continue Expedition', opts.onContinue);
-  continueBtn.disabled = !opts.canContinue;
+  const continueBtn = opts.canContinue ? button('Continue Expedition', opts.onContinue) : null;
   const saved = opts.saved;
   const restBtn =
     saved && opts.canContinue
@@ -1160,10 +1159,10 @@ const MOD_PERCENT = new Set([
   'damageReduction',
   'moveSpeed',
   'dashRecharge',
-  'manaRegen',
+  // manaRegen is flat mana per second, not a fraction: Tide Lens grants +1/s.
 ]);
 
-function modSummary(mods: Record<string, unknown>, scale = 1): string {
+export function modSummary(mods: Record<string, unknown>, scale = 1): string {
   const parts: string[] = [];
   for (const [key, raw] of Object.entries(mods)) {
     if (typeof raw !== 'number') continue;
@@ -1249,28 +1248,42 @@ export function reforgeScreen(opts: {
       { class: 'subtitle' },
       'Each rank strengthens every number on a relic. The work is permanent and follows it into every expedition.'
     ),
-    rows.length > 0
-      ? h(
-          'div',
-          { class: 'panel relic-list' },
-          ...rows,
-          h(
-            'div',
-            { class: 'place-note' },
-            `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to three ranks.`
-          )
-        )
-      : h(
-          'div',
-          { class: 'panel place-empty' },
-          h('div', { class: 'gear-name' }, 'Nothing to reforge yet.'),
-          h(
-            'div',
-            { class: 'gear-desc' },
-            'Relics earned from residents wait in the Reliquary. Bring one here to strengthen it.'
-          )
-        ),
-    h('div', { class: 'menu' }, button('Back', opts.onBack))
+    h(
+      'div',
+      { class: 'place-body' },
+      h(
+        'div',
+        { class: 'place-art' },
+        h('img', { src: assetUrl('sprites/props/station_armory.png'), alt: '' }),
+        h('div', { class: 'place-art-caption' }, `${opts.meta.echoes} echoes to spend`)
+      ),
+      h(
+        'div',
+        { class: 'place-content' },
+        rows.length > 0
+          ? h(
+              'div',
+              { class: 'panel relic-list' },
+              ...rows,
+              h(
+                'div',
+                { class: 'place-note' },
+                `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to three ranks.`
+              )
+            )
+          : h(
+              'div',
+              { class: 'panel place-empty' },
+              h('div', { class: 'gear-name' }, 'Nothing to reforge yet.'),
+              h(
+                'div',
+                { class: 'gear-desc' },
+                'Relics earned from residents wait in the Reliquary. Bring one here to strengthen it.'
+              )
+            ),
+        h('div', { class: 'menu' }, button('Back', opts.onBack))
+      )
+    )
   );
 }
 
@@ -1542,8 +1555,12 @@ export function dialogueScreen(opts: {
   const portraitUrl = assetUrl(`sprites/props/npc_${opts.npcId}.png`);
   const hintPanel = h('div', { class: 'panel dialogue-panel dialogue-hint hidden' }, opts.hint);
   const hintButton = button('Ask about the road', () => {
-    hintPanel.classList.toggle('hidden');
+    const open = hintPanel.classList.toggle('hidden') === false;
+    hintButton.setAttribute('aria-expanded', String(open));
   });
+  hintPanel.id = 'road-hint';
+  hintButton.setAttribute('aria-controls', 'road-hint');
+  hintButton.setAttribute('aria-expanded', 'false');
   return h(
     'div',
     { class: 'screen hub' },
@@ -2809,7 +2826,11 @@ export function questLogScreen(
       const sectionKey = node.getAttribute('data-section');
       node.classList.toggle('hidden', view !== 'all' && sectionKey !== view);
     });
-    tabButtons.forEach((b, index) => b.classList.toggle('active', tabs[index].key === view));
+    tabButtons.forEach((b, index) => {
+      const active = tabs[index].key === view;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
   }
   show('all');
   return el;
@@ -3490,13 +3511,16 @@ export function memoriesScreen(
         cards.forEach((card, index) =>
           card.classList.toggle('hidden', !shown.has(entries[index].id))
         );
-        filterButtons.forEach((btn, at) =>
-          btn.classList.toggle('active', bestiaryFilters[at][0] === id)
-        );
+        filterButtons.forEach((btn, at) => {
+          const active = bestiaryFilters[at][0] === id;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
       },
       'btn small'
     )
   );
+  filterButtons.forEach((btn, at) => btn.setAttribute('aria-pressed', String(at === 0)));
   filterButtons[0].classList.add('active');
   const bestiaryPanel = h(
     'div',
@@ -3544,7 +3568,9 @@ export function memoriesScreen(
     memoriesPanel.classList.toggle('hidden', inBestiary);
     bestiaryPanel.classList.toggle('hidden', !inBestiary);
     memoriesTab.classList.toggle('active', !inBestiary);
+    memoriesTab.setAttribute('aria-pressed', String(!inBestiary));
     bestiaryTab.classList.toggle('active', inBestiary);
+    bestiaryTab.setAttribute('aria-pressed', String(inBestiary));
   }
   show('memories');
   return el;
@@ -3568,7 +3594,7 @@ export function settingsScreen(
     label: string,
     key: 'masterVolume' | 'musicVolume' | 'sfxVolume'
   ): HTMLElement => {
-    const value = h('span', {}, `${Math.round(current[key] * 100)}`);
+    const value = h('span', {}, `${Math.round(current[key] * 100)}%`);
     const input = h('input', {
       type: 'range',
       min: '0',
@@ -3577,7 +3603,7 @@ export function settingsScreen(
     });
     input.addEventListener('input', () => {
       current[key] = Number(input.value) / 100;
-      value.textContent = input.value;
+      value.textContent = `${input.value}%`;
       onChange({ ...current });
     });
     return h('label', { class: 'setting' }, label, input, value);
