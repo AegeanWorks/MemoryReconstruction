@@ -1400,8 +1400,16 @@ export class App {
     const above = this.renderer.worldToScreen(npc.x, npc.y - 108);
     const below = this.renderer.worldToScreen(npc.x, npc.y + 54);
     const height = this.balloon.offsetHeight || 64;
-    const placement = placeBalloon(above.y, below.y, height, this.ui.clientHeight);
-    this.balloon.style.left = `${above.x}px`;
+    const placement = placeBalloon(
+      above.y,
+      below.y,
+      height,
+      this.ui.clientHeight,
+      above.x,
+      this.balloon.offsetWidth || 240,
+      this.ui.clientWidth
+    );
+    this.balloon.style.left = `${placement.left}px`;
     this.balloon.style.top = `${placement.top}px`;
   }
 

@@ -7,6 +7,7 @@ import type { BiomeId } from '../sim/content';
 import type { FloorMap } from '../sim/dungeon';
 import type { RoomState } from '../sim/world';
 import { Deco, Tile, TILE_SIZE, type TileGrid } from '../sim/tiles';
+import { prefersReducedMotion } from './atmosphere';
 import { fxTextures } from './fxArt';
 import { BIOME_ART, floorTone, hex } from './palette';
 import { tileTextures } from './tileArt';
@@ -104,6 +105,8 @@ export class LevelView {
   private readonly accent: number;
   private readonly biome: BiomeId;
   private time = 0;
+  /** Under reduced motion the room lights hold a steady glow, never pulse. */
+  private readonly still = prefersReducedMotion();
 
   constructor(
     private readonly floor: FloorMap,
@@ -337,7 +340,7 @@ export class LevelView {
         chunk.y0 < viewY + viewH + margin;
     }
     for (let i = 0; i < this.glyphs.length; i++) {
-      this.glyphs[i].alpha = 0.18 + 0.12 * Math.sin(this.time * 1.7 + i * 1.3);
+      this.glyphs[i].alpha = this.still ? 0.24 : 0.18 + 0.12 * Math.sin(this.time * 1.7 + i * 1.3);
     }
     this.drawDoors();
     this.drawTorches(viewX, viewY, viewW, viewH);
@@ -383,8 +386,9 @@ export class LevelView {
       ) {
         continue;
       }
-      const flicker =
-        0.82 + 0.18 * Math.sin(t * 8 + torch.seed * 3.7) * Math.cos(t * 13 + torch.seed);
+      const flicker = this.still
+        ? 1
+        : 0.82 + 0.18 * Math.sin(t * 8 + torch.seed * 3.7) * Math.cos(t * 13 + torch.seed);
       const px = torch.x;
       const py = torch.y;
 

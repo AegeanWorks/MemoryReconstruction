@@ -453,14 +453,14 @@ export function prologueScreen(onBegin: () => void, onBack: () => void): HTMLEle
     ),
     h(
       'div',
-      { class: 'panel' },
+      { class: 'panel', tabindex: '0', role: 'region', 'aria-label': 'Prologue' },
       ...beats.map(([title, text]) =>
         h('div', { class: 'memory' }, h('h5', {}, title), h('p', {}, text))
       ),
       h(
         'div',
         { class: 'gear-note' },
-        'Move WASD · Strike LMB · Bolt RMB · Dash Space · Flask Q · Interact E · Relics I · Map Tab · Pause Esc'
+        'Move WASD · Strike LMB · Bolt RMB · Dash Space · Potion Q · Mana flask R · Interact E · Weapons 1/2/3 · Relics I · Map Tab · Pause Esc · Full list in Controls'
       )
     ),
     h(
@@ -3637,6 +3637,7 @@ export function settingsScreen(
     nightmare: '+35% incoming, tougher hides, more elites.',
   };
   const difficultyButtons: Array<[Settings['difficulty'], HTMLButtonElement]> = [];
+  const difficultyHint = h('div', { class: 'setting-hint' }, difficultyHints[current.difficulty]);
   /** The screen is built once and never re-rendered, so the highlight must move in place. */
   const syncDifficulty = (): void => {
     for (const [value, btn] of difficultyButtons) {
@@ -3645,6 +3646,7 @@ export function settingsScreen(
       btn.setAttribute('aria-pressed', chosen ? 'true' : 'false');
       btn.title = difficultyHints[value];
     }
+    difficultyHint.textContent = difficultyHints[current.difficulty];
   };
   return h(
     'div',
@@ -3679,7 +3681,8 @@ export function settingsScreen(
             difficultyButtons.push([d, b]);
             return b;
           })
-        )
+        ),
+        difficultyHint
       ),
       checkbox('Screen shake', 'Camera kick on hits and blasts.', 'screenShake'),
       checkbox('Damage numbers', 'Floating hit amounts in combat.', 'damageNumbers'),
@@ -3744,7 +3747,7 @@ export function controlsScreen(onBack: () => void): HTMLElement {
     h('div', { class: 'heading' }, 'Controls'),
     h(
       'div',
-      { class: 'panel' },
+      { class: 'panel', tabindex: '0', role: 'region', 'aria-label': 'Keyboard and controls' },
       h(
         'div',
         { class: 'controls' },

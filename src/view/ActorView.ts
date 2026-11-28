@@ -119,6 +119,11 @@ function play(actor: ActorSprite, anim: Animation, rate = 1): void {
 function residentMotion(sprite: Sprite, it: Interactable, time: number): void {
   const facing = it.facing ?? 1;
   sprite.scale.x = Math.abs(sprite.scale.x) * facing;
+  if (prefersReducedMotion()) {
+    sprite.y = 0;
+    sprite.rotation = 0;
+    return;
+  }
   const phase = time + it.id;
   if (it.pose === 'walk') {
     sprite.y = -Math.abs(Math.sin(phase * 9)) * 2.5;
@@ -2038,7 +2043,12 @@ export class ActorView {
             // Spent chests and wells go dark.
             root.children[1].alpha = it.used ? 0 : 0.3 + 0.12 * Math.sin(this.time * 2.5);
             root.children[2].alpha = it.used ? 0.55 : 1;
-            if (it.kind === 'npc' || it.kind === 'wayfarer' || it.kind === 'ferryman') {
+            if (
+              it.kind === 'npc' ||
+              it.kind === 'merchant' ||
+              it.kind === 'wayfarer' ||
+              it.kind === 'ferryman'
+            ) {
               const resident = root.children[2] as Sprite | undefined;
               if (resident) residentMotion(resident, it, this.time);
             }

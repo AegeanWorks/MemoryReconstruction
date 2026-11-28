@@ -3444,6 +3444,12 @@
   outline-offset: 2px;
 }
 
+/* Long reading panels with no focusable children take focus for keyboard scrolling. */
+.panel[tabindex='0']:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 /* The feats and past-expedition strips scroll horizontally on a narrow hub, so
    they are keyboard focusable; a focus ring shows where the arrow keys will act. */
 .panel.feats-panel:focus-visible {

@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795912651.5408,
+    "lease_until": 1795913149.52983,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795905451.5408,
+    "updated_at": 1795905949.52983,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,99 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[183/183] Every item icon and the walker get the lit edge mobs and bosses already had, zero defects (Cycle 287): rim_light was only called from enemy_frame, so the ten player stance sheets and all 28 relic icons stayed flat against dark floors and dark inventory boxes; the art generator also wrote six prop files without listing them in assets/manifest.json. Added tests/art-finishing-pass.test.ts (3): fails on old generators (no rim_light in player_frame, none in the icon main loop, six missing manifest keys), then green (21/21 with the existing gear-colour, relic-icon, enemy-sprite and asset guards). Both generators now call the shared finishing pass; assets regenerated deterministically, manifest updated, docs/Graphics.md documents both commands and the pass. Before/after evidence: docs/qa/cycle287-player-rim.png and cycle287-relic-rim.png; live capture in The Archive confirms the cyan edge renders on the walker. Relic colour metadata was left at its committed values: the rim shifts dominant hues by under 1 degree and only hue is consumed, and a 50-file regenerated surface exceeds the UI contract's 12-file visual-task budget, so no contract drift was introduced. npm test 1520 passed, mechanics 650 passed, typecheck/lint/build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "assets/data/graphics.assets.json",
-        "assets/data/sprite_atlas.json",
-        "assets/manifest.json",
-        "assets/sprites/player/attack.png",
-        "assets/sprites/player/attack_greatsword.png",
-        "assets/sprites/player/attack_spear.png",
-        "assets/sprites/player/dash.png",
-        "assets/sprites/player/idle.png",
-        "assets/sprites/player/idle_greatsword.png",
-        "assets/sprites/player/idle_spear.png",
-        "assets/sprites/player/walk.png",
-        "assets/sprites/player/walk_greatsword.png",
-        "assets/sprites/player/walk_spear.png",
-        "assets/sprites/ui/relic_bog_crown.png",
-        "assets/sprites/ui/relic_choir_staff.png",
-        "assets/sprites/ui/relic_clockwork_gear.png",
-        "assets/sprites/ui/relic_colossus_plate.png",
-        "assets/sprites/ui/relic_crystal_mail.png",
-        "assets/sprites/ui/relic_duelist_mantle.png",
-        "assets/sprites/ui/relic_echo_dagger.png",
-        "assets/sprites/ui/relic_ember_charm.png",
-        "assets/sprites/ui/relic_ember_core.png",
-        "assets/sprites/ui/relic_ember_drape.png",
-        "assets/sprites/ui/relic_ember_ward.png",
-        "assets/sprites/ui/relic_iron_helm.png",
-        "assets/sprites/ui/relic_mire_talisman.png",
-        "assets/sprites/ui/relic_oracle_circlet.png",
-        "assets/sprites/ui/relic_rusted_edge.png",
-        "assets/sprites/ui/relic_scavenger_vest.png",
-        "assets/sprites/ui/relic_scout_hood.png",
-        "assets/sprites/ui/relic_soul_anchor.png",
-        "assets/sprites/ui/relic_storm_dial.png",
-        "assets/sprites/ui/relic_sun_core.png",
-        "assets/sprites/ui/relic_tattered_cloak.png",
-        "assets/sprites/ui/relic_thorn_ring.png",
-        "assets/sprites/ui/relic_tide_lens.png",
-        "assets/sprites/ui/relic_tidecloak.png",
-        "assets/sprites/ui/relic_void_cleaver.png",
-        "assets/sprites/ui/relic_void_mantle.png",
-        "assets/sprites/ui/relic_void_shroud.png",
-        "assets/sprites/ui/relic_void_visor.png",
-        "docs/Graphics.md",
-        "scripts/generate_art_assets.py",
-        "scripts/generate_relic_icons.py",
-        "docs/qa/cycle287-player-rim.png",
-        "docs/qa/cycle287-relic-rim.png",
-        "tests/art-finishing-pass.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795900733.04767,
-      "timestamp_str": "2026-11-29 00:18:53",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 288 gives seven section guardians their own models: relic Warden, Ruin Warlord, Abyssal Revenant, Salt Orchard Hydra, Chitin Sovereign, Storm Sovereign and the First Memory currently borrow another boss's sprite, so 27 bosses show only 20 distinct models. Add dedicated style entries and atlas sheets, remap the ids, pin the uniqueness guard failing-first and verify the new silhouettes.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "All 27 section bosses get a distinct, boss-resolution model, and a guard pins the one-model-per-boss invariant.",
-        "mitigation": "Fail-first uniqueness test, deterministic regeneration, montage of each new sheet against the one it replaces, UI contract for the two surface files, full gates.",
-        "risks": "contract: none, art and sprite-key mapping only; dependency: none, generator styles and existing archetypes; concurrency: none; state: sprite atlas and generated metadata are regenerated, saves unchanged.",
-        "why": "Late bosses arriving after a reused sheet is already on screen look like a recolor of an earlier guardian, which undercuts the promise that each guardian has its own silhouette."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e329d9baf980bd94fc97e7706b5f45da1eb2dddf1a150750d4055d9c8e80da6f",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795900941.73746,
-      "timestamp_str": "2026-11-29 00:22:21",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -773,6 +680,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795905451.5408,
       "timestamp_str": "2026-11-29 01:37:31",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 295 lands the accessibility findings: reduced-motion residents and room lights, a horizontally clamped speech balloon, focusable reading panels, honest prologue keys and a visible difficulty hint.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Motion preferences are honoured across rooms, balloons stay on screen, keyboard users can scroll long panels, and key/difficulty information is visible to everyone.",
+        "mitigation": "Failing-first guards plus updated balloon behaviour tests, UI contract, full gates.",
+        "risks": "contract: placeBalloon gains optional horizontal arguments, defaults keep old callers working; dependency: none; concurrency: none; state: none.",
+        "why": "Reduced-motion users still saw resident bobbing and torch flicker, speech balloons could clip off-screen, long panels were not keyboard focusable, and the prologue mislabeled Q while difficulty descriptions were hover-only."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "31b3e5a1b1899d1beaeb36eba15857f1fdd92d88fa2c3b45803c04fa371061fe",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795905948.96569,
+      "timestamp_str": "2026-11-29 01:45:48",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[191/191] Accessible motion and placement from the swarm audit, zero defects (Cycle 295): residentMotion ignored prefersReducedMotion while enemy breathing honoured it, LevelView pulsed glyphs and torches unconditionally, the merchant was the only humanoid NPC with no breathing, placeBalloon clamped only vertically, Prologue said 'Flask Q' although Q drinks a potion and R a mana flask, and long panels plus difficulty hints were not keyboard/visible-friendly. Added tests/accessible-polish.test.ts (5): failed 4/5 on old source (the focus/hint guard already matched existing patterns), now 5/5; updated ui-balloon.test.ts with an explicit horizontal clamp case (left 120 at x=0, 680 at x=800, unchanged mid-screen) and 21/21 in the focused set. Reduced motion now stills residents and room lights, merchants breathe like other humanoids, balloons clamp to both edges, Prologue/Controls panels take focus with a visible ring, prologue keys match the controls screen, and difficulty shows a live visible hint. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "src/ui/balloon.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "src/view/LevelView.ts",
+        "tests/ui-balloon.test.ts",
+        "tests/accessible-polish.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795905949.52983,
+      "timestamp_str": "2026-11-29 01:45:49",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

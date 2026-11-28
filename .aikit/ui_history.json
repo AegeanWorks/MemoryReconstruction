@@ -8349,5 +8349,65 @@
     "surface": "app",
     "surface_digest": "0bf37a857ec40200c33cf05c58003c278cf47e54dca167eeedeb9093f09e1578",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/accessible-polish.test.ts",
+        "reason": "failing-first guards for accessible motion and placement"
+      },
+      {
+        "path": "tests/ui-balloon.test.ts",
+        "reason": "balloon now returns a clamped left as well as top"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "0bf37a857ec40200c33cf05c58003c278cf47e54dca167eeedeb9093f09e1578",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/app/App.ts",
+      "src/ui/Screens.ts",
+      "src/ui/balloon.ts",
+      "src/ui/ui.css",
+      "src/view/ActorView.ts",
+      "src/view/LevelView.ts",
+      "tests/ui-balloon.test.ts",
+      "tests/accessible-polish.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795905864.94576,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795905864.94278,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "131e8264e429b03e2f776d644b6f6345cfa60887a6705a7ff2ed56bc01f88071",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "src/ui/balloon.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "src/view/LevelView.ts",
+        "tests/ui-balloon.test.ts",
+        "tests/accessible-polish.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "a19a38fc727ca6a8d4dd2087d728567dd3dea1e8d3d893b7e99a84f4d6d5cf6b",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795905839.77038,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "a19a38fc727ca6a8d4dd2087d728567dd3dea1e8d3d893b7e99a84f4d6d5cf6b",
+    "visual_change": true
   }
 ]

@@ -7,7 +7,7 @@ const read = (path: string): string => readFileSync(join(__dirname, path), 'utf8
 
 describe('resident speech balloon placement', () => {
   it('hangs above the resident when the title band has room', () => {
-    expect(placeBalloon(300, 360, 60, 720)).toEqual({ top: 300 });
+    expect(placeBalloon(300, 360, 60, 720)).toEqual({ top: 300, left: 0 });
   });
 
   it('pins the balloon to the top of the screen instead of below the resident', () => {
@@ -16,6 +16,12 @@ describe('resident speech balloon placement', () => {
     const placement = placeBalloon(68, 230, 78, 720);
     expect(placement.top).toBe(92 + 78);
     expect(placement.top - 78).toBe(92);
+  });
+
+  it('keeps a wide balloon inside both screen edges', () => {
+    expect(placeBalloon(300, 360, 60, 720, 0, 240, 800).left).toBe(120);
+    expect(placeBalloon(300, 360, 60, 720, 800, 240, 800).left).toBe(680);
+    expect(placeBalloon(300, 360, 60, 720, 400, 240, 800).left).toBe(400);
   });
 
   it('keeps the balloon inside a short viewport', () => {

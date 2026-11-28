@@ -9,6 +9,8 @@
 export interface BalloonPlacement {
   /** CSS `top` in screen pixels. */
   top: number;
+  /** CSS `left` in screen pixels, clamped so the balloon stays fully visible. */
+  left: number;
 }
 
 /** Screen band reserved for the room title and its control hint. */
@@ -20,12 +22,18 @@ export function placeBalloon(
   aboveAnchorY: number,
   _belowAnchorY: number,
   height: number,
-  viewportHeight: number
+  viewportHeight: number,
+  aboveAnchorX = 0,
+  width = 240,
+  viewportWidth = 0
 ): BalloonPlacement {
   const ceiling = Math.max(0, viewportHeight - height - BOTTOM_MARGIN);
   // `top` is the bottom edge of the balloon (CSS translateY(-100%)). Above the
   // resident when the whole balloon clears the title band, otherwise its top
   // edge is pinned just under the room title: never below the resident.
   const wanted = aboveAnchorY - height >= TITLE_BAND ? aboveAnchorY : TITLE_BAND + height;
-  return { top: Math.min(wanted, ceiling) };
+  const half = width / 2;
+  const left =
+    viewportWidth > 0 ? Math.max(half, Math.min(aboveAnchorX, viewportWidth - half)) : aboveAnchorX;
+  return { top: Math.min(wanted, ceiling), left };
 }
