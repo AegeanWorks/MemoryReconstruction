@@ -35,7 +35,7 @@ describe('the Notice Board and the in-game quest UI', () => {
     expect(screens).toContain('Bonus +');
     expect(screens).toContain('Weekly contract');
     expect(screens).toContain('weeklyCard');
-    expect(screens).toContain('bonus +${bonus.echoes} at');
+    expect(screens).toContain('questBonusNote(quest, entry.progress)');
     const app = read('../src/app/App.ts');
     expect(app).toContain('weeklyBounty');
     expect(app).toContain('claimWeeklyBounty');

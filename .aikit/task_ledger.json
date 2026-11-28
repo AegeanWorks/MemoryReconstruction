@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795912197.05472,
+    "lease_until": 1795912651.5408,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795904997.05472,
+    "updated_at": 1795905451.5408,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,63 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[182/182] The paper doll now wears the head piece, zero defects (Cycle 286): README line 82 promises a worn head piece draws its silhouette, and ActorView draws all four shapes on the wanderer in the world, but InventoryGrid only recoloured robe and cloak and added the trinket orb - the doll's head stayed bare although the head slot showed the helm icon. Added tests/ui-doll-headwear.test.ts (3): fails on old code with no doll-headwear markup or CSS, verifies the overlay is built from looks.head with data-shape, colour and trim, that all four shipped shapes get their own CSS silhouette, and that the layer ignores pointer events; guard validated failing first (3 failed / 0 passed), then green with the focused set (19 passed). InventoryGrid now appends a .doll-headwear layer from the same HEAD_LOOKS data the world uses and shares one cssHex helper with the trinket orb; ui.css gives hood a green cowl, helm a domed grey helm with nose guard, circlet a gold band with cyan gem and visor a violet faceplate with lavender slit. Browser proof at 1280-wide captures: before the helm change the doll head was the bare dark hood, after it wears the grey helm; all four shapes checked with their own colours, 0 horizontal overflow, 0 console errors. UI contract begin/allow-test/allow-cross/verify/finish clean (agent reviewer recorded). npm test 1520 passed (334 files), mechanics 650 passed (126 files), typecheck/lint/build clean, aikit check 8/8 after regenerating the stale codebase map; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/ui/InventoryGrid.ts",
-        "src/ui/ui.css",
-        "docs/qa/cycle286-after-doll-helm.png",
-        "docs/qa/cycle286-before-doll-helm.png",
-        "docs/qa/cycle286-doll-circlet.png",
-        "docs/qa/cycle286-doll-helm.png",
-        "docs/qa/cycle286-doll-hood.png",
-        "docs/qa/cycle286-doll-visor.png",
-        "tests/ui-doll-headwear.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795898736.94876,
-      "timestamp_str": "2026-11-28 23:45:36",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 287 lifts every item icon and the walker's own model: ENEMY frames already get a rim light so mobs and bosses read against dark tiles, but PLAYER frames and all 28 relic icons do not, and the art generator's manifest omits six props it actually writes. Add the same finishing pass to both generators, regenerate deterministically, pin the guard failing-first and verify montages plus the running game.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "All 28 relic icons and all 10 player stance sheets gain a consistent lit edge, and the manifest matches the generated art, with no gameplay or contract change.",
-        "mitigation": "Write the failing guard first, regenerate with the deterministic seed, inspect before/after montages and live captures, then run the full gate set.",
-        "risks": "contract: none, generated art and metadata only; dependency: Pillow already declared and used by both generators; concurrency: none; state: relic_colors.json is regenerated from icons and pinned by gear-colour tests.",
-        "why": "Item icons in dark inventory boxes and the walker on dark floors read flatter than mobs and bosses, which already get a lit edge; the generated prop manifest is also six entries behind the art."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "7bc8c769f00495ec2ae1b5a4031e97ba82c75b5a091f91e63f2e17d925ab21e5",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795899572.5759,
-      "timestamp_str": "2026-11-28 23:59:32",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -778,6 +721,58 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795904997.05472,
       "timestamp_str": "2026-11-29 01:29:57",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 294 fixes codex and hub misreads from the swarm: guardian stats, mirror art, replay depth, live bonus notes and station names.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Codex numbers and art match the world, Replay returns to the section shown on the chip, bonus progress reads live, and each station has a distinct accessible name.",
+        "mitigation": "Five failing-first guards, existing codex/quest suites, UI contract, full gates.",
+        "risks": "contract: onReplay gains a depth argument; dependency: none; concurrency: none; state: no save-format change.",
+        "why": "The codex quoted base stats for boss-scaled guardians and showed no art for mirror species, Replay ignored the recorded section, the Notice Board froze its bonus line, and station buttons had fused accessible names."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "f37d34ab2caf18025bac3b0e1961a1780dba4e1fd94637a995503ed03dc3fdb5",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795905450.97581,
+      "timestamp_str": "2026-11-29 01:37:30",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[190/190] Codex and hub honesty from the swarm audit, zero defects (Cycle 294): bestiaryDetail took enemyDef without boss scaling (520 health shown for a 1664-health guardian), mirror_self and lost_self had no atlas art so their cards were empty, Replay passed depth 0 regardless of the S-number on the chip, the Notice Board printed a static 'bonus +N at M', and station buttons announced a run-together name. Added tests/codex-hub-honesty.test.ts (5): failed 5/5 on old source, now 5/5 with 8/8 alongside the quest-board guard (whose stale static-string assertion was updated to the live note). Guardians now quote boss-scaled health/damage and scaled XP, mirror cards use the player idle sheet, onReplay takes (seed, depth) and starts at the recorded section, notice rewards use questBonusNote with live progress, and stations get a 'Name · hint' aria-label. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/sim/content.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-quest-board.test.ts",
+        "tests/codex-hub-honesty.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795905451.5408,
+      "timestamp_str": "2026-11-29 01:37:31",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

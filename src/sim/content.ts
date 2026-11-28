@@ -1004,7 +1004,8 @@ export interface BestiaryDetail {
  */
 export function bestiaryDetail(id: string, seen: boolean, kills = 0): BestiaryDetail | undefined {
   if (!rawEnemies.some((enemy) => enemy.id === id)) return undefined;
-  const def = enemyDef(id);
+  // Guardians are spawned with boss scaling; the codex must quote those numbers.
+  const def = enemyDef(id, GUARDIAN_IDS.has(id));
   const entry: BestiaryDetail = {
     id,
     name: def.name,
@@ -1018,7 +1019,7 @@ export function bestiaryDetail(id: string, seen: boolean, kills = 0): BestiaryDe
     entry.stats = {
       health: Math.max(0, Math.round(def.maxHealth)),
       damage: Math.max(0, Math.round(def.damage)),
-      xp: Math.max(0, Math.round(def.xp)),
+      xp: Math.max(0, Math.round(def.xp * ENEMY_XP_SCALE)),
     };
   }
   return entry;

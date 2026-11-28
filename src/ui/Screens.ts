@@ -96,9 +96,15 @@ import { reliquaryCaption } from './reliquary';
  * 4x4 grid, so the card crops it by scaling the image to 400% inside a clipped box.
  */
 function beastArt(id: string, seen: boolean): HTMLElement | null {
-  const sheet = (spriteAtlas.enemies as Record<string, { texture: string } | undefined>)[
-    enemyDef(id).sprite
-  ];
+  const sprite = enemyDef(id).sprite;
+  // The Mirror trials use the player's own sheet, which is not an atlas enemy.
+  const sheet =
+    sprite === 'mirror'
+      ? {
+          texture: (spriteAtlas.player.animations as Record<string, { texture: string }>).idle
+            .texture,
+        }
+      : (spriteAtlas.enemies as Record<string, { texture: string } | undefined>)[sprite];
   if (!sheet) return null;
   return h(
     'span',
@@ -607,7 +613,7 @@ export function sanctuaryScreen(opts: {
   onSettings: () => void;
   onControls: () => void;
   onTitle: () => void;
-  onReplay: (seed: number) => void;
+  onReplay: (seed: number, depth: number) => void;
 }): HTMLElement {
   const { meta } = opts;
   const progress = hubProgress(meta);
@@ -713,6 +719,10 @@ export function sanctuaryScreen(opts: {
   const stations = SANCTUARY_STATIONS.map((station) => {
     const el = button('', () => stationActions[station.id]?.(), 'btn station-button');
     el.dataset.station = station.id;
+    el.setAttribute(
+      'aria-label',
+      `${station.name} · ${stationHint(station.id, station.hint, restored)}`
+    );
     const art = STATION_ART[station.id];
     if (art) {
       el.append(
@@ -867,7 +877,7 @@ export function sanctuaryScreen(opts: {
                   ? (() => {
                       const replay = button(
                         'Replay',
-                        () => opts.onReplay(entry.seed!),
+                        () => opts.onReplay(entry.seed!, entry.depth),
                         'btn small'
                       );
                       replay.title = 'Run it back on the same seed';
@@ -2409,7 +2419,6 @@ export function noticeBoardScreen(
   const note = (entry: (typeof entries)[number]): HTMLElement => {
     const { quest } = entry;
     const name = NPCS[quest.npcId]?.name ?? quest.npcId;
-    const bonus = questBonus(quest);
     const pct = Math.min(100, Math.round((entry.progress / quest.target) * 100));
     const tracked = opts.trackedQuest === quest.id;
     return h(
@@ -2437,7 +2446,7 @@ export function noticeBoardScreen(
         'div',
         { class: 'notice-reward' },
         `${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${
-          bonus ? ` · bonus +${bonus.echoes} at ${bonus.target}` : ''
+          questBonusNote(quest, entry.progress) ?? ''
         }`
       ),
       entry.accepted
