@@ -237,7 +237,7 @@ export class Effects {
           });
           break;
         case 'enemyAttack':
-          if (e.attack === 'slam') this.ring(e.x, e.y, 120, 0xff6a3a, 0.35);
+          if (e.attack === 'slam') this.ring(e.x, e.y, e.radius ?? 120, 0xff6a3a, 0.35);
           else if (e.attack === 'dashStrike') this.burst(e.x, e.y, 0xff8aa8, 8, 120, 0.22, 3);
           else if (e.attack === 'combo') this.burst(e.x, e.y, 0xffb0c8, 5, 80, 0.18, 2);
           break;

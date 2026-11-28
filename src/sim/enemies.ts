@@ -553,7 +553,14 @@ function windup(arena: Arena, enemy: Enemy): void {
   if (enemy.stateTime > 0) return;
   enemy.state = 'attack';
   enemy.stateTime = ACTIVE[enemy.attack];
-  arena.emit({ type: 'enemyAttack', id: enemy.id, attack: enemy.attack, x: enemy.x, y: enemy.y });
+  arena.emit({
+    type: 'enemyAttack',
+    id: enemy.id,
+    attack: enemy.attack,
+    x: enemy.x,
+    y: enemy.y,
+    radius: enemy.attack === 'slam' ? slamRadius(enemy) : undefined,
+  });
   launch(arena, enemy);
 }
 
@@ -566,6 +573,8 @@ function windup(arena: Arena, enemy: Enemy): void {
 export const SWEEP_SPAN = 1.8;
 export const SWEEP_RANGE = 520;
 export const QUAKE_RADIUS = 40;
+/** Shared with the warning lane so the tell ends where the beam ends. */
+export const BEAM_LENGTH = 620;
 export const PILLARS_RADIUS = 38;
 
 /** The rotating beam's angle; sim resolution and the view beam share it. */
@@ -662,7 +671,7 @@ function launch(arena: Arena, enemy: Enemy): void {
       break;
     case 'beam': {
       // A long line attack: dodge out of the lane, not away from the caster.
-      const length = 620;
+      const length = BEAM_LENGTH;
       const width = enemy.isBoss ? 34 : 24;
       const ex = enemy.x + Math.cos(angle) * length;
       const ey = enemy.y + Math.sin(angle) * length;
@@ -924,9 +933,9 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
     if (after > before && after <= hits) {
       const step = Math.min(hits - 1, after - 1);
       const offset = step === 0 ? -0.4 : step === 1 ? 0.4 : 0;
+      // Keep the facing fixed: mutating it each step made the second and
+      // third slashes fall on the same axis instead of their telegraphed lanes.
       const swing = Math.atan2(enemy.dirY, enemy.dirX) + offset;
-      enemy.dirX = Math.cos(swing);
-      enemy.dirY = Math.sin(swing);
       const reach = def.attackRange + 18;
       // A copy hits lighter than the player it copies: three clean swings are
       // punishing, but never a one-combo kill against a fresh checkpoint.

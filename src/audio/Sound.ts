@@ -674,7 +674,7 @@ export class Sound {
     // Sparse bell notes drawn from the scale.
     const bellGap = battle ? Math.round(beatSeconds(spec) * 1000 * 1.5) : 2200;
     const timer = window.setInterval(() => {
-      if (!this.ctx) return;
+      if (!this.ctx || this.suspended) return;
       const t = ctx.currentTime;
       const f =
         root * 2 * SCALE[Math.floor(Math.random() * SCALE.length)] * (Math.random() < 0.3 ? 2 : 1);
@@ -718,7 +718,7 @@ export class Sound {
     const hitSteps = new Set(spec.hits.map((beat) => Math.round(beat * 2)));
     let step = 0;
     const timer = window.setInterval(() => {
-      if (!this.ctx) return;
+      if (!this.ctx || this.suspended) return;
       const t = ctx.currentTime;
       const index = step % Math.max(1, stepsPerBar);
       const degree = spec.bass[index] ?? -1;
@@ -739,9 +739,7 @@ export class Sound {
         osc.start(t);
         osc.stop(t + length + 0.05);
       }
-      const beatIndex = Math.floor(index / 2);
-      if (hitSteps.has(index) || hitSteps.has(Math.round(beatIndex * 2)))
-        this.rhythmHit(t, out, spec.drive);
+      if (hitSteps.has(index)) this.rhythmHit(t, out, spec.drive);
       step += 1;
     }, stepMs);
     return { stop: () => window.clearInterval(timer) };
@@ -786,6 +784,7 @@ export class Sound {
   ): void {
     const track = trackFor(biome, mode, boss, enraged);
     if (!track) {
+      this.stopTrack();
       this.playAmbience(biome, mode === 'battle');
       return;
     }
@@ -830,8 +829,12 @@ export class Sound {
       this.track = {
         id: track.id,
         stop: (fadeOut: boolean): void => {
+          const t = ctx.currentTime;
+          fade.gain.cancelScheduledValues(t);
+          fade.gain.setValueAtTime(fade.gain.value, t);
+          fade.gain.linearRampToValueAtTime(0, t + (fadeOut ? 1.2 : 0.01));
           try {
-            source.stop(fadeOut ? ctx.currentTime + 1.2 : ctx.currentTime);
+            source.stop(t + (fadeOut ? 1.25 : 0.02));
           } catch {
             // Already stopped; nothing to do.
           }
@@ -848,6 +851,7 @@ export class Sound {
       return;
     }
     if (urls.every((url) => this.missingTracks.has(url))) {
+      this.stopTrack();
       this.playAmbience(track.biome === 'boss' ? 'void' : track.biome, track.mode === 'battle');
       return;
     }
@@ -855,6 +859,7 @@ export class Sound {
       if (request !== this.trackRequest) return;
       if (!loaded) {
         for (const url of urls) this.missingTracks.add(url);
+        this.stopTrack();
         this.playAmbience(track.biome === 'boss' ? 'void' : track.biome, track.mode === 'battle');
         return;
       }

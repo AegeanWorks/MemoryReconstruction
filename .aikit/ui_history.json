@@ -8191,5 +8191,109 @@
     "surface": "app",
     "surface_digest": "3dbbefc064720d1b8e8152ae74554e47c5380c188842d332a6d22a4756ec041d",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/combat-audio-honesty.test.ts",
+        "reason": "failing-first guards for combat tell and audio transition fixes"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "3dbbefc064720d1b8e8152ae74554e47c5380c188842d332a6d22a4756ec041d",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/audio/Sound.ts",
+      "src/sim/enemies.ts",
+      "src/sim/events.ts",
+      "src/view/ActorView.ts",
+      "src/view/Effects.ts",
+      "tests/combat-audio-honesty.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795904711.67325,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795904711.67177,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "c1b5641e9cdee42f496764a8a009c8502e764e2cbf128742a8f65ce6ac725a0a",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/audio/Sound.ts",
+        "src/sim/enemies.ts",
+        "src/sim/events.ts",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "tests/combat-audio-honesty.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "a2c744b508289786e909232ce991dcd2369c52252c42b62f735d93703ebfa2d8",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795904687.62259,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "a2c744b508289786e909232ce991dcd2369c52252c42b62f735d93703ebfa2d8",
+    "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/combat-audio-honesty.test.ts",
+        "reason": "failing-first guards for combat and audio honesty"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "3dbbefc064720d1b8e8152ae74554e47c5380c188842d332a6d22a4756ec041d",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/audio/Sound.ts",
+      "src/sim/enemies.ts",
+      "src/sim/events.ts",
+      "src/view/ActorView.ts",
+      "src/view/Effects.ts",
+      "tests/combat-audio-honesty.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795904904.8757,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795904904.87374,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "190e46d161b6234bcb1ed4e189ce637970cab34ea7010ecb9ab2ffde1c4612d3",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/audio/Sound.ts",
+        "src/sim/enemies.ts",
+        "src/sim/events.ts",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "tests/combat-audio-honesty.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "6154d1555c7aa82ec019bf2b1e8fdcda039cb227f4004604ff80f01392e08c12",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795904877.53366,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "6154d1555c7aa82ec019bf2b1e8fdcda039cb227f4004604ff80f01392e08c12",
+    "visual_change": true
   }
 ]

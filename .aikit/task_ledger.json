@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795911460.78867,
+    "lease_until": 1795912197.05472,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795904260.78867,
+    "updated_at": 1795904997.05472,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,50 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "kilo:mr285",
-      "checklists": "passed",
-      "continued_from": "kilo:mr284",
-      "description": "[181/181] A saved expedition resumes into a playable world, zero defects (Cycle 285): Continue runs new World(this.store.loadRun()) and saves are written only at a section entrance or on rest, but that resume path had NO test - a break there destroys the player's expedition, the most severe failure the game can have. Reasoning also settled a suspicion worth recording: because saves land at entrances and bonusClaimed is a fresh per-World field, resuming replays the section from its start and cannot re-pay the floor bonus. (The browser check I started was interrupted when the Playwright MCP server dropped, so the invariant is pinned as a unit integration test instead - more durable.) Added tests/sim/resume-world.test.ts (4): a saved run rebuilds the same section (depth, seed, biome) with the walker on open ground and the guaranteed stall and waystone present; a second of play runs clean; the floor bonus is unclaimed on arrival with floorsRestored 0; and weapon, shards and health survive the round trip. Guard validated by forcing shards to 0 in restoreRun ('expected +0 to be 77'); src restored from git, verified clean. 1517 tests, lint, typecheck, 8/8 gates; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795687443.53951,
-      "timestamp_str": "2026-11-26 13:04:03",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "continued_from": "kilo:mr285",
-      "description": "[1/1] The inventory paper doll never draws a worn head piece, although README line 82 promises its silhouette and ActorView draws it in the world. Cycle 286 pins the doll's headwear overlay failing-first, draws the four shapes from HEAD_LOOKS in CSS, verifies the running bag at 1280x720, records the review and commits.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Worn head relics read on the paper doll in their own shape and colours, matching the world, and a guard pins the link.",
-        "mitigation": "Read target slices first, write the failing guard before the fix, verify with a browser capture and the full Phase 4 gate set before commit.",
-        "risks": "contract: none, DOM/CSS overlay only; dependency: none, uses existing HEAD_LOOKS through gearLooks; concurrency: none; state: none, no sim or save change.",
-        "why": "A player who equips a helm sees the walker change but the doll in the bag stay bare: the head slot is right there and the README promises the silhouette, so this is a broken item-graphics promise."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "5c44c26fdff2e8a765c9af83c00fbceffbc3d1f3d2d5d83364bb5e0d3dd30e0b",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795897566.74036,
-      "timestamp_str": "2026-11-28 23:26:06",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -769,6 +725,59 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795904260.78867,
       "timestamp_str": "2026-11-29 01:17:40",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 293 makes combat tells honest and music transitions clean, from the combat and audio swarm reports.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "What the player is warned about matches what can hit them, and music transitions fade cleanly without stacked themes.",
+        "mitigation": "Eight failing-first guards, existing combat/audio suites, UI contract, full gates.",
+        "risks": "contract: enemyAttack event gains an optional radius field; dependency: none; concurrency: none; state: no save change.",
+        "why": "Combo swings drifted off their telegraphed lanes, beam and sweep warnings understated the hit area, slam impact rings ignored the real radius, and music fallback kept an old track looping while pause kept scheduling frozen notes."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "88de70e596bf8b73ffa79cb605f056e77d3ac03e7e0076e35ab2d77a985fa0eb",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795904996.56183,
+      "timestamp_str": "2026-11-29 01:29:56",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[189/189] Honest combat tells and clean music transitions, zero defects (Cycle 293): the combat audit found the three-hit combo mutating facing each step so only two of three telegraphed lanes were swung, a 600px warning lane against a 620px sim beam, one centre-ray sweep clip understating the arc near walls, and a 120px slam ring for blasts up to 280px; the audio audit found no fade-out on track swaps, fallback leaving the old track looping, and timers scheduling notes into a suspended context. Added tests/combat-audio-honesty.test.ts (8): failed 8/8 on old source and now 8/8 green with 26/26 in neighbouring combat and music guards. Combo facing is no longer mutated, BEAM_LENGTH is shared by sim and view, sweep clips nine rays across the span, enemyAttack carries the slam radius used by Effects, track stops ramp their gain to zero, fallback stops the old track, and bell/rhythm timers skip suspended frames; percussion ghost hits removed. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/audio/Sound.ts",
+        "src/sim/enemies.ts",
+        "src/sim/events.ts",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "tests/combat-audio-honesty.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795904997.05472,
+      "timestamp_str": "2026-11-29 01:29:57",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

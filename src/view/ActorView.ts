@@ -12,6 +12,7 @@ import { SANCTUARY_BUILDINGS } from '../sim/sanctuary';
 import {
   dashStrikeRange,
   lungeRange,
+  BEAM_LENGTH,
   MINE_DISTANCE,
   MINE_RADIUS,
   mineOffsets,
@@ -1556,7 +1557,7 @@ export class ActorView {
           y,
           Math.cos(angle),
           Math.sin(angle),
-          600,
+          BEAM_LENGTH,
           this.world.currentRoom()
         );
         const width = e.isBoss ? 34 : 24;
@@ -1756,14 +1757,18 @@ export class ActorView {
       }
       case 'sweep': {
         const span = SWEEP_SPAN;
-        const radius = clipLaneToRoom(
-          x,
-          y,
-          Math.cos(angle),
-          Math.sin(angle),
-          SWEEP_RANGE,
-          this.world.currentRoom()
-        );
+        const room = this.world.currentRoom();
+        // One centre ray can understate the reach when an edge ray runs along
+        // a wall. Sample the whole span so the warning never promises less
+        // ground than the beam can actually hit.
+        let radius = 0;
+        for (let i = 0; i <= 8; i++) {
+          const ray = angle - span / 2 + (span * i) / 8;
+          radius = Math.max(
+            radius,
+            clipLaneToRoom(x, y, Math.cos(ray), Math.sin(ray), SWEEP_RANGE, room)
+          );
+        }
         g.moveTo(x, y)
           .arc(x, y, radius, angle - span / 2, angle + span / 2)
           .lineTo(x, y)

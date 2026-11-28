@@ -40,7 +40,7 @@ export type SimEvent =
   | { type: 'shockwave'; x: number; y: number; radius: number }
   | { type: 'enemySpawned'; id: number; x: number; y: number }
   | { type: 'enemyWindup'; id: number; attack: AttackKind }
-  | { type: 'enemyAttack'; id: number; attack: AttackKind; x: number; y: number }
+  | { type: 'enemyAttack'; id: number; attack: AttackKind; x: number; y: number; radius?: number }
   | { type: 'enemyDied'; id: number; x: number; y: number; boss: boolean; defId: string }
   | { type: 'playerHurt'; amount: number }
   | { type: 'playerDied' }
