@@ -8071,5 +8071,125 @@
     "surface": "app",
     "surface_digest": "7455c135e1fe1a5fda05e211f640d3998dc75237709249501bea317c66d869ad",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "baseline_commit": "39a6d4e1e5fe300d381a051ccbf453f1548e45b3",
+    "baseline_digest": "d06e5273ded3e69d08d43ce49ccad7ddd329915bc200635e0e191579dc6fdff3",
+    "changed_paths": [],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795903646.73817,
+    "mode": "visual",
+    "no_change_reason": "agent review of committed stance dash sheets, Dread Champion art and atlas wiring with montage evidence",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795903646.73814,
+      "reviewer": "opencode:hy4-flash-free",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "d06e5273ded3e69d08d43ce49ccad7ddd329915bc200635e0e191579dc6fdff3",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795903618.20966,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "d06e5273ded3e69d08d43ce49ccad7ddd329915bc200635e0e191579dc6fdff3",
+    "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-checkpoint-persist.test.ts",
+        "reason": "failing-first guards for checkpoint and save-write robustness"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "d06e5273ded3e69d08d43ce49ccad7ddd329915bc200635e0e191579dc6fdff3",
+    "changed_paths": [
+      "src/app/App.ts",
+      "src/save/SaveStore.ts",
+      "tests/save-checkpoint-persist.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795903984.56448,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795903984.56372,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "2fa8b33f7393eec9af36fe9c0a2464a859903f1bc9b474058088431f5e498af0",
+      "scoped_paths": [
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "tests/save-checkpoint-persist.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "9f9d67de86041fab12273c0f9fa06532ae0a1998f6ca2d72751a1fdaaff2cc91",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795903949.58313,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "9f9d67de86041fab12273c0f9fa06532ae0a1998f6ca2d72751a1fdaaff2cc91",
+    "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-checkpoint-persist.test.ts",
+        "reason": "failing-first guards for checkpoint and save-write robustness"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "d06e5273ded3e69d08d43ce49ccad7ddd329915bc200635e0e191579dc6fdff3",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/app/App.ts",
+      "src/save/SaveStore.ts",
+      "tests/save-checkpoint-persist.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795904249.72994,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795904249.72838,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "df5da14c6b470dbd8228812be4addb1914dc41036eec63f51008aff54ebdc472",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "tests/save-checkpoint-persist.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "3dbbefc064720d1b8e8152ae74554e47c5380c188842d332a6d22a4756ec041d",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795904204.24656,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "3dbbefc064720d1b8e8152ae74554e47c5380c188842d332a6d22a4756ec041d",
+    "visual_change": true
   }
 ]

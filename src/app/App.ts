@@ -1138,10 +1138,18 @@ export class App {
   private restSavedRun(cost: number): RunState | undefined {
     const run = this.store.loadRun();
     if (!run || this.meta.echoes < cost) return undefined;
+    const original = JSON.parse(JSON.stringify(run)) as RunState;
     healRunForRest(run);
-    this.store.saveRun(run);
-    this.meta = { ...this.meta, echoes: this.meta.echoes - cost };
-    this.store.saveMeta(this.meta);
+    if (!this.store.saveRun(run)) return undefined;
+    const echoes = this.meta.echoes;
+    this.meta = { ...this.meta, echoes: echoes - cost };
+    if (!this.store.saveMeta(this.meta)) {
+      // A paid-but-unhealed rest is worse than no rest: roll both writes back.
+      this.store.saveRun(original);
+      this.meta = { ...this.meta, echoes };
+      this.store.saveMeta(this.meta);
+      return undefined;
+    }
     return run;
   }
 
@@ -1431,7 +1439,6 @@ export class App {
     const run = this.run!;
     this.world = new World(run);
     this.renderer.showFloor(this.world);
-    this.store.saveRun(run);
     this.accumulator = 0;
     this.deathTimer = -1;
     this.input.releaseAll();
@@ -1466,6 +1473,8 @@ export class App {
       const kept = bankToast(bankedNow, run.bankedRelics.length);
       if (kept) this.hud.toast(kept);
     }
+    // Persist only after banking: the snapshot must describe what survives death.
+    this.store.saveRun(run);
     this.state = 'playing';
     if (this.world.awaitingChoice) this.showChoice();
   }

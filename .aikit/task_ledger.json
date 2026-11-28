@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795910747.77741,
+    "lease_until": 1795911460.78867,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795903547.77741,
+    "updated_at": 1795904260.78867,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,44 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "kilo:mr283",
-      "checklists": "passed",
-      "continued_from": "kilo:mr282",
-      "description": "[179/179] Every interactable and resident resolves to a real prop, zero defects (Cycle 283): ActorView draws an interactable sprite only IF (texture), so a kind whose prop key is missing from sprite_atlas.json renders as a bare glow - an INVISIBLE merchant, chest or waystone - while assets.test.ts (which only checks the atlas's own referenced files exist) stays green. interactableLook was module-private, so nothing could test the 14 simulated kinds, the 6 residents or the 7 restorable structures. No defect found: every key resolves today. Exported interactableLook (pure key->prop mapping; the entire src diff is the 'export' keyword) and added tests/interactable-props.test.ts (3): every simulated kind maps to an existing prop, every SANCTUARY_BUILDINGS residentSprite exists, every RESTORATIONS id resolves to its own station_* silhouette rather than the shared fountain fallback. My first version wrongly asserted SANCTUARY_STATIONS (hub MENU entries) have station art and failed on 'restoration' - a test category error, not a defect; corrected to RESTORATIONS. Guard validated by pointing hearth at station_ghost ('hearth -> station_ghost'), then restored. 1510 tests, lint, typecheck, 8/8 gates; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795678442.40665,
-      "timestamp_str": "2026-11-26 10:34:02",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr284",
-      "checklists": "passed",
-      "continued_from": "kilo:mr283",
-      "description": "[180/180] Each level-up card is spent exactly once, zero defects (Cycle 284): an end-to-end smoke test of the built bundle (title, Sanctuary, Set Out, movement/attack, bag open/close, pause/resume, death recap, return to hub) ran with ZERO page errors and every screen behaved as documented - including the death recap correctly hiding 'Retry' when no checkpoint was reached. Two apparent anomalies were BOTH harness artifacts, not game defects: a pending count that looked stuck because my scripted clicks came faster than the deliberate-click guard (ARM_MS 550 plus 8px pointer travel or SETTLE_MS 1500) without pointer movement, and a level-up that did not fire because assigning player.xp directly bypasses the check inside grantXp. With correct spacing the drain was exactly one card and one stack per pick - but the sim half had no test, so added tests/sim/level-up-drain.test.ts (3): one card spent and one stack granted per pick, play resumes after the last card, an empty offer dismissed without a stack; both drain loops bounded so a regression fails rather than hangs. Guard validated by removing shift() from applyChoice ('a pick spends one card: expected 1 to be +0'); my first unbounded version HUNG on that mutation, which is why loops are now capped. src restored from git and verified clean. 1513 tests, lint, typecheck, 8/8 gates; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795680584.73529,
-      "timestamp_str": "2026-11-26 11:09:44",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "kilo:mr285",
@@ -757,6 +719,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795903547.77741,
       "timestamp_str": "2026-11-29 01:05:47",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 292 closes the save-robustness findings from the swarm: bank relics before saving the checkpoint snapshot, and stop reporting writes as successful when storage or a shared settings write fails.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Checkpoint snapshots describe banked relics, failed writes are honest, newer-build slots are protected from import and delete, and rests roll back on write failure.",
+        "mitigation": "Five failing-first guards, existing save suites, UI contract, full gates.",
+        "risks": "contract: none, persistence ordering and feedback; dependency: none; concurrency: none; state: save write ordering and rollback only.",
+        "why": "A P0 save audit found the entrance snapshot serialized before bankCarriedRelics, so a reload could lose relics the toast promised were kept; storage-less writes and failed settings writes also reported success."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "984bd1ddf4d2ad815b5069760c4c47cb7f690ffb100d437f8c6affa94cb258c6",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795904259.98437,
+      "timestamp_str": "2026-11-29 01:17:39",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[188/188] Save robustness from the swarm audit, zero defects (Cycle 292): enterFloor serialized the run before bankCarriedRelics, so a reload on the banking floor could resurrect a stale bank while meta already claimed the checkpoint; writeRaw returned true with no storage, saveMeta ignored a failed shared-settings write, importSlot/deleteSlot bypassed the newer-build guard, and restSavedRun charged echoes even when the heal could not be written. Added tests/save-checkpoint-persist.test.ts (5): failed 4/4 on old source plus 1 ordering guard, now 5/5; existing save suites 27/27 green. Snapshot now follows banking and checkpoint update; absent or failed writes report false; import refuses newer slots both via parsed set and raw version; rest rolls back the run and echoes if either write fails. Formatted with prettier; UI contract verify/finish clean; npm test, mechanics, typecheck, lint, build and aikit check 8/8 pass; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "tests/save-checkpoint-persist.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795904260.78867,
+      "timestamp_str": "2026-11-29 01:17:40",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

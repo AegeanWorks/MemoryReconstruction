@@ -311,8 +311,9 @@ export class SaveStore {
   }
 
   private writeRaw(key: string, value: string): boolean {
+    if (!this.storage) return false;
     try {
-      this.storage?.setItem(key, value);
+      this.storage.setItem(key, value);
       return true;
     } catch {
       return false;
@@ -406,8 +407,9 @@ export class SaveStore {
   saveMeta(meta: Meta): boolean {
     const slot = this.activeSlot;
     if (this.newerMetaSlots.has(slot)) return false;
-    const ok = this.writeRaw(slotMetaKey(slot), JSON.stringify(meta));
-    if (ok) this.writeRaw(SETTINGS_KEY, JSON.stringify(meta.settings));
+    const ok =
+      this.writeRaw(slotMetaKey(slot), JSON.stringify(meta)) &&
+      this.writeRaw(SETTINGS_KEY, JSON.stringify(meta.settings));
     return this.stamp(slot, ok);
   }
 
@@ -460,7 +462,7 @@ export class SaveStore {
 
   /** Empties a slot; the shared settings and the legacy backup stay. */
   deleteSlot(slot: number): void {
-    if (!isSlot(slot)) return;
+    if (!isSlot(slot) || this.newerMetaSlots.has(slot)) return;
     this.remove(slotMetaKey(slot));
     this.remove(slotRunKey(slot));
     delete this.index.savedAt[String(slot)];
@@ -489,6 +491,11 @@ export class SaveStore {
    */
   importSlot(slot: number, text: string): ImportResult {
     if (!isSlot(slot)) return { ok: false, reason: `There is no slot ${slot}.` };
+    if (this.newerMetaSlots.has(slot))
+      return {
+        ok: false,
+        reason: 'This slot was written by a newer build and cannot be replaced.',
+      };
     let file: unknown;
     try {
       file = JSON.parse(text);
@@ -503,6 +510,19 @@ export class SaveStore {
     } | null;
     if (!head || typeof head !== 'object' || head.format !== SAVE_FORMAT) {
       return { ok: false, reason: 'This file is not a Memory Reconstruction save.' };
+    }
+    const targetRaw = this.readRaw(slotMetaKey(slot));
+    if (targetRaw) {
+      try {
+        const targetVersion = (JSON.parse(targetRaw) as { version?: unknown }).version;
+        if (typeof targetVersion === 'number' && targetVersion > META_VERSION)
+          return {
+            ok: false,
+            reason: 'This slot was written by a newer build and cannot be replaced.',
+          };
+      } catch {
+        // An unreadable target is repaired by the normal migration path below.
+      }
     }
     if (typeof head.version !== 'number' || head.version > SAVE_FILE_VERSION) {
       return { ok: false, reason: 'This save comes from a newer version of the game.' };
