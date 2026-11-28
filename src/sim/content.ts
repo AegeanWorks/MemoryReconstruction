@@ -239,12 +239,11 @@ const SPRITE_KEYS: Record<string, string> = {
   phase_stalker: 'crystalGuardian',
   void_stalker: 'voidWalker',
   dread_champion: 'boneKnight',
-  // The Ruin Warlord's bestiary promises obsidian spiked armor; the Guardian
-  // sheet is the depth-0 chest construct, so reuse the ash-forged armor art.
-  ruin_warlord: 'cinderWarden',
+  // Guardians own their silhouettes; ordinary late mobs still borrow with tint.
+  ruin_warlord: 'ruinWarlord',
   obsidian_reaver: 'cinderWarden',
   first_echo: 'voidCantor',
-  first_memory: 'keeper',
+  first_memory: 'firstMemory',
   // Both the duelist and the trial boss wear the player's own sheet.
   lost_self: 'mirror',
   mirror_self: 'mirror',
@@ -282,18 +281,17 @@ const SPRITE_KEYS: Record<string, string> = {
   wax_crawler: 'cogHound',
   cavern_glowmoth: 'prismWisp',
   trench_lurker: 'gloomStalker',
-  // The Drowned Court trial boss borrows the leviathan sheet.
-  abyssal_revenant: 'leviathan',
-  // Cycle 100 additions: two late mobs and two late guardians, all reusing
-  // existing sheets with tint and scale so the atlas stays honest.
+  // The Drowned Court trial boss wears its own abyssal model.
+  abyssal_revenant: 'abyssalRevenant',
+  // Cycle 100 additions: late mobs reuse tinted sheets, but their guardians do not.
   bone_picker: 'gutterRunner',
   lantern_wraith: 'gloomStalker',
   cinder_stalker: 'briarWolf',
   spire_marksman: 'harborGunner',
-  reliquary_warden: 'guardian',
-  chitin_sovereign: 'hiveQueen',
-  storm_sovereign: 'stormWarlord',
-  salt_orchard_hydra: 'thornMatriarch',
+  reliquary_warden: 'reliquaryWarden',
+  chitin_sovereign: 'chitinSovereign',
+  storm_sovereign: 'stormSovereign',
+  salt_orchard_hydra: 'saltOrchardHydra',
   // Cycle 109: new behaviours reuse existing sheets with a tint.
   prism_lancer: 'crystalGuardian',
   quake_colossus: 'slagGolem',

@@ -72,7 +72,14 @@
       "gloomStalker": "sprites/enemies/gloomStalker.png",
       "prismWisp": "sprites/enemies/prismWisp.png",
       "nullHound": "sprites/enemies/nullHound.png",
-      "slagGolem": "sprites/enemies/slagGolem.png"
+      "slagGolem": "sprites/enemies/slagGolem.png",
+      "reliquaryWarden": "sprites/enemies/reliquaryWarden.png",
+      "ruinWarlord": "sprites/enemies/ruinWarlord.png",
+      "abyssalRevenant": "sprites/enemies/abyssalRevenant.png",
+      "saltOrchardHydra": "sprites/enemies/saltOrchardHydra.png",
+      "chitinSovereign": "sprites/enemies/chitinSovereign.png",
+      "stormSovereign": "sprites/enemies/stormSovereign.png",
+      "firstMemory": "sprites/enemies/firstMemory.png"
     },
     "tilesets": {
       "ruins": "sprites/tilesets/ruins.png",

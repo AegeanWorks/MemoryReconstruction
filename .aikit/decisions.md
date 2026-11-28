@@ -3300,3 +3300,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Continue runs `new World(this.store.loadRun())` (App.enterFloor), and a save is taken only at a section entrance or on rest. No test covered that resume path: a break there loses the player's expedition, the most severe failure this game can have. Reasoning through it also settled a suspicion - because saves happen at entrances and bonusClaimed is a fresh per-World field, resuming cannot re-pay a floor bonus - but reasoning is not a test.
 - **Decision**: Add tests/sim/resume-world.test.ts: a saved run loads and rebuilds the same section (right depth, seed and biome) with the walker on open ground, the guaranteed stall and waystone present, a second of play clean, the floor bonus unclaimed on arrival, and the walker's weapon, shards and health preserved.
 - **Consequences**: A resume regression fails in one test file instead of costing a player their run. Validated by dropping shards in restoreRun, which failed with "expected +0 to be 77"; src restored from git and verified clean.
+
+### ADR-228: Every section guardian owns its own sprite sheet
+- **Date**: 2026-11-29
+- **Status**: Accepted
+- **Context**: Twenty-seven section bosses resolved to only twenty distinct atlas sheets: seven late guardians borrowed another boss art, so a new threat arrived looking like a recolor of an earlier one.
+- **Decision**: Add dedicated generator styles and 192px sheets for the reliquary warden, ruin warlord, abyssal revenant, salt orchard hydra, chitin sovereign, storm sovereign and the First Memory, and map each id to its own key in SPRITE_KEYS. Ordinary late mobs may still borrow a sheet with tint and scale.
+- **Consequences**: Boss art is distinct and the sprite-atlas gate now pins one-sheet-per-guardian; two older tests that pinned the borrowed ids were updated to the stronger contract, not weakened.

@@ -618,6 +618,74 @@ ENEMY_STYLES = {
         "eye": (255, 200, 130, 255),
         "scale": 1.1,
     },
+    # Late guardians own their sheets: a boss that arrives wearing an earlier
+    # boss's silhouette reads as a recolor instead of a new threat.
+    "reliquaryWarden": {
+        "kind": "construct",
+        "guardian": True,
+        "body": (128, 118, 96, 255),
+        "light": (226, 210, 160, 255),
+        "cloth": (86, 78, 58, 255),
+        "accent": (255, 226, 138, 255),
+        "eye": (170, 250, 255, 255),
+        "scale": 1.12,
+    },
+    "ruinWarlord": {
+        "kind": "warden",
+        "cinder": True,
+        "body": (48, 44, 40, 255),
+        "light": (120, 112, 96, 255),
+        "cloth": (28, 26, 24, 255),
+        "accent": (255, 180, 90, 255),
+        "eye": (255, 230, 170, 255),
+        "scale": 1.3,
+    },
+    "abyssalRevenant": {
+        "kind": "serpent",
+        "body": (48, 30, 80, 255),
+        "light": (126, 86, 184, 255),
+        "cloth": (28, 18, 48, 255),
+        "accent": (196, 120, 255, 255),
+        "eye": (240, 210, 255, 255),
+        "scale": 1.4,
+        "eyes": "many",
+    },
+    "saltOrchardHydra": {
+        "kind": "matriarch",
+        "body": (168, 176, 158, 255),
+        "light": (232, 236, 216, 255),
+        "cloth": (96, 120, 88, 255),
+        "accent": (180, 250, 170, 255),
+        "eye": (250, 255, 230, 255),
+        "scale": 1.3,
+    },
+    "chitinSovereign": {
+        "kind": "queen",
+        "body": (58, 110, 104, 255),
+        "light": (150, 206, 186, 255),
+        "cloth": (30, 68, 64, 255),
+        "accent": (190, 255, 214, 255),
+        "eye": (230, 255, 240, 255),
+        "scale": 1.36,
+    },
+    "stormSovereign": {
+        "kind": "regent",
+        "body": (52, 58, 88, 255),
+        "light": (140, 158, 210, 255),
+        "cloth": (32, 36, 60, 255),
+        "accent": (214, 232, 255, 255),
+        "eye": (255, 246, 200, 255),
+        "scale": 1.34,
+    },
+    "firstMemory": {
+        "kind": "keeper",
+        "body": (196, 218, 236, 255),
+        "light": (250, 252, 255, 255),
+        "cloth": (140, 168, 196, 255),
+        "accent": (111, 231, 255, 255),
+        "eye": (255, 255, 255, 255),
+        "scale": 1.22,
+    },
 }
 
 BIOME_ART = {
@@ -3685,6 +3753,8 @@ def build() -> None:
         "clockworkRegent", "leviathan", "forgottenGiant", "frostWarden",
         "mireSovereign", "thornMatriarch", "hiveQueen", "boneTyrant", "keeper",
         "choirHierophant", "hollowBehemoth", "drownedBlademaster", "stormWarlord",
+        "reliquaryWarden", "ruinWarlord", "abyssalRevenant", "saltOrchardHydra",
+        "chitinSovereign", "stormSovereign", "firstMemory",
     }
     enemy_meta = {}
     for kind in ENEMY_STYLES:

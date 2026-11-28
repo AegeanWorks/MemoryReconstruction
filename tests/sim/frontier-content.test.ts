@@ -43,7 +43,8 @@ describe('frontier content', () => {
     const boss = enemyDef('first_memory', true);
     expect(boss.archetype).toBe('boss');
     expect(boss.behavior).toBe('final_boss');
-    expect(boss.sprite).toBe('keeper');
+    // The final boss owns a pale memory-light sheet; it no longer reuses the Keeper's.
+    expect(boss.sprite).toBe('firstMemory');
     expect(boss.displayHeight).toBeLessThanOrEqual(200);
     expect(boss.displayHeight).toBeGreaterThanOrEqual(180);
     expect(boss.maxHealth).toBeGreaterThan(enemyDef('keeper', true).maxHealth);
