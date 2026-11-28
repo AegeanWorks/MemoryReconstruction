@@ -22,8 +22,10 @@ function mediaBlock(query: string): string {
 describe('touch landscape on a short screen', () => {
   const block = mediaBlock('(pointer: coarse) and (max-height: 460px)');
 
-  it('shrinks the minimap so the button cluster has room below it', () => {
-    expect(block).toMatch(/\.hud-map\s*\{[^}]*transform:\s*scale\(0\.62\)/);
+  it('sizes the minimap canvas so the button cluster has room below it', () => {
+    expect(block).toMatch(/\.hud-map \.minimap\s*\{[^}]*width:\s*96px/);
+    expect(block).toMatch(/\.hud-map \.minimap\s*\{[^}]*height:\s*70px/);
+    expect(block).not.toMatch(/\.hud-map\s*\{[^}]*transform:\s*scale\(/);
   });
 
   it('compacts only the button cluster, keeping the utility rail at 44px', () => {

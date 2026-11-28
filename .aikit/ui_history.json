@@ -8409,5 +8409,65 @@
     "surface": "app",
     "surface_digest": "a19a38fc727ca6a8d4dd2087d728567dd3dea1e8d3d893b7e99a84f4d6d5cf6b",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/live-quest-and-hud.test.ts",
+        "reason": "failing-first guards for HUD, map and live quest findings"
+      },
+      {
+        "path": "tests/ui-touch-landscape.test.ts",
+        "reason": "minimap now sized directly instead of scaling the caption"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "a19a38fc727ca6a8d4dd2087d728567dd3dea1e8d3d893b7e99a84f4d6d5cf6b",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/app/App.ts",
+      "src/sim/content.ts",
+      "src/sim/quests.ts",
+      "src/ui/Hud.ts",
+      "src/ui/Minimap.ts",
+      "src/ui/ui.css",
+      "tests/ui-touch-landscape.test.ts",
+      "tests/live-quest-and-hud.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795906468.62329,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795906468.62123,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "273a854d2cb67feb9497dd1c48248fa58832bed9cee15745a53f88a6df35fb8f",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/app/App.ts",
+        "src/sim/content.ts",
+        "src/sim/quests.ts",
+        "src/ui/Hud.ts",
+        "src/ui/Minimap.ts",
+        "src/ui/ui.css",
+        "tests/ui-touch-landscape.test.ts",
+        "tests/live-quest-and-hud.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "2c3af3d5d89e7c80fca9c274f37c216efd59fb861abaf0e7ae257f31844e5832",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795906443.28229,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "2c3af3d5d89e7c80fca9c274f37c216efd59fb861abaf0e7ae257f31844e5832",
+    "visual_change": true
   }
 ]

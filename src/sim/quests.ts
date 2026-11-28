@@ -483,8 +483,8 @@ export function questRewardNote(rewardEchoes: number): string {
 }
 
 export function rushRemaining(acceptedAt: number | undefined, now = Date.now()): number {
-  if (acceptedAt === undefined) return 0;
-  // Cap the same way rushBonus guards: a future acceptance cannot show more than the full window.
+  if (acceptedAt === undefined || now < acceptedAt) return 0;
+  // Cap the same way rushBonus guards: a future acceptance buys no bonus.
   return Math.min(RUSH_WINDOW_MS, Math.max(0, RUSH_WINDOW_MS - (now - acceptedAt)));
 }
 

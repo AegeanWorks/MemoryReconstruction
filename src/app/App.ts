@@ -46,6 +46,7 @@ import {
   questRawProgress,
   questStateFor,
   questSnapshot,
+  type QuestSource,
   requestForNpc,
   weeklyBounty,
   rushMinutesLeft,
@@ -790,12 +791,22 @@ export class App {
   }
 
   private questSnapshotNow() {
+    // Meta counters settle only at run end; a tracked kill/elite/boss quest
+    // must move while the expedition is still in progress.
+    const run = this.world?.mode === 'dungeon' ? this.world.run : undefined;
+    const stats = run?.stats;
+    const source: QuestSource = stats
+      ? {
+          ...this.meta,
+          eliteKills: this.meta.eliteKills + stats.eliteKills,
+        }
+      : this.meta;
     return questSnapshot(
       this.meta.fragments,
-      this.meta.kills,
-      this.meta,
-      this.meta.bestDepth,
-      this.meta.bossKills
+      this.meta.kills + (stats?.kills ?? 0),
+      source,
+      Math.max(this.meta.bestDepth, run ? run.depth + 1 : 0),
+      this.meta.bossKills + (stats?.bossKills ?? 0)
     );
   }
 

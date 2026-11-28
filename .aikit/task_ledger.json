@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795913149.52983,
+    "lease_until": 1795913753.76581,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795905949.52983,
+    "updated_at": 1795906553.76581,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,70 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[184/184] Every section guardian now owns its own model, zero defects (Cycle 288): 27 bosses resolved to only 20 atlas sheets because seven late guardians borrowed another boss's art (reliquary_warden->guardian, ruin_warlord->cinder_warden, abyssal_revenant->leviathan, salt_orchard_hydra->thorn_matriarch, chitin_sovereign->hive_queen, storm_sovereign->storm_warlord, first_memory->keeper). Added tests/boss-sheets.test.ts (2): fails on old mapping with 'ruin_warlord borrows cinderWarden from cinder_warden', then green; it pins one-sheet-per-guardian and atlas resolution for all 27. Added seven dedicated styles to generate_art_assets.py and boss_styles, remapped SPRITE_KEYS in content.ts, regenerated their 192px sheets. Two older tests that pinned the borrowed ids were updated to the stronger dedicated-sheet contract (frontier-content first_memory -> firstMemory, ruin-warlord-sprite -> ruinWarlord), not weakened; ADR-228 records the contract. Evidence montage docs/qa/cycle288-boss-sheets.png shows each new palette against the sheet it replaces. npm test 1520 passed, mechanics 650 passed, typecheck/lint/build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/decisions.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "assets/data/graphics.assets.json",
-        "assets/data/sprite_atlas.json",
-        "assets/manifest.json",
-        "scripts/generate_art_assets.py",
-        "src/data/sprite_atlas.json",
-        "src/sim/content.ts",
-        "tests/sim/frontier-content.test.ts",
-        "tests/sim/ruin-warlord-sprite.test.ts",
-        "assets/sprites/enemies/abyssalRevenant.png",
-        "assets/sprites/enemies/chitinSovereign.png",
-        "assets/sprites/enemies/firstMemory.png",
-        "assets/sprites/enemies/reliquaryWarden.png",
-        "assets/sprites/enemies/ruinWarlord.png",
-        "assets/sprites/enemies/saltOrchardHydra.png",
-        "assets/sprites/enemies/stormSovereign.png",
-        "docs/qa/cycle288-boss-sheets.png",
-        "tests/boss-sheets.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795901815.23277,
-      "timestamp_str": "2026-11-29 00:36:55",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 289 applies the actor report's three cheap fixes: a rate change no longer restarts enemy frames at the hit, worn headwear inherits the body's squash/lean/flip, and seven dedicated boss sheets no longer carry borrower tints.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Authored strike frames play, headgear stays attached to the animated body, and each dedicated guardian renders in the palette its sheet was drawn with.",
-        "mitigation": "Fail-first guard on all three, focused and full tests, UI contract for the two surface files, browser capture of a struck enemy and a hatted walker.",
-        "risks": "contract: none, presentation only; dependency: none; concurrency: none; state: no sim or save change.",
-        "why": "An agent audit found that windup-to-strike snaps animations back to the crouch frame at the hit, hats float off the head during hits and dashes, and the new boss palettes are washed by leftover tints from their borrowed-sheet days."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "ebe5bbf015099a3d147437d1b6cd63eff2005235a13997a2829638f1d546cbea",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795902185.52036,
-      "timestamp_str": "2026-11-29 00:43:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -735,6 +671,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795905949.52983,
       "timestamp_str": "2026-11-29 01:45:49",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 296 closes the reviewer's next step: touch-aware HUD hints, readable minimap legend, live quest progress, echo arenas and honest rush timers.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Hints match the input device, the map key stays legible and truthful, tracked quests move during a run, and the codex/rush copy matches the world.",
+        "mitigation": "Six failing-first guards plus updated touch-landscape guard, UI contract, full gates.",
+        "risks": "contract: none, presentation and read-time snapshot only; dependency: none; concurrency: none; state: meta counters remain canonical at run end.",
+        "why": "The swarm found keyboard-only tokens in the touch HUD, an unreadable scaled map caption, a legend that could advertise unseen markers, quest progress frozen until settlement, missing echo-arena habitats and a future-timestamp rush promise."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "cea8f7fd19c6c10c36f732d807308cc956b0f6823777e900a5901dad9b66a962",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795906552.8991,
+      "timestamp_str": "2026-11-29 01:55:52",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[192/192] HUD, map and live quest progress from the swarm audit, zero defects (Cycle 296): Hud printed '[E]/[1-3]/[V]/[G]/[T]' on touch layouts, the map key was scaled to ~6px and could promise rings in undiscovered rooms, questSnapshotNow read only settled meta counters, enemyHabitats ignored echo arenas, and rushRemaining advertised 30 minutes for a future acceptance. Added tests/live-quest-and-hud.test.ts (6): failed 6/6 on old source and now 6/6; updated ui-touch-landscape.test.ts to pin direct canvas sizing instead of container scale (9/9 together). HUD tokens are gated on this.touch, the map canvas is sized directly at both breakpoints, marker hints use the same known-room test as drawMap, quest snapshots add live kills/elites/bosses/depth while meta stays canonical, echo-arena appearances are listed, and future timestamps no longer pay or advertise a rush. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/sim/content.ts",
+        "src/sim/quests.ts",
+        "src/ui/Hud.ts",
+        "src/ui/Minimap.ts",
+        "src/ui/ui.css",
+        "tests/ui-touch-landscape.test.ts",
+        "tests/live-quest-and-hud.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795906553.76581,
+      "timestamp_str": "2026-11-29 01:55:53",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

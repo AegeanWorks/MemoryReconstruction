@@ -73,11 +73,23 @@ export function minimapMarkerHint(world: World): string | null {
   const hasTick = world.floor.rooms.some(
     (room, id) => room.kind === 'combat' && world.rooms[id]?.phase === 'cleared' && known.has(id)
   );
-  const hasRing = world.interactables.some(
-    (item) =>
-      !item.used &&
-      ['chest', 'shrine', 'archive', 'lever', 'merchant', 'fountain'].includes(item.kind)
-  );
+  const hasRing = world.interactables.some((item) => {
+    if (
+      item.used ||
+      !['chest', 'shrine', 'archive', 'lever', 'merchant', 'fountain'].includes(item.kind)
+    )
+      return false;
+    // Only advertise a ring the map can draw: the same room-visibility test
+    // drawMap applies to each interactable.
+    const room = world.floor.rooms.find(
+      (r) =>
+        item.x >= r.x * TILE_SIZE &&
+        item.x <= (r.x + r.w) * TILE_SIZE &&
+        item.y >= r.y * TILE_SIZE &&
+        item.y <= (r.y + r.h) * TILE_SIZE
+    );
+    return !room || known.has(room.id);
+  });
   if (!hasTick && !hasRing) return null;
   return 'Gold tick: cleared · cyan tick: secrets left · pulsing ring: unclaimed stop';
 }

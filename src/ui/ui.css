@@ -2224,8 +2224,11 @@
   .hud-map {
     right: calc(10px + var(--safe-right));
     top: calc(10px + var(--safe-top));
-    transform: scale(0.82);
-    transform-origin: top right;
+  }
+  /* Size the canvas directly; scaling the container made the 9px legend unreadable. */
+  .hud-map .minimap {
+    width: 104px;
+    height: 76px;
   }
   .hud-vitals {
     width: 248px;
@@ -4017,7 +4020,12 @@
    of the vitals plate. */
 @media (pointer: coarse) and (max-height: 460px) {
   .hud-map {
-    transform: scale(0.62);
+    right: calc(6px + var(--safe-right));
+  }
+  /* Size the canvas directly instead of scaling the caption into illegibility. */
+  .hud-map .minimap {
+    width: 96px;
+    height: 70px;
   }
   .touch-buttons {
     bottom: calc(var(--touch-bottom, 16px) + 118px + var(--safe-bottom));

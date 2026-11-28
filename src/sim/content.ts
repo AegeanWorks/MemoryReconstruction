@@ -982,6 +982,21 @@ export function enemyHabitats(id: string): EnemyHabitat[] {
       finale: plan.finale,
     });
   });
+  // Echo arenas appear from section 3 on: a guardian can be met there long
+  // before its own section, so the field guide must list that appearance too.
+  const seen = new Set(habitats.map((h) => h.section));
+  for (let depth = 2; depth < FLOOR_PLANS.length; depth++) {
+    if (arenaBossFor(depth) !== id || seen.has(depth + 1)) continue;
+    seen.add(depth + 1);
+    const biome = biomeInfo(FLOOR_PLANS[depth].biome);
+    habitats.push({
+      section: depth + 1,
+      biome: biome.name,
+      title: FLOOR_PLANS[depth].trialName ?? biome.name,
+      guardian: true,
+      finale: false,
+    });
+  }
   return habitats;
 }
 

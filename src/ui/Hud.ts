@@ -302,7 +302,7 @@ export class Hud {
     this.updatePips(p.dashCharges, s.dashCharges);
     this.setText(
       this.kit,
-      `${weaponDef(p.weapon).name} [1-3]  ·  Art ${p.artCooldown <= 0 ? 'ready [V]' : `${p.artCooldown.toFixed(1)}s`}  ·  Bomb x${p.bombs}/${s.maxBombs} [G]  ·  Trap x${p.traps}/${s.maxTraps} [T]`
+      `${weaponDef(p.weapon).name}${this.touch ? '' : ' [1-3]'}  ·  Art ${p.artCooldown <= 0 ? `ready${this.touch ? '' : ' [V]'}` : `${p.artCooldown.toFixed(1)}s`}  ·  Bomb x${p.bombs}/${s.maxBombs}${this.touch ? '' : ' [G]'}  ·  Trap x${p.traps}/${s.maxTraps}${this.touch ? '' : ' [T]'}`
     );
 
     // The meter keeps its row when idle, so the vitals never jump between states.
@@ -407,7 +407,7 @@ export class Hud {
           // Never silently label a new interactable as the Memory Well.
           label = near.label ? `Use ${near.label}` : 'Interact';
       }
-      this.setText(this.prompt, `[E]  ${label}`);
+      this.setText(this.prompt, `${this.touch ? '' : '[E]  '}${label}`);
     }
 
     this.mapTimer -= dt;
