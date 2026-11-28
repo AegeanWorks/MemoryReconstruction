@@ -48,6 +48,7 @@ import {
   questProgress,
   questRawProgress,
   questRewardNote,
+  questsForNpcList,
   relicRequestStatus,
   trustHearts,
   requestForNpc,
@@ -636,7 +637,10 @@ export function sanctuaryScreen(opts: {
     const claimed = !!quest && meta.quests.claimed.includes(quest.id);
     const progress = quest ? questProgress(quest, snapshot) : 0;
     const badge = !quest
-      ? null
+      ? questsForNpcList(building.id).length > 0 &&
+        questsForNpcList(building.id).every((q) => meta.quests.claimed.includes(q.id))
+        ? h('span', { class: 'quest-badge done' }, 'Completed')
+        : null
       : claimed
         ? h('span', { class: 'quest-badge done' }, 'Completed')
         : accepted && progress >= quest.target
@@ -2449,7 +2453,7 @@ export function noticeBoardScreen(
           questBonusNote(quest, entry.progress) ?? ''
         }`
       ),
-      entry.accepted
+      entry.progress > 0
         ? h(
             'div',
             { class: 'quest-progress' },
@@ -3564,15 +3568,17 @@ export function memoriesScreen(
   );
   const memoriesTab = button('Memories', () => show('memories'), 'btn small');
   const bestiaryTab = button('Bestiary', () => show('bestiary'), 'btn small');
+  const heading = h('div', { class: 'heading' }, 'Recovered Memories');
+  const subtitle = h(
+    'div',
+    { class: 'meta-line' },
+    'Fragments are kept between runs. Gather a memory’s fragments to restore it.'
+  );
   const el = h(
     'div',
     { class: 'screen' },
-    h('div', { class: 'heading' }, 'Recovered Memories'),
-    h(
-      'div',
-      { class: 'meta-line' },
-      'Fragments are kept between runs. Gather a memory’s fragments to restore it.'
-    ),
+    heading,
+    subtitle,
     h('div', { class: 'codex-tabs' }, memoriesTab, bestiaryTab),
     memoriesPanel,
     bestiaryPanel,
@@ -3580,6 +3586,10 @@ export function memoriesScreen(
   );
   function show(view: 'memories' | 'bestiary'): void {
     const inBestiary = view === 'bestiary';
+    heading.textContent = inBestiary ? 'Bestiary' : 'Recovered Memories';
+    subtitle.textContent = inBestiary
+      ? 'Bestiary field notes: every species, its habitat and the wounds it leaves behind.'
+      : 'Fragments are kept between runs. Gather a memory’s fragments to restore it.';
     memoriesPanel.classList.toggle('hidden', inBestiary);
     bestiaryPanel.classList.toggle('hidden', !inBestiary);
     memoriesTab.classList.toggle('active', !inBestiary);

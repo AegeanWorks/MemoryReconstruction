@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795914646.56345,
+    "lease_until": 1795915265.07009,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795907446.56345,
+    "updated_at": 1795908065.07009,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,67 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[187/187] Stance dashes and the last shared boss sheet, zero defects (Cycle 291): the actor audit found dash always used the sword strip even for spear and greatsword, and Dread Champion was a 96px boneKnight sheet upscaled 1.35x while its lore promises dual greatswords. Added tests/stance-dash-and-champion.test.ts (6): failed 6/6 on the old atlas/source, now 11/11 with boss and polish guards. Generator now draws the held weapon on dash frames with a trailing angle; dash_spear and dash_greatsword sheets are generated and loaded as optional ActorSheet animations; ActorView picks the stance dash and afterimages inherit its texture. Added dreadChampion style with a mirrored second blade, boss-sized sheet, sprite key, and removed its tint and upscale override. Verified the three dash frames are pixel-distinct (252-336 differing pixels per frame vs sword) and the montage docs/qa/cycle291-dash-and-champion.png shows spear, greatsword and dual-blade champion. npm test 1520 passed, mechanics 650 passed, typecheck/lint/build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "assets/data/graphics.assets.json",
-        "assets/data/sprite_atlas.json",
-        "assets/manifest.json",
-        "assets/sprites/player/dash.png",
-        "scripts/generate_art_assets.py",
-        "src/data/sprite_atlas.json",
-        "src/sim/content.ts",
-        "src/view/ActorView.ts",
-        "src/view/sheets.ts",
-        "assets/sprites/enemies/dreadChampion.png",
-        "assets/sprites/player/dash_greatsword.png",
-        "assets/sprites/player/dash_spear.png",
-        "docs/qa/cycle291-dash-and-champion.png",
-        "tests/stance-dash-and-champion.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795903547.77741,
-      "timestamp_str": "2026-11-29 01:05:47",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 292 closes the save-robustness findings from the swarm: bank relics before saving the checkpoint snapshot, and stop reporting writes as successful when storage or a shared settings write fails.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Checkpoint snapshots describe banked relics, failed writes are honest, newer-build slots are protected from import and delete, and rests roll back on write failure.",
-        "mitigation": "Five failing-first guards, existing save suites, UI contract, full gates.",
-        "risks": "contract: none, persistence ordering and feedback; dependency: none; concurrency: none; state: save write ordering and rollback only.",
-        "why": "A P0 save audit found the entrance snapshot serialized before bankCarriedRelics, so a reload could lose relics the toast promised were kept; storage-less writes and failed settings writes also reported success."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "984bd1ddf4d2ad815b5069760c4c47cb7f690ffb100d437f8c6affa94cb258c6",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795904259.98437,
-      "timestamp_str": "2026-11-29 01:17:39",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -731,6 +670,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795907446.56345,
       "timestamp_str": "2026-11-29 02:10:46",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 299 closes the next reviewer batch: full asset existence gate, synced music metadata, and codex/quest UI gaps.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "The gate checks every atlas and manifest path, music metadata matches the shipped tracks, and the codex and hub/board states read correctly.",
+        "mitigation": "Seven failing-first guards, deterministic regeneration, UI contract, full gates.",
+        "risks": "contract: Atlas type gains tilesets/partitions entries; dependency: none; concurrency: none; state: generated metadata only.",
+        "why": "Deleted tilesets or particle sheets could ship green, the 34th music track was missing from both Muse manifests and audio was absent from the asset manifest, the Bestiary kept the Memories heading, and completed/available quest states were invisible."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "dfc3616b2835b315acd95843975cf6456a02ecde1f0d37c8b19d70f483ce187c",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795908064.55971,
+      "timestamp_str": "2026-11-29 02:21:04",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[195/195] Asset gate, music metadata and codex/quest gaps, zero defects (Cycle 299): atlasImagePaths omitted tilesets and particles, tests/assets.test.ts never checked manifest paths, music_manifest/music_batch had 33 of 34 tracks (boss-enraged missing), manifest.audio was empty, the Bestiary tab kept 'Recovered Memories', the Completed hub badge was unreachable, and available notices hid progress they had already computed. Added tests/asset-gate-and-ui-gaps.test.ts (7): failed 7/7 on old files, now 15/15 with the expanded assets gate. Atlas type and path helper now cover tilesets and particles; tests/assets.test.ts checks every manifest texture and data path; generate_music.py --dry-run synced both manifests to 34 tracks; generate_art_assets.py writes manifest.audio for all 34 shipped WAVs; codex heading/subtitle switch with the tab; completed chapters show a Completed badge; notice progress appears whenever progress > 0. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "assets/manifest.json",
+        "scripts/generate_art_assets.py",
+        "src/data/music_batch.json",
+        "src/data/music_manifest.json",
+        "src/ui/Screens.ts",
+        "src/view/sheets.ts",
+        "tests/assets.test.ts",
+        "tests/asset-gate-and-ui-gaps.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795908065.07009,
+      "timestamp_str": "2026-11-29 02:21:05",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

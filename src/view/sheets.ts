@@ -66,6 +66,8 @@ interface Atlas {
   backgrounds: Record<string, string>;
   props: Record<string, string>;
   ui: Record<string, string>;
+  tilesets: Record<string, { texture: string }>;
+  particles: Record<string, string>;
 }
 
 const data = atlas as Atlas;
@@ -266,5 +268,7 @@ export function atlasImagePaths(): string[] {
     ...Object.values(data.props),
     ...Object.values(data.ui),
     ...Object.values(data.backgrounds),
+    ...Object.values(data.tilesets).map((t) => t.texture),
+    ...Object.values(data.particles),
   ];
 }

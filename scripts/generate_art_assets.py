@@ -3940,6 +3940,7 @@ def build() -> None:
     }
     (ASSETS / "data" / "graphics.assets.json").write_text(json.dumps(graphics_assets, indent=2) + "\n", encoding="utf-8")
 
+    music = json.loads((SRC_DATA / "music.json").read_text(encoding="utf-8"))
     manifest = {
         "version": "2.0.0",
         "generated": "2026-10-20",
@@ -3952,7 +3953,7 @@ def build() -> None:
             **{f"ui_{icon}": path for icon, path in ui_meta.items()},
             **{f"particle_{particle}": path for particle, path in particle_meta.items()},
         },
-        "audio": {},
+        "audio": {track["id"]: f"music/{track['id']}.wav" for track in music["tracks"]},
         "shaders": {
             "sprite": "shaders/sprite.wgsl",
             "sprite_lit": "shaders/sprite_lit.wgsl",

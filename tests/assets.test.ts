@@ -1,9 +1,13 @@
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
 import { NPCS } from '../src/sim/quests';
 import { atlasImagePaths } from '../src/view/sheets';
 import { shade } from '../src/view/tileArt';
+
+const manifest = JSON.parse(
+  readFileSync(path.resolve(__dirname, '../assets/manifest.json'), 'utf8')
+) as { textures: Record<string, string>; data: Record<string, string> };
 
 describe('assets', () => {
   it('has every image the sprite atlas references', () => {
@@ -25,6 +29,13 @@ describe('assets', () => {
         existsSync(path.resolve(__dirname, `../assets/sprites/ui/${icon}.png`))
       ).toBe(true);
     }
+  });
+
+  it('has every texture and data file the manifest advertises', () => {
+    for (const [key, rel] of Object.entries(manifest.textures))
+      expect(existsSync(path.resolve(__dirname, '../assets', rel)), key).toBe(true);
+    for (const [key, rel] of Object.entries(manifest.data))
+      expect(existsSync(path.resolve(__dirname, '../assets', rel)), key).toBe(true);
   });
 
   it('has every NPC dialogue portrait prop sprite', () => {

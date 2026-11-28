@@ -8545,5 +8545,125 @@
     "surface": "app",
     "surface_digest": "9dcd85de5f5bc38d25227d6cf6209d86b4b3a09e669bd666f299dba48c95921e",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/assets.test.ts",
+        "reason": "asset gate now covers tilesets, particles and manifest paths"
+      },
+      {
+        "path": "tests/asset-gate-and-ui-gaps.test.ts",
+        "reason": "failing-first guards for asset gate, music metadata and codex/quest gaps"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "9dcd85de5f5bc38d25227d6cf6209d86b4b3a09e669bd666f299dba48c95921e",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/manifest.json",
+      "scripts/generate_art_assets.py",
+      "src/data/music_batch.json",
+      "src/data/music_manifest.json",
+      "src/ui/Screens.ts",
+      "src/view/sheets.ts",
+      "tests/assets.test.ts",
+      "tests/asset-gate-and-ui-gaps.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795907863.32787,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795907863.32532,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "53e0e923e1e6ce108f7a73933115f048b1c19e5cec39f4e11516d06bef182d13",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/manifest.json",
+        "scripts/generate_art_assets.py",
+        "src/data/music_batch.json",
+        "src/data/music_manifest.json",
+        "src/ui/Screens.ts",
+        "src/view/sheets.ts",
+        "tests/assets.test.ts",
+        "tests/asset-gate-and-ui-gaps.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "3f623d7ed3c69ddcd118619f3298e704c3d50ff502fac8e566696c5f134979d5",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795907776.5285,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "3f623d7ed3c69ddcd118619f3298e704c3d50ff502fac8e566696c5f134979d5",
+    "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/assets.test.ts",
+        "reason": "failing-first guards and expanded asset gate"
+      },
+      {
+        "path": "tests/asset-gate-and-ui-gaps.test.ts",
+        "reason": "failing-first guards and expanded asset gate"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "9dcd85de5f5bc38d25227d6cf6209d86b4b3a09e669bd666f299dba48c95921e",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/manifest.json",
+      "scripts/generate_art_assets.py",
+      "src/data/music_batch.json",
+      "src/data/music_manifest.json",
+      "src/ui/Screens.ts",
+      "src/view/sheets.ts",
+      "tests/assets.test.ts",
+      "tests/asset-gate-and-ui-gaps.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795907988.90158,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795907988.89908,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "4c94502cd36b81c065199894b23d9b55386daefdf05563dee94836898f563993",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/manifest.json",
+        "scripts/generate_art_assets.py",
+        "src/data/music_batch.json",
+        "src/data/music_manifest.json",
+        "src/ui/Screens.ts",
+        "src/view/sheets.ts",
+        "tests/assets.test.ts",
+        "tests/asset-gate-and-ui-gaps.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "ad21e64b4a37d4243321fff56e697641d3b62382e05286cc39399c07a6394fae",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795907960.85046,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "ad21e64b4a37d4243321fff56e697641d3b62382e05286cc39399c07a6394fae",
+    "visual_change": true
   }
 ]
