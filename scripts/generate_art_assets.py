@@ -620,6 +620,18 @@ ENEMY_STYLES = {
     },
     # Late guardians own their sheets: a boss that arrives wearing an earlier
     # boss's silhouette reads as a recolor instead of a new threat.
+    "dreadChampion": {
+        "kind": "duelist",
+        "dual": True,
+        "bone": True,
+        "body": (74, 54, 46, 255),
+        "light": (206, 176, 120, 255),
+        "cloth": (42, 32, 34, 255),
+        "accent": (255, 210, 120, 255),
+        "eye": (255, 240, 190, 255),
+        "scale": 1.34,
+        "eyes": "glare",
+    },
     "reliquaryWarden": {
         "kind": "construct",
         "guardian": True,
@@ -1089,12 +1101,14 @@ def player_frame(state: str, frame: int, frames: int, weapon: str = "sword") -> 
     ellipse(draw, cell, 0.472, 0.352 + bob, 0.548, 0.398 + bob, fill=pal["skin_shadow"])
 
     # Blade and slash arc. Each stance has a distinct held silhouette so the
-    # weapon reads in idle, walk and attack, not only in the hit effect.
-    if state in ("idle", "walk", "attack"):
+    # weapon reads in idle, walk, attack and dash, not only in the hit effect.
+    if state in ("idle", "walk", "attack", "dash"):
         attacking = state == "attack"
+        dashing = state == "dash"
         resting = {"sword": -0.85, "spear": -1.05, "greatsword": -0.78}[weapon]
-        angle = (-1.3 + 2.3 * t) if attacking else resting
-        hand = (0.65, 0.54)
+        # A dash trails the blade behind the runner instead of reusing the idle pose.
+        angle = (-1.3 + 2.3 * t) if attacking else (-1.55 - 0.15 * t if dashing else resting)
+        hand = (0.58, 0.52) if dashing else (0.65, 0.54)
         dx, dy = math.cos(angle), math.sin(angle)
         if weapon == "spear":
             length = 0.52 if attacking else 0.48
@@ -1736,6 +1750,10 @@ def _duelist(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame:
     tip = (cx + math.cos(angle) * 0.36, 0.48 + math.sin(angle) * 0.30)
     line(draw, cell, [(cx + 0.10, 0.49), tip], (232, 238, 255, 255), 2)
     line(draw, cell, [(cx + 0.10, 0.49), tip], accent, 1)
+    if style.get("dual"):
+        other = (cx - math.cos(angle) * 0.36, 0.48 + math.sin(angle) * 0.30)
+        line(draw, cell, [(cx - 0.10, 0.49), other], (232, 238, 255, 255), 2)
+        line(draw, cell, [(cx - 0.10, 0.49), other], accent, 1)
     # Cape.
     poly(draw, cell, [(cx - 0.13, 0.38), (cx - 0.28, 0.48), (cx - 0.19, 0.80), (cx - 0.06, 0.70)],
          fill=cloth, outline=Outline, width=2)
@@ -3713,12 +3731,14 @@ def build() -> None:
         "origin": {"x": 0.5, "y": 0.88},
         "animations": {},
     }
-    # Every stance carries its own held weapon in idle, walk and attack, so the
+    # Every stance carries its own held weapon in idle, walk, attack and dash, so the
     # silhouette changes when the player switches, not only the hit effect.
     player_anims = [
         ("idle", "idle", "sword", 4, 6, True),
         ("walk", "walk", "sword", 6, 10, True),
         ("dash", "dash", "sword", 4, 14, False),
+        ("dash_spear", "dash", "spear", 4, 14, False),
+        ("dash_greatsword", "dash", "greatsword", 4, 14, False),
         ("idle_spear", "idle", "spear", 4, 6, True),
         ("idle_greatsword", "idle", "greatsword", 4, 6, True),
         ("walk_spear", "walk", "spear", 6, 10, True),
@@ -3753,7 +3773,7 @@ def build() -> None:
         "clockworkRegent", "leviathan", "forgottenGiant", "frostWarden",
         "mireSovereign", "thornMatriarch", "hiveQueen", "boneTyrant", "keeper",
         "choirHierophant", "hollowBehemoth", "drownedBlademaster", "stormWarlord",
-        "reliquaryWarden", "ruinWarlord", "abyssalRevenant", "saltOrchardHydra",
+        "dreadChampion", "reliquaryWarden", "ruinWarlord", "abyssalRevenant", "saltOrchardHydra",
         "chitinSovereign", "stormSovereign", "firstMemory",
     }
     enemy_meta = {}

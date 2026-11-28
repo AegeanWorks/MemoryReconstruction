@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795910097.55707,
+    "lease_until": 1795910747.77741,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795902897.55707,
+    "updated_at": 1795903547.77741,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,44 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "kilo:mr281",
-      "checklists": "passed",
-      "continued_from": "kilo:mr280",
-      "description": "[177/177] The best-flow figure reads as a multiplier on every screen, zero defects (Cycle 281): bestResonance is a streak COUNT (0..10) and resonanceMultiplier is 1 + count*0.05, so a full streak is x1.50. The death screen printed the multiplier ('Best flow x1.50') and the live HUD printed both ('FLOW 10 · x1.50'), but the Sanctuary hub interpolated the RAW count behind an 'x' - 'Best flow x10' - implying a 10x multiplier the game never applies; the same career stat disagreed between two screens and the hub was simply wrong. One shared flowLabel(count) (multiplier, two decimals, clamped through resonanceMultiplier) now serves both the hub line and the death recap, so they cannot drift apart. Verified live with a staged bestResonance of 10: 'Best flow x10' before, 'Best flow x1.50' after (asset hash main-BZHjzYUS -> main-TR3cri_O), matching the death screen and HUD; profile meta restored. Pinned by tests/ui-flow-label.test.ts (4: x1.50 never x10, agrees with resonanceMultiplier for every reachable streak, x1.00 for a fresh career, corrupt counts clamp). 1505 tests, lint, typecheck, 8/8 gates; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795676521.62479,
-      "timestamp_str": "2026-11-26 10:02:01",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr282",
-      "checklists": "passed",
-      "continued_from": "kilo:mr281",
-      "description": "[178/178] Every enemy sprite key is pinned to the atlas, zero defects (Cycle 282): toEnemyDef resolves art as SPRITE_KEYS[id] ?? id and the atlas is camelCase, so a species missing from SPRITE_KEYS resolves to its snake_case id, misses the atlas, and - because ActorView falls back with sprites.enemies[..] ?? sprites.enemies.scavenger - renders SILENTLY as a scavenger. assets.test.ts only checks the atlas's referenced image files exist; nothing verified each of the 105 species resolves to a key the atlas holds. No defect found (all 105 map correctly), so this is coverage for a silent-failure path. Added tests/enemy-sprites.test.ts (2): every species resolves to an atlas entry (mirror exempt - ActorView builds it from the player sheet) and every guardian resolves under both asBoss values. Guard validated by removing the memory_echo mapping ('memory_echo -> memory_echo'), then restored with src/ verified clean. 1507 tests, lint, typecheck, 8/8 gates; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795677590.88297,
-      "timestamp_str": "2026-11-26 10:19:50",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "kilo:mr283",
@@ -734,6 +696,67 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795902897.55707,
       "timestamp_str": "2026-11-29 00:54:57",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 291 keeps the held weapon through dashes and gives the Dread Champion its own boss-resolution sheet, from the actor-model audit.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "All three weapons stay in hand during dashes and afterimages, and every guardian renders at boss resolution with its own silhouette.",
+        "mitigation": "Failing-first guard on atlas, view and sheet wiring plus boss resolution, deterministic regeneration, montage evidence, full gates.",
+        "risks": "contract: sheet library gains two optional animations; dependency: none; concurrency: none; state: atlas and generated art refreshed, saves unchanged.",
+        "why": "Idle, walk and attack had stance-specific sprites but dash reused the sword sheet, and the Dread Champion was the last guardian on an upscaled 96px shared mob sheet."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "e20f1d895184f4cfdf8d54c956aa4b81cd8502c4cfe4ce979b03ac99712c2b01",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795903547.06758,
+      "timestamp_str": "2026-11-29 01:05:47",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[187/187] Stance dashes and the last shared boss sheet, zero defects (Cycle 291): the actor audit found dash always used the sword strip even for spear and greatsword, and Dread Champion was a 96px boneKnight sheet upscaled 1.35x while its lore promises dual greatswords. Added tests/stance-dash-and-champion.test.ts (6): failed 6/6 on the old atlas/source, now 11/11 with boss and polish guards. Generator now draws the held weapon on dash frames with a trailing angle; dash_spear and dash_greatsword sheets are generated and loaded as optional ActorSheet animations; ActorView picks the stance dash and afterimages inherit its texture. Added dreadChampion style with a mirrored second blade, boss-sized sheet, sprite key, and removed its tint and upscale override. Verified the three dash frames are pixel-distinct (252-336 differing pixels per frame vs sword) and the montage docs/qa/cycle291-dash-and-champion.png shows spear, greatsword and dual-blade champion. npm test 1520 passed, mechanics 650 passed, typecheck/lint/build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "assets/data/graphics.assets.json",
+        "assets/data/sprite_atlas.json",
+        "assets/manifest.json",
+        "assets/sprites/player/dash.png",
+        "scripts/generate_art_assets.py",
+        "src/data/sprite_atlas.json",
+        "src/sim/content.ts",
+        "src/view/ActorView.ts",
+        "src/view/sheets.ts",
+        "assets/sprites/enemies/dreadChampion.png",
+        "assets/sprites/player/dash_greatsword.png",
+        "assets/sprites/player/dash_spear.png",
+        "docs/qa/cycle291-dash-and-champion.png",
+        "tests/stance-dash-and-champion.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795903547.77741,
+      "timestamp_str": "2026-11-29 01:05:47",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

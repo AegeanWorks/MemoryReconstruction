@@ -436,9 +436,15 @@ export class ActorView {
         : p.weapon === 'greatsword'
           ? (sheet.walkGreatsword ?? sheet.walk)
           : sheet.walk;
+    const dashAnim =
+      p.weapon === 'spear'
+        ? (sheet.dashSpear ?? sheet.dash)
+        : p.weapon === 'greatsword'
+          ? (sheet.dashGreatsword ?? sheet.dash)
+          : sheet.dash;
     const anim =
       p.action === 'dash'
-        ? sheet.dash!
+        ? dashAnim!
         : p.action === 'attack'
           ? attackAnim
           : p.action === 'move'

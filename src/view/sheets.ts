@@ -16,8 +16,10 @@ export interface ActorSheet {
   walk: Animation;
   attack: Animation;
   death: Animation;
-  /** Present for the player only. */
+  /** Present for the player only; the other stances keep their held weapon while dashing. */
   dash?: Animation;
+  dashSpear?: Animation;
+  dashGreatsword?: Animation;
   /** Player strips for the other stances. */
   idleSpear?: Animation;
   idleGreatsword?: Animation;
@@ -121,6 +123,8 @@ async function loadPlayer(): Promise<ActorSheet> {
     walk,
     attack,
     dash,
+    dashSpear,
+    dashGreatsword,
     idleSpear,
     idleGreatsword,
     walkSpear,
@@ -132,6 +136,8 @@ async function loadPlayer(): Promise<ActorSheet> {
     anim('walk'),
     anim('attack'),
     anim('dash'),
+    anim('dash_spear'),
+    anim('dash_greatsword'),
     anim('idle_spear'),
     anim('idle_greatsword'),
     anim('walk_spear'),
@@ -145,6 +151,8 @@ async function loadPlayer(): Promise<ActorSheet> {
     walk,
     attack,
     dash,
+    dashSpear,
+    dashGreatsword,
     idleSpear,
     idleGreatsword,
     walkSpear,

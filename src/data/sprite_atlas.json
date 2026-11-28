@@ -41,6 +41,18 @@
         "fps": 14,
         "loop": false
       },
+      "dash_spear": {
+        "texture": "sprites/player/dash_spear.png",
+        "frames": 4,
+        "fps": 14,
+        "loop": false
+      },
+      "dash_greatsword": {
+        "texture": "sprites/player/dash_greatsword.png",
+        "frames": 4,
+        "fps": 14,
+        "loop": false
+      },
       "idle_spear": {
         "texture": "sprites/player/idle_spear.png",
         "frames": 4,
@@ -2185,6 +2197,43 @@
           "row": 2,
           "frames": 4,
           "fps": 10,
+          "loop": false
+        },
+        "death": {
+          "row": 3,
+          "frames": 4,
+          "fps": 6,
+          "loop": false
+        }
+      }
+    },
+    "dreadChampion": {
+      "texture": "sprites/enemies/dreadChampion.png",
+      "frameWidth": 192,
+      "frameHeight": 192,
+      "columns": 4,
+      "rows": 4,
+      "origin": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 5,
+          "loop": true
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 8,
+          "loop": true
+        },
+        "attack": {
+          "row": 2,
+          "frames": 4,
+          "fps": 12,
           "loop": false
         },
         "death": {

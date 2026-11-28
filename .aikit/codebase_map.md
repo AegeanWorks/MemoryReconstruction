@@ -10,11 +10,11 @@
 - **Total Classes**: `0`
 - **Total Top-Level Functions**: `113`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5436`
+- **Total Source Lines**: `5456`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`8` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`402` file(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`403` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 
@@ -39,7 +39,7 @@
 ### [`scripts/generate_art_assets.py`](scripts/generate_art_assets.py)
 > *Generate the Memory Reconstruction art set.*
 
-**Size**: `3967` lines
+**Size**: `3987` lines
 
 **Functions:**
 - `def rgba(color, alpha)`
