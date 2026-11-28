@@ -2286,7 +2286,7 @@
   overflow-x: hidden;
   background:
     linear-gradient(180deg, rgba(6, 5, 12, 0.78), rgba(6, 5, 12, 0.95)),
-    url('/sprites/backgrounds/sanctuary.png') center / cover no-repeat;
+    var(--sanctuary-bg) center / cover no-repeat;
 }
 .hub-head {
   display: flex;
@@ -2582,7 +2582,7 @@
   gap: 12px;
   background:
     linear-gradient(180deg, rgba(6, 5, 12, 0.82), rgba(6, 5, 12, 0.96)),
-    url('/sprites/backgrounds/sanctuary.png') center / cover no-repeat;
+    var(--sanctuary-bg) center / cover no-repeat;
 }
 .place-body {
   display: grid;
@@ -4680,7 +4680,7 @@
       rgba(6, 5, 12, 0.9) 55%,
       rgba(6, 5, 12, 0.45) 100%
     ),
-    url('/sprites/backgrounds/sanctuary.png') center bottom / cover no-repeat;
+    var(--sanctuary-bg) center bottom / cover no-repeat;
 }
 
 /* Restore screen: every structure wears its own station sprite. An unbuilt one is dim and grey, a
@@ -4786,7 +4786,7 @@
       rgba(6, 5, 12, 0.9) 55%,
       rgba(6, 5, 12, 0.45) 100%
     ),
-    url('/sprites/backgrounds/sanctuary.png') center bottom / cover no-repeat;
+    var(--sanctuary-bg) center bottom / cover no-repeat;
   animation: hub-embers 40s linear infinite;
 }
 @keyframes hub-embers {
@@ -4804,7 +4804,7 @@
 .screen.hub.set-out {
   background:
     linear-gradient(180deg, rgba(6, 5, 12, 0.88), rgba(6, 5, 12, 0.94)),
-    url('/sprites/backgrounds/sanctuary.png') center / cover no-repeat;
+    var(--sanctuary-bg) center / cover no-repeat;
 }
 
 /* The guardian's lore line floats over whatever wall the camera shows (banners, bright brick), so at
@@ -5031,7 +5031,7 @@
       rgba(6, 5, 12, 0.9) 55%,
       rgba(6, 5, 12, 0.45) 100%
     ),
-    url('/sprites/backgrounds/sanctuary.png') center bottom / cover no-repeat;
+    var(--sanctuary-bg) center bottom / cover no-repeat;
   animation: hub-embers-lit 40s linear infinite;
 }
 @keyframes hub-embers-lit {

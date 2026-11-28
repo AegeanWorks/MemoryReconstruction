@@ -551,7 +551,7 @@ export class ActorView {
 
   /** Shows the worn armor's robe colours and cape's cloak colour, plus the trinket glow. */
   private syncGear(p: Player): void {
-    const looks = gearLooks(p.equipment);
+    const looks = gearLooks(p.equipment, p.weapon);
     const body = this.player.body;
     const layer = this.armorLayer;
     layer.visible = (looks.armor !== null && looks.armorId !== null) || looks.cape !== null;

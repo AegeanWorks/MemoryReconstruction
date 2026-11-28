@@ -7,7 +7,7 @@ const css = read('../src/ui/ui.css');
 describe('the paper doll wears what the wanderer wears', () => {
   it('recolours the doll sheet with the same armor look as the game', () => {
     expect(grid).toContain("from '../view/gearLook'");
-    expect(grid).toContain('gearLooks(player.equipment)');
+    expect(grid).toContain('gearLooks(player.equipment, player.weapon)');
     expect(grid).toContain('recolorSheetUrl(');
   });
   it('shows the worn trinket as a glow in its own colour', () => {

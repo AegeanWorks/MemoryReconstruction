@@ -1,6 +1,6 @@
 {
   "active_task": {
-    "active_phase": 4,
+    "active_phase": 2,
     "continuations": [
       {
         "agent": "kilo:1f247de1",
@@ -183,13 +183,19 @@
         "from": "kilo:mr285"
       }
     ],
-    "last_phase": "phase 4",
-    "lease_until": 1795916594.51227,
+    "impact_assessment": {
+      "benefits": "Inactive relics stay visually dark, backdrops work at any base path, and completion is announced as completion.",
+      "mitigation": "Four failing-first guards, browser check of the resolved backdrop variable, UI contract, full gates.",
+      "risks": "contract: gearLooks gains an optional stance argument; dependency: none; concurrency: none; state: none.",
+      "why": "A stance-locked relic grants no stats while dark but still recoloured the walker and doll; hub CSS used root-absolute backdrop URLs that break under a subpath; maxed rows announced a dead Restore action."
+    },
+    "last_phase": "phase 2",
+    "lease_until": 1795917191.0133,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795909394.51227,
+    "updated_at": 1795909991.0133,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,61 +332,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[191/191] Accessible motion and placement from the swarm audit, zero defects (Cycle 295): residentMotion ignored prefersReducedMotion while enemy breathing honoured it, LevelView pulsed glyphs and torches unconditionally, the merchant was the only humanoid NPC with no breathing, placeBalloon clamped only vertically, Prologue said 'Flask Q' although Q drinks a potion and R a mana flask, and long panels plus difficulty hints were not keyboard/visible-friendly. Added tests/accessible-polish.test.ts (5): failed 4/5 on old source (the focus/hint guard already matched existing patterns), now 5/5; updated ui-balloon.test.ts with an explicit horizontal clamp case (left 120 at x=0, 680 at x=800, unchanged mid-screen) and 21/21 in the focused set. Reduced motion now stills residents and room lights, merchants breathe like other humanoids, balloons clamp to both edges, Prologue/Controls panels take focus with a visible ring, prologue keys match the controls screen, and difficulty shows a live visible hint. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "src/app/App.ts",
-        "src/ui/Screens.ts",
-        "src/ui/balloon.ts",
-        "src/ui/ui.css",
-        "src/view/ActorView.ts",
-        "src/view/LevelView.ts",
-        "tests/ui-balloon.test.ts",
-        "tests/accessible-polish.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795905949.52983,
-      "timestamp_str": "2026-11-29 01:45:49",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 296 closes the reviewer's next step: touch-aware HUD hints, readable minimap legend, live quest progress, echo arenas and honest rush timers.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Hints match the input device, the map key stays legible and truthful, tracked quests move during a run, and the codex/rush copy matches the world.",
-        "mitigation": "Six failing-first guards plus updated touch-landscape guard, UI contract, full gates.",
-        "risks": "contract: none, presentation and read-time snapshot only; dependency: none; concurrency: none; state: meta counters remain canonical at run end.",
-        "why": "The swarm found keyboard-only tokens in the touch HUD, an unreadable scaled map caption, a legend that could advertise unseen markers, quest progress frozen until settlement, missing echo-arena habitats and a future-timestamp rush promise."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "cea8f7fd19c6c10c36f732d807308cc956b0f6823777e900a5901dad9b66a962",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795906552.8991,
-      "timestamp_str": "2026-11-29 01:55:52",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -744,6 +695,30 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795909394.51227,
       "timestamp_str": "2026-11-29 02:43:14",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 303 makes gear looks stance-aware, backdrops base-relative and maxed restorations honestly labelled.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Inactive relics stay visually dark, backdrops work at any base path, and completion is announced as completion.",
+        "mitigation": "Four failing-first guards, browser check of the resolved backdrop variable, UI contract, full gates.",
+        "risks": "contract: gearLooks gains an optional stance argument; dependency: none; concurrency: none; state: none.",
+        "why": "A stance-locked relic grants no stats while dark but still recoloured the walker and doll; hub CSS used root-absolute backdrop URLs that break under a subpath; maxed rows announced a dead Restore action."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "79dee37f869017829477f3704749b516a8dd01c6769fccb9a692df76282cd1de",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795909991.0133,
+      "timestamp_str": "2026-11-29 02:53:11",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

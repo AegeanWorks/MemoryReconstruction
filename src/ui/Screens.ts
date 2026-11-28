@@ -217,6 +217,12 @@ export class Screens {
 
   show(el: HTMLElement, onKey?: (e: KeyboardEvent) => void): void {
     this.close();
+    // Sanctuary backdrops come from assetUrl so a subpath deployment still
+    // finds them; CSS keeps only the variable reference.
+    el.style.setProperty(
+      '--sanctuary-bg',
+      `url("${assetUrl('sprites/backgrounds/sanctuary.png')}")`
+    );
     this.current = el;
     this.announce(el);
     this.host.append(el);
@@ -508,7 +514,7 @@ export function hubScreen(opts: {
     rebuild.setAttribute(
       'aria-label',
       cost === undefined
-        ? rowActionLabel('Restore', def.name)
+        ? rowActionLabel('Restore', def.name, 'fully restored')
         : rowActionLabel('Restore', def.name, `${cost} echoes`)
     );
     return h(

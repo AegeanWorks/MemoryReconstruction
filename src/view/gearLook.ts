@@ -4,7 +4,7 @@
  * an orbiting glow. Pure data and pixel maths, so it runs in tests without a canvas.
  */
 import relicColors from '@data/relic_colors.json';
-import type { EquipmentSlots } from '../sim/equipment';
+import { liveEquipment, type EquipmentSlots } from '../sim/equipment';
 
 export interface ArmorLook {
   /** Target hue of the robe, in degrees. */
@@ -227,16 +227,19 @@ export interface GearLooks {
 }
 
 /** The looks for what is worn; an id with no look is treated as nothing worn, never an error. */
-export function gearLooks(equipment: EquipmentSlots): GearLooks {
-  const weaponId = equipment.weapon?.defId ?? null;
+export function gearLooks(equipment: EquipmentSlots, stance = ''): GearLooks {
+  // A stance-locked relic grants nothing while dark, so it must not recolour
+  // the wanderer or the doll either.
+  const live = stance ? (liveEquipment(equipment, stance) ?? equipment) : equipment;
+  const weaponId = live.weapon?.defId ?? null;
   const weapon = weaponId !== null ? (WEAPON_LOOKS[weaponId] ?? null) : null;
-  const armorId = equipment.armor?.defId ?? null;
-  const trinketId = equipment.trinket?.defId ?? null;
-  const capeId = equipment.cape?.defId ?? null;
+  const armorId = live.armor?.defId ?? null;
+  const trinketId = live.trinket?.defId ?? null;
+  const capeId = live.cape?.defId ?? null;
   const armor = armorId !== null ? (ARMOR_LOOKS[armorId] ?? null) : null;
   const trinket = trinketId !== null ? (TRINKET_LOOKS[trinketId] ?? null) : null;
   const cape = capeId !== null ? (CAPE_LOOKS[capeId] ?? null) : null;
-  const headId = equipment.head?.defId ?? null;
+  const headId = live.head?.defId ?? null;
   const head = headId !== null ? (HEAD_LOOKS[headId] ?? null) : null;
   return {
     weaponId: weapon ? weaponId : null,

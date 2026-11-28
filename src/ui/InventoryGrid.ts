@@ -279,7 +279,7 @@ export function inventoryGrid(
 
   const idleSheet = player.weapon === 'sword' ? 'idle' : `idle_${player.weapon}`;
   const sheetUrl = assetUrl(`sprites/player/${idleSheet}.png`);
-  const looks = gearLooks(player.equipment);
+  const looks = gearLooks(player.equipment, player.weapon);
   const figure = h('div', { class: 'doll-figure' });
   figure.style.backgroundImage = `url('${sheetUrl}')`;
   if (looks.armor !== null || looks.cape !== null) {

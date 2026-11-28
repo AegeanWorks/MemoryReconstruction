@@ -19,7 +19,8 @@ describe('the sanctuary hub warms as it is restored', () => {
     expect(rule).toContain('var(--restored, 0)');
     expect(rule).toContain('190px 230px');
     expect(rule).toContain('140px 170px');
-    expect(rule).toContain('/sprites/backgrounds/sanctuary.png');
+    expect(rule).toContain('var(--sanctuary-bg)');
+    expect(screens).toContain("assetUrl('sprites/backgrounds/sanctuary.png')");
   });
 
   it('animates one position per layer, so no layer is dragged out of place', () => {
