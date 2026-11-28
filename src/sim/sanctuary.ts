@@ -394,6 +394,11 @@ export function buildingById(id: string): SanctuaryBuilding | undefined {
   return SANCTUARY_BUILDINGS.find((b) => b.id === id);
 }
 
+/** Portrait sprite for an NPC id, following the same authored art as their room body. */
+export function portraitForNpc(id: string): string {
+  return buildingById(id)?.residentSprite ?? `npc_${id}`;
+}
+
 /** Stations that live in the hub UI rather than in a walkable room. */
 export interface SanctuaryStation {
   id: string;

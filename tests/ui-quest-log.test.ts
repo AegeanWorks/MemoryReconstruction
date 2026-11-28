@@ -21,7 +21,7 @@ describe('the quest log reads like an RPG journal', () => {
   it('shows a giver portrait, a progress bar and reward chips per quest', () => {
     const screens = read('../src/ui/Screens.ts');
     expect(screens).toContain('quest-avatar');
-    expect(screens).toContain('npc_${quest.npcId}.png');
+    expect(screens).toContain('portraitForNpc(quest.npcId)');
     expect(screens).toContain('quest-progress');
     expect(screens).toContain('quest-bar');
     expect(screens).toContain('quest-numbers');

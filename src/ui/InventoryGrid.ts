@@ -296,6 +296,16 @@ export function inventoryGrid(
     orb.style.setProperty('--orb-size', `${Math.round(14 * looks.trinket.scale)}px`);
     figure.append(orb);
   }
+  if (looks.weapon) {
+    // The relic's own icon reads as the held blade on the paper doll.
+    const blade = h(
+      'div',
+      { class: 'doll-weapon' },
+      h('img', { src: relicIconUrl(looks.weaponId!), alt: '', draggable: 'false' })
+    );
+    blade.style.setProperty('--blade-glow', cssHex(looks.weapon.glow));
+    figure.append(blade);
+  }
   if (looks.head) {
     // The same four silhouettes ActorView draws in the world, as a DOM layer on the doll.
     const hat = h('div', { class: 'doll-headwear' });

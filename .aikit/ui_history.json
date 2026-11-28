@@ -8713,5 +8713,79 @@
     "surface": "app",
     "surface_digest": "8244c7e49077197184da86861d7ce4f398f09902cc55b119fc000e5fa0f910a3",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/gear-look.test.ts",
+        "reason": "failing-first guards and updated portrait expectation"
+      },
+      {
+        "path": "tests/weapon-relic-visual.test.ts",
+        "reason": "failing-first guards and updated portrait expectation"
+      },
+      {
+        "path": "tests/portrait-helper.test.ts",
+        "reason": "failing-first guards and updated portrait expectation"
+      },
+      {
+        "path": "tests/ui-quest-log.test.ts",
+        "reason": "failing-first guards and updated portrait expectation"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "8244c7e49077197184da86861d7ce4f398f09902cc55b119fc000e5fa0f910a3",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/sim/sanctuary.ts",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "src/view/ActorView.ts",
+      "src/view/gearLook.ts",
+      "tests/gear-look.test.ts",
+      "tests/ui-quest-log.test.ts",
+      "docs/qa/cycle302-weapon-doll.png",
+      "tests/portrait-helper.test.ts",
+      "tests/weapon-relic-visual.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795909319.54578,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795909319.5433,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "fca55e8d3259fc37b0a38e7c441d421df40f6c1ebe3f6ff113df937ead125076",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/sim/sanctuary.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "src/view/gearLook.ts",
+        "tests/gear-look.test.ts",
+        "tests/ui-quest-log.test.ts",
+        "docs/qa/cycle302-weapon-doll.png",
+        "tests/portrait-helper.test.ts",
+        "tests/weapon-relic-visual.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "f0ca67af2cd1de0021862b5bc36219b444608c30fb928d7028d1993c744b7701",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795909209.65534,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "f0ca67af2cd1de0021862b5bc36219b444608c30fb928d7028d1993c744b7701",
+    "visual_change": true
   }
 ]

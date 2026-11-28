@@ -5,6 +5,7 @@ import {
   CAPE_LOOKS,
   HEAD_LOOKS,
   TRINKET_LOOKS,
+  WEAPON_LOOKS,
   gearLooks,
   recolorCapePixels,
   recolorPixels,
@@ -144,6 +145,8 @@ describe('gearLooks', () => {
   const empty = { weapon: null, armor: null, trinket: null, head: null, cape: null };
   it('reports nothing for an unarmoured wanderer', () => {
     expect(gearLooks(empty)).toEqual({
+      weaponId: null,
+      weapon: null,
       armorId: null,
       armor: null,
       trinketId: null,
@@ -154,6 +157,18 @@ describe('gearLooks', () => {
       head: null,
     });
   });
+  it('gives every weapon relic a look and reports the worn one', () => {
+    const ids = equipmentJson.items.filter((i) => i.slot === 'weapon').map((i) => i.id);
+    for (const id of ids) expect(WEAPON_LOOKS[id], id).toBeDefined();
+    const looks = gearLooks({
+      ...empty,
+      weapon: { uid: 9, defId: 'ember_core' },
+    });
+    expect(looks.weaponId).toBe('ember_core');
+    expect(looks.weapon).toBe(WEAPON_LOOKS.ember_core);
+    expect(gearLooks({ ...empty, weapon: { uid: 10, defId: 'mystery' } }).weapon).toBeNull();
+  });
+
   it('reports the worn armor and trinket', () => {
     const looks = gearLooks({
       weapon: null,

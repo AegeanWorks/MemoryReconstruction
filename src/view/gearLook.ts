@@ -71,6 +71,23 @@ export const TRINKET_LOOKS: Readonly<Record<string, TrinketLook>> = {
 };
 
 /** Headwear silhouettes: each head relic changes the shape worn above the head. */
+/** A worn weapon relic lights the held blade in its own palette. */
+export interface WeaponLook {
+  /** Metal or haft colour, as 0xRRGGBB. */
+  color: number;
+  /** Colour of the blade's held glow. */
+  glow: number;
+}
+
+/** One look per weapon relic in equipment.json, from its icon's dominant hue. */
+export const WEAPON_LOOKS: Readonly<Record<string, WeaponLook>> = {
+  rusted_edge: { color: 0x907058, glow: 0xc4a078 },
+  echo_dagger: { color: 0xa8ecff, glow: 0x6fe7ff },
+  choir_staff: { color: 0xd6d0ff, glow: 0xb8a4ff },
+  void_cleaver: { color: 0x4a2c70, glow: 0x9630ff },
+  ember_core: { color: 0xd64c1e, glow: 0xff7a3a },
+};
+
 export type HeadShape = 'hood' | 'helm' | 'circlet' | 'visor';
 
 export interface HeadLook {
@@ -197,6 +214,8 @@ export function recolorCapePixels(
 }
 
 export interface GearLooks {
+  weaponId: string | null;
+  weapon: WeaponLook | null;
   armorId: string | null;
   armor: ArmorLook | null;
   trinketId: string | null;
@@ -209,6 +228,8 @@ export interface GearLooks {
 
 /** The looks for what is worn; an id with no look is treated as nothing worn, never an error. */
 export function gearLooks(equipment: EquipmentSlots): GearLooks {
+  const weaponId = equipment.weapon?.defId ?? null;
+  const weapon = weaponId !== null ? (WEAPON_LOOKS[weaponId] ?? null) : null;
   const armorId = equipment.armor?.defId ?? null;
   const trinketId = equipment.trinket?.defId ?? null;
   const capeId = equipment.cape?.defId ?? null;
@@ -218,6 +239,8 @@ export function gearLooks(equipment: EquipmentSlots): GearLooks {
   const headId = equipment.head?.defId ?? null;
   const head = headId !== null ? (HEAD_LOOKS[headId] ?? null) : null;
   return {
+    weaponId: weapon ? weaponId : null,
+    weapon,
     armorId: armor ? armorId : null,
     armor,
     trinketId: trinket ? trinketId : null,

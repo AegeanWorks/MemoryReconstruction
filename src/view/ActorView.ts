@@ -37,7 +37,7 @@ import { prefersReducedMotion } from './atmosphere';
 import { hasWaterEffect } from './propFx';
 import { recolorFrames } from './armorTextures';
 import { fxTextures } from './fxArt';
-import { gearLooks, type HeadLook } from './gearLook';
+import { gearLooks, type HeadLook, type WeaponLook } from './gearLook';
 import { BIOME_ART, hex } from './palette';
 import {
   clipLaneToRoom,
@@ -213,6 +213,8 @@ export class ActorView {
   private readonly trinketOrb: Sprite;
   /** Drawn silhouette of the worn headwear, above the head. */
   private readonly headwearG = new Graphics();
+  /** Lit blade overlay for a worn weapon relic. */
+  private readonly weaponG = new Graphics();
   private readonly playerLight: Sprite;
   private readonly enemies = new Map<number, ActorSprite>();
   private readonly projectiles = new Map<number, Tracked>();
@@ -255,6 +257,7 @@ export class ActorView {
     // Between the body and the hit flash, so a hurt flash still washes over the armor.
     this.player.root.addChildAt(this.armorLayer, this.player.root.getChildIndex(this.player.flash));
     this.player.root.addChild(this.trinketOrb);
+    this.player.root.addChild(this.weaponG);
     this.headwearG.position.set(0, -33.5);
     this.headwearG.scale.set(0.82);
     this.player.root.addChild(this.headwearG);
@@ -567,6 +570,8 @@ export class ActorView {
       layer.alpha = body.alpha;
     }
     this.drawHeadwear(p.action === 'dead' ? null : looks.head);
+    this.drawWeaponRelic(p.action === 'dead' ? null : looks.weapon);
+    this.weaponG.scale.x = Math.sign(this.player.body.scale.x) || 1;
     if (looks.head !== null && p.action !== 'dead') {
       // The hat is a separate layer on player.root. Mirror the body's flip,
       // lean and squash so it stays sewn to the hood on hits and dashes.
@@ -584,6 +589,16 @@ export class ActorView {
     orb.position.set(Math.cos(angle) * 20, -34 + Math.sin(angle) * 7);
     orb.tint = looks.trinket.color;
     orb.width = orb.height = 16 * looks.trinket.scale * (1 + Math.sin(this.time * 5) * 0.12);
+  }
+
+  /** A worn weapon relic lights the held blade the stance sheet already draws. */
+  private drawWeaponRelic(weapon: WeaponLook | null): void {
+    const g = this.weaponG;
+    g.clear();
+    g.visible = weapon !== null;
+    if (!weapon) return;
+    g.moveTo(9, -21).lineTo(17, -39).stroke({ width: 7, color: weapon.glow, alpha: 0.22 });
+    g.moveTo(9, -21).lineTo(17, -39).stroke({ width: 2.5, color: weapon.color, alpha: 0.95 });
   }
 
   /** Worn headwear: each relic gets its own silhouette and colours. */

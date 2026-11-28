@@ -4242,6 +4242,24 @@
   animation: doll-orb 2.8s linear infinite;
   pointer-events: none;
 }
+/* A worn weapon relic puts its own icon in the doll's hand. */
+.doll-weapon {
+  position: absolute;
+  left: 63%;
+  top: 47%;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 0 7px var(--blade-glow));
+}
+.doll-weapon img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
 /* A worn head piece draws the same silhouette on the doll as on the wanderer. The four shapes
    mirror ActorView.drawHeadwear and take their colours from HEAD_LOOKS, so bag and world agree. */
 .doll-headwear {

@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795915816.42201,
+    "lease_until": 1795916594.51227,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795908616.42201,
+    "updated_at": 1795909394.51227,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,58 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[190/190] Codex and hub honesty from the swarm audit, zero defects (Cycle 294): bestiaryDetail took enemyDef without boss scaling (520 health shown for a 1664-health guardian), mirror_self and lost_self had no atlas art so their cards were empty, Replay passed depth 0 regardless of the S-number on the chip, the Notice Board printed a static 'bonus +N at M', and station buttons announced a run-together name. Added tests/codex-hub-honesty.test.ts (5): failed 5/5 on old source, now 5/5 with 8/8 alongside the quest-board guard (whose stale static-string assertion was updated to the live note). Guardians now quote boss-scaled health/damage and scaled XP, mirror cards use the player idle sheet, onReplay takes (seed, depth) and starts at the recorded section, notice rewards use questBonusNote with live progress, and stations get a 'Name · hint' aria-label. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "src/app/App.ts",
-        "src/sim/content.ts",
-        "src/ui/Screens.ts",
-        "tests/ui-quest-board.test.ts",
-        "tests/codex-hub-honesty.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795905451.5408,
-      "timestamp_str": "2026-11-29 01:37:31",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 295 lands the accessibility findings: reduced-motion residents and room lights, a horizontally clamped speech balloon, focusable reading panels, honest prologue keys and a visible difficulty hint.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Motion preferences are honoured across rooms, balloons stay on screen, keyboard users can scroll long panels, and key/difficulty information is visible to everyone.",
-        "mitigation": "Failing-first guards plus updated balloon behaviour tests, UI contract, full gates.",
-        "risks": "contract: placeBalloon gains optional horizontal arguments, defaults keep old callers working; dependency: none; concurrency: none; state: none.",
-        "why": "Reduced-motion users still saw resident bobbing and torch flicker, speech balloons could clip off-screen, long panels were not keyboard focusable, and the prologue mislabeled Q while difficulty descriptions were hover-only."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "31b3e5a1b1899d1beaeb36eba15857f1fdd92d88fa2c3b45803c04fa371061fe",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795905948.96569,
-      "timestamp_str": "2026-11-29 01:45:48",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -738,6 +686,64 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795908616.42201,
       "timestamp_str": "2026-11-29 02:30:16",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 302 gives weapon relics a visible presence on the walker and paper doll, and makes UI portraits follow the authored resident sprites.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Every weapon relic lights the held blade in the world and shows its icon on the doll; portraits resolve through one helper shared with the world art.",
+        "mitigation": "Five failing-first guards, browser capture of the doll with Emberfang, UI contract, full gates.",
+        "risks": "contract: GearLooks gains optional weapon fields; dependency: none; concurrency: none; state: none.",
+        "why": "Equipping Emberfang or a Void Cleaver changed stats and the bag icon but never the held blade, and four UI sites hand-built npc_<id>.png paths that could drift from building.residentSprite."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "86da22bec2d560512cd8fabd02f6ac8eb7a19818d3893a20f39665cf1da902e1",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795909393.33335,
+      "timestamp_str": "2026-11-29 02:43:13",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[198/198] Worn weapon relics and portrait helper, zero defects (Cycle 302): GearLooks had no weapon field so both renderers chose art by stance alone; an equipped relic was invisible on the walker and the doll. Added tests/weapon-relic-visual.test.ts (3, failed 3/3), tests/portrait-helper.test.ts (2, failed 2/2) and weapon coverage in gear-look.test.ts (28/28 focused, 23/23 with neighbours). gearLook now exposes WEAPON_LOOKS and gearLooks(weaponId, weapon); ActorView draws a lit blade overlay at the held hand, mirrored with facing and hidden on death; InventoryGrid shows the relic's own icon beside the doll with a matching glow; portraitForNpc() in sanctuary.ts resolves all four UI portrait sites from residentSprite with a fallback. Browser check seeded Emberfang: doll overlay src /sprites/ui/relic_ember_core.png, glow #ff7a3a, 0 console errors (docs/qa/cycle302-weapon-doll.png). UI contract verify/finish clean; npm test, mechanics, typecheck, lint, build and aikit check 8/8 pass; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/sim/sanctuary.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "src/view/gearLook.ts",
+        "tests/gear-look.test.ts",
+        "tests/ui-quest-log.test.ts",
+        "docs/qa/cycle302-weapon-doll.png",
+        "tests/portrait-helper.test.ts",
+        "tests/weapon-relic-visual.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795909394.51227,
+      "timestamp_str": "2026-11-29 02:43:14",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -82,7 +82,7 @@ import {
 } from '../sim/hub';
 import { bankSummary, resonanceMultiplier, type RunState, type UpgradeChoice } from '../sim/run';
 import { choiceArmed, deliberateClick } from './choiceGuard';
-import { SANCTUARY_BUILDINGS, SANCTUARY_STATIONS } from '../sim/sanctuary';
+import { SANCTUARY_BUILDINGS, SANCTUARY_STATIONS, portraitForNpc } from '../sim/sanctuary';
 import { computeStats, upgradeDef, type PlayerStats } from '../sim/upgrades';
 import { WEAPONS, weaponDef } from '../sim/weapons';
 import type { FloorObjectives, ShopItem, ShopItemId, World } from '../sim/world';
@@ -694,7 +694,7 @@ export function sanctuaryScreen(opts: {
         npc
           ? h('img', {
               class: 'building-portrait',
-              src: assetUrl(`sprites/props/npc_${building.id}.png`),
+              src: assetUrl(`sprites/props/${portraitForNpc(building.id)}.png`),
               alt: npc.name,
               loading: 'lazy',
               draggable: 'false',
@@ -1570,7 +1570,7 @@ export function dialogueScreen(opts: {
   const npc = NPCS[opts.npcId] ?? { name: 'A quiet resident', role: '', greeting: '...' };
   const quest = opts.quest;
   const ready = quest ? opts.progress >= quest.target : false;
-  const portraitUrl = assetUrl(`sprites/props/npc_${opts.npcId}.png`);
+  const portraitUrl = assetUrl(`sprites/props/${portraitForNpc(opts.npcId)}.png`);
   const hintPanel = h('div', { class: 'panel dialogue-panel dialogue-hint hidden' }, opts.hint);
   const hintButton = button('Ask about the road', () => {
     const open = hintPanel.classList.toggle('hidden') === false;
@@ -2437,7 +2437,7 @@ export function noticeBoardScreen(
         'div',
         { class: 'notice-head' },
         h('img', {
-          src: assetUrl(`sprites/props/npc_${quest.npcId}.png`),
+          src: assetUrl(`sprites/props/${portraitForNpc(quest.npcId)}.png`),
           alt: name,
           draggable: 'false',
         }),
@@ -2613,7 +2613,7 @@ export function questLogScreen(
         'div',
         { class: 'quest-avatar' },
         h('img', {
-          src: assetUrl(`sprites/props/npc_${quest.npcId}.png`),
+          src: assetUrl(`sprites/props/${portraitForNpc(quest.npcId)}.png`),
           alt: name,
           draggable: 'false',
         })
