@@ -7909,5 +7909,63 @@
     "surface": "app",
     "surface_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-doll-headwear.test.ts",
+        "reason": "failing-first guard for the paper doll's new headwear overlay"
+      }
+    ],
+    "baseline_commit": "784492d7c1d06ab6e9422418104167c3c591895c",
+    "baseline_digest": "8ce957e2035c1e8340d856238d4ec9b5e3938b761a6f465a2733ea7a7e61d535",
+    "changed_paths": [
+      "docs/UI_REVIEW.md",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/ui.css",
+      "docs/qa/cycle286-after-doll-helm.png",
+      "docs/qa/cycle286-before-doll-helm.png",
+      "docs/qa/cycle286-doll-circlet.png",
+      "docs/qa/cycle286-doll-helm.png",
+      "docs/qa/cycle286-doll-hood.png",
+      "docs/qa/cycle286-doll-visor.png",
+      "tests/ui-doll-headwear.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795898529.32312,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795898529.32141,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "7e7d3227262cffff8a76cc028dd32c9f4b514cb6b97f79abdc08b243dd010aca",
+      "scoped_paths": [
+        "docs/UI_REVIEW.md",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/ui.css",
+        "docs/qa/cycle286-after-doll-helm.png",
+        "docs/qa/cycle286-before-doll-helm.png",
+        "docs/qa/cycle286-doll-circlet.png",
+        "docs/qa/cycle286-doll-helm.png",
+        "docs/qa/cycle286-doll-hood.png",
+        "docs/qa/cycle286-doll-visor.png",
+        "tests/ui-doll-headwear.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "17422211d10b12c33d92639da9f9d8c1643eaa5e2bf4fe9c6a9599af4fdcdd3f",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795897558.71525,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "17422211d10b12c33d92639da9f9d8c1643eaa5e2bf4fe9c6a9599af4fdcdd3f",
+    "visual_change": true
   }
 ]

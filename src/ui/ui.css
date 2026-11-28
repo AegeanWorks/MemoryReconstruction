@@ -4218,6 +4218,94 @@
   animation: doll-orb 2.8s linear infinite;
   pointer-events: none;
 }
+/* A worn head piece draws the same silhouette on the doll as on the wanderer. The four shapes
+   mirror ActorView.drawHeadwear and take their colours from HEAD_LOOKS, so bag and world agree. */
+.doll-headwear {
+  --hat: #8d949c;
+  --hat-trim: #5a6169;
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+.doll-headwear[data-shape="hood"] {
+  background: var(--hat);
+  clip-path: polygon(50% 0, 82% 16%, 100% 52%, 100% 100%, 0 100%, 0 52%, 18% 16%);
+}
+.doll-headwear[data-shape="hood"]::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 44%;
+  height: 2px;
+  background: var(--hat-trim);
+}
+.doll-headwear[data-shape="helm"] {
+  background: var(--hat);
+  border-radius: 50% 50% 22% 22% / 65% 65% 22% 22%;
+}
+.doll-headwear[data-shape="helm"]::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 46%;
+  height: 2px;
+  background: var(--hat-trim);
+}
+.doll-headwear[data-shape="helm"]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 3px;
+  height: 13px;
+  transform: translateX(-50%);
+  background: var(--hat-trim);
+}
+.doll-headwear[data-shape="circlet"] {
+  background: transparent;
+}
+.doll-headwear[data-shape="circlet"]::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 58%;
+  height: 3px;
+  background: var(--hat);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.doll-headwear[data-shape="circlet"]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--hat-trim);
+}
+.doll-headwear[data-shape="visor"] {
+  background: var(--hat);
+  border-radius: 42% 42% 18% 18% / 55% 55% 18% 18%;
+}
+.doll-headwear[data-shape="visor"]::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 48%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hat-trim);
+  box-shadow: 0 0 6px var(--hat-trim);
+}
 @keyframes doll-orb {
   from {
     transform: rotate(0deg) translateX(46px) rotate(0deg) scaleY(1);

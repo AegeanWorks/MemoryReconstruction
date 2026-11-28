@@ -548,3 +548,15 @@ build**, with a seeded codex.
 - **Console**: 0 errors throughout.
 
 Captures: `docs/qa/bp-hub-768x1024.png`, `bp-hub-1440x900.png`, `bp-bestiary-768x1024.png`, `bp-bestiary-1440x900.png`.
+
+## 2026-11-28 review: headwear on the paper doll (agent reviewer: opencode:hy4-flash-free)
+
+The running dev build was driven at an 800x600 viewport (captures scaled to 1280) with an Iron Helm, Ember Drape and Sun Core seeded through the walker in a resident room, then the relic bag opened with I.
+
+- **Before**: with the Iron Helm worn, the doll's head stayed the walker's own dark hood, even though the head box above it showed the helm icon.
+- **After**: a grey domed helm with a nose guard sat on the doll's head in the helm's own colours, while the red cloak and trinket glow stayed independent.
+- **Four shapes**: Scout Hood drew a green cowl, Oracle Circlet a gold band with a cyan gem, and Void Visor a violet faceplate with a lavender eye slit - each matching the in-world silhouette and its own relic colours.
+- **Layout**: zero horizontal overflow; the overlay is `pointer-events: none`, so the drag/click targets underneath still work.
+- **Console**: 0 errors.
+
+Captures: `docs/qa/cycle286-before-doll-helm.png`, `cycle286-after-doll-helm.png`, `cycle286-doll-hood.png`, `cycle286-doll-helm.png`, `cycle286-doll-circlet.png`, `cycle286-doll-visor.png`.

@@ -176,15 +176,20 @@
         "agent": "kilo:mr285",
         "at": 1795687443.53951,
         "from": "kilo:mr284"
+      },
+      {
+        "agent": "opencode:hy4-flash-free",
+        "at": 1795897566.74036,
+        "from": "kilo:mr285"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795694643.53951,
-    "owner": "kilo:mr285",
+    "lease_until": 1795905936.94876,
+    "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795687443.53951,
+    "updated_at": 1795898736.94876,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -321,49 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "claude-code:027ae79e",
-      "description": "[1/4] Playtest audit: capture before screenshots of every screen, rank defects",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Fixes are ranked by observed defects, each proven with before/after screenshots",
-        "mitigation": "Audit is read-only; edits start only after the ranked list; ui begin bounds each UI change",
-        "risks": "contract: none in audit; dependency: Playwright is a dev-machine tool only; concurrency: dev server on port 5199; state: package-lock.json and .vite/ are pre-existing uncommitted files, left untouched",
-        "why": "User asked to turn the game into something proper; scope is all areas, so a measured audit must precede edits"
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "d8aebf947aeea75ee2ff21a062bc148fd3af056462a689a9a2b05039b18b7e31",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1794938411.165542,
-      "timestamp_str": "2026-11-17 21:00:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr272",
-      "checklists": "passed",
-      "continued_from": "kilo:mr271",
-      "description": "[168/168] The no-contact-damage promise now has a guard, zero defects (Cycle 272): the README promises that every enemy attack is telegraphed before it lands and that enemies never deal contact damage, and enemies.ts restates it, but no test guarded it - every combat test names a specific species and attack, so a new species or elite variant with a proximity tick would break a core combat-readability guarantee with the whole suite green. A sweep of all 105 species as base AND elite variants plus all 27 guardians, each spawned on an idle walker in a stripped world, found no violation (earliest hit frame 119 of 180). New tests/sim/no-contact-damage.test.ts pins it: fails if health drops inside the first 0.35 s (below the shortest 0.4 s windup) or becomes non-finite. Validated against real damage rather than assumed - raising the threshold to 200 frames made it name offenders ('scavenger hit on frame 120', 'memory_echo hit on frame 119'), so it is not vacuous. Mechanics tier 119 files / 624 tests pass. 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795591065.0123923,
-      "timestamp_str": "2026-11-25 10:17:45",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "kilo:mr273",
@@ -605,6 +567,64 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795687443.53951,
       "timestamp_str": "2026-11-26 13:04:03",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "continued_from": "kilo:mr285",
+      "description": "[1/1] The inventory paper doll never draws a worn head piece, although README line 82 promises its silhouette and ActorView draws it in the world. Cycle 286 pins the doll's headwear overlay failing-first, draws the four shapes from HEAD_LOOKS in CSS, verifies the running bag at 1280x720, records the review and commits.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Worn head relics read on the paper doll in their own shape and colours, matching the world, and a guard pins the link.",
+        "mitigation": "Read target slices first, write the failing guard before the fix, verify with a browser capture and the full Phase 4 gate set before commit.",
+        "risks": "contract: none, DOM/CSS overlay only; dependency: none, uses existing HEAD_LOOKS through gearLooks; concurrency: none; state: none, no sim or save change.",
+        "why": "A player who equips a helm sees the walker change but the doll in the bag stay bare: the head slot is right there and the README promises the silhouette, so this is a broken item-graphics promise."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "5c44c26fdff2e8a765c9af83c00fbceffbc3d1f3d2d5d83364bb5e0d3dd30e0b",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795897566.74036,
+      "timestamp_str": "2026-11-28 23:26:06",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[182/182] The paper doll now wears the head piece, zero defects (Cycle 286): README line 82 promises a worn head piece draws its silhouette, and ActorView draws all four shapes on the wanderer in the world, but InventoryGrid only recoloured robe and cloak and added the trinket orb - the doll's head stayed bare although the head slot showed the helm icon. Added tests/ui-doll-headwear.test.ts (3): fails on old code with no doll-headwear markup or CSS, verifies the overlay is built from looks.head with data-shape, colour and trim, that all four shipped shapes get their own CSS silhouette, and that the layer ignores pointer events; guard validated failing first (3 failed / 0 passed), then green with the focused set (19 passed). InventoryGrid now appends a .doll-headwear layer from the same HEAD_LOOKS data the world uses and shares one cssHex helper with the trinket orb; ui.css gives hood a green cowl, helm a domed grey helm with nose guard, circlet a gold band with cyan gem and visor a violet faceplate with lavender slit. Browser proof at 1280-wide captures: before the helm change the doll head was the bare dark hood, after it wears the grey helm; all four shapes checked with their own colours, 0 horizontal overflow, 0 console errors. UI contract begin/allow-test/allow-cross/verify/finish clean (agent reviewer recorded). npm test 1520 passed (334 files), mechanics 650 passed (126 files), typecheck/lint/build clean, aikit check 8/8 after regenerating the stale codebase map; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/ui.css",
+        "docs/qa/cycle286-after-doll-helm.png",
+        "docs/qa/cycle286-before-doll-helm.png",
+        "docs/qa/cycle286-doll-circlet.png",
+        "docs/qa/cycle286-doll-helm.png",
+        "docs/qa/cycle286-doll-hood.png",
+        "docs/qa/cycle286-doll-visor.png",
+        "tests/ui-doll-headwear.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795898736.94876,
+      "timestamp_str": "2026-11-28 23:45:36",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

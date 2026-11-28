@@ -24,6 +24,9 @@ import {
   type DragSource,
 } from './inventoryDrag';
 
+/** A 0xRRGGBB relic colour as a CSS hex string. */
+const cssHex = (value: number): string => `#${value.toString(16).padStart(6, '0')}`;
+
 export interface GridPlayer {
   inventory: readonly EquipmentItem[];
   equipment: EquipmentSlots;
@@ -289,10 +292,17 @@ export function inventoryGrid(
   }
   if (looks.trinket) {
     const orb = h('div', { class: 'doll-orb' });
-    const color = `#${looks.trinket.color.toString(16).padStart(6, '0')}`;
-    orb.style.setProperty('--orb', color);
+    orb.style.setProperty('--orb', cssHex(looks.trinket.color));
     orb.style.setProperty('--orb-size', `${Math.round(14 * looks.trinket.scale)}px`);
     figure.append(orb);
+  }
+  if (looks.head) {
+    // The same four silhouettes ActorView draws in the world, as a DOM layer on the doll.
+    const hat = h('div', { class: 'doll-headwear' });
+    hat.dataset.shape = looks.head.shape;
+    hat.style.setProperty('--hat', cssHex(looks.head.color));
+    hat.style.setProperty('--hat-trim', cssHex(looks.head.trim));
+    figure.append(hat);
   }
   const doll = h(
     'div',
