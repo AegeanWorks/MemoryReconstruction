@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795914300.90823,
+    "lease_until": 1795914646.56345,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795907100.90823,
+    "updated_at": 1795907446.56345,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,60 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[186/186] Item and Sanctuary polish from the agent reports, zero defects (Cycle 290): modSummary listed manaRegen with the percentage mods, so Tide Lens showed '+100% mana regen' although regen is flat mana/sec; dominantColor returned the all-zero fallback for the pale Soul Anchor and 1-degree hue buckets let the gold guard beat the cyan blade of Echo Dagger; the Reforge was a bare list without the station art or echo balance other place screens show; the Restore hub always offered a disabled Continue; bestiary/codex/quest toggles had no aria-pressed and the road hint no aria-controls; volume readouts omitted %. Added tests/item-and-sanctuary-polish.test.ts (7): failed 7/7 on old source and colours, now 7/7 green with 24/24 in the neighbouring colour and layout guards. modSummary is exported and tested directly: modSummary({manaRegen:1}) is '+1 mana regen'. dominantColor keeps an opaque fallback and 12-degree buckets, and the Echo Dagger guard is steel-blue; icons and relic_colors.json regenerated. Reforge now uses place-body/place-art/place-content with station_armory.png and the echo balance; Continue is conditional; aria-pressed/aria-controls added; volume shows %. Browser proof at 1280-wide captures: Reforge shows its station art and '0 echoes to spend', a seeded Tide Lens row reads '+14 mana · +1 mana regen', 0 horizontal overflow, 0 console errors (docs/qa/cycle290-*.png). npm test 1520 passed, mechanics 650 passed, typecheck/lint/build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "assets/sprites/ui/relic_echo_dagger.png",
-        "scripts/generate_relic_icons.py",
-        "src/data/relic_colors.json",
-        "src/ui/Screens.ts",
-        "docs/qa/cycle290-mana-regen.png",
-        "docs/qa/cycle290-reforge.png",
-        "tests/item-and-sanctuary-polish.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795902897.55707,
-      "timestamp_str": "2026-11-29 00:54:57",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 291 keeps the held weapon through dashes and gives the Dread Champion its own boss-resolution sheet, from the actor-model audit.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "All three weapons stay in hand during dashes and afterimages, and every guardian renders at boss resolution with its own silhouette.",
-        "mitigation": "Failing-first guard on atlas, view and sheet wiring plus boss resolution, deterministic regeneration, montage evidence, full gates.",
-        "risks": "contract: sheet library gains two optional animations; dependency: none; concurrency: none; state: atlas and generated art refreshed, saves unchanged.",
-        "why": "Idle, walk and attack had stance-specific sprites but dash reused the sword sheet, and the Dread Champion was the last guardian on an upscaled 96px shared mob sheet."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e20f1d895184f4cfdf8d54c956aa4b81cd8502c4cfe4ce979b03ac99712c2b01",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795903547.06758,
-      "timestamp_str": "2026-11-29 01:05:47",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -735,6 +681,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795907100.90823,
       "timestamp_str": "2026-11-29 02:05:00",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 298 keeps the Saves result line in one mounted live region so screen readers announce exports, imports and refusals.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "A single polite live region survives re-renders, result lines are announced, and focus moves to the status when a message appears.",
+        "mitigation": "Two failing-first guards, existing Saves suites, UI contract, full gates.",
+        "risks": "contract: SavesScreenOptions gains an optional statusNode; dependency: none; concurrency: none; state: none.",
+        "why": "Every Saves action rebuilt the screen, replacing the role=status node and losing the announcement; keyboard focus also jumped to the first button."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "be0e8f3a94475cc90ceef130664062b47e1fe14689a092058768a55abefb4bf8",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795907446.01147,
+      "timestamp_str": "2026-11-29 02:10:46",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[194/194] Saves status announcements, zero defects (Cycle 298): savesScreen created a fresh role=status div on every export, import or refusal, so assistive tech often announced nothing and focus jumped to the first slot. Added tests/saves-live-region.test.ts (2): failed 2/2 on old source, now 26/26 with the Saves and text guards. SavesScreenOptions accepts an optional statusNode whose textContent is updated in place; App owns one polite aria-live region mounted across renders and focuses it when a message is present. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/ui/SavesScreen.ts",
+        "tests/saves-live-region.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795907446.56345,
+      "timestamp_str": "2026-11-29 02:10:46",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

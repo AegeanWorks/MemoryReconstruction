@@ -144,6 +144,13 @@ export class App {
   private readonly prompt = h('div', { class: 'sanctuary-prompt hidden' });
   /** Overhead speech balloon shown above nearby residents. */
   private readonly balloon = h('div', { class: 'npc-balloon hidden' });
+  /** One polite live region stays mounted while the Saves screen re-renders. */
+  private readonly saveStatus = h('div', {
+    class: 'save-status',
+    role: 'status',
+    'aria-live': 'polite',
+    tabindex: '-1',
+  });
   private balloonNpc = '';
   private balloonLine = 0;
   private balloonTimer = 0;
@@ -496,6 +503,7 @@ export class App {
 
   /** Save slots: play, export, import or delete one. Reached from the title only, never mid-run. */
   private showSaves(status = ''): void {
+    this.saveStatus.textContent = status;
     const reloadIfActive = (slot: number): void => {
       if (slot !== this.store.activeSlot) return;
       this.meta = this.store.loadMeta();
@@ -505,6 +513,7 @@ export class App {
       savesScreen({
         slots: this.store.listSlots(),
         status,
+        statusNode: this.saveStatus,
         onPlay: (slot) =>
           this.click(() => {
             this.store.selectSlot(slot);
@@ -531,6 +540,7 @@ export class App {
         onBack: () => this.click(() => this.showTitle()),
       })
     );
+    if (status) this.saveStatus.focus({ preventScroll: true });
   }
 
   /** The Sanctuary hub: a UI screen with the residents, places and the gate. */

@@ -40,6 +40,8 @@ export interface SavesScreenOptions {
   slots: SlotSummary[];
   /** Last result line: what was exported, imported or refused. */
   status: string;
+  /** Optional mounted live region, reused so announcements are not lost on re-render. */
+  statusNode?: HTMLElement;
   onPlay: (slot: number) => void;
   onExport: (slot: number) => { name: string; text: string } | undefined;
   onImport: (slot: number, text: string) => void;
@@ -136,6 +138,15 @@ function slotCard(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement {
 }
 
 export function savesScreen(opts: SavesScreenOptions): HTMLElement {
+  const statusNode =
+    opts.statusNode ??
+    h('div', {
+      class: 'save-status',
+      role: 'status',
+      'aria-live': 'polite',
+      tabindex: '-1',
+    });
+  statusNode.textContent = opts.status;
   return h(
     'div',
     { class: 'screen saves-screen' },
@@ -146,7 +157,7 @@ export function savesScreen(opts: SavesScreenOptions): HTMLElement {
       'Progress saves on its own. Export a slot to keep a copy outside this browser.'
     ),
     h('div', { class: 'save-slots' }, ...opts.slots.map((slot) => slotCard(slot, opts))),
-    h('div', { class: 'save-status', role: 'status' }, opts.status),
+    statusNode,
     h('div', { class: 'menu' }, button('Back', opts.onBack))
   );
 }

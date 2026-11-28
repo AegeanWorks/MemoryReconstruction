@@ -8469,5 +8469,81 @@
     "surface": "app",
     "surface_digest": "2c3af3d5d89e7c80fca9c274f37c216efd59fb861abaf0e7ae257f31844e5832",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "baseline_commit": "663c11248600b3bebe37f914a3cddafb2da85f1a",
+    "baseline_digest": "cf85b0783a475eabd03180699c96c8291fd64a75b90d2f05e2434e7258b56ab7",
+    "changed_paths": [],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795907157.43853,
+    "mode": "visual",
+    "no_change_reason": "agent review of committed asset data mirrors, graphics docs and codex fragment hint",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795907157.43852,
+      "reviewer": "opencode:hy4-flash-free",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "cf85b0783a475eabd03180699c96c8291fd64a75b90d2f05e2434e7258b56ab7",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795907131.60011,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "cf85b0783a475eabd03180699c96c8291fd64a75b90d2f05e2434e7258b56ab7",
+    "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/saves-live-region.test.ts",
+        "reason": "failing-first guard for the persistent saves live region"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "cf85b0783a475eabd03180699c96c8291fd64a75b90d2f05e2434e7258b56ab7",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/app/App.ts",
+      "src/ui/SavesScreen.ts",
+      "tests/saves-live-region.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795907370.41091,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795907370.41021,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "df2c15a46bc8a2a2f304727ac068b50f6c49b9015f23720915bf2c95a392c515",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/app/App.ts",
+        "src/ui/SavesScreen.ts",
+        "tests/saves-live-region.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "9dcd85de5f5bc38d25227d6cf6209d86b4b3a09e669bd666f299dba48c95921e",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795907349.90632,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "9dcd85de5f5bc38d25227d6cf6209d86b4b3a09e669bd666f299dba48c95921e",
+    "visual_change": true
   }
 ]
