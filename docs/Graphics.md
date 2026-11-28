@@ -35,7 +35,8 @@ assets/
   data/sprite_atlas.json         frame, origin, animation and tile metadata
   data/graphics.assets.json      human-readable asset catalogue
   banner.png
-  sprites/player/                idle, walk, attack, dash strips
+  sprites/player/                12 stance strips (idle/walk/attack/dash
+                                 × sword/spear/greatsword)
   sprites/enemies/               4x4 sheets: idle, walk, attack, death
   sprites/tilesets/              legacy side-view tiles (unused by the top-down renderer)
   sprites/backgrounds/           parallax backdrop per biome
@@ -63,7 +64,8 @@ same lift before they are written. Before/after evidence:
 `sprite_atlas.json` is the single source of truth for presentation:
 
 - `player.animations[state]` - texture strip, frame count, FPS, loop flag.
-- `enemies[id]` - 64x64 grid, 4 columns, 4 rows, origin and animation rows.
+- `enemies[id]` - 96x96 mob / 192x192 boss cells, 4 columns, 4 rows, origin
+  and animation rows.
 - `tilesets[biome]` - legacy side-view tiles; the game paints its top-down
   tiles at runtime instead (see Runtime).
 - `props` - chests, wells, the exit rift, obstacle statues/trees/crystals and the

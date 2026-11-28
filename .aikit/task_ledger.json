@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795913753.76581,
+    "lease_until": 1795914300.90823,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795906553.76581,
+    "updated_at": 1795907100.90823,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[185/185] Actor polish from the agent model audit, zero defects (Cycle 289): play() restarted an animation on every rate change, so a 0.8-rate windup finished on the extended strike pose and snapped to frame 0 exactly when damage landed, skipping the authored lunge; headwearG held a fixed position/scale while the body squashed, leaned and flipped, so hats detached on hits and dashes; seven bosses with new dedicated sheets still carried borrower tints that washed their authored palettes. Added tests/view-actor-polish.test.ts (3): fails on old source and old tint map, green after the fix (18/18 with neighbouring view and boss guards). play() now restarts only on animation change and retimes speed in place; syncGear mirrors body scale, rotation and vertical offset onto the hat; the seven tint entries were removed. Browser check in a resident room seeded a Void Visor: doll overlay shape=visor, hat #4a3a6a, 0 console errors. UI contract begin/allow-test/verify/finish clean. npm test 1520 passed, mechanics 650 passed, typecheck/lint/build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "src/sim/content.ts",
-        "src/view/ActorView.ts",
-        "tests/view-actor-polish.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795902412.60476,
-      "timestamp_str": "2026-11-29 00:46:52",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 290 applies the item and Sanctuary reports: flat mana regen is labelled flat, pale/cyan relic icons get real colours, the Reforge reads as a place screen, and filters/tabs announce their state.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Item sheets read honestly, icon-derived palettes are correct, and Sanctuary screens are consistent and accessible.",
-        "mitigation": "Seven-assertion failing-first guard, deterministic icon regeneration, browser proof of the Reforge and Tide Lens row, full gates.",
-        "risks": "contract: modSummary exported for tests, no gameplay change; dependency: none; concurrency: none; state: relic_colors.json regenerated and pinned by colour tests.",
-        "why": "Agent audits found item stats mislabelled as percentages, two relic icons mis-coloured in the palette manifest, and Sanctuary screens that either lacked the standard place framing or exposed state only visually."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "ff3b6de16f02f19b6759af65cd6f450aee705d86b791d47ae91d4f8832f11077",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795902896.89704,
-      "timestamp_str": "2026-11-29 00:54:56",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -726,6 +676,65 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795906553.76581,
       "timestamp_str": "2026-11-29 01:55:53",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 297 closes the asset-pipeline and lore findings: mirrored data files, current graphics docs and a non-misleading fragment hint.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Every advertised data mirror matches its canonical file, contributor docs match the generated art, and the final fragment gets an honest location line.",
+        "mitigation": "Four failing-first guards, deterministic regeneration, existing lore suites, full gates.",
+        "risks": "contract: none, generated copies and presentation only; dependency: none; concurrency: none; state: canonical src/data files are untouched.",
+        "why": "The manifest advertised nine data files that were stale copies of src/data, Graphics.md still described 64px enemies and four player strips, and the codex promised 'Sanctuary' for a fragment that can be awarded by the fallback queue on any floor."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "e82e87a64bf7c05783375b8198a5599dc70bfdec8a1355f50032de0a874dd061",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795907100.3,
+      "timestamp_str": "2026-11-29 02:05:00",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[193/193] Asset mirrors and lore honesty from the swarm audit, zero defects (Cycle 297): assets/data held 18 of 28 relics, 6 of 16 biomes and a truncated gameplay config although the manifest advertises those files; Graphics.md described four player strips and 64px enemy cells; and the sealed final fragment read 'Not yet found · Sanctuary of Reconstruction' even when awarded from a dungeon archive. Added tests/asset-and-lore-consistency.test.ts (4): failed 4/4 before the fix (gameplay mirror, generator loop, docs, fragment hint), now 18/18 with the existing memories/lore guards. build() now mirrors every non-generated manifest data file from src/data, regenerated nine files; docs describe 12 stance strips and 96px mob / 192px boss cells; the codex uses a generic 'still adrift in the deep' line for the Sanctuary fragment while preserving fragmentHabitat for all other fragments. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        "assets/data/abilities.json",
+        "assets/data/ai.config.json",
+        "assets/data/audio.config.json",
+        "assets/data/biomes.json",
+        "assets/data/dialogue.json",
+        "assets/data/gameplay.config.json",
+        "assets/data/graphics.config.json",
+        "assets/data/items.json",
+        "assets/data/lore.json",
+        "docs/Graphics.md",
+        "scripts/generate_art_assets.py",
+        "src/ui/Screens.ts",
+        "tests/asset-and-lore-consistency.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795907100.90823,
+      "timestamp_str": "2026-11-29 02:05:00",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

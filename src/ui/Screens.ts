@@ -3382,11 +3382,17 @@ export function memoriesScreen(
       if (have.has(id) && fragment)
         return [h('div', { class: 'frag found' }, `"${fragment.text}"`)];
       const where = fragmentHabitat(id);
+      // The final Sanctuary fragment can be awarded by the fallback queue on
+      // any floor, so promising "Sanctuary" here would be a false location.
+      const hint =
+        where === 'Sanctuary of Reconstruction'
+          ? 'Not yet found · still adrift in the deep'
+          : where
+            ? `Not yet found · ${fragLocationHint(where)}`
+            : null;
       return [
         h('div', { class: 'frag sealed' }, '· · ·'),
-        where
-          ? h('div', { class: 'frag-location' }, `Not yet found · ${fragLocationHint(where)}`)
-          : null,
+        hint ? h('div', { class: 'frag-location' }, hint) : null,
       ];
     });
     return h(

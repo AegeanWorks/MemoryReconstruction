@@ -3979,6 +3979,17 @@ def build() -> None:
         },
     }
     (ASSETS / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    # The manifest advertises data files to mod tools: mirror every canonical
+    # JSON from src/data so the shipped copies cannot drift (the two atlas
+    # files and graphics.assets.json are generated above, not mirrored).
+    for key, rel in manifest["data"].items():
+        if key in ("sprite_atlas", "graphics_assets"):
+            continue
+        source = SRC_DATA / Path(rel).name
+        if source.exists():
+            target = ASSETS / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
     print(f"sprite atlas: {atlas_path.relative_to(ROOT)}")
     print("asset generation complete")
 
