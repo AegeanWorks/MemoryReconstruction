@@ -420,7 +420,11 @@ function hubProgress(meta: Meta): SanctuaryProgress {
  * learn why the world broke, what they carry back, and how to survive the
  * first rooms — then begin with the controls fresh in mind.
  */
-export function prologueScreen(onBegin: () => void, onBack: () => void): HTMLElement {
+export function prologueScreen(
+  onBegin: () => void,
+  onBack: () => void,
+  confirmLabel = 'Begin the descent'
+): HTMLElement {
   const beats: Array<[string, string]> = [
     [
       'The Breaking',
@@ -467,7 +471,7 @@ export function prologueScreen(onBegin: () => void, onBack: () => void): HTMLEle
     h(
       'div',
       { class: 'menu' },
-      button('Begin the descent', onBegin, 'btn primary'),
+      button(confirmLabel, onBegin, 'btn primary'),
       button('Back', onBack)
     )
   );

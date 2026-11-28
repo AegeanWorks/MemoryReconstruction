@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795915265.07009,
+    "lease_until": 1795915528.28687,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795908065.07009,
+    "updated_at": 1795908328.28687,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[188/188] Save robustness from the swarm audit, zero defects (Cycle 292): enterFloor serialized the run before bankCarriedRelics, so a reload on the banking floor could resurrect a stale bank while meta already claimed the checkpoint; writeRaw returned true with no storage, saveMeta ignored a failed shared-settings write, importSlot/deleteSlot bypassed the newer-build guard, and restSavedRun charged echoes even when the heal could not be written. Added tests/save-checkpoint-persist.test.ts (5): failed 4/4 on old source plus 1 ordering guard, now 5/5; existing save suites 27/27 green. Snapshot now follows banking and checkpoint update; absent or failed writes report false; import refuses newer slots both via parsed set and raw version; rest rolls back the run and echoes if either write fails. Formatted with prettier; UI contract verify/finish clean; npm test, mechanics, typecheck, lint, build and aikit check 8/8 pass; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "src/app/App.ts",
-        "src/save/SaveStore.ts",
-        "tests/save-checkpoint-persist.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795904260.78867,
-      "timestamp_str": "2026-11-29 01:17:40",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 293 makes combat tells honest and music transitions clean, from the combat and audio swarm reports.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "What the player is warned about matches what can hit them, and music transitions fade cleanly without stacked themes.",
-        "mitigation": "Eight failing-first guards, existing combat/audio suites, UI contract, full gates.",
-        "risks": "contract: enemyAttack event gains an optional radius field; dependency: none; concurrency: none; state: no save change.",
-        "why": "Combo swings drifted off their telegraphed lanes, beam and sweep warnings understated the hit area, slam impact rings ignored the real radius, and music fallback kept an old track looping while pause kept scheduling frozen notes."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "88de70e596bf8b73ffa79cb605f056e77d3ac03e7e0076e35ab2d77a985fa0eb",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795904996.56183,
-      "timestamp_str": "2026-11-29 01:29:56",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -725,6 +675,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795908065.07009,
       "timestamp_str": "2026-11-29 02:21:05",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 300 fixes the Prologue replay label and caps HUD pills before they slide under the minimap.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "The button names the real destination and the objective/section pills stay readable at mid widths.",
+        "mitigation": "Two failing-first guards, UI contract, full gates.",
+        "risks": "contract: prologueScreen gains an optional label; dependency: none; concurrency: none; state: none.",
+        "why": "Veterans replaying the Prologue from the title were told 'Begin the descent' but landed in the hub, and top pills had no width cap between phone and desktop so they ran under the map."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "59c01f4716b8773aee75934e6e52b32b5c8d37ff5069cadd411ad675fd10f66d",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795908327.65898,
+      "timestamp_str": "2026-11-29 02:25:27",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[196/196] Prologue label and HUD pill width, zero defects (Cycle 300): the title replay path promised a descent but returned to the hub, and .hud-floor/.hud-objectives had no max-width in the 561-1120px band so long objective lines painted under the minimap. Added tests/prologue-and-hud-width.test.ts (2): failed 2/2 on old source, now 2/2. prologueScreen accepts an optional confirmLabel; the title path passes 'Continue to the Sanctuary' while the first descent keeps 'Begin the descent'. The 1120px media block left-aligns and ellipsises the top pills with a 200px right gutter clear of the map. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/prologue-and-hud-width.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795908328.28687,
+      "timestamp_str": "2026-11-29 02:25:28",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -8665,5 +8665,53 @@
     "surface": "app",
     "surface_digest": "ad21e64b4a37d4243321fff56e697641d3b62382e05286cc39399c07a6394fae",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/prologue-and-hud-width.test.ts",
+        "reason": "failing-first guards for prologue label and HUD pill width"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "ad21e64b4a37d4243321fff56e697641d3b62382e05286cc39399c07a6394fae",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/app/App.ts",
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "tests/prologue-and-hud-width.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795908256.51924,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795908256.51586,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "f529d035a9c59aae8f44445a02058bd768ff314470d67918620b268e0d6412a4",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/prologue-and-hud-width.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "8244c7e49077197184da86861d7ce4f398f09902cc55b119fc000e5fa0f910a3",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795908235.00072,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "8244c7e49077197184da86861d7ce4f398f09902cc55b119fc000e5fa0f910a3",
+    "visual_change": true
   }
 ]

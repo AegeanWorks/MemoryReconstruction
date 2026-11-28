@@ -490,7 +490,7 @@ export class App {
             this.showPrologue(() => {
               this.markTutorialSeen();
               this.showHub();
-            })
+            }, 'Continue to the Sanctuary')
           ),
         onSaves: () => this.click(() => this.showSaves()),
         slot: this.store.activeSlot,
@@ -1435,12 +1435,13 @@ export class App {
   }
 
   /** The opening story. First-time walkers must pass through it; veterans can replay it. */
-  private showPrologue(onDone: () => void): void {
+  private showPrologue(onDone: () => void, confirmLabel = 'Begin the descent'): void {
     this.state = 'hub';
     this.screens.show(
       prologueScreen(
         () => this.click(() => onDone()),
-        () => this.click(() => this.showTitle())
+        () => this.click(() => this.showTitle()),
+        confirmLabel
       )
     );
   }

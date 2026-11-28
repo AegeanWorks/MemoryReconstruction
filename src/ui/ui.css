@@ -2221,6 +2221,16 @@
   overflow: visible;
 }
 @media (max-width: 1120px) {
+  /* The centred pills would slide under the map between phone and desktop. */
+  .hud-floor,
+  .hud-objectives,
+  .hud-tracker {
+    left: calc(10px + var(--safe-left));
+    transform: none;
+    max-width: calc(100vw - 200px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .hud-map {
     right: calc(10px + var(--safe-right));
     top: calc(10px + var(--safe-top));
