@@ -93,15 +93,21 @@ function makeActor(sheet: ActorSheet, displayHeight: number): ActorSprite {
 }
 
 function play(actor: ActorSprite, anim: Animation, rate = 1): void {
-  if (actor.current === anim && Math.abs(actor.rate - rate) < 0.01) return;
-  actor.current = anim;
-  actor.rate = rate;
-  for (const s of [actor.body, actor.flash]) {
-    s.textures = anim.frames;
-    s.animationSpeed = (anim.fps / 60) * rate;
-    s.loop = anim.loop;
-    s.gotoAndPlay(0);
+  // A rate change is a speed change, not a new animation: restarting here made
+  // a windup (rate 0.8) finish on the strike pose and snap back to frame 0 at
+  // the hit, so the authored lunge frames were almost never seen.
+  const changed = actor.current !== anim;
+  if (!changed && Math.abs(actor.rate - rate) < 0.01) return;
+  if (changed) {
+    actor.current = anim;
+    for (const s of [actor.body, actor.flash]) {
+      s.textures = anim.frames;
+      s.loop = anim.loop;
+      s.gotoAndPlay(0);
+    }
   }
+  actor.rate = rate;
+  for (const s of [actor.body, actor.flash]) s.animationSpeed = (anim.fps / 60) * rate;
 }
 
 /**
@@ -549,6 +555,16 @@ export class ActorView {
       layer.alpha = body.alpha;
     }
     this.drawHeadwear(p.action === 'dead' ? null : looks.head);
+    if (looks.head !== null && p.action !== 'dead') {
+      // The hat is a separate layer on player.root. Mirror the body's flip,
+      // lean and squash so it stays sewn to the hood on hits and dashes.
+      const body = this.player.body;
+      const sx = body.scale.x / this.player.baseScale;
+      const sy = body.scale.y / this.player.baseScale;
+      this.headwearG.scale.set(0.82 * sx, 0.82 * sy);
+      this.headwearG.rotation = body.rotation;
+      this.headwearG.position.y = -33.5 * sy;
+    }
     const orb = this.trinketOrb;
     orb.visible = looks.trinket !== null && p.action !== 'dead';
     if (!looks.trinket) return;

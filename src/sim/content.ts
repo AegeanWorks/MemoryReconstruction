@@ -333,11 +333,8 @@ const ENEMY_TINTS: Record<string, number> = Object.fromEntries(
     phase_stalker: 0xc4b5ff,
     void_stalker: 0xa8c0ff,
     dread_champion: 0xffdf80,
-    ruin_warlord: 0xff8a7a,
     obsidian_reaver: 0xff8a7a,
     first_echo: 0x9fd8ff,
-    first_memory: 0xffd98a,
-    abyssal_revenant: 0x7fd8e8,
     ember_squire: 0xffb070,
     rubble_slinger: 0xc8a878,
     rime_thrall: 0xbfeaff,
@@ -355,10 +352,6 @@ const ENEMY_TINTS: Record<string, number> = Object.fromEntries(
     lantern_wraith: 0x9fd8ff,
     cinder_stalker: 0xff9050,
     spire_marksman: 0xbfd9ff,
-    reliquary_warden: 0xffd27a,
-    chitin_sovereign: 0xd8c070,
-    storm_sovereign: 0xa8c8ff,
-    salt_orchard_hydra: 0xa8e0b0,
   }).map(([id, color]) => [id, pastel(color)])
 );
 

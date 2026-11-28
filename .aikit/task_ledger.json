@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795909015.23277,
+    "lease_until": 1795909612.60476,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795901815.23277,
+    "updated_at": 1795902412.60476,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,44 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "kilo:mr277",
-      "checklists": "passed",
-      "continued_from": "kilo:mr276",
-      "description": "[173/173] A broad economy and wardrobe fuzz over shop and reroll paths, zero defects (Cycle 277): the deep fuzz covered positions and core numbers but never reached the stall, reroll, bag overflow, supply caps or relic identity, and the shop rules were pinned only one boundary at a time. Probing for a real exploit found NONE - every purchaser path already refuses correctly (sold, unaffordable, at capacity, nowhere to keep a relic) and full-bag relic pickups auto-equip, join the bag, or sell for shards as documented. Added tests/sim/economy-fuzz.test.ts: random play across story/normal/nightmare and sections 1/7/15/25, buying from the guaranteed merchant and rerolling offers (XP granted the way a kill does so the reroll path is actually reached), auditing every step for supply caps, bag size, shards, resonance, uid uniqueness across worn and carried relics, valid relic defs, forge ranks and nextEquipmentId; it asserts its own coverage (>20 purchases, >0 rerolls, >5000 audits) so it cannot become a silent no-op. 442 purchases, 1117 rerolls, 24960 audits, zero violations - this is coverage, not a fix. Mutation check documented its own limits honestly: removing the bomb capacity guard does NOT fail this fuzz (random play drains bombs before the cap) but DOES fail merchant-shop.test.ts ('expected true to be false'), so the layers are complementary. No production change. 8/8 gates passed; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795609721.46056,
-      "timestamp_str": "2026-11-25 15:28:41",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "kilo:mr278",
-      "checklists": "passed",
-      "continued_from": "kilo:mr277",
-      "description": "[174/174] Head-piece silhouettes get the coverage the other slots had, zero defects (Cycle 278): the README promises 'a worn head piece draws its own silhouette above the head', and HEAD_LOOKS holds one entry per head relic today, but the coverage guard was missing - gear-look.test.ts asserted a look for every ARMOR and every TRINKET and gear-colors-from-icons.test.ts did the same for CAPES, while nothing asserted it for HEAD pieces. A new head relic would render no silhouette, gearLooks would quietly return head:null, and the whole suite would stay green (gearLook already degrades safely, so this is promise-coverage, not a crash). Added a head-piece coverage assertion beside the armor and trinket ones and widened the reverse check (every look must belong to a real relic) to HEAD_LOOKS and CAPE_LOOKS. No production change: all four head relics have looks today, so nothing was broken for players. Guard validated against a real gap by removing the void_visor entry - failed with 'head piece void_visor has no silhouette' (expected undefined not to be undefined), passed once restored (src restored exactly from git). 29 gear tests, typecheck, lint and 8/8 gates pass; checklists: passed.",
-      "files_affected": [],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795611305.85782,
-      "timestamp_str": "2026-11-25 15:55:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "kilo:mr279",
@@ -706,6 +668,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795901815.23277,
       "timestamp_str": "2026-11-29 00:36:55",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 289 applies the actor report's three cheap fixes: a rate change no longer restarts enemy frames at the hit, worn headwear inherits the body's squash/lean/flip, and seven dedicated boss sheets no longer carry borrower tints.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Authored strike frames play, headgear stays attached to the animated body, and each dedicated guardian renders in the palette its sheet was drawn with.",
+        "mitigation": "Fail-first guard on all three, focused and full tests, UI contract for the two surface files, browser capture of a struck enemy and a hatted walker.",
+        "risks": "contract: none, presentation only; dependency: none; concurrency: none; state: no sim or save change.",
+        "why": "An agent audit found that windup-to-strike snaps animations back to the crouch frame at the hit, hats float off the head during hits and dashes, and the new boss palettes are washed by leftover tints from their borrowed-sheet days."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "ebe5bbf015099a3d147437d1b6cd63eff2005235a13997a2829638f1d546cbea",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795902185.52036,
+      "timestamp_str": "2026-11-29 00:43:05",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[185/185] Actor polish from the agent model audit, zero defects (Cycle 289): play() restarted an animation on every rate change, so a 0.8-rate windup finished on the extended strike pose and snapped to frame 0 exactly when damage landed, skipping the authored lunge; headwearG held a fixed position/scale while the body squashed, leaned and flipped, so hats detached on hits and dashes; seven bosses with new dedicated sheets still carried borrower tints that washed their authored palettes. Added tests/view-actor-polish.test.ts (3): fails on old source and old tint map, green after the fix (18/18 with neighbouring view and boss guards). play() now restarts only on animation change and retimes speed in place; syncGear mirrors body scale, rotation and vertical offset onto the hat; the seven tint entries were removed. Browser check in a resident room seeded a Void Visor: doll overlay shape=visor, hat #4a3a6a, 0 console errors. UI contract begin/allow-test/verify/finish clean. npm test 1520 passed, mechanics 650 passed, typecheck/lint/build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/task_ledger_archive.jsonl",
+        ".aikit/ui_history.json",
+        "src/sim/content.ts",
+        "src/view/ActorView.ts",
+        "tests/view-actor-polish.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795902412.60476,
+      "timestamp_str": "2026-11-29 00:46:52",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
