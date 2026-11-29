@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795993251.94559,
+    "lease_until": 1795994719.90968,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795986051.94559,
+    "updated_at": 1795987519.90968,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,61 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave four fixes: reroll hint, ArrowLeft focus, boss phase tells, orb size, headwear hue, merchant slot guard, save coercion.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Keyboard and copy match reality; phase tells follow authored bosses; worn colours and bag glow agree; purchases cannot silently vanish; imported saves cannot poison the flow system.",
-        "mitigation": "Eight failing-first guards, full gates, UI contract review.",
-        "risks": "contract: bossAuraTier and bossBarEnraged gained optional def arguments; dependency: none; concurrency: none; state: regenerated knowledge base.",
-        "why": "Wave four found a dishonest reroll hint, an ArrowLeft off-by-one, boss aura and bar tells pinned to generic thresholds, two inconsistent orb sizes, stale headwear tints, a merchant relic that could be sold back, and corrupt timers surviving restore."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "a4e8704050ea1948ba18ffa3b54ad6efb240fa335213192b8cd33e0006eec8d8",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795976062.61316,
-      "timestamp_str": "2026-11-29 21:14:22",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[254/254] Wave four subagent fixes, zero defects: choice hint only promises R when reroll is affordable; ArrowLeft from no focus lands on the last card; boss aura tier and bar ticks/enrage follow authored phases; the bag orb matches the world orb size; all four headwear tints derive from their icon hues; the merchant pre-rolls and refuses a relic it cannot keep; restoreRun coerces flow timers and dash id lists. Added tests/wave4-report-fixes.test.ts (8/8), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "src/sim/run.ts",
-        "src/sim/world.ts",
-        "src/ui/Hud.ts",
-        "src/ui/InventoryGrid.ts",
-        "src/ui/Screens.ts",
-        "src/view/ActorView.ts",
-        "src/view/bossAura.ts",
-        "src/view/gearLook.ts",
-        "tests/wave4-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795976066.73967,
-      "timestamp_str": "2026-11-29 21:14:26",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -773,6 +718,63 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795986051.94559,
       "timestamp_str": "2026-11-30 00:00:51",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave eleven fixes: stance drop scope and copy, hub cascade, notice persistence, eye motifs, twist sanitising, boss phase abilities.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Drag previews are truthful, reduced motion holds in the hub, confirmations survive re-render, boss identities are distinct, and authored phase data reaches combat.",
+        "mitigation": "Eight failing-first guards, full gates, retroactive UI review.",
+        "risks": "contract: Enemy gains optional pattern; dependency: weaponDef import; concurrency: none; state: regenerated sheets.",
+        "why": "Wave eleven found over-broad stance rejection, raw stance ids, a lost reduced-motion cascade, notices erased by re-render, dead eye motifs, phantom twist ids and dead boss-phase abilities."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "7d8c5c08dd3caa8e5daee09c0afa7f3b9eb88541a4cecd9b555ac89ea570d0b3",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795987518.11038,
+      "timestamp_str": "2026-11-30 00:25:18",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[261/261] Wave eleven subagent fixes, zero defects: stance gating applies only to equip drops and names weapons by display name; final reduced-motion block wins the hub cascade; screen notices persist across re-render; abyssal revenant and plague caster draw their authored eye motifs; phantom daily/omen ids are dropped on restore; boss phase abilities map into the attack pattern. Added tests/wave11-report-fixes.test.ts (8/8), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        "assets/sprites/enemies/abyssalRevenant.png",
+        "assets/sprites/enemies/leviathan.png",
+        "assets/sprites/enemies/plagueCaster.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/sim/enemies.ts",
+        "src/sim/entities.ts",
+        "src/sim/run.ts",
+        "src/ui/Screens.ts",
+        "src/ui/inventoryDrag.ts",
+        "src/ui/ui.css",
+        "tests/wave11-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795987519.90968,
+      "timestamp_str": "2026-11-30 00:25:19",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -4,6 +4,7 @@
  * this module decides what that means, so the rules can be tested without a browser.
  */
 import { equipmentDef, equipmentExists, weaponAllows, type EquipmentSlot } from '../sim/equipment';
+import { weaponDef } from '../sim/weapons';
 
 /** Where a dragged relic came from. */
 export type DragSource =
@@ -24,25 +25,24 @@ export type DropOutcome =
 export const DRAG_THRESHOLD = 6;
 
 export function resolveDrop(source: DragSource, target: DropTarget, weapon = ''): DropOutcome {
-  // A stance-locked relic must show as a bad drop before the real equip call
-  // refuses it, or the highlight lies about where the relic can go.
-  if (source.from === 'bag' && weapon && source.defId && equipmentExists(source.defId)) {
-    if (!weaponAllows(equipmentDef(source.defId), weapon))
-      return { action: 'reject', reason: `That relic cannot be worn with the ${weapon} stance.` };
-  }
   if (source.from === 'worn') {
     return target.kind === 'bag' ? { action: 'unequip' } : { action: 'none' };
   }
-  if (target.kind === 'doll') return { action: 'equip' };
-  if (target.kind === 'slot') {
-    return target.slot === source.slot
-      ? { action: 'equip' }
-      : {
-          action: 'reject',
-          reason: `That relic is ${source.slot} gear; it fits the ${source.slot} slot, not ${target.slot}.`,
-        };
+  if (target.kind !== 'doll' && target.kind !== 'slot') return { action: 'none' };
+  if (target.kind === 'slot' && target.slot !== source.slot)
+    return {
+      action: 'reject',
+      reason: `That relic is ${source.slot} gear; it fits the ${source.slot} slot, not ${target.slot}.`,
+    };
+  // Only an actual equip is stance-gated; re-arranging the bag is always fine.
+  if (weapon && source.defId && equipmentExists(source.defId)) {
+    if (!weaponAllows(equipmentDef(source.defId), weapon))
+      return {
+        action: 'reject',
+        reason: `That relic cannot be worn with the ${weaponDef(weapon).name} stance.`,
+      };
   }
-  return { action: 'none' };
+  return { action: 'equip' };
 }
 
 /** The carried relics padded with empty cells up to the bag capacity; never fewer cells than relics. */

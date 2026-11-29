@@ -1604,7 +1604,7 @@ def _plague_caster(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, 
     ellipse(draw, cell, cx - 0.075, 0.20 + bob, cx + 0.075, 0.36 + bob, fill=light, outline=Outline, width=3)
     poly(draw, cell, [(cx + 0.03, 0.27 + bob), (cx + 0.24, 0.30 + bob), (cx + 0.04, 0.34 + bob)],
          fill=light, outline=Outline, width=2)
-    _enemy_eyes(draw, cell, cx, 0.265 + bob, dict(style, eyes='pair'), spread=0.030, r=0.014)
+    _enemy_eyes(draw, cell, cx, 0.265 + bob, style, spread=0.030, r=0.014)
     # Wide hat.
     ellipse(draw, cell, cx - 0.20, 0.17 + bob, cx + 0.20, 0.22 + bob, fill=cloth, outline=Outline, width=3)
     poly(draw, cell, [(cx - 0.07, 0.18 + bob), (cx - 0.02, 0.08 + bob), (cx + 0.06, 0.18 + bob)],
@@ -2053,7 +2053,7 @@ def _serpent(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame:
     # Neck and head.
     line(draw, cell, [(cx, 0.64 + bob), (cx - 0.10 + sway, 0.46 + bob), (cx - 0.02, 0.30 + bob)], light, 8)
     ellipse(draw, cell, cx - 0.13, 0.20 + bob, cx + 0.10, 0.36 + bob, fill=body, outline=Outline, width=3)
-    ellipse(draw, cell, cx - 0.06, 0.24 + bob, cx + 0.01, 0.30 + bob, fill=style["eye"])
+    _enemy_eyes(draw, cell, cx - 0.025, 0.27 + bob, style, spread=0.024, r=0.013)
     # Fins and crest.
     poly(draw, cell, [(cx - 0.13, 0.27 + bob), (cx - 0.28, 0.20 + bob), (cx - 0.14, 0.34 + bob)], fill=accent, outline=Outline, width=1)
     poly(draw, cell, [(cx + 0.02, 0.18 + bob), (cx + 0.10, 0.08 + bob), (cx + 0.13, 0.22 + bob)], fill=accent, outline=Outline, width=1)

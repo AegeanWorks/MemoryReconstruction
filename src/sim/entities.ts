@@ -154,6 +154,8 @@ export interface Enemy {
   phase: number;
   /** Index into the boss pattern rotation. */
   patternIndex: number;
+  /** Phase-granted attacks appended to the authored pattern for this boss. */
+  pattern?: AttackKind[];
   /** Player already hit by this attack, so one swing deals damage once. */
   attackLanded: boolean;
   /** Strafe sign for casters and skirmishers. */

@@ -264,6 +264,7 @@ export class Screens {
   private current: HTMLElement | undefined;
   private keyHandler: ((e: KeyboardEvent) => void) | undefined;
   private noticeNode: HTMLElement | undefined;
+  private pendingNotice: string | undefined;
 
   constructor(private readonly host: HTMLElement) {}
 
@@ -281,6 +282,7 @@ export class Screens {
     );
     this.current = el;
     this.announce(el);
+    this.renderNotice();
     this.host.append(el);
     if (onKey) {
       this.keyHandler = onKey;
@@ -308,8 +310,13 @@ export class Screens {
 
   /** Show a short confirmation inside the open screen, where it is actually visible. */
   notice(text: string): void {
-    if (!this.current) return;
-    if (!this.noticeNode || !this.noticeNode.isConnected) {
+    this.pendingNotice = text;
+    this.renderNotice();
+  }
+
+  private renderNotice(): void {
+    if (!this.current || !this.pendingNotice) return;
+    if (!this.noticeNode || this.noticeNode.parentElement !== this.current) {
       this.noticeNode = h('div', {
         class: 'screen-notice',
         role: 'status',
@@ -317,7 +324,7 @@ export class Screens {
       });
       this.current.append(this.noticeNode);
     }
-    this.noticeNode.textContent = text;
+    this.noticeNode.textContent = this.pendingNotice;
   }
 
   close(): void {

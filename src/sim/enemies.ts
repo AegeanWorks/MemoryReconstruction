@@ -441,7 +441,7 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
       if (dist > targetDist)
         step(arena, enemy, toward.x, toward.y, def.speed * (melee ? 1.25 : 1), dt);
       if (enemy.cooldown <= 0) {
-        const pattern = BOSS_PATTERNS[def.id] ?? BOSS_PATTERNS.keeper;
+        const pattern = enemy.pattern ?? BOSS_PATTERNS[def.id] ?? BOSS_PATTERNS.keeper;
         const kind = pattern[enemy.patternIndex % pattern.length];
         enemy.patternIndex++;
         beginWindup(
@@ -1029,6 +1029,26 @@ export function bossPhaseForDef(def: EnemyDef, health: number, maxHealth: number
 /** Base stats captured before any authored phase multiplier is applied. */
 const phaseBases = new WeakMap<Enemy, { speed: number; damage: number }>();
 
+/** Authored phase abilities mapped to the telegraphed attack that delivers them. */
+const PHASE_ABILITY_ATTACKS: Record<string, AttackKind> = {
+  forgotten_army: 'summon',
+  void_domain: 'mines',
+  timeline_shift: 'blink',
+  reconstruction_beam: 'beam',
+  true_ending: 'quake',
+};
+
+/** Attack kinds unlocked by the authored phases a boss has already crossed. */
+export function phaseAbilities(def: EnemyDef, phase: number): AttackKind[] {
+  const kinds: AttackKind[] = [];
+  const phases = def.phases ?? [];
+  for (let i = 0; i < Math.min(phase, phases.length); i++)
+    for (const id of phases[i].newAbilities ?? []) {
+      const kind = PHASE_ABILITY_ATTACKS[id];
+      if (kind && !kinds.includes(kind)) kinds.push(kind);
+    }
+  return kinds;
+}
 /** Advances a boss to its health phase and returns each phase crossed. */
 export function updateBossPhase(enemy: Enemy): number[] {
   if (!enemy.isBoss) return [];
@@ -1051,6 +1071,9 @@ export function updateBossPhase(enemy: Enemy): number[] {
     speedMult *= phases[i].speedMult ?? 1;
     damageMult *= phases[i].damageMult ?? 1;
   }
+  const granted = phaseAbilities(enemy.def, enemy.phase);
+  if (granted.length)
+    enemy.pattern = [...(BOSS_PATTERNS[enemy.def.id] ?? BOSS_PATTERNS.keeper), ...granted];
   enemy.def = {
     ...enemy.def,
     speed: Math.round(base.speed * speedMult),

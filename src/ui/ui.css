@@ -5202,3 +5202,15 @@
 .screen.sanctuary-hub .station-button[data-station='restoration'] .station-icon {
   filter: drop-shadow(0 0 calc(var(--restored, 0) * 9px) rgba(255, 170, 80, calc(var(--restored, 0) * 0.9)));
 }
+
+/* Restate the hub overrides after the late ember/hearth animations: equal-specificity
+   base rules above would otherwise win the cascade for reduced-motion users. */
+@media (prefers-reduced-motion: reduce) {
+  .screen.sanctuary-hub,
+  .screen.sanctuary-hub .hub-hearth,
+  .screen.sanctuary-hub .hub-walker,
+  .building-art img.building-portrait,
+  .building-art img.building-badge {
+    animation: none;
+  }
+}

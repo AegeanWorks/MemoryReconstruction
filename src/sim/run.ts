@@ -456,6 +456,10 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.inventory ??= [];
   run.player.nextEquipmentId ??= 1;
   run.player.aspect ??= 'none';
+  // A phantom twist id matches no world effect and hides the Set Out notice.
+  const knownMods = new Set(MODIFIER_DEFS.map((mod) => mod.id));
+  if (typeof run.dailyMod !== 'string' || !knownMods.has(run.dailyMod)) run.dailyMod = undefined;
+  if (typeof run.omen !== 'string' || !knownMods.has(run.omen)) run.omen = undefined;
   // refreshStats reads the saved block for its delta, so a missing one would
   // throw before the vitals below could be repaired.
   // Upgrade stacks are whole, known counts; a fractional or string count from
