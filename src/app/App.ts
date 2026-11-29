@@ -1078,6 +1078,7 @@ export class App {
               line: request.line,
               owned: this.meta.vault.includes(request.defId),
               done: this.meta.relicRequests.includes(npcId),
+              trustFull: trust >= 3,
             }
           : undefined;
         this.screens.show(

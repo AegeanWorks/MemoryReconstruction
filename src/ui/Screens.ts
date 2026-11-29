@@ -965,7 +965,7 @@ export function sanctuaryScreen(opts: {
 /** Choose which vault relic is guaranteed to start every expedition. */
 export function reliquaryScreen(opts: {
   meta: Meta;
-  onAttune: (defId: string) => void;
+  onAttune: (defId: string | null) => void;
   onBack: () => void;
 }): HTMLElement {
   const attuned = opts.meta.attunedRelic;
@@ -995,7 +995,14 @@ export function reliquaryScreen(opts: {
         h(
           'div',
           { class: 'gear-actions' },
-          isAttuned ? h('span', { class: 'attuned-chip' }, 'Attuned') : attune
+          isAttuned
+            ? h(
+                'span',
+                {},
+                h('span', { class: 'attuned-chip' }, 'Attuned'),
+                button('Clear', () => opts.onAttune(null), 'btn small')
+              )
+            : attune
         )
       );
     });
@@ -1581,7 +1588,15 @@ export function dialogueScreen(opts: {
   /** The closing line of the most recently claimed chapter. */
   epilogue?: string;
   /** The relic this resident wants, with whether the vault holds it. */
-  wantedRelic?: { name: string; echoes: number; line: string; owned: boolean; done: boolean };
+  wantedRelic?: {
+    name: string;
+    echoes: number;
+    line: string;
+    owned: boolean;
+    done: boolean;
+    /** No heart is paid once the resident is at three. */
+    trustFull?: boolean;
+  };
   /** One practical line about the road ahead, revealed on request. */
   hint: string;
   onAccept: () => void;
@@ -1707,9 +1722,9 @@ export function dialogueScreen(opts: {
             { class: 'cp-note' },
             opts.wantedRelic.done
               ? 'Delivered. The Sanctuary remembers.'
-              : `Reward ${opts.wantedRelic.echoes} echoes · one heart of trust${
-                  opts.wantedRelic.owned ? '' : ' · not in the vault yet'
-                }`
+              : `Reward ${opts.wantedRelic.echoes} echoes · ${
+                  opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'
+                }${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
           ),
           opts.wantedRelic.done || !opts.wantedRelic.owned
             ? null

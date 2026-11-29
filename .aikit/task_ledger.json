@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795946104.5951,
+    "lease_until": 1795946945.67288,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795938904.5951,
+    "updated_at": 1795939745.67288,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,61 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 333 makes armor and cape icons match their slots and identities.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "The mantle icon matches the robe it dyes, and both capes are distinguishable by silhouette.",
-        "mitigation": "Two failing-first guards, before/after montages, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated icons/palette.",
-        "why": "The armor-slot duelist_mantle was drawn as a cloak, and ember_drape duplicated tidecloak's outline so two capes differed only by hue."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "790d31845374a9052bdd9b4ba1f14d81f613207b557354c4e231ee11357632f1",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795930547.60952,
-      "timestamp_str": "2026-11-29 08:35:47",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[229/229] Armor and cape icon families, zero defects (Cycle 333): duelist_mantle now uses _torso() with crimson mantle trim (IoU with scavenger_vest 1.000); ember_drape gained a pointed flame hem (IoU with tidecloak 0.908, was 0.986). Added tests/armor-icon-family.test.ts (2/2), both failing before; regenerated icons and relic_colors.json. Evidence docs/qa/cycle333-{armor-icon,cape-icons}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/sprites/ui/relic_duelist_mantle.png",
-        "assets/sprites/ui/relic_ember_drape.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_relic_icons.py",
-        "src/data/relic_colors.json",
-        "docs/qa/cycle333-armor-icon.png",
-        "docs/qa/cycle333-cape-icons.png",
-        "tests/armor-icon-family.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795930548.16739,
-      "timestamp_str": "2026-11-29 08:35:48",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -695,6 +640,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795938904.5951,
       "timestamp_str": "2026-11-29 10:55:04",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 340 lets players clear an attunement and stops false trust promises.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Attunements can be deliberately cleared and reward copy matches settled state.",
+        "mitigation": "Failing-first guards, browser checks, full gates, UI contract review.",
+        "risks": "contract: onAttune now accepts null; dependency: none; concurrency: none; state: display only.",
+        "why": "The Reliquary never exposed attuneRelic(null), and relic requests advertised a heart the sim refuses to pay at 3/3 trust."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "8ffa888414608ec54e6c84040a062e40a734bd14b6f76f35d99b5212e1dd36fb",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795939745.20242,
+      "timestamp_str": "2026-11-29 11:09:05",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[236/236] Attunement clearing and full-trust copy, zero defects (Cycle 340): the attuned Reliquary row now offers Clear, calling onAttune(null) which the App already routes through attuneRelic; dialogueScreen receives trustFull so a 3/3 resident's request says 'trust already full' instead of promising a heart. Added tests/relic-request-attunement.test.ts (2/2), failing before. Browser: Clear calls through with null; full trust shows 'Reward 40 echoes · trust already full' while below-full keeps the heart. Evidence docs/qa/cycle340-clear-attunement.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle340-clear-attunement.png",
+        "tests/relic-request-attunement.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795939745.67288,
+      "timestamp_str": "2026-11-29 11:09:05",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

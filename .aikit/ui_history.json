@@ -10531,5 +10531,55 @@
     "surface": "app",
     "surface_digest": "fa7a3ad4340137666e28f1bd08ecbeaf4565dad0a88f94ade1f5eb480456ef54",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/relic-request-attunement.test.ts",
+        "reason": "failing-first guards for attunement clearing and full-trust copy"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "fa7a3ad4340137666e28f1bd08ecbeaf4565dad0a88f94ade1f5eb480456ef54",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/app/App.ts",
+      "src/ui/Screens.ts",
+      "docs/qa/cycle340-clear-attunement.png",
+      "tests/relic-request-attunement.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795939733.19678,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795939733.19321,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "48a1b0781ce0c1ba051dcb6ad11d4ff9520748ad0c44f02c2995a1e278b12548",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle340-clear-attunement.png",
+        "tests/relic-request-attunement.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "42253804e610dca9486d42180aab4e63ef0e4ad22a75b4a25d1fa43e75a97d60",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795939630.7419,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "42253804e610dca9486d42180aab4e63ef0e4ad22a75b4a25d1fa43e75a97d60",
+    "visual_change": true
   }
 ]

@@ -658,5 +658,8 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 Set Out confirmation (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: every checkpoint start was a plain button, so clicking Begin at Section N silently overwrote the expedition already saved in the slot. When `opts.saved` is present, starts now use `confirmButton('Discard saved run?')`; empty slots keep the frictionless button. The confirm-call-site guard was raised from 7 to 8.
-- **Guards**: `tests/setout-confirmation.test.ts` (2/2) failed before the fix. Browser: with a saved run the first click changes the button to 'Discard saved run?'; without one it stays 'Begin at Section 1'. Evidence `docs/qa/cycle339-setout-confirm.png`.
+## 2026-11-29 attunement clearing and full-trust copy (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: the Reliquary had no way to undo an attunement although `attuneRelic(progress, null)` is supported and tested. The attuned row now offers a Clear button that calls `onAttune(null)`; the App's attune handler already accepts null. Browser: Clear calls through with `null`; evidence `docs/qa/cycle340-clear-attunement.png`.
+- **Defect**: relic requests promised 'one heart of trust' even at 3/3 hearts, where `applyRelicRequest` caps the gain at zero. `dialogueScreen` now receives `trustFull` and says 'trust already full'. Browser: full trust shows 'Reward 40 echoes · trust already full'; below full still shows the heart.
+- **Guards**: `tests/relic-request-attunement.test.ts` (2/2) failed on both before the fixes.
