@@ -1443,9 +1443,10 @@ export class ActorView {
       g.circle(b.x, b.y, b.radius).stroke({ width: 2, color: 0xff8a5a, alpha: 0.8 });
       g.circle(b.x, b.y, b.radius * k).fill({ color: 0xffb070, alpha: 0.25 });
     }
+    const still = prefersReducedMotion();
     for (const m of this.world.mines) {
       const armed = m.arm <= 0;
-      const blink = 0.45 + 0.4 * Math.sin(this.time * 12 + m.id);
+      const blink = still ? 0.65 : 0.45 + 0.4 * Math.sin(this.time * 12 + m.id);
       g.circle(m.x, m.y, 9).fill({ color: 0x2a1010, alpha: 0.9 });
       g.circle(m.x, m.y, 9).stroke({ width: 2, color: armed ? 0xff4a4a : 0x886655, alpha: blink });
       g.circle(m.x, m.y, 3).fill({ color: armed ? 0xff8a6a : 0x665544, alpha: 0.9 });
@@ -1455,9 +1456,12 @@ export class ActorView {
   /** Bombs: a dark ball with a sparking fuse; the spark speeds up near zero. */
   private drawBombs(): void {
     const g = this.hazardsG;
+    const still = prefersReducedMotion();
     for (const b of this.world.bombs) {
       const urgency = Math.max(0, Math.min(1, 1 - b.fuse / 1.4));
-      const blink = 0.4 + 0.6 * Math.abs(Math.sin(this.time * (6 + urgency * 18) + b.id));
+      const blink = still
+        ? 0.4 + 0.6 * (0.5 + 0.5 * urgency)
+        : 0.4 + 0.6 * Math.abs(Math.sin(this.time * (6 + urgency * 18) + b.id));
       // The blast reaches `b.radius`; show it so the ball is not the only cue.
       g.circle(b.x, b.y, b.radius).fill({
         color: b.owner === 'player' ? 0x1d4a55 : 0x5a1d1d,
@@ -1913,9 +1917,10 @@ export class ActorView {
         root.position.set(pos.x, pos.y);
         root.alpha = Math.min(1, b.life * 4);
         const tail = root.children[0] as Sprite;
+        const still = prefersReducedMotion();
         if (tail) {
           tail.rotation = Math.atan2(b.vy, b.vx) + Math.PI;
-          tail.alpha = 0.65 + 0.35 * Math.sin(this.time * 24 + b.id);
+          tail.alpha = still ? 0.65 : 0.65 + 0.35 * Math.sin(this.time * 24 + b.id);
         }
       }
     );

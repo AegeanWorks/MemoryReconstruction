@@ -96,7 +96,7 @@ export function minimapMarkerHint(world: World): string | null {
 }
 
 /** Rooms worth showing: visited ones and their direct neighbours. */
-function knownRooms(world: World): Set<number> {
+export function knownRooms(world: World): Set<number> {
   const known = new Set<number>();
   world.floor.rooms.forEach((room, id) => {
     if (!world.visited[id]) return;

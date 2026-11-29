@@ -1534,7 +1534,6 @@ export class World implements Arena {
         // own patterns, not through a stat multiplier on every hit.
         enemy.maxHealth = Math.round(enemy.maxHealth * 1.5);
         enemy.health = enemy.maxHealth;
-        if (room.kind === 'arena') enemy.elite = true;
       }
       if (boss === 'mirror_self') {
         this.emit({ type: 'notice', text: 'It moves the way you move.' });

@@ -90,7 +90,7 @@ import { WEAPONS, weaponDef } from '../sim/weapons';
 import type { FloorObjectives, ShopItem, ShopItemId, World } from '../sim/world';
 import { dailyModifier, type Meta, type Settings } from '../save/SaveStore';
 import { assetUrl, button, h, relicIconUrl } from './dom';
-import { drawMap, mapLegend } from './Minimap';
+import { drawMap, knownRooms, mapLegend } from './Minimap';
 import { inventoryGrid, markSelected } from './InventoryGrid';
 import { reliquaryCaption } from './reliquary';
 
@@ -4010,7 +4010,7 @@ export function controlsScreen(onBack: () => void): HTMLElement {
 }
 
 export function mapScreen(world: World, onClose: () => void): HTMLElement {
-  const knownCount = Object.values(world.visited).filter(Boolean).length;
+  const knownCount = knownRooms(world).size;
   const clearedCount = world.floor.rooms.filter(
     (r) => world.rooms[r.id]?.phase === 'cleared'
   ).length;
@@ -4019,7 +4019,9 @@ export function mapScreen(world: World, onClose: () => void): HTMLElement {
     width: '640',
     height: '480',
     role: 'img',
-    'aria-label': `Floor map: ${knownCount} rooms known, ${clearedCount} cleared`,
+    'aria-label': `Floor map: ${knownCount} ${
+      knownCount === 1 ? 'room' : 'rooms'
+    } known, ${clearedCount} cleared`,
   });
   drawMap(canvas, world, 0);
   return h(

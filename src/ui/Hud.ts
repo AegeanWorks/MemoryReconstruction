@@ -290,7 +290,8 @@ export class Hud {
     const p = world.player;
     const s = p.stats;
     this.setText(this.level, `Level ${p.level}`);
-    this.setText(this.levelNote, `${world.run.fragmentsFound.length} memories this run`);
+    const found = world.run.fragmentsFound.length;
+    this.setText(this.levelNote, `${found} memor${found === 1 ? 'y' : 'ies'} this run`);
     this.setWidth(this.hp.fill, p.health / s.maxHealth);
     if (this.hp.lag) this.setWidth(this.hp.lag, p.health / s.maxHealth);
     this.setText(this.hp.text!, `${Math.ceil(p.health)} / ${s.maxHealth}`);

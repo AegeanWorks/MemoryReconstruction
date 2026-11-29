@@ -1680,7 +1680,7 @@ def _archer(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
     ellipse(draw, cell, cx - 0.09, 0.66, cx + 0.09, 0.75, fill=light, outline=Outline, width=1)
     # Skull.
     ellipse(draw, cell, cx - 0.08, 0.20 + bob, cx + 0.08, 0.35 + bob, fill=light, outline=Outline, width=3)
-    _enemy_eyes(draw, cell, cx, 0.275 + bob, dict(style, eyes='hollow'), spread=0.034, r=0.018)
+    _enemy_eyes(draw, cell, cx, 0.275 + bob, dict(style, eyes=style.get("eyes", "hollow")), spread=0.034, r=0.018)
     rect(draw, cell, cx - 0.05, 0.32 + bob, cx + 0.05, 0.36 + bob, fill=mix(light, Outline, 0.25))
     if not style.get("rifle"):
         # Bow on the leading arm and a nocked arrow.

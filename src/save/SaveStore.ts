@@ -642,6 +642,43 @@ function recoverMeta(raw: unknown): Meta {
     claimed: stringList(questsRaw.claimed),
     acceptedAt: questTimeRecord(questsRaw.acceptedAt),
   };
+  // One damaged history entry or last-run field must not erase the whole ledger.
+  const historyRaw = Array.isArray(obj.runHistory) ? obj.runHistory : [];
+  out.runHistory = historyRaw
+    .map((entry) => {
+      if (!entry || typeof entry !== 'object') return null;
+      const e = entry as Record<string, unknown>;
+      if (typeof e.won !== 'boolean' || typeof e.date !== 'string') return null;
+      if (
+        typeof e.depth !== 'number' ||
+        !Number.isFinite(e.depth) ||
+        e.depth < 0 ||
+        typeof e.score !== 'number' ||
+        !Number.isFinite(e.score) ||
+        e.score < 0
+      )
+        return null;
+      const depth = whole(e.depth);
+      const score = whole(e.score);
+      const seed =
+        typeof e.seed === 'number' && Number.isFinite(e.seed) && e.seed >= 0
+          ? Math.floor(e.seed)
+          : undefined;
+      return { depth, score, won: e.won, date: e.date, ...(seed === undefined ? {} : { seed }) };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  const lastRaw =
+    obj.lastRun && typeof obj.lastRun === 'object'
+      ? (obj.lastRun as Record<string, unknown>)
+      : null;
+  out.lastRun = lastRaw
+    ? {
+        depth: whole(typeof lastRaw.depth === 'number' ? lastRaw.depth : 0),
+        score: whole(typeof lastRaw.score === 'number' ? lastRaw.score : 0),
+        won: lastRaw.won === true,
+        feats: stringList(lastRaw.feats),
+      }
+    : null;
   const dailyRaw = (obj.daily ?? {}) as Record<string, unknown>;
   out.daily = {
     ...(out.daily as Meta['daily']),

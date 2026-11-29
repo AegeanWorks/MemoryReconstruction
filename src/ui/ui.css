@@ -4302,6 +4302,8 @@
   border-radius: 50%;
   background: radial-gradient(circle, #fff 0 18%, var(--orb) 45%, transparent 72%);
   box-shadow: 0 0 14px var(--orb);
+  /* With the animation off, the glow still rests at angle 0.6 of the 46x16 orbit. */
+  transform: translate(38px, 9px);
   animation: doll-orb 2.8s linear infinite;
   pointer-events: none;
 }
