@@ -184,3 +184,7 @@ Every enemy sheet's four animation rows (idle, walk, attack, death) and every pl
 ## Shared bevel pass
 
 Every living enemy frame and every HUD/pickup icon now receives `bevel_light()`, a tight top-left edge highlight on top of the wider rim light. `scripts/generate_art_assets.py` owns the pass; `scripts/audit_art_pass.py` compares the regenerated art with the git baseline and writes `docs/qa/art-pass-audit.json`. All 73 enemy and UI images gained lit pixels, with before/after pairs in `docs/qa/cycle314-enemy-bevel.png` and `docs/qa/cycle314-icon-bevel.png`. The audit artifact is guarded by `tests/art-bevel-pass.test.ts`.
+
+## Shop and pickup icon polish
+
+The memory-chest prop doubles as the shop's relic line and a world pickup; it now receives the same `bevel_light()` pass as UI icons, and `scripts/audit_art_pass.py` reports all 74 enemy, UI and chest images brightened. The two inline SVG stall icons (bomb and trap) gained gradient shading and a highlight stroke so they match the painted flasks. Evidence: `docs/qa/icons/memory_chest.png` and `docs/qa/cycle310-shop.png`; guards in `tests/title-icon-polish.test.ts`.

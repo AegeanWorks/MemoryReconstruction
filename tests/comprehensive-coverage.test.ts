@@ -54,7 +54,11 @@ describe('every HUD and pickup item icon is present', () => {
 
 describe('every item icon has visual evidence', () => {
   it('covers HUD, pickup and relic icons', () => {
-    const icons = [...Object.keys((atlas as unknown as { ui: Record<string, string> }).ui), ...items.map((i) => i.id)];
+    const icons = [
+      ...Object.keys((atlas as unknown as { ui: Record<string, string> }).ui),
+      ...items.map((i) => i.id),
+      'memory_chest',
+    ];
     for (const name of icons) {
       const file = join(root, 'docs/qa/icons/' + name + '.png');
       expect(existsSync(file), name).toBe(true);

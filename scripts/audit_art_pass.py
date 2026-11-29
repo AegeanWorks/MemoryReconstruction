@@ -37,7 +37,11 @@ def baseline_for(rel: str) -> Path | None:
 def main() -> int:
     with (ROOT / 'src/data/sprite_atlas.json').open(encoding='utf-8') as handle:
         atlas = json.load(handle)
-    paths = list(atlas['ui'].values()) + [meta['texture'] for meta in atlas['enemies'].values()]
+    paths = (
+        list(atlas['ui'].values())
+        + [meta['texture'] for meta in atlas['enemies'].values()]
+        + ['sprites/props/memory_chest.png']
+    )
     result: dict[str, int] = {}
     for rel in paths:
         current = ROOT / 'assets' / rel

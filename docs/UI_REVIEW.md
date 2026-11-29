@@ -609,3 +609,9 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 - **Defect**: the map canvas, the screen's primary content, had no accessible name. It now carries `role="img"` and a live label such as "Floor map: 1 rooms known, 3 cleared".
 - **Defect**: Controls omitted the README's gamepad bindings for dash (RB), weapon switch (D-pad), bomb/trap (L3/R3), weapon art (LB) and card pick (B). All are now listed; the card tip says "1 / 2 / 3 or B".
 - **Guards**: `tests/ui-key-affordances.test.ts` (4/4) failed on all four before the fix. Recaptured `docs/qa/cycle311-{choice,map,controls}.png`; 0 console errors.
+
+## 2026-11-29 title and stall icons (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: a fresh title screen showed a greyed-out Continue button alongside the explanatory line "No expedition in progress". The dead action is now omitted; `docs/qa/cycle311-title.png` shows six live buttons and no disabled Continue.
+- **Item graphics**: the inline bomb and trap stall icons gained gradient shading and highlight strokes, and the memory-chest pickup/shop icon received the shared bevel pass (74/74 audited assets brightened). `docs/qa/cycle310-shop.png` shows the stocked stall.
+- **Guards**: `tests/title-icon-polish.test.ts` (3/3) failed on the old source/audit before the fix; comprehensive icon coverage now includes `memory_chest`.

@@ -122,15 +122,23 @@ function inlineIcon(body: string): string {
 
 /** Bombs are a dark sphere with a lit fuse; traps are a spiked plate. */
 const BOMB_ICON = inlineIcon(
-  '<circle cx="15" cy="19" r="9" fill="#2b2a36" stroke="#8a86a0" stroke-width="1.5"/>' +
-    '<ellipse cx="12" cy="15.5" rx="3" ry="2" fill="#6a667c" opacity="0.7"/>' +
+  '<defs><linearGradient id="bombShade" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#5a566e"/><stop offset="1" stop-color="#211f2b"/>' +
+    '</linearGradient></defs>' +
+    '<circle cx="15" cy="19" r="9" fill="url(#bombShade)" stroke="#8a86a0" stroke-width="1.5"/>' +
+    '<ellipse cx="12" cy="15.5" rx="3" ry="2" fill="#8a86a0" opacity="0.75"/>' +
+    '<path d="M8 16 Q10 12 13 12" fill="none" stroke="#cbd5e1" stroke-width="1" opacity="0.7"/>' +
     '<path d="M19 11 Q22 7 25 8" fill="none" stroke="#b88a4a" stroke-width="2" stroke-linecap="round"/>' +
     '<circle cx="26" cy="7.5" r="2.4" fill="#ffb347"/><circle cx="26" cy="7.5" r="1.1" fill="#fff3c4"/>'
 );
 const TRAP_ICON = inlineIcon(
-  '<rect x="3" y="21" width="26" height="6" rx="1.5" fill="#2b2a36" stroke="#8a86a0" stroke-width="1.3"/>' +
-    '<path d="M6 21 L8.5 9 L11 21 M13.5 21 L16 7 L18.5 21 M21 21 L23.5 9 L26 21" fill="#c9c6d6" stroke="#8a86a0" stroke-width="1"/>' +
-    '<path d="M8.5 9 L8 12 H9 Z M16 7 L15.4 11 H16.6 Z M23.5 9 L23 12 H24 Z" fill="#e0523f"/>'
+  '<defs><linearGradient id="trapShade" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#6a667c"/><stop offset="1" stop-color="#2b2a36"/>' +
+    '</linearGradient></defs>' +
+    '<rect x="3" y="21" width="26" height="6" rx="1.5" fill="url(#trapShade)" stroke="#8a86a0" stroke-width="1.3"/>' +
+    '<path d="M6 21 L8.5 9 L11 21 M13.5 21 L16 7 L18.5 21 M21 21 L23.5 9 L26 21" fill="url(#trapShade)" stroke="#cbd5e1" stroke-width="1"/>' +
+    '<path d="M8.5 9 L8 12 H9 Z M16 7 L15.4 11 H16.6 Z M23.5 9 L23 12 H24 Z" fill="#e0523f"/>' +
+    '<path d="M4 22 H28" stroke="#cbd5e1" stroke-width="0.8" opacity="0.6"/>'
 );
 
 /** The icon beside each stall item: the flask sprites, the memory chest, and the two drawn above. */
@@ -376,8 +384,7 @@ export function titleScreen(opts: {
 }): HTMLElement {
   const { meta } = opts;
   const recovered = memoriesProgress(meta.fragments).fragments;
-  const continueBtn = button('Continue', opts.onContinue);
-  if (!opts.canContinue) continueBtn.disabled = true;
+  const continueBtn = opts.canContinue ? button('Continue', opts.onContinue) : null;
   return h(
     'div',
     { class: 'screen clear' },
@@ -391,7 +398,7 @@ export function titleScreen(opts: {
         'div',
         { class: 'menu' },
         button('Enter the Sanctuary', opts.onNew, 'btn primary'),
-        continueBtn,
+        continueBtn ?? null,
         button(`Memories  ${recovered}/${MEMORY_FRAGMENTS.length}`, opts.onMemories),
         button('Prologue', opts.onPrologue),
         button(`Saves · Slot ${opts.slot}`, opts.onSaves),

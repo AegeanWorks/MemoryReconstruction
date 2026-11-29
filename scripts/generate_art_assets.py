@@ -3884,7 +3884,11 @@ def build() -> None:
     for prop in props:
         path = SPRITES / "props" / f"{prop}.png"
         prop_size = 192 if prop in ("furn_dais", "furn_rug") or prop.startswith("building_") else 96
-        save_cell(prop_image(prop), prop_size, path)
+        prop_img = prop_image(prop)
+        # The chest doubles as the shop's relic-line icon and a world pickup.
+        if prop == "memory_chest":
+            bevel_light(prop_img, strength=52)
+        save_cell(prop_img, prop_size, path)
         prop_meta[prop] = f"sprites/props/{prop}.png"
         print(f"props/{prop}.png")
 

@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795926275.26025,
+    "lease_until": 1795926768.39017,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795919075.26025,
+    "updated_at": 1795919568.39017,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,70 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 311 completes the populated-state visual sweep with the remaining 19 screens.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "All 27 screens now have populated-state captures alongside their baseline captures, with a documented review and no new defects found.",
-        "mitigation": "Seeded browser sweep of 19 screens, review entry, UI contract, full gates.",
-        "risks": "contract: none, docs/assets only; dependency: none; concurrency: none; state: none.",
-        "why": "Nineteen screens had only empty-state evidence, so their populated layouts and state copy had never been visually reviewed."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "d71b81897ecd8df98020036a69a7d732e5d11af2147ef6cae3500bb43466f2bc",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795914216.6788,
-      "timestamp_str": "2026-11-29 04:03:36",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[207/207] Population sweep of the remaining 19 screens, zero defects (Cycle 311): rendered title, Prologue, Sanctuary, room menu, dialogue, Cairn, Aspect Shrine, Training, Meditation, Quest Log, Settings, Controls, map, pause, choice, death, victory, error and Saves with a seeded career (640 echoes, eight vault relics, six carried relics, 5/40 fragments, section 9 checkpoint, three victories, claimed chapter, daily/weekly progress, attuned relic, two Cairn offerings). Captured docs/qa/cycle311-*.png and recorded the review in docs/UI_REVIEW.md. No new product defect found; 0 console errors. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        "docs/UI_REVIEW.md",
-        "docs/qa/cycle311-aspect.png",
-        "docs/qa/cycle311-cairn.png",
-        "docs/qa/cycle311-choice.png",
-        "docs/qa/cycle311-controls.png",
-        "docs/qa/cycle311-death.png",
-        "docs/qa/cycle311-dialogue.png",
-        "docs/qa/cycle311-error.png",
-        "docs/qa/cycle311-map.png",
-        "docs/qa/cycle311-meditation.png",
-        "docs/qa/cycle311-pause.png",
-        "docs/qa/cycle311-prologue.png",
-        "docs/qa/cycle311-quest-log.png",
-        "docs/qa/cycle311-sanctuary-menu.png",
-        "docs/qa/cycle311-sanctuary.png",
-        "docs/qa/cycle311-saves.png",
-        "docs/qa/cycle311-settings.png",
-        "docs/qa/cycle311-title.png",
-        "docs/qa/cycle311-training.png",
-        "docs/qa/cycle311-victory.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795914217.14624,
-      "timestamp_str": "2026-11-29 04:03:37",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -949,6 +885,63 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795919075.26025,
       "timestamp_str": "2026-11-29 05:24:35",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 318 removes the dead title Continue action and improves stall/pickup item icons.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Title shows only live actions; bomb/trap icons and the chest icon share the art direction, with pixel-level proof.",
+        "mitigation": "Failing-first guard, 74-asset pixel audit, browser recaptures, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: generated art only.",
+        "why": "A fresh title showed a disabled Continue next to the no-expedition explanation, and the inline SVG stall icons plus memory-chest pickup lacked the finishing pass given to other item art."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "15f1f47cfa57ebef6456debde36f8b258cff8ba9dbd5dbaf68ebaa79e55834e0",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795919567.85876,
+      "timestamp_str": "2026-11-29 05:32:47",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[214/214] Title and item icon polish, zero defects (Cycle 318): titleScreen now omits Continue when no run exists (browser shows six live buttons); bomb/trap SVG stall icons gained gradients and highlight strokes; memory_chest prop now takes the shared bevel pass and the audit reports 74/74 brightened. Added tests/title-icon-polish.test.ts (3/3, all failing before) and added memory_chest to comprehensive icon coverage (12/12). Recaptured docs/qa/cycle311-title.png and cycle310-shop.png, added docs/qa/icons/memory_chest.png, documented in docs/Graphics.md and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        "assets/sprites/props/memory_chest.png",
+        "docs/Graphics.md",
+        "docs/UI_REVIEW.md",
+        "docs/qa/art-pass-audit.json",
+        "docs/qa/cycle310-shop.png",
+        "docs/qa/cycle311-title.png",
+        "scripts/audit_art_pass.py",
+        "scripts/generate_art_assets.py",
+        "src/ui/Screens.ts",
+        "tests/comprehensive-coverage.test.ts",
+        "docs/qa/icons/memory_chest.png",
+        "tests/title-icon-polish.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795919568.39017,
+      "timestamp_str": "2026-11-29 05:32:48",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
