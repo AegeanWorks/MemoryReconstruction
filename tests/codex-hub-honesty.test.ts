@@ -31,7 +31,7 @@ describe('codex and hub honesty from the swarm audit', () => {
   it('shows live stretch-goal progress on the Notice Board', () => {
     const start = screens.indexOf("class: 'notice-reward'");
     const notice = screens.slice(start, start + 600);
-    expect(notice).toContain('questBonusNote(quest, entry.progress)');
+    expect(notice).toContain('questBonusNote(quest, questRawProgress(quest, snapshot))');
     expect(notice).not.toContain('bonus +' + '${bonus.echoes} at');
   });
 

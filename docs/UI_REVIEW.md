@@ -643,3 +643,9 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 - **Defect**: the Settings difficulty hint auto-placed into the 130px label column on desktop and wrapped to two lines. It now spans columns 2 to end (448px in the browser) like the checkbox hints, with a phone override. Evidence `docs/qa/cycle329-settings-hint.png`.
 - **Defect**: the trinket orb orbited in root space and ignored the body's lean, squash and attack offset, unlike the blade and hat beside it. It now mirrors `body.x/body.y`, normalized scale and rotation.
 - **Guards**: `tests/overlay-alignment.test.ts` (3/3) failed on all three before the fix; existing settings and gear-render guards still pass (8/8 combined).
+
+## 2026-11-29 quest board and relic gifts (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: the Notice Board printed `questBonusNote(quest, entry.progress)` with the progress clamped to the base target, so the bonus counter froze at e.g. 10/12 forever while the dialogue and journal used raw progress. It now passes `questRawProgress(quest, snapshot)`; the note itself already clamps to the bonus target.
+- **Defect**: giving a requested relic was a single plain click even though it permanently deletes the vault relic, its reforge rank and its attunement. It now uses `confirmButton('Give it for good?')`, consistent with every other irreversible action in these screens. Browser check: Give Iron Helm → Give it for good?; evidence `docs/qa/cycle330-relic-confirm.png`.
+- **Guards**: `tests/quest-relic-state.test.ts` (2/2) failed before the fixes; the quest-board and confirm-action guards were updated to the corrected call count.

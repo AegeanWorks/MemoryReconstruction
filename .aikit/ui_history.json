@@ -9999,5 +9999,71 @@
     "surface": "app",
     "surface_digest": "f02820827700fc647042da146fb745450b10563e545ef40da9b830de66981dd1",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/quest-relic-state.test.ts",
+        "reason": "failing-first guards for quest board progress and relic gift confirmation"
+      },
+      {
+        "path": "tests/codex-hub-honesty.test.ts",
+        "reason": "existing guards updated to the corrected call/count"
+      },
+      {
+        "path": "tests/ui-confirm-actions.test.ts",
+        "reason": "existing guards updated to the corrected call/count"
+      },
+      {
+        "path": "tests/ui-quest-board.test.ts",
+        "reason": "existing guards updated to the corrected call/count"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "f02820827700fc647042da146fb745450b10563e545ef40da9b830de66981dd1",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/ui/Screens.ts",
+      "tests/codex-hub-honesty.test.ts",
+      "tests/ui-confirm-actions.test.ts",
+      "tests/ui-quest-board.test.ts",
+      "docs/qa/cycle330-relic-confirm.png",
+      "tests/quest-relic-state.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795928345.48865,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795928345.47646,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "eaf4c579dd03e6ff58f71d13a5c899ed6ebd295f9d05761689b1016b884b9563",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/ui/Screens.ts",
+        "tests/codex-hub-honesty.test.ts",
+        "tests/ui-confirm-actions.test.ts",
+        "tests/ui-quest-board.test.ts",
+        "docs/qa/cycle330-relic-confirm.png",
+        "tests/quest-relic-state.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "96dc28bb30f37064897df9cd795a72bdb661eb4babdd6f89efd1421e53ca3b25",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795928244.44759,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "96dc28bb30f37064897df9cd795a72bdb661eb4babdd6f89efd1421e53ca3b25",
+    "visual_change": true
   }
 ]

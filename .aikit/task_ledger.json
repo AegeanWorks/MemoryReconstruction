@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795933878.81447,
+    "lease_until": 1795935567.01978,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795926678.81447,
+    "updated_at": 1795928367.01978,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 323 extends the pixel audit to every actor and item asset class with a pinned baseline.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "All 114 asset classes now have pixel-level proof of a measurable lift, including a pinned pre-bevel baseline that survives committing the finished art.",
-        "mitigation": "Failing-first guard, 114/114 audit run, full gates, UI contract review.",
-        "risks": "contract: none; dependency: git baseline commit must stay in history; concurrency: none; state: cached baselines under ignored temp/.",
-        "why": "The audit proved bevel for 74 mob/HUD/chest assets but excluded the 12 player sheets and 28 relic icons, leaving only static guards and montages for those classes."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "34ceb949ca1d4a506c48dbc726855e5487542142c7a04d2dc98dfde9492a6c90",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795922509.0676,
-      "timestamp_str": "2026-11-29 06:21:49",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[219/219] Full-class pixel audit, zero defects (Cycle 323): audit_art_pass.py now records 114/114 brightened assets - 65 enemies, 8 HUD icons, chest, 12 player stance sheets and 28 relic icons - with the latter two classes compared to pinned pre-bevel commit 632c041 while HEAD caching stays intact for the earlier classes. Added tests/art-audit-coverage.test.ts (2/2), failing before the change; documented in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/audit_art_pass.py",
-        "tests/art-audit-coverage.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795922509.45348,
-      "timestamp_str": "2026-11-29 06:21:49",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -708,6 +658,59 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795926678.81447,
       "timestamp_str": "2026-11-29 07:31:18",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 330 keeps the Notice Board bonus live and confirms permanent relic gifts.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "The bonus counter advances to its real value and irreversible relic gifts take two presses.",
+        "mitigation": "Two failing-first guards, browser confirmation screenshot, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: display/confirm only.",
+        "why": "The board froze the bonus counter at the base target while dialogue/journal showed raw progress, and giving a vault relic permanently deleted it without confirmation."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "d33fab2ea0577ae4f4b57396810316721017e9f4a4e7259b5c4a9dba67d3aad5",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795928366.52265,
+      "timestamp_str": "2026-11-29 07:59:26",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[226/226] Quest and relic state, zero defects (Cycle 330): noticeBoardScreen now feeds questRawProgress into questBonusNote so the bonus counter keeps moving past the base target; the relic-request action uses confirmButton('Give it for good?') instead of a bare button. Added tests/quest-relic-state.test.ts (2/2, failing before) and updated three existing call-site guards. Browser: Give Iron Helm -> Give it for good?; evidence docs/qa/cycle330-relic-confirm.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/ui/Screens.ts",
+        "tests/codex-hub-honesty.test.ts",
+        "tests/ui-confirm-actions.test.ts",
+        "tests/ui-quest-board.test.ts",
+        "docs/qa/cycle330-relic-confirm.png",
+        "tests/quest-relic-state.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795928367.01978,
+      "timestamp_str": "2026-11-29 07:59:27",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

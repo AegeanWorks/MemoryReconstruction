@@ -1706,7 +1706,12 @@ export function dialogueScreen(opts: {
           ),
           opts.wantedRelic.done || !opts.wantedRelic.owned
             ? null
-            : button(`Give ${opts.wantedRelic.name}`, opts.onGiveRelic, 'btn small primary')
+            : confirmButton(
+                `Give ${opts.wantedRelic.name}`,
+                'Give it for good?',
+                opts.onGiveRelic,
+                'btn small primary'
+              )
         )
       : null,
     hintPanel,
@@ -2475,7 +2480,7 @@ export function noticeBoardScreen(
         'div',
         { class: 'notice-reward' },
         `${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${
-          questBonusNote(quest, entry.progress) ?? ''
+          questBonusNote(quest, questRawProgress(quest, snapshot)) ?? ''
         }`
       ),
       entry.progress > 0
