@@ -244,3 +244,7 @@ Both `skitterer` mobs (`gutter_runner`, first-floor; `bone_picker`) fell through
 ## Void shroud and brine hulk identities (Cycle 337)
 
 `void_shroud` was the last armor-slot relic drawn without `_torso()` — a free-standing cloak (IoU with the vest 0.758). It now shares the torso silhouette with a void hood trim (IoU 0.970), and every armor icon is guarded at >=0.85. `brineHulk` duplicated `bogLeech`'s slug mask exactly (IoU 1.000); a `barnacle` flag now draws a plated hump and shell plates (IoU 0.700). Guards: `tests/armor-icon-family.test.ts` and `tests/mob-signature-completion.test.ts` (7/7 combined), failing before. Evidence: `docs/qa/cycle337-{void-shroud,hulk}.png`; audit 114/114.
+
+## Wisp, gunner and siren signatures (Cycle 338)
+
+Three dedicated sheets were exact alpha copies of a cousin: `prismWisp` and `hiveDrone` both used `echo`'s floating orb (IoU 1.000), `harborGunner` used the skeletal bowman despite rifle lore, and `sirenCaller` wore `petalWitch`'s blossom gown despite calling lightning. `_wisp` now draws crystal shards and wax wings, `_archer` swaps bow/quiver for a rifle and bandolier, and `_witch` adds a forked lightning crest. IoUs: echo/prismWisp 0.836, echo/hiveDrone 0.680, catacombArcher/harborGunner 0.699, petalWitch/sirenCaller 0.832. Guards: `tests/family-identity.test.ts` (3/3), failing before. Evidence: `docs/qa/cycle338-{wisps,gunner-siren}.png`; audit 114/114.

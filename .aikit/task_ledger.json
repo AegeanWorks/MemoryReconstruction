@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795943830.03233,
+    "lease_until": 1795945210.75617,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795936630.03233,
+    "updated_at": 1795938010.75617,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,61 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 331 draws the authored grave, void and storm mob signatures.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Both hounds and the storm warden have distinct silhouettes matching their authored traits.",
-        "mitigation": "Three failing-first guards, montages, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
-        "why": "Two hound species shared byte-identical alpha masks because the grave flag was never read, and the storm warden's storm flag was likewise dead art metadata."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "aa487df6386f66c3e3403637c141e6b9aa69270e158cbe274b7cbf07f36dadad",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795929125.31469,
-      "timestamp_str": "2026-11-29 08:12:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[227/227] Hound and warden signatures, zero defects (Cycle 331): _hound now consumes grave (bone plaques/crest) and a new void flag (spectral tails/horned crown) so graveHound vs nullHound IoU fell from 1.000 to 0.786; _warden consumes storm with forked lightning horns and a crest. Added tests/mob-signature-completion.test.ts (3/3), failing before. Evidence docs/qa/cycle331-{hounds,warden}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/sprites/enemies/graveHound.png",
-        "assets/sprites/enemies/nullHound.png",
-        "assets/sprites/enemies/stormWarlord.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "docs/qa/cycle331-hounds.png",
-        "docs/qa/cycle331-warden.png",
-        "tests/mob-signature-completion.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795929125.81338,
-      "timestamp_str": "2026-11-29 08:12:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -693,6 +638,62 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795936630.03233,
       "timestamp_str": "2026-11-29 10:17:10",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 338 gives the wisp, gunner and siren families their own silhouettes.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Crystal, insect, rifle and lightning identities are visible in their own silhouettes.",
+        "mitigation": "Three failing-first guards, montages, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
+        "why": "Four dedicated mob sheets were pixel-identical copies of a cousin because their authored traits had no drawing branch."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "931f96391d5f9ab2a81b45559507639e9dcbc6f0c45bea6e336b965ddaac08b1",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795938010.17178,
+      "timestamp_str": "2026-11-29 10:40:10",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[234/234] Wisp, gunner and siren signatures, zero defects (Cycle 338): _wisp draws crystal shards for prismWisp and wax wings for hiveDrone (IoU vs echo 1.000 -> 0.836/0.680); _archer swaps bow/quiver for a rifle on harborGunner (1.000 -> 0.699); _witch adds a lightning crest to sirenCaller (1.000 -> 0.832). Added tests/family-identity.test.ts (3/3), failing before. Evidence docs/qa/cycle338-{wisps,gunner-siren}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/sprites/enemies/harborGunner.png",
+        "assets/sprites/enemies/hiveDrone.png",
+        "assets/sprites/enemies/prismWisp.png",
+        "assets/sprites/enemies/sirenCaller.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "docs/qa/cycle338-gunner-siren.png",
+        "docs/qa/cycle338-wisps.png",
+        "tests/family-identity.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795938010.75617,
+      "timestamp_str": "2026-11-29 10:40:10",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

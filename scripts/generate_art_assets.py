@@ -305,6 +305,7 @@ ENEMY_STYLES = {
     },
     "hiveDrone": {
         "kind": "wisp",
+        "waxWings": True,
         "body": (176, 128, 40, 255),
         "light": (245, 196, 96, 255),
         "cloth": (104, 72, 22, 255),
@@ -485,6 +486,7 @@ ENEMY_STYLES = {
     },
     "harborGunner": {
         "kind": "archer",
+        "rifle": True,
         "body": (56, 72, 84, 255),
         "light": (130, 170, 185, 255),
         "cloth": (32, 44, 54, 255),
@@ -495,6 +497,7 @@ ENEMY_STYLES = {
     },
     "sirenCaller": {
         "kind": "witch",
+        "siren": True,
         "body": (44, 66, 88, 255),
         "light": (120, 180, 205, 255),
         "cloth": (24, 40, 56, 255),
@@ -595,6 +598,7 @@ ENEMY_STYLES = {
     },
     "prismWisp": {
         "kind": "wisp",
+        "prism": True,
         "body": (128, 92, 150, 255),
         "light": (225, 175, 240, 255),
         "cloth": (88, 60, 110, 255),
@@ -1608,12 +1612,13 @@ def _archer(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
     body, light, cloth, accent = style["body"], style["light"], style["cloth"], style["accent"]
     cx = 0.50 + lunge
     sway = math.sin(t * math.tau) * 0.012
-    # Quiver and arrows behind the shoulder.
-    rect(draw, cell, cx + 0.15, 0.28 + bob, cx + 0.27, 0.60 + bob, fill=cloth, outline=Outline, width=2, radius=0.02)
-    for i in range(3):
-        line(draw, cell, [(cx + 0.18 + i * 0.035, 0.30 + bob), (cx + 0.16 + i * 0.035, 0.18 + bob)], light, 1)
-        poly(draw, cell, [(cx + 0.16 + i * 0.035, 0.18 + bob), (cx + 0.18 + i * 0.035, 0.14 + bob),
-                          (cx + 0.20 + i * 0.035, 0.18 + bob)], fill=accent, outline=Outline, width=1)
+    if not style.get("rifle"):
+        # Quiver and arrows behind the shoulder.
+        rect(draw, cell, cx + 0.15, 0.28 + bob, cx + 0.27, 0.60 + bob, fill=cloth, outline=Outline, width=2, radius=0.02)
+        for i in range(3):
+            line(draw, cell, [(cx + 0.18 + i * 0.035, 0.30 + bob), (cx + 0.16 + i * 0.035, 0.18 + bob)], light, 1)
+            poly(draw, cell, [(cx + 0.16 + i * 0.035, 0.18 + bob), (cx + 0.18 + i * 0.035, 0.14 + bob),
+                              (cx + 0.20 + i * 0.035, 0.18 + bob)], fill=accent, outline=Outline, width=1)
     # Ragged cloak behind the ribs.
     poly(draw, cell, [(cx - 0.20, 0.40 + bob), (cx + 0.14, 0.38 + bob), (cx + 0.18, 0.80),
                       (cx + 0.07, 0.86), (cx - 0.02, 0.78), (cx - 0.12, 0.87), (cx - 0.19, 0.78)],
@@ -1628,12 +1633,22 @@ def _archer(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
     ellipse(draw, cell, cx - 0.08, 0.20 + bob, cx + 0.08, 0.35 + bob, fill=light, outline=Outline, width=3)
     _enemy_eyes(draw, cell, cx, 0.275 + bob, dict(style, eyes='hollow'), spread=0.034, r=0.018)
     rect(draw, cell, cx - 0.05, 0.32 + bob, cx + 0.05, 0.36 + bob, fill=mix(light, Outline, 0.25))
-    # Bow on the leading arm and a nocked arrow.
-    line(draw, cell, [(cx - 0.26, 0.30), (cx - 0.34, 0.50 + sway), (cx - 0.26, 0.70)],
-         mix(cloth, light, 0.55), 3)
-    line(draw, cell, [(cx - 0.26, 0.30), (cx - 0.18, 0.50), (cx - 0.26, 0.70)], light, 1)
-    line(draw, cell, [(cx - 0.30, 0.50 + sway), (cx + 0.14, 0.44)], light, 2)
-    poly(draw, cell, [(cx + 0.14, 0.44), (cx + 0.20, 0.42), (cx + 0.15, 0.46)], fill=accent, outline=Outline, width=1)
+    if not style.get("rifle"):
+        # Bow on the leading arm and a nocked arrow.
+        line(draw, cell, [(cx - 0.26, 0.30), (cx - 0.34, 0.50 + sway), (cx - 0.26, 0.70)],
+             mix(cloth, light, 0.55), 3)
+        line(draw, cell, [(cx - 0.26, 0.30), (cx - 0.18, 0.50), (cx - 0.26, 0.70)], light, 1)
+        line(draw, cell, [(cx - 0.30, 0.50 + sway), (cx + 0.14, 0.44)], light, 2)
+        poly(draw, cell, [(cx + 0.14, 0.44), (cx + 0.20, 0.42), (cx + 0.15, 0.46)], fill=accent, outline=Outline, width=1)
+    else:
+        # A salt-caked rifle and bandolier, not a bow and quiver.
+        line(draw, cell, [(cx + 0.32, 0.26 + bob), (cx + 0.02, 0.52 + sway), (cx - 0.36, 0.78)],
+             mix(cloth, light, 0.45), 6)
+        rect(draw, cell, cx + 0.22, 0.22 + bob, cx + 0.40, 0.30 + bob, fill=light, outline=Outline, width=2)
+        poly(draw, cell, [(cx - 0.34, 0.76), (cx - 0.26, 0.68), (cx - 0.22, 0.82)], fill=accent, outline=Outline, width=1)
+        for i in range(3):
+            rect(draw, cell, cx - 0.06 + i * 0.07, 0.56 + bob, cx - 0.02 + i * 0.07, 0.62 + bob,
+                 fill=accent, outline=Outline, width=1)
     line(draw, cell, [(cx - 0.10, 0.44 + bob), (cx - 0.24, 0.50 + sway)], body, 3)
     if row == 2:
         line(draw, cell, [(cx - 0.30, 0.50), (cx - 0.40, 0.46)], accent, 2)
@@ -1677,6 +1692,25 @@ def _wisp(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: in
         poly(draw, cell, [(cx - 0.05, 0.20 + bob), (cx + 0.05, 0.20 + bob), (cx + 0.02, 0.08 + bob - sway * 0.3),
                           (cx, 0.14 + bob), (cx - 0.02, 0.08 + bob + sway * 0.3)], fill=accent, outline=Outline, width=1)
         ellipse(draw, cell, cx - 0.08, 0.30 + bob, cx + 0.08, 0.46 + bob, fill=light)
+    elif style.get("prism"):
+        # A faceted splinter of the crystal choir, not the drifting echo orb.
+        for i in range(3):
+            x = cx - 0.14 + i * 0.14
+            poly(draw, cell, [(x - 0.07, 0.50 + bob), (x, 0.14 + bob), (x + 0.07, 0.50 + bob)],
+                 fill=light, outline=Outline, width=2)
+        poly(draw, cell, [(cx - 0.18, 0.50 + bob), (cx + 0.18, 0.50 + bob),
+                          (cx + 0.10, 0.74 + sway), (cx - 0.10, 0.74 - sway)],
+             fill=body, outline=Outline, width=2)
+    elif style.get("waxWings"):
+        # A wax-winged worker: broad wings and a narrow abdomen.
+        for side in (-1, 1):
+            poly(draw, cell, [(cx + side * 0.10, 0.34 + bob),
+                              (cx + side * 0.36, 0.10 + bob + sway * 0.2),
+                              (cx + side * 0.30, 0.52 + bob)],
+                 fill=light, outline=Outline, width=2)
+        poly(draw, cell, [(cx - 0.08, 0.34 + bob), (cx + 0.08, 0.34 + bob),
+                          (cx + 0.05, 0.78 + sway), (cx - 0.05, 0.78 - sway)],
+             fill=body, outline=Outline, width=2)
     else:  # echo: floating orb with an orbiting crystal
         ellipse(draw, cell, cx - 0.15, 0.26 + bob, cx + 0.15, 0.50 + bob, fill=body, outline=Outline, width=2)
         ellipse(draw, cell, cx - 0.09, 0.30 + bob, cx + 0.09, 0.46 + bob, fill=light)
@@ -2269,6 +2303,16 @@ def _witch(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
         bx, by = cx + 0.29 + math.cos(a) * 0.035, 0.13 + math.sin(a) * 0.035
         ellipse(draw, cell, bx - 0.028, by - 0.028, bx + 0.028, by + 0.028, fill=accent, outline=Outline, width=1)
     ellipse(draw, cell, cx + 0.275, 0.115, cx + 0.305, 0.145, fill=(255, 248, 220))
+    if style.get("siren"):
+        # A storm-caller: forked lightning around the hat instead of a petal staff.
+        for side in (-1, 1):
+            line(draw, cell, [(cx + side * 0.22, 0.30 + bob), (cx + side * 0.38, 0.12 + bob),
+                              (cx + side * 0.32, 0.30 + bob), (cx + side * 0.46, 0.10 + bob)],
+                 accent, 3)
+            poly(draw, cell, [(cx + side * 0.46, 0.10 + bob), (cx + side * 0.36, 0.22 + bob),
+                              (cx + side * 0.50, 0.24 + bob)], fill=accent)
+        poly(draw, cell, [(cx - 0.14, 0.42 + bob), (cx, 0.16 + bob), (cx + 0.14, 0.42 + bob)],
+             fill=accent, outline=Outline, width=1)
 
 
 def _tyrant(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:

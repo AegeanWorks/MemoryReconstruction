@@ -10417,5 +10417,65 @@
     "surface": "app",
     "surface_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/family-identity.test.ts",
+        "reason": "failing-first guards for wisp, gunner and siren identities"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/harborGunner.png",
+      "assets/sprites/enemies/hiveDrone.png",
+      "assets/sprites/enemies/prismWisp.png",
+      "assets/sprites/enemies/sirenCaller.png",
+      "docs/Graphics.md",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "docs/qa/cycle338-gunner-siren.png",
+      "docs/qa/cycle338-wisps.png",
+      "tests/family-identity.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795938009.66893,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795938009.66181,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "28ec9d87abd34efb6a1ddf603b12274a6d612ef5eb3bcb7f1af9c30bd45ea9ef",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/harborGunner.png",
+        "assets/sprites/enemies/hiveDrone.png",
+        "assets/sprites/enemies/prismWisp.png",
+        "assets/sprites/enemies/sirenCaller.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "docs/qa/cycle338-gunner-siren.png",
+        "docs/qa/cycle338-wisps.png",
+        "tests/family-identity.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795937896.30472,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
+    "visual_change": true
   }
 ]
