@@ -3276,9 +3276,18 @@ function legacyLines(score: number, best: number, newFeats: readonly FeatDef[]):
  * shards home can see the bonuses on top of the half-shard rule instead of
  * taking the total on trust.
  */
-export function echoPartsLine(parts: ReadonlyArray<{ label: string; value: number }>): string {
-  if (parts.length === 0) return 'no echoes banked';
+function partsLine(parts: ReadonlyArray<{ label: string; value: number }>, empty: string): string {
+  if (parts.length === 0) return empty;
   return parts.map((part) => `${part.label} +${part.value}`).join(' · ');
+}
+
+export function echoPartsLine(parts: ReadonlyArray<{ label: string; value: number }>): string {
+  return partsLine(parts, 'no echoes banked');
+}
+
+/** The itemised audit trail behind the run score printed on the end screens. */
+export function scorePartsLine(parts: ReadonlyArray<{ label: string; value: number }>): string {
+  return partsLine(parts, 'no score earned');
 }
 
 export function deathScreen(
@@ -3286,6 +3295,7 @@ export function deathScreen(
   opts: {
     echoes: number;
     echoParts?: ReadonlyArray<{ label: string; value: number }>;
+    scoreParts?: ReadonlyArray<{ label: string; value: number }>;
     score: number;
     best: number;
     newFeats: readonly FeatDef[];
@@ -3310,9 +3320,17 @@ export function deathScreen(
     ),
     h(
       'div',
-      { class: 'panel stats-panel' },
+      {
+        class: 'panel stats-panel',
+        tabindex: '0',
+        role: 'region',
+        'aria-label': 'Run summary',
+      },
       runStats(run),
-      ...legacyLines(opts.score, opts.best, opts.newFeats)
+      ...legacyLines(opts.score, opts.best, opts.newFeats),
+      opts.scoreParts && opts.scoreParts.length > 0
+        ? h('div', { class: 'score-parts' }, scorePartsLine(opts.scoreParts))
+        : null
     ),
     run.deathRoom !== undefined || run.deathSection !== undefined
       ? h(
@@ -3348,6 +3366,7 @@ export function victoryScreen(
   opts: {
     echoes: number;
     echoParts?: ReadonlyArray<{ label: string; value: number }>;
+    scoreParts?: ReadonlyArray<{ label: string; value: number }>;
     score: number;
     best: number;
     victories: number;
@@ -3371,9 +3390,17 @@ export function victoryScreen(
     h('div', { class: 'meta-line' }, epilogue),
     h(
       'div',
-      { class: 'panel stats-panel' },
+      {
+        class: 'panel stats-panel',
+        tabindex: '0',
+        role: 'region',
+        'aria-label': 'Run summary',
+      },
       runStats(run),
-      ...legacyLines(opts.score, opts.best, opts.newFeats)
+      ...legacyLines(opts.score, opts.best, opts.newFeats),
+      opts.scoreParts && opts.scoreParts.length > 0
+        ? h('div', { class: 'score-parts' }, scorePartsLine(opts.scoreParts))
+        : null
     ),
     h('div', { class: 'echo-earned' }, `Echoes banked · +${opts.echoes}`),
     opts.echoParts && opts.echoParts.length > 0

@@ -615,3 +615,11 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 - **Defect**: a fresh title screen showed a greyed-out Continue button alongside the explanatory line "No expedition in progress". The dead action is now omitted; `docs/qa/cycle311-title.png` shows six live buttons and no disabled Continue.
 - **Item graphics**: the inline bomb and trap stall icons gained gradient shading and highlight strokes, and the memory-chest pickup/shop icon received the shared bevel pass (74/74 audited assets brightened). `docs/qa/cycle310-shop.png` shows the stocked stall.
 - **Guards**: `tests/title-icon-polish.test.ts` (3/3) failed on the old source/audit before the fix; comprehensive icon coverage now includes `memory_chest`.
+
+## 2026-11-29 itemised run score on the end screens (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: `scoreRun` publishes an itemised `ScoreBreakdown` (ADR-035) but the victory and death screens printed only `Score N · best M`; the player could not audit the number persisted as their best. Both screens now render a `score-parts` line, and `App.endRun` passes `scoreParts: score.parts`.
+- **Defect**: those parts did not add up to the total on story or nightmare (raw weights were multiplied only at the end). `scoreRun` now apportions the adjusted total with largest-remainder rounding, so every part is non-negative and `sum(parts) === total` at every difficulty.
+- **Defect**: the ten-row stats panel was the only scrollable panel without region semantics. It now carries `tabindex="0"`, `role="region"`, `aria-label="Run summary"` and a cyan focus ring; `.echo-parts` also gained distinct styling.
+- **Verified**: browser check on a nightmare victory showed `Score 7618` with parts summing to 7618, the gold audit line, and the labelled region; evidence in `docs/qa/cycle311-victory.png`.
+- **Guards**: `tests/ui-victory-score.test.ts` (4/4) failed on all four before the fix; `tests/ui-echo-parts`, `tests/sim/score` and `tests/ui-scroll-regions` still pass (16/16 combined).

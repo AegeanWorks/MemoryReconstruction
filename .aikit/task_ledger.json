@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795926768.39017,
+    "lease_until": 1795927747.09288,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795919568.39017,
+    "updated_at": 1795920547.09288,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,130 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 312 sweeps all 77 actor sheets and pins per-sheet visual evidence.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Every player stance and enemy sheet has a rendered capture, pinned by the guard, plus a full cast overview.",
-        "mitigation": "Running-build canvas sweep, 77 per-sheet captures, mutation check, full gates.",
-        "risks": "contract: none, docs/tests/assets only; dependency: none; concurrency: none; state: none.",
-        "why": "The coverage guard proved sheets existed but never showed their rendered appearance; per-species visual proof was missing."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "fbab66e19e58af1be4e9e37365fd7443f2bc4660b3acd5ba833dfa4e33caa22b",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795914712.2208,
-      "timestamp_str": "2026-11-29 04:11:52",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[208/208] Actor art visual sweep, zero defects (Cycle 312): rendered all 12 player stance strips and 65 enemy sheets in the running build into docs/qa/cycle312-actor-overview.png and produced one cropped evidence image per sheet in docs/qa/sprites/ (77 files, 216KB). No broken or duplicate sheet found. Extended tests/comprehensive-coverage.test.ts to require a non-empty evidence file for each of the 77 sheets (7/7); mutation check removing sprites/idle.png failed with 'idle: expected false to be true' and passed after restore. Documented in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        "docs/Graphics.md",
-        "tests/comprehensive-coverage.test.ts",
-        "docs/qa/cycle312-actor-overview.png",
-        "docs/qa/sprites/abyssalRevenant.png",
-        "docs/qa/sprites/ashHerald.png",
-        "docs/qa/sprites/attack.png",
-        "docs/qa/sprites/attack_greatsword.png",
-        "docs/qa/sprites/attack_spear.png",
-        "docs/qa/sprites/bogLeech.png",
-        "docs/qa/sprites/bombardier.png",
-        "docs/qa/sprites/boneKnight.png",
-        "docs/qa/sprites/boneTyrant.png",
-        "docs/qa/sprites/briarWolf.png",
-        "docs/qa/sprites/brineHulk.png",
-        "docs/qa/sprites/catacombArcher.png",
-        "docs/qa/sprites/caveDweller.png",
-        "docs/qa/sprites/chitinSovereign.png",
-        "docs/qa/sprites/choirHierophant.png",
-        "docs/qa/sprites/cinderHound.png",
-        "docs/qa/sprites/cinderWarden.png",
-        "docs/qa/sprites/clockworkRegent.png",
-        "docs/qa/sprites/cogHound.png",
-        "docs/qa/sprites/crystalGolem.png",
-        "docs/qa/sprites/crystalGuardian.png",
-        "docs/qa/sprites/dash.png",
-        "docs/qa/sprites/dash_greatsword.png",
-        "docs/qa/sprites/dash_spear.png",
-        "docs/qa/sprites/dreadChampion.png",
-        "docs/qa/sprites/drownedBlademaster.png",
-        "docs/qa/sprites/echo.png",
-        "docs/qa/sprites/firstMemory.png",
-        "docs/qa/sprites/forgotten.png",
-        "docs/qa/sprites/forgottenGiant.png",
-        "docs/qa/sprites/frostOracle.png",
-        "docs/qa/sprites/frostWarden.png",
-        "docs/qa/sprites/galeArcher.png",
-        "docs/qa/sprites/gloomStalker.png",
-        "docs/qa/sprites/graveHound.png",
-        "docs/qa/sprites/guardian.png",
-        "docs/qa/sprites/gutterRunner.png",
-        "docs/qa/sprites/harborGunner.png",
-        "docs/qa/sprites/hiveDrone.png",
-        "docs/qa/sprites/hiveGuard.png",
-        "docs/qa/sprites/hiveQueen.png",
-        "docs/qa/sprites/hollowBehemoth.png",
-        "docs/qa/sprites/idle.png",
-        "docs/qa/sprites/idle_greatsword.png",
-        "docs/qa/sprites/idle_spear.png",
-        "docs/qa/sprites/keeper.png",
-        "docs/qa/sprites/leviathan.png",
-        "docs/qa/sprites/magmaHound.png",
-        "docs/qa/sprites/mireSovereign.png",
-        "docs/qa/sprites/nullHound.png",
-        "docs/qa/sprites/petalWitch.png",
-        "docs/qa/sprites/plagueCaster.png",
-        "docs/qa/sprites/prismEntity.png",
-        "docs/qa/sprites/prismWisp.png",
-        "docs/qa/sprites/reliquaryWarden.png",
-        "docs/qa/sprites/ruinWarlord.png",
-        "docs/qa/sprites/saltOrchardHydra.png",
-        "docs/qa/sprites/scavenger.png",
-        "docs/qa/sprites/shadow.png",
-        "docs/qa/sprites/sirenCaller.png",
-        "docs/qa/sprites/slagGolem.png",
-        "docs/qa/sprites/solderWisp.png",
-        "docs/qa/sprites/spirit.png",
-        "docs/qa/sprites/stormSovereign.png",
-        "docs/qa/sprites/stormSquire.png",
-        "docs/qa/sprites/stormWarlord.png",
-        "docs/qa/sprites/tempestOracle.png",
-        "docs/qa/sprites/thornMatriarch.png",
-        "docs/qa/sprites/thunderBrute.png",
-        "docs/qa/sprites/tideCaller.png",
-        "docs/qa/sprites/tideReaver.png",
-        "docs/qa/sprites/voidCantor.png",
-        "docs/qa/sprites/voidWalker.png",
-        "docs/qa/sprites/walk.png",
-        "docs/qa/sprites/walk_greatsword.png",
-        "docs/qa/sprites/walk_spear.png",
-        "docs/qa/sprites/wildling.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795914712.709,
-      "timestamp_str": "2026-11-29 04:11:52",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -942,6 +818,59 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795919568.39017,
       "timestamp_str": "2026-11-29 05:32:48",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 319 itemises the run score on both end screens and makes its parts truthful at every difficulty.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Players can audit the score persisted as their best, and the displayed parts reconstruct it exactly; the stats panel is a labelled keyboard region.",
+        "mitigation": "Four failing-first guards, browser confirmation of a nightmare victory, UI contract, full gates.",
+        "risks": "contract: scoreRun parts now scaled (internal API shape unchanged); dependency: none; concurrency: none; state: display only.",
+        "why": "The documented transparent score breakdown was computed but never printed, and its raw parts did not sum to the multiplier-adjusted total on story or nightmare."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "4eb4f05284459741817863ad69217437b9c6b5ddd430a061dc8649fce843eac3",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795920546.69812,
+      "timestamp_str": "2026-11-29 05:49:06",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[215/215] Itemised run score on the end screens, zero defects (Cycle 319): victoryScreen and deathScreen now render a score-parts audit line and App.endRun passes score.parts; scoreRun apportions the multiplier-adjusted total by largest remainder so sum(parts) === total for story, normal and nightmare with no negative parts; the stats panel is a focusable region labelled 'Run summary' with a cyan ring, and .echo-parts is styled. Added tests/ui-victory-score.test.ts (4/4, all failing before); existing echo-parts, score and scroll-region tests still pass (16/16). Browser check: nightmare victory Score 7618 with parts summing to 7618, audit line and region present; evidence docs/qa/cycle311-victory.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "docs/qa/cycle311-victory.png",
+        "src/app/App.ts",
+        "src/sim/feats.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-victory-score.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795920547.09288,
+      "timestamp_str": "2026-11-29 05:49:07",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

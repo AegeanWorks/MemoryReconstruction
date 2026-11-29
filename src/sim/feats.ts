@@ -137,5 +137,19 @@ export function scoreRun(run: RunState, won: boolean): ScoreBreakdown {
   if (won) parts.push({ label: 'Victory', value: 1000 });
   const raw = parts.reduce((sum, part) => sum + part.value, 0);
   const mult = run.difficulty === 'nightmare' ? 1.25 : run.difficulty === 'story' ? 0.8 : 1;
-  return { total: Math.round(raw * mult), parts };
+  const total = Math.round(raw * mult);
+  if (mult !== 1 && raw > 0) {
+    // The end screens print these parts, so they must reconstruct the total
+    // exactly (ADR-035). Largest-remainder apportionment keeps every value
+    // non-negative while absorbing the rounding difference.
+    const exact = parts.map((part) => (part.value * total) / raw);
+    const whole = exact.map(Math.floor);
+    const remainder = total - whole.reduce((sum, value) => sum + value, 0);
+    const ranked = exact
+      .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+      .sort((a, b) => b.fraction - a.fraction);
+    for (const { index } of ranked.slice(0, remainder)) whole[index]++;
+    parts.forEach((part, index) => (part.value = whole[index]));
+  }
+  return { total, parts };
 }

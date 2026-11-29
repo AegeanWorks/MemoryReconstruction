@@ -1775,6 +1775,23 @@
   letter-spacing: 0.08em;
   color: var(--cyan);
 }
+.echo-parts {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9fb4c9;
+}
+.score-parts {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(159, 180, 201, 0.2);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--gold);
+}
+.panel.stats-panel:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
 .confirm-menu {
   width: min(320px, 80vw);
   margin-top: 0;

@@ -9457,5 +9457,59 @@
     "surface": "app",
     "surface_digest": "be4a65a9f9e2cfb9a0813dd6ec73d1d36d6febd13758dd6793e23c4b179e96ed",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-victory-score.test.ts",
+        "reason": "failing-first guard for the itemised score line"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "be4a65a9f9e2cfb9a0813dd6ec73d1d36d6febd13758dd6793e23c4b179e96ed",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "docs/qa/cycle311-victory.png",
+      "src/app/App.ts",
+      "src/sim/feats.ts",
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "tests/ui-victory-score.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795920538.48196,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795920538.47871,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "e04117355068ee24b54e42759c57d9ed835fc1f127c22d59d24d95e6f721bb6d",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "docs/qa/cycle311-victory.png",
+        "src/app/App.ts",
+        "src/sim/feats.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-victory-score.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "b4b28c16b7b39518fcb5cb4f55c457574aa1a671b40c9f3685cd764cb041ec56",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795920514.82632,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "b4b28c16b7b39518fcb5cb4f55c457574aa1a671b40c9f3685cd764cb041ec56",
+    "visual_change": true
   }
 ]
