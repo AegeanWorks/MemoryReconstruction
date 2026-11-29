@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795996105.90556,
+    "lease_until": 1795997296.21424,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795988905.90556,
+    "updated_at": 1795990096.21424,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,64 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave six fixes: reduced-motion tells, gear flash, doll orbit, daily confirmation, reliquary count, fragment sanitising, ambush wave.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Accessible tells, consistent gear visuals and copy, honest progress, and authored encounter difficulty.",
-        "mitigation": "Nine failing-first guards, six corrected legacy guards, full gates, retroactive UI review.",
-        "risks": "contract: questSnapshot now filters ids; dependency: none; concurrency: none; state: save lists deduped.",
-        "why": "Wave six found high-speed boss and mob motion ignoring reduced motion, an undyed hurt flash, a round doll orbit, a one-click daily discard, phantom vault counts, forged fragment progress and an extra ambush wave."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "cb7a2e298c477e36839aafe30be1688426ceea1ef9a278d9b7d9e1de9c1d9e42",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795978908.00567,
-      "timestamp_str": "2026-11-29 22:01:48",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[256/256] Wave six subagent fixes, zero defects: boss/elite auras and mob tremble freeze under reduced motion; hurt flash uses the recoloured gear layer; doll orb follows the world's flat ellipse; daily start confirms when a run is saved; reliquary caption counts only shelf relics; fragment ids are filtered and deduped at the save boundary and quest snapshot; the elite ambush no longer spawns an unannounced follow-up wave. Added tests/wave6-report-fixes.test.ts (9/9), failing before; updated six legacy guards to corrected contracts. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        "src/save/SaveStore.ts",
-        "src/sim/quests.ts",
-        "src/sim/world.ts",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "src/view/ActorView.ts",
-        "tests/save-list-repair.test.ts",
-        "tests/save-newer-version.test.ts",
-        "tests/save-phantom-fragments.test.ts",
-        "tests/setout-confirmation.test.ts",
-        "tests/sim/systems.test.ts",
-        "tests/ui-confirm-actions.test.ts",
-        "tests/wave6-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795978908.91153,
-      "timestamp_str": "2026-11-29 22:01:48",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -705,6 +647,59 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795988905.90556,
       "timestamp_str": "2026-11-30 00:48:25",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave thirteen fixes: spear finisher, pickup motion, live fragments, quest recovery, vault copy, confirm aria-label, plus AIKit retrospective.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Combo payoff is visible, accessibility holds for pickups and screen readers, live quests advance, saves retain quests, and vault copy matches the kit.",
+        "mitigation": "Seven failing-first guards, full gates, UI contract verified.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: updated knowledge base and new retrospective doc.",
+        "why": "Wave thirteen found an unrendered spear finisher, animated pickups under reduced motion, frozen fragment quests, a quest ledger wiped by one bad id, false vault copy and destructive buttons with stale accessible names."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "1473c63d7750dd2d4d8f886f196a3ddc64287b75ecfea4787f4835b1a81f11ca",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795990094.44226,
+      "timestamp_str": "2026-11-30 01:08:14",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[263/263] Wave thirteen subagent fixes, zero defects: spear finisher gets a longer, brighter, scaled lance; item pickups freeze under reduced motion; in-run quest snapshots include fragmentsFound; quest accepted/claimed lists are repaired entry by entry; the Reliquary states how many relics stay home; armed destructive buttons update aria-label. Added tests/wave13-report-fixes.test.ts (7/7), failing before, plus docs/qa/aikit-innerworkings-retrospective.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "docs/qa/aikit-innerworkings-retrospective.md",
+        "tests/wave13-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795990096.21424,
+      "timestamp_str": "2026-11-30 01:08:16",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

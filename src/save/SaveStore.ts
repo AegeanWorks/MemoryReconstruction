@@ -638,6 +638,8 @@ function recoverMeta(raw: unknown): Meta {
   const questsRaw = (obj.quests ?? {}) as Record<string, unknown>;
   out.quests = {
     ...(out.quests as Meta['quests']),
+    accepted: stringList(questsRaw.accepted),
+    claimed: stringList(questsRaw.claimed),
     acceptedAt: questTimeRecord(questsRaw.acceptedAt),
   };
   const dailyRaw = (obj.daily ?? {}) as Record<string, unknown>;

@@ -244,11 +244,14 @@ export function confirmButton(
       if (!armed) {
         armed = true;
         el.textContent = confirmLabel;
+        el.setAttribute('aria-label', confirmLabel);
         el.classList.add('danger');
         window.setTimeout(() => {
           if (!el.isConnected) return;
           armed = false;
           el.textContent = label;
+          if (originalLabel === null) el.removeAttribute('aria-label');
+          else el.setAttribute('aria-label', originalLabel);
           el.classList.remove('danger');
         }, CONFIRM_WINDOW_MS);
         return;
@@ -257,6 +260,7 @@ export function confirmButton(
     },
     cls
   );
+  const originalLabel = el.getAttribute('aria-label');
   return el;
 }
 
@@ -1120,7 +1124,10 @@ export function reliquaryScreen(opts: {
                 'div',
                 { class: 'place-note' },
                 attuned
-                  ? 'The attuned relic is equipped first; every other vault relic still travels with you.'
+                  ? `The attuned relic is equipped first; worn slots and bag fill first; ${
+                      [...vaultCarryPlan(opts.meta).values()].filter((state) => state === 'home')
+                        .length
+                    } stay home.`
                   : 'No relic is attuned. The first vault relic is equipped by default.'
               )
             )

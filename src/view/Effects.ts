@@ -730,23 +730,25 @@ export class Effects {
       }
       const t = s.age / SLASH_LIFE;
       const alpha = 1 - t;
+      // One finisher rule for every stance: the two-step stances finish on combo 1.
+      const finisher = s.combo === (s.weapon === 'greatsword' || s.weapon === 'spear' ? 1 : 2);
       // Spear: a fast forward thrust line with diamond tip and vortex pressure waves.
       if (s.weapon === 'spear') {
         // A hostile thrust reads in the same rose family as its sword arcs.
-        const lance = s.hostile ? 0xffc0dc : 0xd8f6ff;
-        const wave = s.hostile ? 0xff9ecf : 0x9df3ff;
-        const tip = 30 + 78 * Math.min(1, t * 2.6);
+        const lance = s.hostile ? 0xffc0dc : finisher ? 0xfff3b0 : 0xd8f6ff;
+        const wave = s.hostile ? 0xff9ecf : finisher ? 0xffe6a0 : 0x9df3ff;
+        const tip = (30 + 78 * Math.min(1, t * 2.6)) * (finisher ? 1.25 : 1);
         const ex = s.x + Math.cos(s.angle) * tip;
         const ey = s.y + Math.sin(s.angle) * tip;
         // Central piercing lance
         g.moveTo(s.x + Math.cos(s.angle) * 10, s.y + Math.sin(s.angle) * 10)
           .lineTo(ex, ey)
-          .stroke({ width: 7 * alpha + 1, color: lance, alpha });
+          .stroke({ width: (finisher ? 11 : 7) * alpha + 1, color: lance, alpha });
         g.moveTo(s.x + Math.cos(s.angle) * 12, s.y + Math.sin(s.angle) * 12)
           .lineTo(ex, ey)
           .stroke({ width: 2 * alpha + 1, color: 0xffffff, alpha });
         // Piercing diamond arrowhead at the tip
-        const d = 5 + 4 * alpha;
+        const d = (5 + 4 * alpha) * (finisher ? 1.4 : 1);
         g.poly([
           ex + Math.cos(s.angle) * d * 1.6,
           ey + Math.sin(s.angle) * d * 1.6,
@@ -761,9 +763,9 @@ export class Effects {
         g.moveTo(ex - Math.cos(s.angle + 1.35) * 16, ey - Math.sin(s.angle + 1.35) * 16)
           .lineTo(ex, ey)
           .lineTo(ex - Math.cos(s.angle - 1.35) * 16, ey - Math.sin(s.angle - 1.35) * 16)
-          .stroke({ width: 2.5 * alpha, color: wave, alpha: alpha * 0.8 });
+          .stroke({ width: (finisher ? 4 : 2.5) * alpha, color: wave, alpha: alpha * 0.8 });
         // Piercing star glint at the spear thrust tip
-        const starR = (5 + 5 * (1 - t)) * alpha;
+        const starR = (5 + 5 * (1 - t)) * alpha * (finisher ? 1.6 : 1);
         g.moveTo(ex - starR, ey)
           .lineTo(ex + starR, ey)
           .stroke({ width: 1.5 * alpha, color: 0xffffff, alpha });
@@ -772,7 +774,6 @@ export class Effects {
           .stroke({ width: 1.5 * alpha, color: 0xffffff, alpha });
         continue;
       }
-      const finisher = s.combo === (s.weapon === 'greatsword' ? 1 : 2);
       const reach = s.weapon === 'greatsword' ? (finisher ? 84 : 70) : finisher ? 70 : 58;
       const half = s.weapon === 'greatsword' ? (finisher ? 1.75 : 1.4) : finisher ? 1.45 : 1.0;
       // Keep the crescent centred on the aim and expand it outward.

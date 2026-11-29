@@ -2000,8 +2000,10 @@ export class ActorView {
         return root;
       },
       (item, root) => {
-        const bob =
-          item.kind === 'fragment'
+        const still = prefersReducedMotion();
+        const bob = still
+          ? 0
+          : item.kind === 'fragment'
             ? Math.sin(this.time * 3 + item.id) * 4
             : item.kind === 'equipment'
               ? Math.sin(this.time * 2.6 + item.id) * 3.5
@@ -2014,11 +2016,12 @@ export class ActorView {
         // Feet-basis depth sort, matching actors/decor/interactables.
         root.zIndex = item.y;
         if (item.kind === 'shard' || item.kind === 'equipment') {
-          root.rotation = Math.sin(this.time * 2.2 + item.id) * 0.12;
+          root.rotation = still ? 0 : Math.sin(this.time * 2.2 + item.id) * 0.12;
         }
         if (root.children[0]) {
-          const pulse =
-            item.kind === 'fragment'
+          const pulse = still
+            ? 0.5
+            : item.kind === 'fragment'
               ? 0.45 + 0.25 * Math.sin(this.time * 4 + item.id)
               : item.kind === 'equipment'
                 ? 0.42 + 0.22 * Math.sin(this.time * 3.8 + item.id)

@@ -11907,5 +11907,59 @@
     "surface": "app",
     "surface_digest": "ea22b24fce35f88ab534d75f99f2bf15b4ebce3a0b1efdaa51d972645a052c65",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave13-report-fixes.test.ts",
+        "reason": "failing-first guards from wave thirteen reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "ea22b24fce35f88ab534d75f99f2bf15b4ebce3a0b1efdaa51d972645a052c65",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/app/App.ts",
+      "src/save/SaveStore.ts",
+      "src/ui/Screens.ts",
+      "src/view/ActorView.ts",
+      "src/view/Effects.ts",
+      "docs/qa/aikit-innerworkings-retrospective.md",
+      "tests/wave13-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795990073.58283,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795990073.57445,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "e57ae4c9d940111b2b0243497d531b49b89475120a2b27c263c770d5a7f0e0a6",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "docs/qa/aikit-innerworkings-retrospective.md",
+        "tests/wave13-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "06e6402580844ad98c4a916693a7300037859495f0e90f37d5556c170bd89dfc",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795989994.1569,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "06e6402580844ad98c4a916693a7300037859495f0e90f37d5556c170bd89dfc",
+    "visual_change": true
   }
 ]

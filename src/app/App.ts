@@ -848,7 +848,7 @@ export class App {
         }
       : this.meta;
     return questSnapshot(
-      this.meta.fragments,
+      [...this.meta.fragments, ...(run?.fragmentsFound ?? [])],
       this.meta.kills + (stats?.kills ?? 0),
       source,
       Math.max(this.meta.bestDepth, run ? run.depth + 1 : 0),
