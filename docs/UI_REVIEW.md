@@ -590,3 +590,9 @@ The 19 screens not covered by the earlier populated sweep were re-rendered with 
 - **Result**: no new product defect found; every screen rendered with its populated state and 0 console errors. The death/victory detail panels are intentionally sparse when no new feats or epilogue lines were seeded.
 
 Captures: `docs/qa/cycle311-title.png`, `cycle311-prologue.png`, `cycle311-sanctuary.png`, `cycle311-sanctuary-menu.png`, `cycle311-dialogue.png`, `cycle311-cairn.png`, `cycle311-aspect.png`, `cycle311-training.png`, `cycle311-meditation.png`, `cycle311-quest-log.png`, `cycle311-settings.png`, `cycle311-controls.png`, `cycle311-map.png`, `cycle311-pause.png`, `cycle311-choice.png`, `cycle311-death.png`, `cycle311-victory.png`, `cycle311-error.png`, `cycle311-saves.png`.
+
+## 2026-11-29 recap of settlement and error screens (agent reviewer: opencode:hy4-flash-free)
+
+Re-captured death, victory and error with a full 1.9s settle, replacing the earlier mid-animation frames: all ten run-stat rows are now legible in `docs/qa/cycle311-death.png` and `cycle311-victory.png`.
+
+- **Defect found**: `errorScreen` reused the `heading dead` treatment, so an operational failure looked like a combat defeat and inherited its crimson settle animation. It now uses `heading error` (amber, no defeat animation) and its Why/Fix panel is an assertive live region. Failing-first guard in `tests/ui-error-screen.test.ts` (2/2).

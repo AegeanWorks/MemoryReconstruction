@@ -799,6 +799,14 @@
   color: var(--gold);
   text-align: center;
 }
+/* Operational errors are not a defeat: keep them amber and readable. */
+.heading.error {
+  color: var(--gold);
+  text-shadow:
+    0 0 18px rgba(255, 217, 138, 0.28),
+    0 2px 8px #000;
+  letter-spacing: 0.12em;
+}
 .heading.dead {
   color: #ff8a96;
   text-shadow:

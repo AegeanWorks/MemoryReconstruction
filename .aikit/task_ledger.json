@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795923572.83771,
+    "lease_until": 1795924477.33372,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795916372.83771,
+    "updated_at": 1795917277.33372,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,53 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 308 pins complete coverage of every item icon, stance sheet, enemy sheet, guardian and Sanctuary screen.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "One test now enumerates all 28 relics with looks and colours, 12 player strips, the bidirectional 65-sheet enemy atlas, 27 distinct guardian sheets and all 26 wired Sanctuary screens.",
-        "mitigation": "Mutation check (removing one relic icon made the guard fail), UI contract, full gates.",
-        "risks": "contract: none, tests only; dependency: none; concurrency: none; state: none.",
-        "why": "Earlier fixes were verified one defect at a time; a single guard was needed to prove the whole art and Sanctuary surface is present and reachable."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e1c5ddc4b1bbfe890a5e958e3f997123a8b6c7f644385746f98ace68f38143bd",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795912273.14092,
-      "timestamp_str": "2026-11-29 03:31:13",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[204/204] Comprehensive coverage guard, zero defects (Cycle 308): added tests/comprehensive-coverage.test.ts (5) enumerating all 28 relic icons/colours/looks by slot, all 12 player stance sheets with frame counts and files, the full enemy atlas in both directions (65 authored sheets), 27 guardians with distinct boss-resolution sheets, and all 26 exported Sanctuary screens reachable from App/main. It passed on the current tree, so no uncovered asset or screen remained to fix. Guard validated by temporarily moving relic_ember_core.png: the item-coverage case failed with 'ember_core: expected false to be true', and passed again after restore. UI contract verify/finish clean; npm test, mechanics, typecheck, lint, build and aikit check 8/8 pass; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "tests/comprehensive-coverage.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795912273.52632,
-      "timestamp_str": "2026-11-29 03:31:13",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -970,6 +923,59 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795916372.83771,
       "timestamp_str": "2026-11-29 04:39:32",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 315 gives the error screen its own treatment and corrects the settled-state evidence for death/victory.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Errors read as amber operational messages with an assertive live region, and the evidence shows the real settled run summaries.",
+        "mitigation": "Failing-first guard, browser recapture with 1.9s settle, UI contract, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
+        "why": "The error screen borrowed the defeat heading and animation, and the earlier death/victory captures were taken before the stat rows finished their staggered reveal."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "7c725dcf8ca17a6e06254d2e59375842064951678160c919b97db2779977c7fa",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795917276.90057,
+      "timestamp_str": "2026-11-29 04:54:36",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[211/211] Error screen treatment and settled evidence, zero defects (Cycle 315): errorScreen used the game-over heading class and crimson settle animation, making a save/export failure look like a death; it now uses heading.error in amber with no defeat animation and an aria-live assertive Why/Fix panel, guarded by tests/ui-error-screen.test.ts (2/2, failed before). Re-captured death, victory and error after a 1.9s settle so all ten run-stat rows are visible, replacing the premature frames in docs/qa/cycle311-*.png; documented in docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "docs/qa/cycle311-death.png",
+        "docs/qa/cycle311-error.png",
+        "docs/qa/cycle311-victory.png",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-error-screen.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795917277.33372,
+      "timestamp_str": "2026-11-29 04:54:37",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

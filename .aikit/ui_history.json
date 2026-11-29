@@ -9271,5 +9271,59 @@
     "surface": "app",
     "surface_digest": "14f3a29495113d256cab1869279d6537cd4164e084a45bdce2e3542997f5a58d",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-error-screen.test.ts",
+        "reason": "failing-first guard for the error screen treatment"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "14f3a29495113d256cab1869279d6537cd4164e084a45bdce2e3542997f5a58d",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "docs/qa/cycle311-death.png",
+      "docs/qa/cycle311-error.png",
+      "docs/qa/cycle311-victory.png",
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "tests/ui-error-screen.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795917252.05175,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795917252.04878,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "e370d8cd3f48ad0994cfd9d926ad8355ba58c2c52dfd37a88787228ae423f27a",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "docs/qa/cycle311-death.png",
+        "docs/qa/cycle311-error.png",
+        "docs/qa/cycle311-victory.png",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "tests/ui-error-screen.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "cd6e8ae5a6fad9e805ba77211f6db5f9508ecd8a71b162d4ee0a120d7e0d9229",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795917181.18724,
+    "strikes": 4,
+    "surface": "app",
+    "surface_digest": "cd6e8ae5a6fad9e805ba77211f6db5f9508ecd8a71b162d4ee0a120d7e0d9229",
+    "visual_change": true
   }
 ]

@@ -3831,10 +3831,10 @@ export function errorScreen(why: string, fix: string): HTMLElement {
   return h(
     'div',
     { class: 'screen' },
-    h('div', { class: 'heading dead' }, 'Something went wrong'),
+    h('div', { class: 'heading error' }, 'Something went wrong'),
     h(
       'div',
-      { class: 'panel error' },
+      { class: 'panel error', role: 'alert', 'aria-live': 'assertive' },
       h('p', {}, h('b', {}, 'Why: '), why),
       h('p', {}, h('b', {}, 'Fix: '), fix)
     )
