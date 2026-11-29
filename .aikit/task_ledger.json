@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795924477.33372,
+    "lease_until": 1795925114.20366,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795917277.33372,
+    "updated_at": 1795917914.20366,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,79 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 309 captures all 27 screens and pins per-screen visual evidence in the coverage guard.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Every exported screen has a running-build capture and the guard fails if any evidence is missing or empty.",
-        "mitigation": "Browser sweep of 27 screens, per-screen file existence and size guard, UI contract, full gates.",
-        "risks": "contract: none, docs/tests/assets only; dependency: none; concurrency: none; state: none.",
-        "why": "The coverage guard only proved screen names were wired; ten screens had no visual review evidence at all."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "3235d437bf8505e53e987f2fb44fb7630bce1ddc69284cde2ca1af098155a291",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795912985.84422,
-      "timestamp_str": "2026-11-29 03:43:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[205/205] Visual sweep complete, zero defects (Cycle 309): rendered all 27 exported screens in the running dev build and captured them to docs/qa/cycle309-*.png with a review entry in docs/UI_REVIEW.md. The merchant's 'You carry undefined shards' came from the synthetic sweep's empty rack object, not the product; a re-capture with a valid rack read 'You carry 42 shards'. Strengthened tests/comprehensive-coverage.test.ts from name-presence to requiring a non-empty evidence file for every screen (5/5). npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        "docs/UI_REVIEW.md",
-        "tests/comprehensive-coverage.test.ts",
-        "docs/qa/cycle309-aspect.png",
-        "docs/qa/cycle309-cairn.png",
-        "docs/qa/cycle309-choice.png",
-        "docs/qa/cycle309-controls.png",
-        "docs/qa/cycle309-death.png",
-        "docs/qa/cycle309-dialogue.png",
-        "docs/qa/cycle309-error.png",
-        "docs/qa/cycle309-expedition.png",
-        "docs/qa/cycle309-hub.png",
-        "docs/qa/cycle309-inventory.png",
-        "docs/qa/cycle309-map.png",
-        "docs/qa/cycle309-meditation.png",
-        "docs/qa/cycle309-memories.png",
-        "docs/qa/cycle309-notice.png",
-        "docs/qa/cycle309-pause.png",
-        "docs/qa/cycle309-prologue.png",
-        "docs/qa/cycle309-quest-log.png",
-        "docs/qa/cycle309-reforge.png",
-        "docs/qa/cycle309-reliquary.png",
-        "docs/qa/cycle309-sanctuary-menu.png",
-        "docs/qa/cycle309-sanctuary.png",
-        "docs/qa/cycle309-saves.png",
-        "docs/qa/cycle309-settings.png",
-        "docs/qa/cycle309-shop.png",
-        "docs/qa/cycle309-title.png",
-        "docs/qa/cycle309-training.png",
-        "docs/qa/cycle309-victory.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795912986.36668,
-      "timestamp_str": "2026-11-29 03:43:06",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -976,6 +903,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795917277.33372,
       "timestamp_str": "2026-11-29 04:54:37",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 316 gives each resident room menu its own authored line and consistent button label.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Each resident room announces what it is, with consistent navigation wording.",
+        "mitigation": "Failing-first guard, browser verification of The Forge, UI contract, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
+        "why": "The room menu used generic copy for all six distinct interiors and called the title button 'Title' while other menus say 'Title Screen'."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "2165bc265f1f255cd7e9dfc72ded8197ce05d84e0db5db609fbc510f2add585b",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795917913.7394,
+      "timestamp_str": "2026-11-29 05:05:13",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[212/212] Resident room menu copy, zero defects (Cycle 316): sanctuaryMenuScreen now looks up the building by name and shows its authored blurb (generic line only as fallback), and its last button reads 'Title Screen'. Added tests/ui-room-menu.test.ts (2/2) which failed before the change. Browser check: The Forge menu reads 'Heat, hammer and a rack of half-finished blades.' with five buttons; evidence in docs/qa/cycle311-sanctuary-menu.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "docs/qa/cycle311-sanctuary-menu.png",
+        "src/ui/Screens.ts",
+        "tests/ui-room-menu.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795917914.20366,
+      "timestamp_str": "2026-11-29 05:05:14",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

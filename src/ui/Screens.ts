@@ -1717,7 +1717,12 @@ export function sanctuaryMenuScreen(opts: {
     'div',
     { class: 'screen' },
     h('div', { class: 'heading' }, opts.buildingName),
-    h('div', { class: 'subtitle' }, 'A quiet room in the Sanctuary.'),
+    h(
+      'div',
+      { class: 'subtitle' },
+      SANCTUARY_BUILDINGS.find((b) => b.name === opts.buildingName)?.blurb ??
+        'A quiet room in the Sanctuary.'
+    ),
     h(
       'div',
       { class: 'menu' },
@@ -1725,7 +1730,7 @@ export function sanctuaryMenuScreen(opts: {
       button('Back to the Sanctuary', opts.onLeave),
       button('Settings', opts.onSettings),
       button('Controls', opts.onControls),
-      button('Title', opts.onTitle)
+      button('Title Screen', opts.onTitle)
     )
   );
 }

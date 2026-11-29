@@ -596,3 +596,8 @@ Captures: `docs/qa/cycle311-title.png`, `cycle311-prologue.png`, `cycle311-sanct
 Re-captured death, victory and error with a full 1.9s settle, replacing the earlier mid-animation frames: all ten run-stat rows are now legible in `docs/qa/cycle311-death.png` and `cycle311-victory.png`.
 
 - **Defect found**: `errorScreen` reused the `heading dead` treatment, so an operational failure looked like a combat defeat and inherited its crimson settle animation. It now uses `heading error` (amber, no defeat animation) and its Why/Fix panel is an assertive live region. Failing-first guard in `tests/ui-error-screen.test.ts` (2/2).
+
+## 2026-11-29 resident room menu (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: every room menu showed the same subtitle "A quiet room in the Sanctuary" even though each interior has its own authored blurb, and its last button said "Title" where every other menu says "Title Screen". `sanctuaryMenuScreen` now resolves the building by name and uses its `blurb`, with the generic line only as a fallback, and names the button "Title Screen". Failing-first guard in `tests/ui-room-menu.test.ts` (2/2).
+- **Verified**: The Forge menu now reads "Heat, hammer and a rack of half-finished blades." with the five buttons in `docs/qa/cycle311-sanctuary-menu.png`.

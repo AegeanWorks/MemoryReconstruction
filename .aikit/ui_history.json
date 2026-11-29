@@ -9325,5 +9325,53 @@
     "surface": "app",
     "surface_digest": "cd6e8ae5a6fad9e805ba77211f6db5f9508ecd8a71b162d4ee0a120d7e0d9229",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/ui-room-menu.test.ts",
+        "reason": "failing-first guard for authored room menu copy"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "cd6e8ae5a6fad9e805ba77211f6db5f9508ecd8a71b162d4ee0a120d7e0d9229",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "docs/qa/cycle311-sanctuary-menu.png",
+      "src/ui/Screens.ts",
+      "tests/ui-room-menu.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795917888.74992,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795917888.74826,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "cce936e36088a1b54f7a94b8cb3b374dad79d398b5f05113dce979286b85f259",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "docs/qa/cycle311-sanctuary-menu.png",
+        "src/ui/Screens.ts",
+        "tests/ui-room-menu.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "a196b810e5ea348993c82bb76e79923cc3de46bb0e7338ad2e1a9d68f3f926b3",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795917863.08238,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "a196b810e5ea348993c82bb76e79923cc3de46bb0e7338ad2e1a9d68f3f926b3",
+    "visual_change": true
   }
 ]
