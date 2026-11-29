@@ -581,3 +581,12 @@ The earlier sweep rendered most screens with empty state. This one seeded a real
 - **Console**: 0 errors.
 
 Captures: `docs/qa/cycle310-hub.png`, `cycle310-reliquary.png`, `cycle310-reforge.png`, `cycle310-bag.png`, `cycle310-shop.png`, `cycle310-notice.png`, `cycle310-memories.png`, `cycle310-expedition.png`.
+
+## 2026-11-29 populated sweep of the remaining screens (agent reviewer: opencode:hy4-flash-free)
+
+The 19 screens not covered by the earlier populated sweep were re-rendered with a seeded career: 640 echoes, eight vault relics, six carried relics, 5/40 fragments, 12 runs, section 9 checkpoint, three victories, two trust hearts, a claimed chapter, daily 7/12 and weekly 19/40 progress, a two-offering Cairn, an attuned Emberfang and a stocked run kit. Captures: `docs/qa/cycle311-*.png` (19 files).
+
+- **Reviewed**: title (continued save, 4/40 memories, 12 runs), Prologue with the destination-aware button, Sanctuary cards (Ready to claim and Give badges), room menu, dialogue with a claimable chapter, tribute and relic request, Cairn 2/3 with 90 starting shards, Aspect Shrine with Ember active, Training Yard with Dash Reach x2, Meditation Stone with 640 echoes and a chosen boon, Quest Log with 2 ready and 1 completed, Settings, Controls, map with visited rooms, pause summary, choice cards with earned ranks, death and victory recaps with itemised echoes, error panel and two-slot Saves screen.
+- **Result**: no new product defect found; every screen rendered with its populated state and 0 console errors. The death/victory detail panels are intentionally sparse when no new feats or epilogue lines were seeded.
+
+Captures: `docs/qa/cycle311-title.png`, `cycle311-prologue.png`, `cycle311-sanctuary.png`, `cycle311-sanctuary-menu.png`, `cycle311-dialogue.png`, `cycle311-cairn.png`, `cycle311-aspect.png`, `cycle311-training.png`, `cycle311-meditation.png`, `cycle311-quest-log.png`, `cycle311-settings.png`, `cycle311-controls.png`, `cycle311-map.png`, `cycle311-pause.png`, `cycle311-choice.png`, `cycle311-death.png`, `cycle311-victory.png`, `cycle311-error.png`, `cycle311-saves.png`.
