@@ -475,6 +475,7 @@ ENEMY_STYLES = {
     "brineHulk": {
         "kind": "beast",
         "slug": True,
+        "barnacle": True,
         "body": (58, 88, 78, 255),
         "light": (130, 180, 150, 255),
         "cloth": (36, 58, 50, 255),
@@ -1734,6 +1735,15 @@ def _beast(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
         line(draw, cell, [(cx + 0.34, 0.48 + bob), (cx + 0.38, 0.36 + bob)], body, 2)
         ellipse(draw, cell, cx + 0.27, 0.30 + bob, cx + 0.33, 0.36 + bob, fill=accent, outline=Outline, width=1)
         ellipse(draw, cell, cx + 0.35, 0.32 + bob, cx + 0.41, 0.38 + bob, fill=accent, outline=Outline, width=1)
+    if style.get("barnacle"):
+        # A barnacled hump and plates: dock muscle, not the Bog Leech's slug.
+        poly(draw, cell, [(cx - 0.30, 0.46 + bob), (cx - 0.10, 0.24 + bob), (cx + 0.16, 0.46 + bob)],
+             fill=body, outline=Outline, width=2)
+        for i in range(5):
+            x = cx - 0.24 + i * 0.12
+            ellipse(draw, cell, x - 0.055, 0.44 + bob, x + 0.055, 0.58 + bob,
+                    fill=light, outline=Outline, width=2)
+        line(draw, cell, [(cx + 0.38, 0.44 + bob), (cx + 0.50, 0.30 + bob)], light, 4)
     else:  # wildling: quadruped (original)
         ellipse(draw, cell, cx - 0.26, 0.45 + bob, cx + 0.23, 0.76 + bob, fill=body, outline=Outline, width=3)
         ellipse(draw, cell, cx - 0.20, 0.49 + bob, cx + 0.15, 0.70 + bob, fill=mix(body, light, 0.28))

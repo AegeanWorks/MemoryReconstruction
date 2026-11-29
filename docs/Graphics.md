@@ -240,3 +240,7 @@ The Choir Glaive's haft dominated `dominantColor`, so its icon read brown/gold (
 ## Skitterer archetype (Cycle 335)
 
 Both `skitterer` mobs (`gutter_runner`, first-floor; `bone_picker`) fell through `ARCHETYPES[behavior] ?? 'melee'` and charged in with a generic strike, despite data speeds of 118/126 and a circling lunge telegraph in the AI. `skitterer` now maps to `skirmisher`; browser check confirms both resolve to `skirmisher` with a `lunge` attack. Guard: `tests/skitterer-archetype.test.ts` (2/2), failing before. Evidence: `docs/qa/cycle335-skitterer.png`.
+
+## Void shroud and brine hulk identities (Cycle 337)
+
+`void_shroud` was the last armor-slot relic drawn without `_torso()` — a free-standing cloak (IoU with the vest 0.758). It now shares the torso silhouette with a void hood trim (IoU 0.970), and every armor icon is guarded at >=0.85. `brineHulk` duplicated `bogLeech`'s slug mask exactly (IoU 1.000); a `barnacle` flag now draws a plated hump and shell plates (IoU 0.700). Guards: `tests/armor-icon-family.test.ts` and `tests/mob-signature-completion.test.ts` (7/7 combined), failing before. Evidence: `docs/qa/cycle337-{void-shroud,hulk}.png`; audit 114/114.

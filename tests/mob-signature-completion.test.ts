@@ -25,4 +25,8 @@ describe('authored mob signatures', () => {
     const iou = maskIoU(sheet('graveHound', 96), sheet('nullHound', 96));
     expect(iou, `graveHound/nullHound IoU ${iou.toFixed(3)}`).toBeLessThan(0.9);
   });
+  it('separates the barnacled hulk from the bog leech', () => {
+    const iou = maskIoU(sheet('brineHulk', 96), sheet('bogLeech', 96));
+    expect(iou, `brineHulk/bogLeech IoU ${iou.toFixed(3)}`).toBeLessThan(0.9);
+  });
 });

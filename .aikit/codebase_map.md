@@ -10,7 +10,7 @@
 - **Total Classes**: `0`
 - **Total Top-Level Functions**: `120`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5749`
+- **Total Source Lines**: `5762`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`9` module(s))
@@ -52,7 +52,7 @@
 ### [`scripts/generate_art_assets.py`](scripts/generate_art_assets.py)
 > *Generate the Memory Reconstruction art set.*
 
-**Size**: `4150` lines
+**Size**: `4160` lines
 
 **Functions:**
 - `def rgba(color, alpha)`
@@ -157,7 +157,7 @@
 ### [`scripts/generate_relic_icons.py`](scripts/generate_relic_icons.py)
 > *Draw one icon per relic in src/data/equipment.json into assets/sprites/ui/relic_<id>.png,*
 
-**Size**: `470` lines
+**Size**: `473` lines
 
 **Functions:**
 - `def _diagonal_blade(d, tip, hilt, half_width, fill, edge, guard, grip, pommel)` - *A straight blade from hilt to tip with a crossguard, grip and pommel.*

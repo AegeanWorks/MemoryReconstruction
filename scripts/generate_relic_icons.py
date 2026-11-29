@@ -151,12 +151,15 @@ def crystal_mail(img, d) -> None:
 
 
 def void_shroud(img, d) -> None:
+    # This relic lives in the armor slot: share the torso silhouette so the
+    # bag shows the breastplate it actually dyes, with a void hood as trim.
     glow(img, lambda g: ellipse(g, CELL, 0.20, 0.14, 0.80, 0.86, fill=(150, 70, 255, 90)), 4)
-    poly(d, CELL, [(0.50, 0.12), (0.70, 0.26), (0.80, 0.84), (0.62, 0.76), (0.50, 0.86), (0.38, 0.76),
-                   (0.20, 0.84), (0.30, 0.26)], fill=(52, 30, 84), outline=Outline, width=2)
-    ellipse(d, CELL, 0.40, 0.22, 0.60, 0.40, fill=(14, 10, 26))
-    ellipse(d, CELL, 0.44, 0.28, 0.48, 0.32, fill=(214, 180, 255))
-    ellipse(d, CELL, 0.52, 0.28, 0.56, 0.32, fill=(214, 180, 255))
+    _torso(d, (52, 30, 84), (150, 70, 255), (30, 18, 52))
+    poly(d, CELL, [(0.40, 0.20), (0.50, 0.36), (0.60, 0.20), (0.56, 0.38), (0.50, 0.44), (0.44, 0.38)],
+         fill=(14, 10, 26), outline=Outline, width=1)
+    ellipse(d, CELL, 0.46, 0.28, 0.50, 0.32, fill=(214, 180, 255))
+    ellipse(d, CELL, 0.54, 0.28, 0.58, 0.32, fill=(214, 180, 255))
+    line(d, CELL, [(0.38, 0.56), (0.50, 0.64), (0.62, 0.56)], (150, 70, 255), 2)
 
 
 def mire_talisman(img, d) -> None:

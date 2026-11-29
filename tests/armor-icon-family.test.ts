@@ -16,6 +16,18 @@ describe('relic icons match their slot and identity', () => {
     expect(iou, `duelist_mantle/scavenger_vest IoU ${iou.toFixed(3)}`).toBeGreaterThanOrEqual(0.9);
   });
 
+  it('keeps every armor-slot icon in the torso silhouette family', () => {
+    const equipment = JSON.parse(
+      readFileSync(join(__dirname, '../src/data/equipment.json'), 'utf8')
+    ) as { items: Array<{ id: string; slot: string }> };
+    const reference = icon('scavenger_vest');
+    for (const item of equipment.items.filter((i) => i.slot === 'armor')) {
+      const iou = maskIoU(icon(item.id), reference);
+      // Colossus Plate's shoulder plates legitimately extend the base torso.
+      expect(iou, `${item.id} IoU ${iou.toFixed(3)}`).toBeGreaterThanOrEqual(0.85);
+    }
+  });
+
   it('gives the ember drape its own flame-shaped hem', () => {
     const iou = maskIoU(icon('ember_drape'), icon('tidecloak'));
     expect(iou, `ember_drape/tidecloak IoU ${iou.toFixed(3)}`).toBeLessThan(0.95);
