@@ -682,7 +682,14 @@ export class ActorView {
     const g = this.reticleG;
     const swinging = p.action === 'attack';
     const dashing = p.action === 'dash';
-    const baseAlpha = swinging ? 0.2 : dashing ? 0.15 : 0.45 + 0.15 * Math.sin(this.time * 5);
+    const still = prefersReducedMotion();
+    const baseAlpha = swinging
+      ? 0.2
+      : dashing
+        ? 0.15
+        : still
+          ? 0.45
+          : 0.45 + 0.15 * Math.sin(this.time * 5);
     const aim = p.aim;
     const dist = p.weapon === 'spear' ? 48 : p.weapon === 'greatsword' ? 44 : 40;
     const rx = x + Math.cos(aim) * dist;
@@ -745,7 +752,7 @@ export class ActorView {
 
     // Overdrive resonant motes circling the reticle
     if (p.resonance >= 10) {
-      const moteA = this.time * 6;
+      const moteA = still ? 0 : this.time * 6;
       g.circle(rx + Math.cos(moteA) * 6, ry + Math.sin(moteA) * 6, 1.5).fill({
         color: 0xffd98a,
         alpha: baseAlpha * 1.3,
@@ -757,9 +764,10 @@ export class ActorView {
   private drawPlayerAura(p: Player, x: number, y: number): void {
     if (p.resonance < 10 || p.action === 'dead') return;
     const g = this.playerAura;
-    const angle = this.time * 3.5;
+    const still = prefersReducedMotion();
+    const angle = still ? 0.6 : this.time * 3.5;
     const radius = 24;
-    const alpha = 0.45 + 0.15 * Math.sin(this.time * 8);
+    const alpha = still ? 0.45 : 0.45 + 0.15 * Math.sin(this.time * 8);
 
     // Radiant flow rings
     g.circle(x, y, radius).stroke({ width: 2, color: 0x6fe7ff, alpha });
@@ -790,7 +798,7 @@ export class ActorView {
     });
     if (!covered) return;
     const pos = this.player.root.position;
-    const alpha = 0.55 + 0.25 * Math.sin(this.time * 7);
+    const alpha = prefersReducedMotion() ? 0.55 : 0.55 + 0.25 * Math.sin(this.time * 7);
     const g = this.playerLocator;
     g.circle(pos.x, pos.y - 6, 16).stroke({ width: 2, color: 0x6fe7ff, alpha });
     g.circle(pos.x, pos.y - 6, 10).stroke({ width: 1, color: 0xffffff, alpha: alpha * 0.7 });

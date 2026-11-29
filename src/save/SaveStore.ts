@@ -873,8 +873,18 @@ export interface DailyModifier {
 export const DAILY_MODIFIERS: readonly DailyModifier[] = MODIFIER_DEFS;
 
 /** Deterministic by calendar ordinal: the same twist for everyone, all day. */
+/** Stable ordinal for a date key; legacy or blank keys hash instead of throwing. */
+function dayOrdinal(key: string): number {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
+    const parsed = Date.parse(`${key}T00:00:00Z`);
+    if (!Number.isNaN(parsed)) return Math.floor(parsed / 86400000);
+  }
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+  return hash >>> 0;
+}
 export function dailyModifier(key: string): DailyModifier {
-  const day = Math.floor(Date.parse(key + 'T00:00:00Z') / 86400000);
+  const day = dayOrdinal(key);
   const idx = ((day % DAILY_MODIFIERS.length) + DAILY_MODIFIERS.length) % DAILY_MODIFIERS.length;
   return DAILY_MODIFIERS[idx];
 }

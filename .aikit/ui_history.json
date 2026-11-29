@@ -11655,5 +11655,63 @@
     "surface": "app",
     "surface_digest": "80b9ad3f2b61d8eb41bea04fec726f7c47a43cfe5ae5b3d8afc834f5eefa51bd",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave8-report-fixes.test.ts",
+        "reason": "failing-first guards from wave eight reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "80b9ad3f2b61d8eb41bea04fec726f7c47a43cfe5ae5b3d8afc834f5eefa51bd",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      ".aikit/decisions.md",
+      "src/save/SaveStore.ts",
+      "src/sim/quests.ts",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Screens.ts",
+      "src/ui/dollArt.ts",
+      "src/ui/inventoryDrag.ts",
+      "src/view/ActorView.ts",
+      "tests/wave8-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795982324.21408,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795982324.20535,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "bbae43b7388ee0f28eb697cab7b0878dd1728b2d2b9e9489b42f67045e2dcda2",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        "src/save/SaveStore.ts",
+        "src/sim/quests.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/ui/dollArt.ts",
+        "src/ui/inventoryDrag.ts",
+        "src/view/ActorView.ts",
+        "tests/wave8-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "827b1da40a63be9cf71d3307c1d8773b88e91d38567190302c6f8d32514c33ed",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795982261.10458,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "827b1da40a63be9cf71d3307c1d8773b88e91d38567190302c6f8d32514c33ed",
+    "visual_change": true
   }
 ]

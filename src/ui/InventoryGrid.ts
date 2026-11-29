@@ -171,6 +171,7 @@ function makeDraggable(
   box: HTMLElement,
   root: HTMLElement,
   source: DragSource,
+  weapon: string,
   onClick: () => void,
   finish: (outcome: ReturnType<typeof resolveDrop>) => void
 ): void {
@@ -209,7 +210,7 @@ function makeDraggable(
       root.classList.add('drag-active');
       for (const zone of root.querySelectorAll<HTMLElement>('[data-drop]')) {
         const target = parseDropTarget(zone.dataset.drop);
-        const outcome = resolveDrop(source, target);
+        const outcome = resolveDrop(source, target, weapon);
         if (outcome.action === 'equip' || outcome.action === 'unequip') {
           zone.classList.add('drop-ok');
         } else if (outcome.action === 'reject') {
@@ -235,7 +236,7 @@ function makeDraggable(
       onClick();
       return;
     }
-    finish(resolveDrop(source, parseDropTarget(over?.dataset.drop)));
+    finish(resolveDrop(source, parseDropTarget(over?.dataset.drop), weapon));
   });
   box.addEventListener('pointercancel', cleanup);
 }
@@ -268,7 +269,8 @@ export function inventoryGrid(
       makeDraggable(
         box,
         root,
-        { from: 'worn', slot },
+        { from: 'worn', slot, defId: item.defId },
+        player.weapon,
         () => actions.select(key),
         (outcome) => apply(outcome, () => actions.unequip(slot))
       );
@@ -336,7 +338,8 @@ export function inventoryGrid(
       makeDraggable(
         box,
         root,
-        { from: 'bag', slot },
+        { from: 'bag', slot, defId: item.defId },
+        player.weapon,
         () => actions.select(key),
         (outcome) => apply(outcome, () => actions.equip(item.uid))
       );

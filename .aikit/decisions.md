@@ -6,6 +6,8 @@ contract, a dependency, a data format or the architecture; IDs are consecutive a
 <!-- Entry format: one entry per decision that changes a contract, a dependency, a data format
 or the architecture; see the header above for where each entry goes. -->
 
+## Register
+
 ### ADR-001: Adopt AIKit as this project's governance and lifecycle layer
 - **Date**: 2026-10-19
 - **Status**: Accepted

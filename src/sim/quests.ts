@@ -517,8 +517,18 @@ const DAILY_BOUNTY_POOL: ReadonlyArray<{ defId: string; name: string }> = [
   { defId: 'bloom_sentinel', name: 'Bloom Sentinels' },
 ];
 
+/** Stable ordinal for a date key; legacy or blank keys hash instead of throwing. */
+function dayOrdinal(key: string): number {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(key)) {
+    const parsed = Date.parse(`${key}T00:00:00Z`);
+    if (!Number.isNaN(parsed)) return Math.floor(parsed / 86400000);
+  }
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+  return hash >>> 0;
+}
 export function dailyBounty(key: string): DailyBounty {
-  const day = Math.floor(Date.parse(`${key}T00:00:00Z`) / 86400000);
+  const day = dayOrdinal(key);
   const idx =
     ((day % DAILY_BOUNTY_POOL.length) + DAILY_BOUNTY_POOL.length) % DAILY_BOUNTY_POOL.length;
   const pick = DAILY_BOUNTY_POOL[idx];
@@ -566,7 +576,7 @@ const WEEKLY_BOUNTY_POOL: ReadonlyArray<{ defId: string; name: string }> = [
 
 export function weeklyBounty(key: string): DailyBounty {
   const match = /^(\d{4})-W(\d{2})$/.exec(key);
-  const weeks = match ? Number(match[1]) * 53 + Number(match[2]) : 0;
+  const weeks = match ? Number(match[1]) * 53 + Number(match[2]) : dayOrdinal(key);
   const idx =
     ((weeks % WEEKLY_BOUNTY_POOL.length) + WEEKLY_BOUNTY_POOL.length) % WEEKLY_BOUNTY_POOL.length;
   const pick = WEEKLY_BOUNTY_POOL[idx];

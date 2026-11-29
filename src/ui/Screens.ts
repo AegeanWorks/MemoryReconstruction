@@ -20,6 +20,7 @@ import {
 import { applyAspect } from '../sim/aspects';
 import { FEATS, earnedFeatCount, featProgress, type FeatDef } from '../sim/feats';
 import {
+  EQUIPMENT_SLOTS,
   INVENTORY_SLOTS,
   REFORGE_STEP,
   activeSets,
@@ -1424,6 +1425,13 @@ function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   return plan;
 }
 
+/** A full bag still has room on an empty worn slot; only promise selling when nowhere fits. */
+export function bagFullNote(bagFull: boolean, emptyWornSlots: number): string | null {
+  if (!bagFull) return null;
+  return emptyWornSlots > 0
+    ? 'The bag is full — new relics fill an empty worn slot.'
+    : 'The bag is full — relics found now are sold for shards.';
+}
 /** Pick a checkpoint to start a new expedition from, and sell off spare relics. */
 export function expeditionScreen(opts: {
   meta: Meta;
@@ -2004,6 +2012,10 @@ export function inventoryScreen(
     selectedRelic
   );
   const bagFull = p.inventory.length >= INVENTORY_SLOTS;
+  const fullBagNote = bagFullNote(
+    bagFull,
+    EQUIPMENT_SLOTS.filter((slot) => !p.equipment[slot]).length
+  );
   const commons = p.inventory.filter((i) => equipmentDef(i.defId).rarity === 'common');
   const junkButton =
     commons.length > 0
@@ -2075,9 +2087,7 @@ export function inventoryScreen(
         )
       : null,
     junkButton,
-    bagFull
-      ? h('div', { class: 'gear-note' }, 'The bag is full — relics found now are sold for shards.')
-      : null,
+    fullBagNote ? h('div', { class: 'gear-note' }, fullBagNote) : null,
     h('div', { class: 'gear-title' }, 'Active Weapon & Stance'),
     h(
       'div',
@@ -3916,6 +3926,9 @@ const CONTROL_TIPS: ReadonlyArray<readonly [string, readonly string[]]> = [
 
 export function controlsScreen(onBack: () => void): HTMLElement {
   const rows: Array<[string, string]> = [
+    ['WASD / Arrows', 'Move (left stick)'],
+    ['Mouse', 'Aim (right stick)'],
+    ['Right click / K', 'Memory bolt, costs mana (LT)'],
     [
       'Left click / J',
       `Strike: hold for a ${[...new Set(WEAPONS.map((weapon) => weapon.steps.length))]

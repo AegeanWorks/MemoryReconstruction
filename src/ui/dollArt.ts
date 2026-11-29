@@ -23,6 +23,7 @@ export function recolorSheetUrl(
       image.onload = () => {
         const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
         if (!ctx) {
+          cache.delete(cacheKey);
           resolve(url);
           return;
         }
@@ -34,7 +35,10 @@ export function recolorSheetUrl(
         ctx.putImageData(data, 0, 0);
         resolve(ctx.canvas.toDataURL('image/png'));
       };
-      image.onerror = () => resolve(url);
+      image.onerror = () => {
+        cache.delete(cacheKey);
+        resolve(url);
+      };
       image.src = url;
     });
     cache.set(cacheKey, pending);

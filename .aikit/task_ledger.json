@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795987973.27224,
+    "lease_until": 1795989535.07226,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795980773.27224,
+    "updated_at": 1795982335.07226,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,58 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave one fixes: reforge display, bestiary habitats, quest title, reduced-motion orb.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Displayed mods match the sim, habitat hints are truthful, quest naming is consistent, and reduced motion stills the live orb.",
-        "mitigation": "Four failing-first guards, full gates, UI contract review.",
-        "risks": "contract: scaledModValue exported from equipment; dependency: none; concurrency: none; state: display/data only.",
-        "why": "Four parallel subagents found concrete state/copy mismatches: reforge hid +1 integer gains, bestiary listed guardians in boss-only trials, the eighteen-guardian quest was titled Sixteen, and the in-world orb ignored reduced motion."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "1c22320858a1af398d9d79d7433671a3428ae86d5ff920cbbee8ad1850fcb048",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795968100.43411,
-      "timestamp_str": "2026-11-29 19:01:40",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[251/251] Wave one subagent fixes, zero defects: modSummary now shares scaledModValue with applyMods (+1 integer mods show +2 at reforge ranks); enemyHabitats skips bossOnly floors; the Lamplighter chapter is named Eighteen Lights; the trinket orb freezes its orbit/pulse under prefersReducedMotion. Added tests/wave1-report-fixes.test.ts (4/4), all failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "src/sim/content.ts",
-        "src/sim/equipment.ts",
-        "src/sim/quests.ts",
-        "src/ui/Screens.ts",
-        "src/view/ActorView.ts",
-        "tests/wave1-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795968103.95372,
-      "timestamp_str": "2026-11-29 19:01:43",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -781,6 +729,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795980773.27224,
       "timestamp_str": "2026-11-29 22:32:53",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave eight fixes: reticle/aura/locator motion, stance drag preview, doll retry, Controls regression, bag note, date keys.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Motion accessibility is consistent, drag feedback matches equip rules, the doll recovers from transient load failures, the field manual is whole, and imported saves cannot crash the hub.",
+        "mitigation": "Eight failing-first guards, full gates, UI contract verified.",
+        "risks": "contract: resolveDrop gains optional weapon and defId; dependency: none; concurrency: none; state: decisions register heading repaired.",
+        "why": "Wave eight found three more unstilled overlays, a green drop target for stance-locked relics, a permanently cached undyed doll, a Controls regression from wave seven, a misleading full-bag note and malformed date keys that crashed daily wiring."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "0fb89523fce72b73ea07db91024e1918a2a9412b43617d0b319e66d94e2de4a6",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795982334.08317,
+      "timestamp_str": "2026-11-29 22:58:54",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[258/258] Wave eight subagent fixes, zero defects: aim reticle, resonance aura and boss-cover locator freeze under reduced motion; stance-locked relics show a bad drop target; failed doll recolours are evicted from cache and retried; restored WASD/Mouse/bolt Controls rows; full-bag note distinguishes empty worn slots; malformed daily/weekly keys hash safely instead of throwing. Added tests/wave8-report-fixes.test.ts (8/8), failing before; repaired the decisions register heading for the stricter knowledge gate. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/decisions.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/save/SaveStore.ts",
+        "src/sim/quests.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/ui/dollArt.ts",
+        "src/ui/inventoryDrag.ts",
+        "src/view/ActorView.ts",
+        "tests/wave8-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795982335.07226,
+      "timestamp_str": "2026-11-29 22:58:55",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

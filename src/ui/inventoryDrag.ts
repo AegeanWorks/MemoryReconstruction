@@ -3,11 +3,12 @@
  * The DOM layer (`InventoryGrid.ts`) only reports where a drag started and ended;
  * this module decides what that means, so the rules can be tested without a browser.
  */
-import type { EquipmentSlot } from '../sim/equipment';
+import { equipmentDef, equipmentExists, weaponAllows, type EquipmentSlot } from '../sim/equipment';
 
 /** Where a dragged relic came from. */
 export type DragSource =
-  { from: 'bag'; slot: EquipmentSlot } | { from: 'worn'; slot: EquipmentSlot };
+  | { from: 'bag'; slot: EquipmentSlot; defId?: string }
+  | { from: 'worn'; slot: EquipmentSlot; defId?: string };
 
 /** What the pointer was released over. */
 export type DropTarget =
@@ -22,7 +23,13 @@ export type DropOutcome =
 /** Pixels the pointer must travel before a press becomes a drag, so a plain click still equips. */
 export const DRAG_THRESHOLD = 6;
 
-export function resolveDrop(source: DragSource, target: DropTarget): DropOutcome {
+export function resolveDrop(source: DragSource, target: DropTarget, weapon = ''): DropOutcome {
+  // A stance-locked relic must show as a bad drop before the real equip call
+  // refuses it, or the highlight lies about where the relic can go.
+  if (source.from === 'bag' && weapon && source.defId && equipmentExists(source.defId)) {
+    if (!weaponAllows(equipmentDef(source.defId), weapon))
+      return { action: 'reject', reason: `That relic cannot be worn with the ${weapon} stance.` };
+  }
   if (source.from === 'worn') {
     return target.kind === 'bag' ? { action: 'unequip' } : { action: 'none' };
   }
