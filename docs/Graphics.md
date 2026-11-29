@@ -204,3 +204,7 @@ The gear recolour passes now classify every pixel from one untouched snapshot vi
 `dollArt.ts` still recoloured robe and cape in two separate passes on a mutating buffer, so a `crystal_mail` robe plus any cape showed the same colour on the inventory doll while the in-game walker showed two. It now calls the same `recolorArmorAndCape()` snapshot helper as `armorTextures.ts`.
 
 The headwear overlay mirrored the body's flip, lean and squash but not its attack swing offset, so a hat slid off the head in the aim direction while the weapon glow stayed attached. `headwearG.position` now follows `body.x` and `body.y`. Guard: `tests/gear-render-consistency.test.ts` (2/2), failing before the change. Evidence: `docs/qa/cycle322-paper-doll.png`.
+
+## Full-class pixel audit (Cycle 323)
+
+`scripts/audit_art_pass.py` now audits **114/114** assets, not just the 74 mob/HUD/chest images: the 12 player stance sheets and 28 relic icons are compared against the pinned pre-bevel commit `632c041`, while the earlier classes keep their original HEAD baseline cache. Measured lift: 12 player sheets (min +394 pixels), 28 relic icons (min +3), 65 enemies (min +1762), 8 HUD icons (min +24), chest. `tests/art-audit-coverage.test.ts` (2/2) failed before the change and asserts every class is present and positive.

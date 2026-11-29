@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795929423.72791,
+    "lease_until": 1795929709.45348,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795922223.72791,
+    "updated_at": 1795922509.45348,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 316 gives each resident room menu its own authored line and consistent button label.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Each resident room announces what it is, with consistent navigation wording.",
-        "mitigation": "Failing-first guard, browser verification of The Forge, UI contract, full gates.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
-        "why": "The room menu used generic copy for all six distinct interiors and called the title button 'Title' while other menus say 'Title Screen'."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "2165bc265f1f255cd7e9dfc72ded8197ce05d84e0db5db609fbc510f2add585b",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795917913.7394,
-      "timestamp_str": "2026-11-29 05:05:13",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[212/212] Resident room menu copy, zero defects (Cycle 316): sanctuaryMenuScreen now looks up the building by name and shows its authored blurb (generic line only as fallback), and its last button reads 'Title Screen'. Added tests/ui-room-menu.test.ts (2/2) which failed before the change. Browser check: The Forge menu reads 'Heat, hammer and a rack of half-finished blades.' with five buttons; evidence in docs/qa/cycle311-sanctuary-menu.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "docs/qa/cycle311-sanctuary-menu.png",
-        "src/ui/Screens.ts",
-        "tests/ui-room-menu.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795917914.20366,
-      "timestamp_str": "2026-11-29 05:05:14",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -733,6 +683,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795922223.72791,
       "timestamp_str": "2026-11-29 06:17:03",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 323 extends the pixel audit to every actor and item asset class with a pinned baseline.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "All 114 asset classes now have pixel-level proof of a measurable lift, including a pinned pre-bevel baseline that survives committing the finished art.",
+        "mitigation": "Failing-first guard, 114/114 audit run, full gates, UI contract review.",
+        "risks": "contract: none; dependency: git baseline commit must stay in history; concurrency: none; state: cached baselines under ignored temp/.",
+        "why": "The audit proved bevel for 74 mob/HUD/chest assets but excluded the 12 player sheets and 28 relic icons, leaving only static guards and montages for those classes."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "34ceb949ca1d4a506c48dbc726855e5487542142c7a04d2dc98dfde9492a6c90",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795922509.0676,
+      "timestamp_str": "2026-11-29 06:21:49",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[219/219] Full-class pixel audit, zero defects (Cycle 323): audit_art_pass.py now records 114/114 brightened assets - 65 enemies, 8 HUD icons, chest, 12 player stance sheets and 28 relic icons - with the latter two classes compared to pinned pre-bevel commit 632c041 while HEAD caching stays intact for the earlier classes. Added tests/art-audit-coverage.test.ts (2/2), failing before the change; documented in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/audit_art_pass.py",
+        "tests/art-audit-coverage.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795922509.45348,
+      "timestamp_str": "2026-11-29 06:21:49",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

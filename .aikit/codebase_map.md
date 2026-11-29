@@ -8,13 +8,13 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `9`
 - **Total Classes**: `0`
-- **Total Top-Level Functions**: `118`
+- **Total Top-Level Functions**: `119`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5590`
+- **Total Source Lines**: `5607`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`9` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`430` file(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`431` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 
@@ -23,13 +23,14 @@
 ## 📦 Modules & Exported Symbols
 
 ### [`scripts/audit_art_pass.py`](scripts/audit_art_pass.py)
-> *Compare regenerated actor/UI art with the git baseline to prove the bevel pass.*
+> *Compare regenerated actor/UI art with pinned git baselines to prove each finishing pass.*
 
-**Size**: `68` lines
+**Size**: `85` lines
 
 **Functions:**
 - `def luminance(image)`
-- `def baseline_for(rel)`
+- `def baseline_for(rel, ref)`
+- `def record(result, rel, ref)`
 - `def main()`
 
 ---

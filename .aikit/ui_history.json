@@ -9657,5 +9657,53 @@
     "surface": "app",
     "surface_digest": "7ed98388890491c1510f26f9b52e8ce1f16a1197e88abbe99b7d82c44c0a889f",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/art-audit-coverage.test.ts",
+        "reason": "failing-first guard for full asset-class audit coverage"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "7ed98388890491c1510f26f9b52e8ce1f16a1197e88abbe99b7d82c44c0a889f",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/Graphics.md",
+      "docs/qa/art-pass-audit.json",
+      "scripts/audit_art_pass.py",
+      "tests/art-audit-coverage.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795922500.56902,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795922500.56854,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "4efac50bae9abe827943623b1039adaaab4696817c603f179224845c06307423",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/audit_art_pass.py",
+        "tests/art-audit-coverage.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "7ed98388890491c1510f26f9b52e8ce1f16a1197e88abbe99b7d82c44c0a889f",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795922479.24864,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "7ed98388890491c1510f26f9b52e8ce1f16a1197e88abbe99b7d82c44c0a889f",
+    "visual_change": true
   }
 ]
