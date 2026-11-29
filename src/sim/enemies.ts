@@ -155,6 +155,11 @@ const PHASES = [
   { cooldown: 0.62, ring: 18, speed: 220 },
 ] as const;
 
+/** Authored phases can outnumber the three tuning tiers; reuse the last one. */
+function phaseTuning(enemy: Enemy): (typeof PHASES)[number] {
+  return PHASES[Math.min(enemy.phase, PHASES.length - 1)];
+}
+
 const SPAWN_TIME = 0.7;
 const STAGGER_TIME = 0.16;
 /** A recovered mob cannot be re-staggered instantly; breaks bolt stun-lock. */
@@ -511,7 +516,7 @@ export function windupDuration(enemy: Enemy): number {
   if (enemy.windupTotal > 0) return enemy.windupTotal;
   return (
     (WINDUP[enemy.attack] / ENEMY_WINDUP_SCALE) *
-    (enemy.isBoss ? Math.max(0.75, PHASES[enemy.phase].cooldown) : 1)
+    (enemy.isBoss ? Math.max(0.75, phaseTuning(enemy).cooldown) : 1)
   );
 }
 
@@ -611,7 +616,7 @@ export const MINE_RADIUS = 62;
 
 /** The spiral bullet angles, shared by the sim and the ground telegraph. */
 export function spiralAngles(enemy: Enemy): readonly number[] {
-  const count = enemy.isBoss ? PHASES[enemy.phase].ring : 8;
+  const count = enemy.isBoss ? phaseTuning(enemy).ring : 8;
   const twist = (enemy.patternIndex + enemy.phase) * 0.35;
   return Array.from({ length: count }, (_, i) => twist + (i / count) * Math.PI * 2);
 }
@@ -636,7 +641,7 @@ export function wallGapCenter(enemyId: number): number {
 function launch(arena: Arena, enemy: Enemy): void {
   const p = arena.player;
   const def = enemy.def;
-  const phase = PHASES[enemy.phase];
+  const phase = phaseTuning(enemy);
   const angle = Math.atan2(enemy.dirY, enemy.dirX);
   switch (enemy.attack) {
     case 'strike':
@@ -984,7 +989,7 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
     const after = Math.floor(((ACTIVE.volley - enemy.stateTime) / ACTIVE.volley) * 5);
     if (after > before && after <= 5) {
       const angle = angleBetween(enemy.x, enemy.y, p.x, p.y);
-      shoot(arena, enemy, angle, PHASES[enemy.phase].speed + 40, def.damage);
+      shoot(arena, enemy, angle, phaseTuning(enemy).speed + 40, def.damage);
     }
   }
   if (enemy.stateTime <= 0) finishAttack(arena, enemy, enemy.isBoss ? 0.55 : 0.45);
@@ -994,7 +999,7 @@ function finishAttack(arena: Arena, enemy: Enemy, recover: number): void {
   enemy.state = 'recover';
   enemy.stateTime = recover;
   const base = enemy.isBoss
-    ? Math.max(1.1, enemy.def.attackCooldown) * PHASES[enemy.phase].cooldown
+    ? Math.max(1.1, enemy.def.attackCooldown) * phaseTuning(enemy).cooldown
     : enemy.def.attackCooldown;
   enemy.cooldown = base * arena.rng.range(0.85, 1.2);
 }
@@ -1021,6 +1026,9 @@ export function bossPhaseForDef(def: EnemyDef, health: number, maxHealth: number
   return phase;
 }
 
+/** Base stats captured before any authored phase multiplier is applied. */
+const phaseBases = new WeakMap<Enemy, { speed: number; damage: number }>();
+
 /** Advances a boss to its health phase and returns each phase crossed. */
 export function updateBossPhase(enemy: Enemy): number[] {
   if (!enemy.isBoss) return [];
@@ -1030,5 +1038,23 @@ export function updateBossPhase(enemy: Enemy): number[] {
     enemy.phase++;
     crossed.push(enemy.phase);
   }
+  if (crossed.length === 0 || !enemy.def) return crossed;
+  let base = phaseBases.get(enemy);
+  if (!base) {
+    base = { speed: enemy.def.speed, damage: enemy.def.damage };
+    phaseBases.set(enemy, base);
+  }
+  const phases = enemy.def.phases ?? [];
+  let speedMult = 1;
+  let damageMult = 1;
+  for (let i = 0; i < Math.min(enemy.phase, phases.length); i++) {
+    speedMult *= phases[i].speedMult ?? 1;
+    damageMult *= phases[i].damageMult ?? 1;
+  }
+  enemy.def = {
+    ...enemy.def,
+    speed: Math.round(base.speed * speedMult),
+    damage: Math.round(base.damage * damageMult),
+  };
   return crossed;
 }

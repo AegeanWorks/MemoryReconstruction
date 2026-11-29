@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795966944.17043,
+    "lease_until": 1795968863.54734,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795959744.17043,
+    "updated_at": 1795961663.54734,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 347 makes the Relics subtitle tell the truth about the checkpoint bank.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Players are told the bank mechanic actually protects their relic kinds.",
-        "mitigation": "Failing-first guard, browser capture, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: copy only.",
-        "why": "The Relics screen claimed all relics are lost on death while its own bank meter and the death summary explicitly preserve kinds banked at a checkpoint."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "c171f3185637bd525314c70600f91589569eb7b9bbcd7e3247f5af39f476609a",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795949463.31777,
-      "timestamp_str": "2026-11-29 13:51:03",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[243/243] Relics subtitle honesty, zero defects (Cycle 347): the in-run Relics subtitle now reads 'kinds banked at a checkpoint survive a fall' instead of 'They are lost on death', matching the bank meter and death summary. Added tests/relics-subtitle-bank-honesty.test.ts (1/1), failing before. Browser: new subtitle renders above the truthful checkpoint-bank line; evidence docs/qa/cycle347-relics-subtitle.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/ui/Screens.ts",
-        "docs/qa/cycle347-relics-subtitle.png",
-        "tests/relics-subtitle-bank-honesty.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795949463.89353,
-      "timestamp_str": "2026-11-29 13:51:03",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -691,6 +641,55 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795959744.17043,
       "timestamp_str": "2026-11-29 16:42:24",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 354 clamps boss phase tiers and consumes authored multipliers.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "The final boss phase no longer crashes and authored escalation applies.",
+        "mitigation": "Two failing-first behavior guards, full gates, UI contract review.",
+        "risks": "contract: EnemyPhase gains optional multipliers; dependency: none; concurrency: none; state: sim data.",
+        "why": "The previous phase fix let the Keeper reach phase 3 while PHASES only has indices 0-2, causing a mid-fight TypeError; forgotten also authored speed/damage multipliers that were never read."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "5c82c190984c36357fc4a1c5f7839bc2e6195ecf093cef00f968d83eac39dbd1",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795961660.49591,
+      "timestamp_str": "2026-11-29 17:14:20",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[250/250] Boss phase safety and multipliers, zero defects (Cycle 354): phaseTuning() clamps the boss tuning index to the last tier, so the Keeper's third authored breakpoint no longer reads PHASES[3] and throws; EnemyPhase parses speedMult/damageMult and updateBossPhase applies crossed-phase multipliers to captured base stats. Extended tests/boss-phase-data.test.ts (5/5), failing before with 'Cannot read properties of undefined (reading cooldown)'. Evidence docs/UI_REVIEW.md; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/sim/content.ts",
+        "src/sim/enemies.ts",
+        "tests/boss-phase-data.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795961663.54734,
+      "timestamp_str": "2026-11-29 17:14:23",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

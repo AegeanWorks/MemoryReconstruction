@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { enemyDef } from '../src/sim/content';
-import { bossPhaseForDef } from '../src/sim/enemies';
+import { bossPhaseForDef, updateBossPhase, windupDuration } from '../src/sim/enemies';
+import type { Enemy } from '../src/sim/entities';
 
 const read = (path: string): string => readFileSync(join(__dirname, path), 'utf8');
 
@@ -29,4 +30,27 @@ describe('authored boss phases', () => {
     expect(read('../src/sim/world.ts')).toMatch(/bossPhase[\s\S]{0,120}dialogue/);
     expect(read('../src/ui/Hud.ts')).toContain('e.dialogue');
   });
+  it('does not crash when the Keeper crosses its third authored phase', () => {
+    const boss = {
+      isBoss: true,
+      def: enemyDef('keeper'),
+      health: 20,
+      maxHealth: 100,
+      phase: 0,
+      windupTotal: 0,
+      attack: 'strike',
+    } as Enemy;
+    expect(updateBossPhase(boss)).toEqual([1, 2, 3]);
+    expect(() => windupDuration(boss)).not.toThrow();
+    expect(Number.isFinite(windupDuration(boss))).toBe(true);
+  });
+
+  it('parses the Forgotten authored phase multipliers', () => {
+    const phases = enemyDef('forgotten').phases ?? [];
+    expect(phases[0]?.speedMult).toBe(1.2);
+    expect(phases[1]?.damageMult).toBe(1.5);
+    const source = readFileSync(join(__dirname, '../src/sim/enemies.ts'), 'utf8');
+    expect(source).toMatch(/speedMult|damageMult/);
+  });
+
 });

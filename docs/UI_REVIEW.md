@@ -662,8 +662,8 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 field-guide encoding (agent reviewer: opencode:hy4-flash-free)
 
-## 2026-11-29 upgrade emblems and supply caps (agent reviewer: opencode:hy4-flash-free)
+## 2026-11-29 phase-tier safety and phase multipliers (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: `upgradeEmblem()` matched stale ids and used broad `includes()` rules before exact ones, so `bolt_pierce`/`dash_strike` never reached the spear icon and 12 real ids shared the generic shard. It is now keyed to the ids in `upgrades.ts`, with the two spear techniques checked first; no upgrade falls through to the generic emblem.
-- **Defect**: the bag showed bare counts for mana flasks, bombs and traps even though the sim defines carry caps and the shop enforces them, making capacity upgrades look inert. All four supply rows now display `count/cap`.
-- **Guards**: `tests/upgrade-emblem-supplies.test.ts` (3/3) failed on all three before the fixes. Browser: spear icons for Piercing Bolt/Phantom Rush, health icons for guard/leech/flask, supplies 2/3, 1/3, 2/4, 1/3; evidence `docs/qa/cycle352-upgrade-emblem.png`.
+- **Defect (regression from Cycle 351)**: the Keeper authors three phase breakpoints, but `PHASES` has only three tiers (indices 0-2); crossing the last breakpoint set `phase` to 3 and the next `PHASES[3]` read threw a TypeError mid-fight. `phaseTuning()` now clamps the index to the last tier.
+- **Defect**: `forgotten` authors `speedMult: 1.2` and `damageMult: 1.5` in its phases, but the sim never consumed them. `EnemyPhase` now declares them and `updateBossPhase` applies the product of crossed-phase multipliers to a captured base stat.
+- **Guards**: `tests/boss-phase-data.test.ts` (5/5) failed on both before the fixes (`expected [Function] to not throw`, `Cannot read properties of undefined (reading 'cooldown')`).

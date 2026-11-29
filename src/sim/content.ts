@@ -49,6 +49,8 @@ export interface EnemyPhase {
   healthThreshold: number;
   newAbilities?: readonly string[];
   dialogue?: string;
+  speedMult?: number;
+  damageMult?: number;
 }
 
 export interface EnemyDef {
@@ -852,7 +854,13 @@ interface RawEnemy {
   ai: { behavior: string; attackRange: number; attackCooldown: number };
   hitbox: { width: number };
   sprite: { height: number };
-  phases?: Array<{ healthThreshold: number; newAbilities?: string[]; dialogue?: string }>;
+  phases?: Array<{
+    healthThreshold: number;
+    newAbilities?: string[];
+    dialogue?: string;
+    speedMult?: number;
+    damageMult?: number;
+  }>;
 }
 
 const rawEnemies = (enemiesJson as { enemies: RawEnemy[] }).enemies;

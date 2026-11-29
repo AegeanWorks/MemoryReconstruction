@@ -11281,5 +11281,51 @@
     "surface": "app",
     "surface_digest": "5388f303f7bcfa1a9a75dac45c220c650d88d4aa3b0d1f624107c7f3386f2053",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/boss-phase-data.test.ts",
+        "reason": "extended failing-first phase crash and multiplier guards"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "5388f303f7bcfa1a9a75dac45c220c650d88d4aa3b0d1f624107c7f3386f2053",
+    "changed_paths": [
+      "docs/UI_REVIEW.md",
+      "src/sim/content.ts",
+      "src/sim/enemies.ts",
+      "tests/boss-phase-data.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795961640.5761,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795961640.56869,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "faa6c0befafef292cfaf8590f7c78098aa0ad11208558ea6234780258f8285ad",
+      "scoped_paths": [
+        "docs/UI_REVIEW.md",
+        "src/sim/content.ts",
+        "src/sim/enemies.ts",
+        "tests/boss-phase-data.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "902ae9c75808ca38813ecd36aa4539b345fcfe34ffb5e38fe33164bc2c5329a4",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795961519.01924,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "902ae9c75808ca38813ecd36aa4539b345fcfe34ffb5e38fe33164bc2c5329a4",
+    "visual_change": true
   }
 ]
