@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795949226.72661,
+    "lease_until": 1795950789.74954,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795942026.72661,
+    "updated_at": 1795943589.74954,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,57 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 336 lets orphaned expeditions be exported and names backups by local date.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Every playable expedition can be backed up and round-tripped, and filenames match the player's calendar.",
-        "mitigation": "Failing-first guards including import round-trip, browser check, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: export only.",
-        "why": "A slot with a live run but no career record was shown as playable yet could not be exported, and backup filenames used UTC days rather than local ones."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "9e06890737687053384dfb85ff34f9aad9fdf4d653a7a95d42c2ac07f715b602",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795934375.52048,
-      "timestamp_str": "2026-11-29 09:39:35",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[232/232] Export fidelity, zero defects (Cycle 336): exportSlot now succeeds when either career or run key exists and the Saves Export button follows slot.empty && !slot.hasRun; exportFileName uses local year/month/day. Guards: tests/save-orphan-run.test.ts (6/6, including import round-trip) and tests/ui-saves-screen.test.ts (9/9), failing before the fixes. Browser: orphan Export enabled, empty slot Export disabled; evidence docs/qa/cycle336-orphan-export.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/save/SaveStore.ts",
-        "src/ui/SavesScreen.ts",
-        "tests/save-orphan-run.test.ts",
-        "tests/ui-saves-screen.test.ts",
-        "docs/qa/cycle336-orphan-export.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795934377.0997,
-      "timestamp_str": "2026-11-29 09:39:37",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -689,6 +638,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795942026.72661,
       "timestamp_str": "2026-11-29 11:47:06",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 343 paints bestiary thumbnails with each species' authored tint.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Bestiary thumbnails carry the same tint as the live enemy body.",
+        "mitigation": "Failing-first guard, browser thumbnail check, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: display only.",
+        "why": "The codex cropped raw donor sheets for 63 tinted borrowers, so the art did not match the creature fought in the world."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "6218e2c578741abafbd12526b1ec09e0afa27732b65d0abce47b1b527b4b3422",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795943589.29485,
+      "timestamp_str": "2026-11-29 12:13:09",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[239/239] Bestiary thumbnail tint, zero defects (Cycle 343): beastArt now multiplies the donor-sheet crop by enemyDef(id).tint via a cached canvas pass, matching ActorView's live body tint for all 63 sheet-borrowing species. Added tests/bestiary-tint.test.ts (1/1), failing before. Browser: tinted borrowers render as data-URL thumbnails; evidence docs/qa/cycle343-bestiary-tint.png and docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/Graphics.md",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle343-bestiary-tint.png",
+        "tests/bestiary-tint.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795943589.74954,
+      "timestamp_str": "2026-11-29 12:13:09",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

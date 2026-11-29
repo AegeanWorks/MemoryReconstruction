@@ -92,6 +92,44 @@ import { drawMap, mapLegend } from './Minimap';
 import { inventoryGrid, markSelected } from './InventoryGrid';
 import { reliquaryCaption } from './reliquary';
 
+/** Multiply a donor sheet by the species tint so codex art matches the live creature. */
+const tintedSheetCache = new Map<string, Promise<string>>();
+function tintedSheetUrl(url: string, tint: number): Promise<string> {
+  if (tint === 0xffffff) return Promise.resolve(url);
+  const key = `${url}|${tint.toString(16)}`;
+  let pending = tintedSheetCache.get(key);
+  if (!pending) {
+    pending = new Promise<string>((resolve) => {
+      const image = new Image();
+      image.onload = () => {
+        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        if (!ctx) {
+          resolve(url);
+          return;
+        }
+        ctx.canvas.width = image.naturalWidth;
+        ctx.canvas.height = image.naturalHeight;
+        ctx.drawImage(image, 0, 0);
+        const data = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+        const red = (tint >> 16) & 255;
+        const green = (tint >> 8) & 255;
+        const blue = tint & 255;
+        for (let i = 0; i < data.data.length; i += 4) {
+          data.data[i] = (data.data[i] * red) / 255;
+          data.data[i + 1] = (data.data[i + 1] * green) / 255;
+          data.data[i + 2] = (data.data[i + 2] * blue) / 255;
+        }
+        ctx.putImageData(data, 0, 0);
+        resolve(ctx.canvas.toDataURL('image/png'));
+      };
+      image.onerror = () => resolve(url);
+      image.src = url;
+    });
+    tintedSheetCache.set(key, pending);
+  }
+  return pending;
+}
+
 /**
  * A bestiary card's thumbnail: the first idle frame of the species' own sheet. Every sheet is a
  * 4x4 grid, so the card crops it by scaling the image to 400% inside a clipped box.
@@ -107,11 +145,18 @@ function beastArt(id: string, seen: boolean): HTMLElement | null {
         }
       : (spriteAtlas.enemies as Record<string, { texture: string } | undefined>)[sprite];
   if (!sheet) return null;
-  return h(
-    'span',
-    { class: `beast-art${seen ? '' : ' sealed'}`, 'aria-hidden': 'true' },
-    h('img', { src: assetUrl(sheet.texture), alt: '', draggable: 'false', loading: 'lazy' })
-  );
+  const img = h('img', {
+    src: assetUrl(sheet.texture),
+    alt: '',
+    draggable: 'false',
+    loading: 'lazy',
+  });
+  const tint = enemyDef(id).tint ?? 0xffffff;
+  if (tint !== 0xffffff)
+    void tintedSheetUrl(assetUrl(sheet.texture), tint).then((src) => {
+      img.src = src;
+    });
+  return h('span', { class: `beast-art${seen ? '' : ' sealed'}`, 'aria-hidden': 'true' }, img);
 }
 
 /** A tiny inline SVG as an image URL, for the two stall items that have no sprite on disk. */

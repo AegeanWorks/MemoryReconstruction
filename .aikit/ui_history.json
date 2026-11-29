@@ -10681,5 +10681,53 @@
     "surface": "app",
     "surface_digest": "fbd67fb036cd37fdfc3f0c0165d6ee2ffad4dcc5a493a76fb41733bf5b673f4b",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/bestiary-tint.test.ts",
+        "reason": "failing-first guard for bestiary thumbnail tint"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "fbd67fb036cd37fdfc3f0c0165d6ee2ffad4dcc5a493a76fb41733bf5b673f4b",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/Graphics.md",
+      "src/ui/Screens.ts",
+      "docs/qa/cycle343-bestiary-tint.png",
+      "tests/bestiary-tint.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795943574.66292,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795943574.66026,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "2af0b31f4b29e26050fd4ee644fa3e9c1c588b13d30dbcb651d2f07a5178fe7b",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/Graphics.md",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle343-bestiary-tint.png",
+        "tests/bestiary-tint.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "b6b0c34793d2184b0818a1eb9e45efb5929964207088f62872a14e17c796a2fb",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795943499.91882,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "b6b0c34793d2184b0818a1eb9e45efb5929964207088f62872a14e17c796a2fb",
+    "visual_change": true
   }
 ]
