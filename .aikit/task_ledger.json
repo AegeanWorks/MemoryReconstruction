@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795917873.99967,
+    "lease_until": 1795918318.45621,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795910673.99967,
+    "updated_at": 1795911118.45621,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,65 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[193/193] Asset mirrors and lore honesty from the swarm audit, zero defects (Cycle 297): assets/data held 18 of 28 relics, 6 of 16 biomes and a truncated gameplay config although the manifest advertises those files; Graphics.md described four player strips and 64px enemy cells; and the sealed final fragment read 'Not yet found · Sanctuary of Reconstruction' even when awarded from a dungeon archive. Added tests/asset-and-lore-consistency.test.ts (4): failed 4/4 before the fix (gameplay mirror, generator loop, docs, fragment hint), now 18/18 with the existing memories/lore guards. build() now mirrors every non-generated manifest data file from src/data, regenerated nine files; docs describe 12 stance strips and 96px mob / 192px boss cells; the codex uses a generic 'still adrift in the deep' line for the Sanctuary fragment while preserving fragmentHabitat for all other fragments. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        "assets/data/abilities.json",
-        "assets/data/ai.config.json",
-        "assets/data/audio.config.json",
-        "assets/data/biomes.json",
-        "assets/data/dialogue.json",
-        "assets/data/gameplay.config.json",
-        "assets/data/graphics.config.json",
-        "assets/data/items.json",
-        "assets/data/lore.json",
-        "docs/Graphics.md",
-        "scripts/generate_art_assets.py",
-        "src/ui/Screens.ts",
-        "tests/asset-and-lore-consistency.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795907100.90823,
-      "timestamp_str": "2026-11-29 02:05:00",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 298 keeps the Saves result line in one mounted live region so screen readers announce exports, imports and refusals.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "A single polite live region survives re-renders, result lines are announced, and focus moves to the status when a message appears.",
-        "mitigation": "Two failing-first guards, existing Saves suites, UI contract, full gates.",
-        "risks": "contract: SavesScreenOptions gains an optional statusNode; dependency: none; concurrency: none; state: none.",
-        "why": "Every Saves action rebuilt the screen, replacing the role=status node and losing the announcement; keyboard focus also jumped to the first button."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "be0e8f3a94475cc90ceef130664062b47e1fe14689a092058768a55abefb4bf8",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795907446.01147,
-      "timestamp_str": "2026-11-29 02:10:46",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -708,6 +649,55 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795910673.99967,
       "timestamp_str": "2026-11-29 03:04:33",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 305 lifts the HUD interaction prompt above the vitals plate on narrow and short screens.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "It wraps, caps its width and sits 190px above the bottom so the prompt and vitals stay readable.",
+        "mitigation": "Failing-first CSS guard, runtime computed-style check in a 390px iframe, UI contract, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
+        "why": "The prompt kept bottom:18% and white-space:nowrap at 390x844 and 844x390, painting on top of the full-width vitals plate and running off small screens."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "a8438639f7c8c5b035ea2fd744fda014749ff9444587b9fefc2fc2275035fb10",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795911117.73047,
+      "timestamp_str": "2026-11-29 03:11:57",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[201/201] Small-screen HUD prompt, zero defects (Cycle 305): .prompt had no small/short override, so at 390x844 and 844x390 it overlapped the full-width vitals and its nowrap label could run offscreen. Added tests/ui-prompt-small-screen.test.ts (1): failed before the CSS block, passes now; updated ui-responsive-layout.test.ts to match media queries exactly so a comma-separated block cannot shadow the 560px one (5/5). New @media (max-width: 560px), (max-height: 460px) block sets bottom calc(190px + var(--safe-bottom)), max-width calc(100vw - 24px), white-space normal, centred text and 12px font. Runtime check in a running-game iframe sized 390x844: media query matches, computed bottom 190px, max-width 362px, white-space normal. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/ui/ui.css",
+        "tests/ui-responsive-layout.test.ts",
+        "tests/ui-prompt-small-screen.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795911118.45621,
+      "timestamp_str": "2026-11-29 03:11:58",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

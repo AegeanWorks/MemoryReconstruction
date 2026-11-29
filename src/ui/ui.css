@@ -546,6 +546,17 @@
 .prompt.hidden {
   opacity: 0;
 }
+/* Narrow and short viewports give the vitals a full-width plate reaching about
+   190px up; the old 18% bottom sat the prompt right on top of it. */
+@media (max-width: 560px), (max-height: 460px) {
+  .prompt {
+    bottom: calc(190px + var(--safe-bottom));
+    max-width: calc(100vw - 24px);
+    white-space: normal;
+    text-align: center;
+    font-size: 12px;
+  }
+}
 
 .toasts {
   position: absolute;

@@ -6,7 +6,8 @@ const css = readFileSync(join(__dirname, '../src/ui/ui.css'), 'utf8');
 const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
 
 function mediaBlock(query: string): string {
-  const start = css.indexOf(`@media ${query}`);
+  // Match the whole query: a comma-separated one must not shadow it.
+  const start = css.indexOf(`@media ${query} {`);
   expect(start, `missing @media ${query}`).toBeGreaterThanOrEqual(0);
   const open = css.indexOf('{', start);
   let depth = 0;
