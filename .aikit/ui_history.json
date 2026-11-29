@@ -10581,5 +10581,55 @@
     "surface": "app",
     "surface_digest": "42253804e610dca9486d42180aab4e63ef0e4ad22a75b4a25d1fa43e75a97d60",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/text-and-borrowers.test.ts",
+        "reason": "failing-first guard for mojibake in field-guide text"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "42253804e610dca9486d42180aab4e63ef0e4ad22a75b4a25d1fa43e75a97d60",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/data/enemies.json",
+      "docs/UI_REVIEW.md",
+      "src/data/enemies.json",
+      "docs/qa/cycle341-field-guide.png",
+      "tests/text-and-borrowers.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795940733.90989,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795940733.88243,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "c20685840673b28ce0f2e97190e0e01d7787cdfeb1a079aeec062fcb35e70c8b",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/data/enemies.json",
+        "docs/UI_REVIEW.md",
+        "src/data/enemies.json",
+        "docs/qa/cycle341-field-guide.png",
+        "tests/text-and-borrowers.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "20b0e8916010c4bc47128528ff23d99b6465095ed1cf40e061e470e3ddeb78bd",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795940644.12223,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "20b0e8916010c4bc47128528ff23d99b6465095ed1cf40e061e470e3ddeb78bd",
+    "visual_change": true
   }
 ]

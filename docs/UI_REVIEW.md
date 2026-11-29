@@ -660,6 +660,7 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 attunement clearing and full-trust copy (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: the Reliquary had no way to undo an attunement although `attuneRelic(progress, null)` is supported and tested. The attuned row now offers a Clear button that calls `onAttune(null)`; the App's attune handler already accepts null. Browser: Clear calls through with `null`; evidence `docs/qa/cycle340-clear-attunement.png`.
-- **Defect**: relic requests promised 'one heart of trust' even at 3/3 hearts, where `applyRelicRequest` caps the gain at zero. `dialogueScreen` now receives `trustFull` and says 'trust already full'. Browser: full trust shows 'Reward 40 echoes · trust already full'; below full still shows the heart.
-- **Guards**: `tests/relic-request-attunement.test.ts` (2/2) failed on both before the fixes.
+## 2026-11-29 field-guide encoding (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: the Drowned Blademaster's field-guide line contained the Windows-1252 mojibake sequence for an em dash, shown under the boss bar and in the Bestiary. Both the canonical and shipped `enemies.json` now carry a real em dash.
+- **Guards**: `tests/text-and-borrowers.test.ts` (2/2) failed before the fix; the borrower-identity half already passed (shared-sheet pairs differ by >=8% display height). Browser: `enemyDef('drowned_blademaster').description` renders a real em dash with no mojibake. Evidence `docs/qa/cycle341-field-guide.png`.

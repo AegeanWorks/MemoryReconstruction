@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795946945.67288,
+    "lease_until": 1795947948.9021,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795939745.67288,
+    "updated_at": 1795940748.9021,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,60 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 334 ships the full equipment mirror and remembers the quest log tab.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Mods see the full canonical relic table and players keep their chosen journal view.",
-        "mitigation": "Three failing-first guards, browser tab check, full gates, UI contract review.",
-        "risks": "contract: questLogScreen gains optional tab props; dependency: none; concurrency: none; state: regenerated mirror.",
-        "why": "The shipped equipment mirror held 18 of 28 relics because it was unadvertised, and the journal reset to the All tab on every claim/track re-render."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "9f236b7fe2f46edaf453aba38f9cad35c90fd48319fbc50c542538c108581ac1",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795931485.53656,
-      "timestamp_str": "2026-11-29 08:51:25",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[230/230] Shipped data and quest tab, zero defects (Cycle 334): the generator now advertises equipment in manifest.data so assets/data/equipment.json mirrors all 28 canonical relics (was 18); questLogScreen accepts initialTab/onTab and App remembers the selected tab across claim/track re-renders. Added tests/mirror-and-tab-state.test.ts (3/3), all failing before. Browser: initialTab 'ready' selected the Ready tab and showed only the ready section; evidence docs/qa/cycle334-quest-tab.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/data/equipment.json",
-        "assets/manifest.json",
-        "docs/UI_REVIEW.md",
-        "scripts/generate_art_assets.py",
-        "src/app/App.ts",
-        "src/ui/Screens.ts",
-        "docs/qa/cycle334-quest-tab.png",
-        "tests/mirror-and-tab-state.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795931486.02324,
-      "timestamp_str": "2026-11-29 08:51:26",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -691,6 +637,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795939745.67288,
       "timestamp_str": "2026-11-29 11:09:05",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 341 repairs mojibake in a boss field-guide line.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Player-facing lore shows a real em dash in both canonical and shipped data.",
+        "mitigation": "Failing-first guard, browser text check, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: copy only.",
+        "why": "A Windows-1252 mojibake em dash shipped in the Drowned Blademaster's description and rendered under the boss bar and in the Bestiary."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "86af063b115f81b6c61703c70dcd264dd2a5b875f3d0d84de2f60fb46410f313",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795940748.24859,
+      "timestamp_str": "2026-11-29 11:25:48",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[237/237] Field-guide encoding, zero defects (Cycle 341): replaced the mojibake em dash with U+2014 in src/data/enemies.json and its shipped mirror for drowned_blademaster (2-line diff). Added tests/text-and-borrowers.test.ts (2/2), failing before; its borrower-identity half already passed because shared-sheet pairs differ by >=8% display height. Browser: enemyDef description renders a real em dash; evidence docs/qa/cycle341-field-guide.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/data/enemies.json",
+        "docs/UI_REVIEW.md",
+        "src/data/enemies.json",
+        "docs/qa/cycle341-field-guide.png",
+        "tests/text-and-borrowers.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795940748.9021,
+      "timestamp_str": "2026-11-29 11:25:48",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
