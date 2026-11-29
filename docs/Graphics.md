@@ -174,3 +174,9 @@ near-black with cyan rifts; the sanctuary is ivory and gold.
 ## Actor art review
 
 All 12 player stance strips and 65 enemy sheets were rendered from the running build into `docs/qa/cycle312-actor-overview.png`, with one cropped evidence image per sheet in `docs/qa/sprites/`. `tests/comprehensive-coverage.test.ts` requires a non-empty capture for every sheet, so a missing sprite cannot ship with a green suite. The sweep found no broken or duplicate sheet.
+
+## Frame-row and icon review
+
+Every enemy sheet's four animation rows (idle, walk, attack, death) and every player strip's full frame sequence were exported to `docs/qa/sprites/rows/`. A pixel audit found no blank or identical frames. All 36 shipped HUD, pickup and relic icons plus the memory-chest prop used by the shop were rendered in the running build (`docs/qa/cycle313-icon-review.png`) and exported individually to `docs/qa/icons/`; no icon was missing or duplicated.
+
+`tests/comprehensive-coverage.test.ts` now requires a non-empty row capture per sheet and an icon capture per shipped icon, alongside the earlier first-frame and screen-evidence guards.

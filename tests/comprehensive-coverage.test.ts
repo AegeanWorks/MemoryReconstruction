@@ -52,6 +52,17 @@ describe('every HUD and pickup item icon is present', () => {
   });
 });
 
+describe('every item icon has visual evidence', () => {
+  it('covers HUD, pickup and relic icons', () => {
+    const icons = [...Object.keys((atlas as unknown as { ui: Record<string, string> }).ui), ...items.map((i) => i.id)];
+    for (const name of icons) {
+      const file = join(root, 'docs/qa/icons/' + name + '.png');
+      expect(existsSync(file), name).toBe(true);
+      expect(statSync(file).size, name).toBeGreaterThan(500);
+    }
+  });
+});
+
 describe('every character sheet is authored', () => {
   it('covers all 12 player stance strips', () => {
     const states = Object.keys(player.animations);
@@ -61,6 +72,20 @@ describe('every character sheet is authored', () => {
       expect(anim.frames, state).toBeGreaterThanOrEqual(4);
       expect(existsSync(join(root, 'assets', anim.texture)), state).toBe(true);
     }
+  });
+
+  it('keeps a four-row capture for every enemy and a full strip for every stance', () => {
+    for (const name of [...Object.keys(player.animations), ...Object.keys(enemies)]) {
+      const file = join(root, 'docs/qa/sprites/rows/' + name + '.png');
+      expect(existsSync(file), name).toBe(true);
+      expect(statSync(file).size, name).toBeGreaterThan(1000);
+    }
+    const screens = readFileSync(join(root, 'src/ui/Screens.ts'), 'utf8');
+    for (const id of ['health', 'mana', 'bomb', 'trap'])
+      expect(screens, 'shop icon ' + id).toContain("case '" + id + "'");
+    // The relic line falls through to the memory-chest prop art.
+    expect(screens).toContain('sprites/props/memory_chest.png');
+    expect(existsSync(join(root, 'assets/sprites/props/memory_chest.png'))).toBe(true);
   });
 
   it('keeps a visual capture for every player and enemy sheet', () => {
