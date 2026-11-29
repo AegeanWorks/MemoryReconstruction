@@ -662,7 +662,8 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 field-guide encoding (agent reviewer: opencode:hy4-flash-free)
 
-## 2026-11-29 codex view memory (agent reviewer: opencode:hy4-flash-free)
+## 2026-11-29 fresh hub actions and Drowned Court lore (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: the Codex always reopened on Recovered Memories / All, losing the player's tab and bestiary filter each visit (unlike the Quest Log). `memoriesScreen` now accepts `CodexViewState` and `onState`, seeds both the tab and bestiary filter, and App holds one `codexView` used by all three call sites through `openCodex`.
-- **Guards**: `tests/codex-state-memory.test.ts` (2/2) failed before the fix. Browser: seeding `{view:'bestiary', filter:'guardians'}` selected the Bestiary tab and Guardians filter, hid 78 of 105 cards, and reported the state back; evidence `docs/qa/cycle344-codex-state.png`.
+- **Defect**: the Sanctuary hub still showed a greyed-out Continue Expedition and Rest beside 'No expedition in progress' on a fresh save — the same dead-action bug already fixed on the title and restoration panel. Both buttons are now omitted unless a run can actually be continued/rested.
+- **Defect**: the Abyssal Revenant's boss guide promised attacks 'in rings, mines, and spirals', but its pattern had no ring and the alternate ring branch was unreachable. `abyssal_revenant` now includes `ring` in its attack cycle.
+- **Guards**: `tests/hub-actions-boss-lore.test.ts` (2/2) failed before the fixes. Browser: fresh hub has no Continue/Rest while a saved hub shows both; the revenant cycle is charge/ring/volley/mines/spiral. Evidence `docs/qa/cycle345-fresh-hub.png`.

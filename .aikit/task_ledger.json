@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795951877.96588,
+    "lease_until": 1795953357.95506,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795944677.96588,
+    "updated_at": 1795946157.95506,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,62 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 338 gives the wisp, gunner and siren families their own silhouettes.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Crystal, insect, rifle and lightning identities are visible in their own silhouettes.",
-        "mitigation": "Three failing-first guards, montages, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
-        "why": "Four dedicated mob sheets were pixel-identical copies of a cousin because their authored traits had no drawing branch."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "931f96391d5f9ab2a81b45559507639e9dcbc6f0c45bea6e336b965ddaac08b1",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795938010.17178,
-      "timestamp_str": "2026-11-29 10:40:10",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[234/234] Wisp, gunner and siren signatures, zero defects (Cycle 338): _wisp draws crystal shards for prismWisp and wax wings for hiveDrone (IoU vs echo 1.000 -> 0.836/0.680); _archer swaps bow/quiver for a rifle on harborGunner (1.000 -> 0.699); _witch adds a lightning crest to sirenCaller (1.000 -> 0.832). Added tests/family-identity.test.ts (3/3), failing before. Evidence docs/qa/cycle338-{wisps,gunner-siren}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/sprites/enemies/harborGunner.png",
-        "assets/sprites/enemies/hiveDrone.png",
-        "assets/sprites/enemies/prismWisp.png",
-        "assets/sprites/enemies/sirenCaller.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "docs/qa/cycle338-gunner-siren.png",
-        "docs/qa/cycle338-wisps.png",
-        "tests/family-identity.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795938010.75617,
-      "timestamp_str": "2026-11-29 10:40:10",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -681,6 +625,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795944677.96588,
       "timestamp_str": "2026-11-29 12:31:17",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 345 removes dead hub actions and backs the Drowned Court ring promise.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Fresh saves see only live actions and the boss guide matches the real attack cycle.",
+        "mitigation": "Two failing-first guards, browser action check, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: display/sim data only.",
+        "why": "A fresh Sanctuary hub still showed greyed-out Continue/Rest beside 'No expedition in progress', and the Abyssal Revenant guide promised a ring attack its pattern could never fire."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "09d8baed12e157ec4ae575c5069708e4731fa7c2612065a120bc054fc3e18083",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795946157.26571,
+      "timestamp_str": "2026-11-29 12:55:57",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[241/241] Fresh hub actions and boss lore, zero defects (Cycle 345): sanctuaryScreen now omits Continue Expedition and Rest unless a run can actually be continued/rested; abyssal_revenant gained ring in its attack cycle so its field-guide promise is reachable. Added tests/hub-actions-boss-lore.test.ts (2/2), failing before. Browser: fresh hub shows neither action while a saved hub shows both; revenant cycle charge/ring/volley/mines/spiral. Evidence docs/qa/cycle345-fresh-hub.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/sim/enemies.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle345-fresh-hub.png",
+        "tests/hub-actions-boss-lore.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795946157.95506,
+      "timestamp_str": "2026-11-29 12:55:57",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

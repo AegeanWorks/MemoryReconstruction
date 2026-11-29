@@ -814,18 +814,17 @@ export function sanctuaryScreen(opts: {
     return el;
   });
 
-  const continueBtn = button('Continue Expedition', opts.onContinue, 'btn');
-  continueBtn.disabled = !opts.canContinue;
-  const restBtn = button(
-    opts.saved ? `Rest · ${opts.restCost} echoes` : 'Rest',
-    opts.onRest,
-    'btn'
-  );
-  restBtn.disabled =
-    !opts.saved ||
-    !opts.canContinue ||
-    opts.meta.echoes < opts.restCost ||
-    opts.saved.health >= opts.saved.maxHealth;
+  // A fresh save has no run to continue or rest; do not show dead actions.
+  const continueBtn = opts.canContinue
+    ? button('Continue Expedition', opts.onContinue, 'btn')
+    : null;
+  const restBtn =
+    opts.saved &&
+    opts.canContinue &&
+    opts.meta.echoes >= opts.restCost &&
+    opts.saved.health < opts.saved.maxHealth
+      ? button(`Rest · ${opts.restCost} echoes`, opts.onRest, 'btn')
+      : null;
 
   return h(
     'div',

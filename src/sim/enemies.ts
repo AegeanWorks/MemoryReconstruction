@@ -128,7 +128,7 @@ export const BOSS_PATTERNS: Record<string, AttackKind[]> = {
   mirror_self: ['combo', 'dashStrike', 'bolt', 'ring', 'combo', 'dashStrike'],
   drowned_blademaster: ['combo', 'dashStrike', 'sweep', 'slam', 'dashStrike', 'combo'],
   storm_warlord: ['charge', 'sweep', 'slam', 'combo', 'charge', 'sweep'],
-  abyssal_revenant: ['charge', 'volley', 'mines', 'spiral'],
+  abyssal_revenant: ['charge', 'ring', 'volley', 'mines', 'spiral'],
   // The two vault bosses must not inherit the Keeper's cycle through the
   // fallback: each has its own authored rhythm.
   chitin_sovereign: ['summon', 'swarm', 'bomb', 'spiral', 'ring'],

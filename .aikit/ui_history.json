@@ -10779,5 +10779,55 @@
     "surface": "app",
     "surface_digest": "c6a8f8c39c978c66eca9a7494325dc54b8be3c1d97e52f27552fd88fbfd5aa60",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/hub-actions-boss-lore.test.ts",
+        "reason": "failing-first guards for hub actions and boss lore"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "c6a8f8c39c978c66eca9a7494325dc54b8be3c1d97e52f27552fd88fbfd5aa60",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/sim/enemies.ts",
+      "src/ui/Screens.ts",
+      "docs/qa/cycle345-fresh-hub.png",
+      "tests/hub-actions-boss-lore.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795946144.40217,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795946144.39835,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "a8b15d2bed95451cd2a5702a26e09a5cf04af4ec03fbead0bcf8f23a6dcdb633",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/sim/enemies.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle345-fresh-hub.png",
+        "tests/hub-actions-boss-lore.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "48a19a645098a7ed3de2f46bcaee74043c25ebff92c9c49d42fba67068fa12f0",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795946033.20724,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "48a19a645098a7ed3de2f46bcaee74043c25ebff92c9c49d42fba67068fa12f0",
+    "visual_change": true
   }
 ]
