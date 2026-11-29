@@ -19,7 +19,7 @@ import {
   checkpointForDepth,
   echoesEarned,
 } from '../sim/hub';
-import { allEnemyIds, memoriesProgress } from '../sim/content';
+import { allEnemyIds, MEMORY_FRAGMENTS, memoriesProgress } from '../sim/content';
 import { evaluateFeats, scoreRun } from '../sim/feats';
 import { MAX_TRUST, QUESTS, trustRecord } from '../sim/quests';
 import { MODIFIER_DEFS, carriedRelicIds, restoreRun, type RunState } from '../sim/run';
@@ -378,7 +378,7 @@ export class SaveStore {
     return parsed.success
       ? dropPhantomRelics({
           ...parsed.data,
-          fragments: stringList(parsed.data.fragments),
+          fragments: fragmentList(parsed.data.fragments),
           bestiary: stringList(parsed.data.bestiary),
           feats: stringList(parsed.data.feats),
           trustGifted: stringList(parsed.data.trustGifted),
@@ -615,7 +615,7 @@ function recoverMeta(raw: unknown): Meta {
   out.daily = recoverFields(obj.daily, DailySchema.shape, base.daily);
   // A list fails as a unit in the schema above, so one bad entry must not cost
   // the rest of it.
-  out.fragments = stringList(obj.fragments);
+  out.fragments = fragmentList(obj.fragments);
   out.bestiary = stringList(obj.bestiary);
   out.feats = stringList(obj.feats);
   out.trustGifted = stringList(obj.trustGifted);
@@ -687,6 +687,12 @@ function repairRecord(
  * preserved (the stored memory list is kept verbatim, see ADR-202). Returns the
  * same array when nothing needed changing.
  */
+/** Real, distinct fragment ids; a hand-edited save cannot mint progress. */
+function fragmentList(value: unknown): string[] {
+  const real = new Set(MEMORY_FRAGMENTS.map((fragment) => fragment.id));
+  return [...new Set(stringList(value).filter((id) => real.has(id)))];
+}
+
 function stringList(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   const out = value.filter((entry): entry is string => typeof entry === 'string');
@@ -773,7 +779,7 @@ export function dropPhantomRelics(meta: Meta): Meta {
  * real trade against what the Sanctuary keeps.
  */
 export function recordRun(meta: Meta, run: RunState, won: boolean): Meta {
-  const fragments = Array.from(new Set([...meta.fragments, ...run.fragmentsFound]));
+  const fragments = fragmentList([...meta.fragments, ...run.fragmentsFound]);
   // Checkpoints bank the carried relics; a victor brings home everything still
   // carried, while a death keeps only what the last checkpoint stored.
   const carried = won ? carriedRelicIds(run) : run.bankedRelics;

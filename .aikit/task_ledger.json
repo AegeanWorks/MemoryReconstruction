@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795984498.53986,
+    "lease_until": 1795986108.91153,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795977298.53986,
+    "updated_at": 1795978908.91153,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,63 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 353 distinguishes the cinder hound and each dash stance.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Both ash hounds and all three dash stances have their own silhouettes.",
-        "mitigation": "Extended failing-first guards, montages, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
-        "why": "cinderHound's translucent marks could not alter an alpha mask and all dash strips reused one blade angle, so distinct creatures and stances looked identical."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "a84f949dd9a546f2f5a7f7220638b6896ca9ed95554dccf95cf651e9f1092f8a",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795959743.64237,
-      "timestamp_str": "2026-11-29 16:42:23",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[249/249] Cinder hound and dash stances, zero defects (Cycle 353): cinderHound gained ember spines and a ragged jaw (IoU vs magmaHound 0.955 -> 0.817); dash angle/hand now derive from each stance's resting pose with a stance-specific trail (IoUs 0.923/0.870/0.861, were up to 0.959). Extended tests/family-identity.test.ts and added tests/stance-dash-sheets.test.ts (8/8 combined), failing before. Evidence docs/qa/cycle353-{hound,dash}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/sprites/enemies/cinderHound.png",
-        "assets/sprites/player/dash.png",
-        "assets/sprites/player/dash_greatsword.png",
-        "assets/sprites/player/dash_spear.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "tests/family-identity.test.ts",
-        "docs/qa/cycle353-dash.png",
-        "docs/qa/cycle353-hound.png",
-        "tests/stance-dash-sheets.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795959744.17043,
-      "timestamp_str": "2026-11-29 16:42:24",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -774,6 +717,64 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795977298.53986,
       "timestamp_str": "2026-11-29 21:34:58",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave six fixes: reduced-motion tells, gear flash, doll orbit, daily confirmation, reliquary count, fragment sanitising, ambush wave.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Accessible tells, consistent gear visuals and copy, honest progress, and authored encounter difficulty.",
+        "mitigation": "Nine failing-first guards, six corrected legacy guards, full gates, retroactive UI review.",
+        "risks": "contract: questSnapshot now filters ids; dependency: none; concurrency: none; state: save lists deduped.",
+        "why": "Wave six found high-speed boss and mob motion ignoring reduced motion, an undyed hurt flash, a round doll orbit, a one-click daily discard, phantom vault counts, forged fragment progress and an extra ambush wave."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "cb7a2e298c477e36839aafe30be1688426ceea1ef9a278d9b7d9e1de9c1d9e42",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795978908.00567,
+      "timestamp_str": "2026-11-29 22:01:48",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[256/256] Wave six subagent fixes, zero defects: boss/elite auras and mob tremble freeze under reduced motion; hurt flash uses the recoloured gear layer; doll orb follows the world's flat ellipse; daily start confirms when a run is saved; reliquary caption counts only shelf relics; fragment ids are filtered and deduped at the save boundary and quest snapshot; the elite ambush no longer spawns an unannounced follow-up wave. Added tests/wave6-report-fixes.test.ts (9/9), failing before; updated six legacy guards to corrected contracts. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        "src/save/SaveStore.ts",
+        "src/sim/quests.ts",
+        "src/sim/world.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "tests/save-list-repair.test.ts",
+        "tests/save-newer-version.test.ts",
+        "tests/save-phantom-fragments.test.ts",
+        "tests/setout-confirmation.test.ts",
+        "tests/sim/systems.test.ts",
+        "tests/ui-confirm-actions.test.ts",
+        "tests/wave6-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795978908.91153,
+      "timestamp_str": "2026-11-29 22:01:48",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

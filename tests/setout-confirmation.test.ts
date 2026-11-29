@@ -14,6 +14,6 @@ describe('Set Out never silently discards a run', () => {
 
   it('pins the confirmButton call sites', () => {
     const calls = screens.match(/confirmButton\(/g) ?? [];
-    expect(calls.length).toBe(8);
+    expect(calls.length).toBe(9);
   });
 });

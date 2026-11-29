@@ -66,13 +66,13 @@ describe('one non-string entry never wipes a whole list', () => {
     expect(meta.relicRequests).toEqual([NPC]);
   });
 
-  it('preserves order and repeats in a clean list', () => {
-    // Cycle 260 established that the stored memory list is kept verbatim; only
-    // entries that are not ids at all are dropped.
+  it('keeps one copy of each real fragment id', () => {
+    // Progress collections are real-id sets: a duplicated id cannot inflate
+    // the memories count past what the game actually contains.
     const meta = loaded((m) => {
       m.fragments = [FRAGMENT, FRAGMENT];
     });
-    expect(meta.fragments).toEqual([FRAGMENT, FRAGMENT]);
+    expect(meta.fragments).toEqual([FRAGMENT]);
   });
 
   it('keeps a saved run usable when its fragment lists hold junk', () => {

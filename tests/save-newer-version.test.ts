@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { META_VERSION, SaveStore, defaultMeta, type KeyValueStore } from '../src/save/SaveStore';
+import { MEMORY_FRAGMENTS } from '../src/sim/content';
 
 const META_KEY = 'memory-reconstruction.meta.v1'; // aikit:allow-secret -- localStorage key name, not a credential
 
@@ -46,10 +47,10 @@ describe('a save from a newer build', () => {
     const storage = new MemoryStore();
     storage.setItem(
       META_KEY,
-      JSON.stringify({ version: META_VERSION, echoes: 777, fragments: ['f2'] })
+      JSON.stringify({ version: META_VERSION, echoes: 777, fragments: [MEMORY_FRAGMENTS[1].id] })
     );
     const meta = new SaveStore(storage).loadMeta();
     expect(meta.echoes).toBe(777);
-    expect(meta.fragments).toEqual(['f2']);
+    expect(meta.fragments).toEqual([MEMORY_FRAGMENTS[1].id]);
   });
 });

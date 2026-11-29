@@ -41,11 +41,11 @@ describe('a save cannot report more memories than the game has', () => {
     expect(summary?.fragments).toBe(2);
   });
 
-  it('keeps the recovered list itself exactly as saved', () => {
-    // Crash recovery preserves a same-version save field by field, so the
-    // display filter must not silently delete a player's fragment list.
+  it('drops phantom and duplicate ids from the recovered list', () => {
+    // Crash recovery keeps real progress field by field, but invented ids and
+    // repeats must not become memories the game never awarded.
     const store = storeWith([REAL, REAL, ALSO_REAL, ...INVENTED]);
-    expect(store.loadMeta().fragments).toEqual([REAL, REAL, ALSO_REAL, ...INVENTED]);
+    expect(store.loadMeta().fragments).toEqual([REAL, ALSO_REAL]);
   });
 
   it('agrees with the Memories panel count on a healthy save', () => {

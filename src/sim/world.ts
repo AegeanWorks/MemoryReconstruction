@@ -1645,9 +1645,10 @@ export class World implements Arena {
       this.rng.chance(room.kind === 'colosseum' ? 0.35 : 0.12)
     ) {
       state.ambushed = true;
-      state.wavesLeft = 1;
+      // The elites are the whole surprise wave; no follow-up spawn is due.
+      state.wavesLeft = 0;
       state.totalWaves = (state.totalWaves ?? 1) + 1;
-      state.spawnDelay = World.SURPRISE_SPAWN_DELAY;
+      state.spawnDelay = 0;
       for (let i = 0; i < 3; i++) {
         const spot = this.spawnPoint(room);
         if (!spot) continue;

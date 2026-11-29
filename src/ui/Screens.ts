@@ -1013,8 +1013,20 @@ export function reliquaryScreen(opts: {
   onAttune: (defId: string | null) => void;
   onBack: () => void;
 }): HTMLElement {
-  const attuned = opts.meta.attunedRelic;
-  const rows = opts.meta.vault
+  // Imported metas can carry removed relic ids; only shelf entries count.
+  const realIds = opts.meta.vault.filter((defId) => {
+    try {
+      equipmentDef(defId);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  const attuned =
+    opts.meta.attunedRelic && realIds.includes(opts.meta.attunedRelic)
+      ? opts.meta.attunedRelic
+      : null;
+  const rows = realIds
     .map((defId) => {
       try {
         return { defId, def: equipmentDef(defId) };
@@ -1068,7 +1080,7 @@ export function reliquaryScreen(opts: {
         'div',
         { class: 'place-art' },
         h('img', { src: assetUrl('sprites/props/furn_weapon_rack.png'), alt: '' }),
-        h('div', { class: 'place-art-caption' }, reliquaryCaption(attuned, opts.meta.vault.length))
+        h('div', { class: 'place-art-caption' }, reliquaryCaption(attuned, rows.length))
       ),
       h(
         'div',
@@ -1573,7 +1585,9 @@ export function expeditionScreen(opts: {
           }. Twist: ${mod.name} — ${mod.text}`
         )
       ),
-      button('Begin the daily', opts.onDaily, 'btn small primary')
+      opts.saved
+        ? confirmButton('Begin the daily', 'Discard saved run?', opts.onDaily, 'btn small primary')
+        : button('Begin the daily', opts.onDaily, 'btn small primary')
     ),
     relicRows.length > 0
       ? h(

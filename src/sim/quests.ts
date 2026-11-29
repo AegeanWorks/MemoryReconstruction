@@ -1,4 +1,5 @@
 /** NPCs and their quests. Progress is derived from the save, never stored twice. */
+import { MEMORY_FRAGMENTS } from './content';
 import { EQUIPMENT } from './equipment';
 import { restorationLevel, restoredLevels, type SanctuaryProgress } from './hub';
 
@@ -996,8 +997,9 @@ export function questSnapshot(
   depth = 0,
   bosses = 0
 ): QuestSnapshot {
+  const realFragments = new Set(MEMORY_FRAGMENTS.map((fragment) => fragment.id));
   return {
-    fragments: fragments.length,
+    fragments: new Set(fragments.filter((id) => realFragments.has(id))).size,
     kills,
     restored: restoredLevels(progress),
     depth,

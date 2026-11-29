@@ -25,7 +25,7 @@ import {
   rollEquipment,
 } from '../../src/sim/equipment';
 import { computeStats } from '../../src/sim/upgrades';
-import { enemyDef } from '../../src/sim/content';
+import { enemyDef, MEMORY_FRAGMENTS } from '../../src/sim/content';
 import { dashStrikeRange } from '../../src/sim/enemies';
 import { Rng } from '../../src/sim/rng';
 import { TILE_SIZE, Tile } from '../../src/sim/tiles';
@@ -578,7 +578,11 @@ describe('boss attacks and quests', () => {
 
   it('derives quest progress from the save without extra state', () => {
     const progress = { echoes: 0, restorations: { hearth: 2, armory: 2 }, checkpoint: 0 };
-    const snapshot = questSnapshot(['a', 'b', 'c'], 60, progress);
+    const snapshot = questSnapshot(
+      MEMORY_FRAGMENTS.slice(0, 3).map((fragment) => fragment.id),
+      60,
+      progress
+    );
     expect(snapshot).toEqual({
       fragments: 3,
       kills: 60,

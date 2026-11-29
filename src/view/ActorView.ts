@@ -530,8 +530,11 @@ export class ActorView {
     a.flash.scale.copyFrom(a.body.scale);
     a.flash.x = a.body.x;
     a.flash.y = a.body.y;
-    a.flash.textures = a.body.textures;
-    a.flash.currentFrame = a.body.currentFrame;
+    // The recoloured gear layer replaces the body while worn, so hurt feedback
+    // must flash the dyed silhouette the player is actually looking at.
+    const flashSource = this.armorLayer.visible ? this.armorLayer : a.body;
+    a.flash.textures = flashSource.textures;
+    a.flash.currentFrame = flashSource.currentFrame;
     // Hurt flash, then a blink while invulnerable.
     a.flash.alpha = p.hurtFlash > 0 ? 0.8 : 0;
     a.flash.tint = 0xff4040;
@@ -865,11 +868,15 @@ export class ActorView {
     // A steady forward commitment for the whole active phase, so short and
     // long attacks (strike vs sweep) never pulse back mid-swing.
     const lunge = attacking ? 0.1 : 0;
-    const tremble = windup
-      ? Math.sin(this.time * 60) * 1.2
-      : staggered
-        ? Math.sin(this.time * 40) * 1.5
-        : 0;
+    // Windup and stagger jitter is the fastest motion on screen; hold it still
+    // when the walker has asked for reduced motion.
+    const tremble = prefersReducedMotion()
+      ? 0
+      : windup
+        ? Math.sin(this.time * 60) * 1.2
+        : staggered
+          ? Math.sin(this.time * 40) * 1.5
+          : 0;
     const grow = e.state === 'spawning' ? Math.max(0.1, 1 - e.stateTime / 0.7) : 1;
     // A slow, per-mob desynced breath while nothing else poses the body.
     const calm =
@@ -963,7 +970,8 @@ export class ActorView {
     const g = this.bossAuras;
     const phase = bossAuraTier(e.health, e.maxHealth, e.def);
     const speed = phase === 4 ? 4.8 : phase === 3 ? 3.4 : phase === 2 ? 2.2 : 1.2;
-    const angle = this.time * speed;
+    const still = prefersReducedMotion();
+    const angle = still ? 0 : this.time * speed;
     const radius = e.radius * 2.2;
     // The mirror keeps the player's cyan until it starts to lose its shape.
     const mirror = e.def.id === 'mirror_self';
@@ -984,7 +992,7 @@ export class ActorView {
             : 0xb86cff;
     const alpha =
       (phase === 4 ? 0.8 : phase === 3 ? 0.65 : phase === 2 ? 0.45 : 0.3) +
-      0.1 * Math.sin(this.time * (phase === 4 ? 10 : 6));
+      (still ? 0 : 0.1 * Math.sin(this.time * (phase === 4 ? 10 : 6)));
 
     // Outer and inner concentric runic bands
     g.circle(x, y, radius).stroke({ width: phase === 4 ? 2.5 : 2, color, alpha });
@@ -1034,7 +1042,8 @@ export class ActorView {
   /** Amber ward sigil and cardinal champion runes beneath elite enemies. */
   private drawEliteAura(e: Enemy, x: number, y: number): void {
     const g = this.bossAuras;
-    const pulse = 0.4 + 0.22 * Math.sin(this.time * 3.5 + e.id);
+    const still = prefersReducedMotion();
+    const pulse = still ? 0.5 : 0.4 + 0.22 * Math.sin(this.time * 3.5 + e.id);
     const r = e.radius * 1.5;
     // Outer and inner concentric rings
     g.circle(x, y, r).stroke({ width: 1.5, color: 0xffb84a, alpha: pulse });
@@ -1042,7 +1051,7 @@ export class ActorView {
 
     // 4 cardinal diamond spikes pointing outward
     for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2 + this.time * 0.9;
+      const a = (i * Math.PI) / 2 + (still ? 0 : this.time * 0.9);
       const tipX = x + Math.cos(a) * (r + 5);
       const tipY = y + Math.sin(a) * (r + 5);
       const baseX = x + Math.cos(a) * (r - 2);
@@ -1064,7 +1073,7 @@ export class ActorView {
 
     // 4 orbiting embers
     for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2 - this.time * 1.4;
+      const a = (i * Math.PI) / 2 - (still ? 0 : this.time * 1.4);
       g.circle(x + Math.cos(a) * (r * 1.15), y + Math.sin(a) * (r * 1.15), 2.5).fill({
         color: 0xffe6a0,
         alpha: pulse * 1.1,
