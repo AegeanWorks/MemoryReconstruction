@@ -164,14 +164,17 @@ function recolorBand(
   hueMax: number,
   hueCentre: number,
   width = Math.max(1, data.length / 4),
-  minRow = 0
+  minRow = 0,
+  source: Uint8ClampedArray = data
 ): void {
   for (let i = 0; i + 3 < data.length; i += 4) {
     if (data[i + 3] === 0) continue;
     if (minRow > 0 && Math.floor(i / 4 / width) < minRow) continue;
-    const r = data[i] / 255;
-    const g = data[i + 1] / 255;
-    const b = data[i + 2] / 255;
+    // Classify from the original buffer: a robe recoloured into the cape
+    // band must not be picked up by the cape pass that runs afterwards.
+    const r = source[i] / 255;
+    const g = source[i + 1] / 255;
+    const b = source[i + 2] / 255;
     const max = Math.max(r, g, b);
     const d = max - Math.min(r, g, b);
     if (d === 0 || max < ROBE_MIN_VAL || d / max < ROBE_MIN_SAT) continue;
@@ -197,20 +200,39 @@ function recolorBand(
 export function recolorPixels(
   data: Uint8ClampedArray,
   look: ArmorLook,
-  width = Math.max(1, data.length / 4)
+  width = Math.max(1, data.length / 4),
+  source: Uint8ClampedArray = data
 ): void {
   const height = data.length / 4 / width;
   const minRow = height > 1 ? Math.round(height * HOOD_BOTTOM) : 0;
-  recolorBand(data, look, ROBE_HUE_MIN, ROBE_HUE_MAX, ROBE_HUE_CENTRE, width, minRow);
+  recolorBand(data, look, ROBE_HUE_MIN, ROBE_HUE_MAX, ROBE_HUE_CENTRE, width, minRow, source);
 }
 
 /** Re-colours the cloak pixels of an RGBA buffer in place; run after the robe pass. */
 export function recolorCapePixels(
   data: Uint8ClampedArray,
   look: ArmorLook,
+  width = Math.max(1, data.length / 4),
+  source: Uint8ClampedArray = data
+): void {
+  recolorBand(data, look, CAPE_HUE_MIN, CAPE_HUE_MAX, CAPE_HUE_CENTRE, width, 0, source);
+}
+
+/**
+ * Recolour robe and cloak from one untouched snapshot of the frame. Both
+ * bands are classified against the original pixels, so a robe dyed into the
+ * cyan band (crystal_mail) cannot be repainted by the cape that runs after it.
+ */
+export function recolorArmorAndCape(
+  data: Uint8ClampedArray,
+  armor: ArmorLook | null,
+  cape: ArmorLook | null,
   width = Math.max(1, data.length / 4)
 ): void {
-  recolorBand(data, look, CAPE_HUE_MIN, CAPE_HUE_MAX, CAPE_HUE_CENTRE, width);
+  if (!armor && !cape) return;
+  const source = new Uint8ClampedArray(data);
+  if (armor) recolorPixels(data, armor, width, source);
+  if (cape) recolorCapePixels(data, cape, width, source);
 }
 
 export interface GearLooks {

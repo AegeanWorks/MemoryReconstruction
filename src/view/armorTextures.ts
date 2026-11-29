@@ -5,7 +5,7 @@
  * armor/cape pair, the first time that pair is worn, and then reused.
  */
 import { Texture } from 'pixi.js';
-import { recolorCapePixels, recolorPixels, type ArmorLook } from './gearLook';
+import { recolorArmorAndCape, type ArmorLook } from './gearLook';
 
 /** Frame arrays are the cache key because an animation hands the same array to the sprite every time. */
 const cache = new WeakMap<Texture[], Map<string, Texture[]>>();
@@ -35,8 +35,7 @@ function recolorTexture(
     height
   );
   const image = ctx.getImageData(0, 0, width, height);
-  if (armor) recolorPixels(image.data, armor, width);
-  if (cape) recolorCapePixels(image.data, cape, width);
+  recolorArmorAndCape(image.data, armor, cape, width);
   ctx.putImageData(image, 0, 0);
   const out = Texture.from(ctx.canvas);
   out.source.scaleMode = texture.source.scaleMode;

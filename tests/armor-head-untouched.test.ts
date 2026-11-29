@@ -66,7 +66,7 @@ describe('armor never re-colours the wanderer’s hood', () => {
   it('passes the real frame width at both render sites', () => {
     const textures = readFileSync(join(__dirname, '../src/view/armorTextures.ts'), 'utf8');
     const doll = readFileSync(join(__dirname, '../src/ui/dollArt.ts'), 'utf8');
-    expect(textures).toContain('recolorPixels(image.data, armor, width)');
+    expect(textures).toContain('recolorArmorAndCape(image.data, armor, cape, width)');
     expect(doll).toContain('recolorPixels(data.data, armor, ctx.canvas.width)');
   });
 });

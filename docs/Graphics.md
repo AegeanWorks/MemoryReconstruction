@@ -188,3 +188,9 @@ Every living enemy frame and every HUD/pickup icon now receives `bevel_light()`,
 ## Shop and pickup icon polish
 
 The memory-chest prop doubles as the shop's relic line and a world pickup; it now receives the same `bevel_light()` pass as UI icons, and `scripts/audit_art_pass.py` reports all 74 enemy, UI and chest images brightened. The two inline SVG stall icons (bomb and trap) gained gradient shading and a highlight stroke so they match the painted flasks. Evidence: `docs/qa/icons/memory_chest.png` and `docs/qa/cycle310-shop.png`; guards in `tests/title-icon-polish.test.ts`.
+
+## Bevel on the walker and every relic icon (Cycle 320)
+
+`player_frame()` now applies `bevel_light()` after its rim light, and `generate_relic_icons.py` does the same for all 28 icons before writing them. The derived `relic_colors.json` palette was regenerated from the lit icons. Side-by-side evidence: `docs/qa/cycle320-player-idle.png`, `cycle320-crystal-mail.png` and `cycle320-tidecloak.png`.
+
+The gear recolour passes now classify every pixel from one untouched snapshot via `recolorArmorAndCape()`. Previously a `crystal_mail` robe (hue 197.5) was repainted by the cape pass whenever a cloak was worn; the failing guard measured hue 217.4 instead of 197.5. The art audit still reports 74/74 brightened assets.

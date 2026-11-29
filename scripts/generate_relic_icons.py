@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_art_assets import (  # noqa: E402
     Outline,
+    bevel_light,
     blank,
     ellipse,
     glow,
@@ -437,6 +438,7 @@ def main() -> int:
         # The same finishing pass that lifts mobs and bosses gives each icon a
         # lit top edge, so it stays readable against the dark inventory box.
         rim_light(img, (235, 244, 255), strength=52)
+        bevel_light(img, (255, 255, 255), strength=44)
         path = OUT / f"relic_{item['id']}.png"
         save_cell(img, CELL, path)
         with Image.open(path) as written:

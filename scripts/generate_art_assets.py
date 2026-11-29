@@ -1234,6 +1234,7 @@ def player_frame(state: str, frame: int, frames: int, weapon: str = "sword") -> 
     # The wanderer gets the same lit edge as mobs and bosses. Without it the
     # blue cloak sinks into dark floors while every enemy reads clearly.
     rim_light(img, mix(pal["scarf_light"][:3], (255, 255, 255), 0.25), strength=72)
+    bevel_light(img, mix(pal["scarf_light"][:3], (255, 255, 255), 0.4), strength=44)
 
     return img
 
