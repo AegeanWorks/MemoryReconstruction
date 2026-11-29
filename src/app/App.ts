@@ -1086,11 +1086,11 @@ export class App {
               if (!settled || !request) return;
               this.sound.click();
               this.meta = { ...this.meta, ...settled };
-              this.screens.notice(
+              const lines = [
                 `Relic delivered · +${request.echoes} echoes · trust ${'♥'.repeat(
                   trustLevel(this.meta, npcId)
-                )}`
-              );
+                )}`,
+              ];
               if (settled.gift) {
                 let name = settled.gift;
                 try {
@@ -1098,10 +1098,9 @@ export class App {
                 } catch {
                   /* keep the raw id */
                 }
-                this.screens.notice(
-                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`
-                );
+                lines.push(`A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`);
               }
+              this.screens.notice(lines.join(' · '));
               this.store.saveMeta(this.meta);
               render();
             },
@@ -1110,9 +1109,9 @@ export class App {
               if (!settled) return;
               this.sound.click();
               this.meta = { ...this.meta, ...settled };
-              this.screens.notice(
-                `Tribute accepted · trust ${'♥'.repeat(trustLevel(this.meta, npcId))}`
-              );
+              const lines = [
+                `Tribute accepted · trust ${'♥'.repeat(trustLevel(this.meta, npcId))}`,
+              ];
               if (settled.gift) {
                 let name = settled.gift;
                 try {
@@ -1120,10 +1119,9 @@ export class App {
                 } catch {
                   /* keep the raw id */
                 }
-                this.screens.notice(
-                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`
-                );
+                lines.push(`A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`);
               }
+              this.screens.notice(lines.join(' · '));
               this.store.saveMeta(this.meta);
               render();
             },
@@ -1157,7 +1155,7 @@ export class App {
               if (bonus > 0) parts.push(`+${bonus} friends' share`);
               if (bonusEchoes > 0) parts.push(`+${bonusEchoes} bonus`);
               if (settled.rush > 0) parts.push(`+${settled.rush} rush bonus`);
-              this.screens.notice(`Task complete · ${parts.join(', ')}`);
+              const lines = [`Task complete · ${parts.join(', ')}`];
               if (settled.gift) {
                 const name = (() => {
                   try {
@@ -1166,10 +1164,9 @@ export class App {
                     return settled.gift;
                   }
                 })();
-                this.screens.notice(
-                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`
-                );
+                lines.push(`A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`);
               }
+              this.screens.notice(lines.join(' · '));
               this.store.saveMeta(this.meta);
               render();
             },

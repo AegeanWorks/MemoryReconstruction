@@ -283,6 +283,8 @@ export class Screens {
     this.current = el;
     this.announce(el);
     this.renderNotice();
+    // The confirmation belongs to this screen only; a later screen must not inherit it.
+    this.pendingNotice = undefined;
     this.host.append(el);
     if (onKey) {
       this.keyHandler = onKey;

@@ -620,6 +620,8 @@ function recoverMeta(raw: unknown): Meta {
   out.feats = stringList(obj.feats);
   out.trustGifted = stringList(obj.trustGifted);
   out.relicRequests = stringList(obj.relicRequests);
+  // One damaged vault entry must not wipe the whole collection and its ranks.
+  out.vault = stringList(obj.vault);
   // Recover each record entry by entry: a single bad value fails the whole
   // record above and must not cost the player everything it held.
   out.trust = trustRecord(obj.trust);

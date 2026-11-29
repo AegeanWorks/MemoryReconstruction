@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795994719.90968,
+    "lease_until": 1795996105.90556,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795987519.90968,
+    "updated_at": 1795988905.90556,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,128 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave five fixes: unknown-relic gear looks, reduced-motion breath, attack windup, onboarding bits, merchant RNG, replay depth, cairn chip.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Robust rendering for forward saves, consistent reduced motion, real anticipation poses, honest onboarding and replay, deterministic loot, data-driven copy.",
-        "mitigation": "Nine failing-first guards, two corrected legacy guards, full gates, retroactive UI review.",
-        "risks": "contract: onReplay signature narrowed to seed; dependency: none; concurrency: none; state: regenerated art sheets and knowledge base.",
-        "why": "Wave five found render crashes on stale relic ids, an unstilled player breath, dead attack-windup art, checklist bits set on denied actions, a seeded RNG leak on refused purchases, replay starting at the terminal section, and a hard-coded cairn capacity."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "3811e612c83a755fe5349f2a29bc730d1bca4425fa29bac58526a64001e0b7ec",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795977297.95299,
-      "timestamp_str": "2026-11-29 21:34:57",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[255/255] Wave five subagent fixes, zero defects: gearLooks filters unknown defIds before stance resolution and WeaponLook's JSDoc is corrected; idle breathing respects reduced motion; frame-0 attack recoil is live across regenerated sheets; onboarding heal/bolt bits set only on success; a refused merchant relic no longer advances the seeded RNG; Replay restarts at section one; the cairn full chip interpolates CAIRN_MAX. Added tests/wave5-report-fixes.test.ts (9/9), failing before; updated two legacy guards to the corrected contracts. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        "assets/sprites/enemies/abyssalRevenant.png",
-        "assets/sprites/enemies/ashHerald.png",
-        "assets/sprites/enemies/bogLeech.png",
-        "assets/sprites/enemies/bombardier.png",
-        "assets/sprites/enemies/boneKnight.png",
-        "assets/sprites/enemies/boneTyrant.png",
-        "assets/sprites/enemies/briarWolf.png",
-        "assets/sprites/enemies/brineHulk.png",
-        "assets/sprites/enemies/catacombArcher.png",
-        "assets/sprites/enemies/caveDweller.png",
-        "assets/sprites/enemies/chitinSovereign.png",
-        "assets/sprites/enemies/choirHierophant.png",
-        "assets/sprites/enemies/cinderHound.png",
-        "assets/sprites/enemies/cinderWarden.png",
-        "assets/sprites/enemies/clockworkRegent.png",
-        "assets/sprites/enemies/cogHound.png",
-        "assets/sprites/enemies/crystalGolem.png",
-        "assets/sprites/enemies/crystalGuardian.png",
-        "assets/sprites/enemies/dreadChampion.png",
-        "assets/sprites/enemies/drownedBlademaster.png",
-        "assets/sprites/enemies/echo.png",
-        "assets/sprites/enemies/firstMemory.png",
-        "assets/sprites/enemies/forgotten.png",
-        "assets/sprites/enemies/forgottenGiant.png",
-        "assets/sprites/enemies/frostOracle.png",
-        "assets/sprites/enemies/frostWarden.png",
-        "assets/sprites/enemies/galeArcher.png",
-        "assets/sprites/enemies/gloomStalker.png",
-        "assets/sprites/enemies/graveHound.png",
-        "assets/sprites/enemies/guardian.png",
-        "assets/sprites/enemies/gutterRunner.png",
-        "assets/sprites/enemies/harborGunner.png",
-        "assets/sprites/enemies/hiveDrone.png",
-        "assets/sprites/enemies/hiveGuard.png",
-        "assets/sprites/enemies/hiveQueen.png",
-        "assets/sprites/enemies/hollowBehemoth.png",
-        "assets/sprites/enemies/keeper.png",
-        "assets/sprites/enemies/leviathan.png",
-        "assets/sprites/enemies/magmaHound.png",
-        "assets/sprites/enemies/mireSovereign.png",
-        "assets/sprites/enemies/nullHound.png",
-        "assets/sprites/enemies/petalWitch.png",
-        "assets/sprites/enemies/plagueCaster.png",
-        "assets/sprites/enemies/prismEntity.png",
-        "assets/sprites/enemies/prismWisp.png",
-        "assets/sprites/enemies/reliquaryWarden.png",
-        "assets/sprites/enemies/ruinWarlord.png",
-        "assets/sprites/enemies/saltOrchardHydra.png",
-        "assets/sprites/enemies/scavenger.png",
-        "assets/sprites/enemies/shadow.png",
-        "assets/sprites/enemies/sirenCaller.png",
-        "assets/sprites/enemies/slagGolem.png",
-        "assets/sprites/enemies/solderWisp.png",
-        "assets/sprites/enemies/spirit.png",
-        "assets/sprites/enemies/stormSovereign.png",
-        "assets/sprites/enemies/stormSquire.png",
-        "assets/sprites/enemies/stormWarlord.png",
-        "assets/sprites/enemies/tempestOracle.png",
-        "assets/sprites/enemies/thornMatriarch.png",
-        "assets/sprites/enemies/thunderBrute.png",
-        "assets/sprites/enemies/tideCaller.png",
-        "assets/sprites/enemies/tideReaver.png",
-        "assets/sprites/enemies/voidCantor.png",
-        "assets/sprites/enemies/voidWalker.png",
-        "assets/sprites/enemies/wildling.png",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "src/app/App.ts",
-        "src/sim/player.ts",
-        "src/sim/world.ts",
-        "src/ui/Screens.ts",
-        "src/view/ActorView.ts",
-        "src/view/gearLook.ts",
-        "tests/codex-hub-honesty.test.ts",
-        "tests/sim/systems.test.ts",
-        "tests/wave4-report-fixes.test.ts",
-        "tests/wave5-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795977298.53986,
-      "timestamp_str": "2026-11-29 21:34:58",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -775,6 +653,58 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795987519.90968,
       "timestamp_str": "2026-11-30 00:25:19",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave twelve fixes: notice lifecycle, i-frame blink, death fade, vault recovery, orbit keyframes.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Confirmations stay on their own screen, reduced motion holds through i-frames, death art is refresh-independent, earned relics survive corruption, and the orbit source matches its render.",
+        "mitigation": "Six failing-first guards, full gates, UI contract verified.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: updated knowledge base.",
+        "why": "Wave twelve found notices leaking across screens and overwriting payouts, an invulnerability strobe, frame-rate-dependent death fade, a vault wiped by one bad entry and duplicate orbit keyframes."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "9ded3e377d9d1de2901c09d81f5c5c019f32f6457dccab22b4be14da9a320e51",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795988902.36628,
+      "timestamp_str": "2026-11-30 00:48:22",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[262/262] Wave twelve subagent fixes, zero defects: a notice is consumed after one render and the three full-trust handlers emit one combined message; invulnerability holds a steady dim tell and death alpha fades by dt; recoverMeta repairs the vault entry-by-entry so relics and ranks survive; doll-orb keyframes are eight unique offsets. Added tests/wave12-report-fixes.test.ts (6/6), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "tests/wave12-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795988905.90556,
+      "timestamp_str": "2026-11-30 00:48:25",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

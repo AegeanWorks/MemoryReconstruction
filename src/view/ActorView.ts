@@ -539,10 +539,12 @@ export class ActorView {
     a.flash.alpha = p.hurtFlash > 0 ? 0.8 : 0;
     a.flash.tint = 0xff4040;
     const blinking =
-      p.invulnerable > 0 && p.action !== 'dash' && Math.floor(this.time * 20) % 2 === 0;
+      p.invulnerable > 0 &&
+      p.action !== 'dash' &&
+      (prefersReducedMotion() || Math.floor(this.time * 20) % 2 === 0);
     a.body.alpha =
       p.action === 'dead'
-        ? Math.max(0.15, a.body.alpha - 0.02)
+        ? Math.max(0.15, a.body.alpha - dt * 1.2)
         : blinking
           ? 0.45
           : p.action === 'dash'

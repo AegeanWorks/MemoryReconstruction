@@ -11855,5 +11855,57 @@
     "surface": "app",
     "surface_digest": "a0c7ef2c8eae98f80ac7b3e02b5d8aeb15c0b035df0c9c1649763f91d74af2d1",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave12-report-fixes.test.ts",
+        "reason": "failing-first guards from wave twelve reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "a0c7ef2c8eae98f80ac7b3e02b5d8aeb15c0b035df0c9c1649763f91d74af2d1",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/app/App.ts",
+      "src/save/SaveStore.ts",
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "src/view/ActorView.ts",
+      "tests/wave12-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795988889.39562,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795988889.39089,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "59385947cbc66e9a2ace277ad2a2859f9e9cf5d7735e4d27ba1f30b80f7e40f4",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "tests/wave12-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "ea22b24fce35f88ab534d75f99f2bf15b4ebce3a0b1efdaa51d972645a052c65",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795988842.3632,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "ea22b24fce35f88ab534d75f99f2bf15b4ebce3a0b1efdaa51d972645a052c65",
+    "visual_change": true
   }
 ]

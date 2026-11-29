@@ -4434,20 +4434,16 @@
 /* The world orb traces a 20x7 ellipse beside the hand; the 46px doll radius
    maps to the same 46x16 ellipse here. Translate only, so the glow stays round. */
 @keyframes doll-orb {
-  0%,
-  100% {
+  0% {
     transform: translate(46px, 0px);
   }
-  12.5%,
-  87.5% {
+  12.5% {
     transform: translate(32.5px, 11.3px);
   }
-  25%,
-  75% {
+  25% {
     transform: translate(0px, 16px);
   }
-  37.5%,
-  62.5% {
+  37.5% {
     transform: translate(-32.5px, 11.3px);
   }
   50% {
@@ -4461,6 +4457,9 @@
   }
   87.5% {
     transform: translate(32.5px, -11.3px);
+  }
+  100% {
+    transform: translate(46px, 0px);
   }
 }
 .relic-icon {
