@@ -20,13 +20,13 @@ function mediaBlock(query: string): string {
 }
 
 describe('station labels between the phone and desktop breakpoints', () => {
-  it('uses two columns from 821px to 1080px so the longest names fit', () => {
-    const band = mediaBlock('(min-width: 821px) and (max-width: 1080px)');
+  it('uses two columns from 821px to 1279px so the longest names fit', () => {
+    const band = mediaBlock('(min-width: 821px) and (max-width: 1279px)');
     expect(band).toMatch(/\.station-row\s*\{[^}]*grid-template-columns:\s*repeat\(2,/);
   });
 
   it('leaves the hub-lower two-panel layout alone in that band', () => {
-    const band = mediaBlock('(min-width: 821px) and (max-width: 1080px)');
+    const band = mediaBlock('(min-width: 821px) and (max-width: 1279px)');
     expect(band).not.toMatch(/\.hub-lower/);
   });
 

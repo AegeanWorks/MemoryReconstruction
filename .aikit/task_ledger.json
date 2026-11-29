@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795918675.69373,
+    "lease_until": 1795919101.05071,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795911475.69373,
+    "updated_at": 1795911901.05071,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,61 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[195/195] Asset gate, music metadata and codex/quest gaps, zero defects (Cycle 299): atlasImagePaths omitted tilesets and particles, tests/assets.test.ts never checked manifest paths, music_manifest/music_batch had 33 of 34 tracks (boss-enraged missing), manifest.audio was empty, the Bestiary tab kept 'Recovered Memories', the Completed hub badge was unreachable, and available notices hid progress they had already computed. Added tests/asset-gate-and-ui-gaps.test.ts (7): failed 7/7 on old files, now 15/15 with the expanded assets gate. Atlas type and path helper now cover tilesets and particles; tests/assets.test.ts checks every manifest texture and data path; generate_music.py --dry-run synced both manifests to 34 tracks; generate_art_assets.py writes manifest.audio for all 34 shipped WAVs; codex heading/subtitle switch with the tab; completed chapters show a Completed badge; notice progress appears whenever progress > 0. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "assets/manifest.json",
-        "scripts/generate_art_assets.py",
-        "src/data/music_batch.json",
-        "src/data/music_manifest.json",
-        "src/ui/Screens.ts",
-        "src/view/sheets.ts",
-        "tests/assets.test.ts",
-        "tests/asset-gate-and-ui-gaps.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795908065.07009,
-      "timestamp_str": "2026-11-29 02:21:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 300 fixes the Prologue replay label and caps HUD pills before they slide under the minimap.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "The button names the real destination and the objective/section pills stay readable at mid widths.",
-        "mitigation": "Two failing-first guards, UI contract, full gates.",
-        "risks": "contract: prologueScreen gains an optional label; dependency: none; concurrency: none; state: none.",
-        "why": "Veterans replaying the Prologue from the title were told 'Begin the descent' but landed in the hub, and top pills had no width cap between phone and desktop so they ran under the map."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "59c01f4716b8773aee75934e6e52b32b5c8d37ff5069cadd411ad675fd10f66d",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795908327.65898,
-      "timestamp_str": "2026-11-29 02:25:27",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -699,6 +644,55 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795911475.69373,
       "timestamp_str": "2026-11-29 03:17:55",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 307 extends the two-column station row through 1279px so mid laptop widths keep readable labels.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Station names stay on one line and the footer stays put across the full mid-width band.",
+        "mitigation": "Failing-first CSS guard, computed-style check in a 1100px viewport, UI contract, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
+        "why": "Between 1081px and 1179px the two-panel hub left the Places pane about 640px wide, so four station buttons wrapped their names into five lines and pushed the footer down."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "87b31fea600d80a7836e6ead101fac0c8c425a4024084c21e0ef20ebcca2ffd6",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795911900.61224,
+      "timestamp_str": "2026-11-29 03:25:00",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[203/203] Station row breakpoint, zero defects (Cycle 307): the two-column band ended at 1080px, leaving four ~154px buttons in a ~640px Places column at 1081-1179px and wrapping names like 'Restore the Sanctuary' into many lines. Added tests/ui-station-breakpoint.test.ts (1): failed on old CSS, now 5/5 with the updated labels-band guard. Raised the band to (min-width: 821px) and (max-width: 1279px) and updated its rationale. Runtime check in a 1100px viewport: media query matches, computed grid is two 318px columns and every station name is 16px tall (one line). npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/ui/ui.css",
+        "tests/ui-station-labels-band.test.ts",
+        "tests/ui-station-breakpoint.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795911901.05071,
+      "timestamp_str": "2026-11-29 03:25:01",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
