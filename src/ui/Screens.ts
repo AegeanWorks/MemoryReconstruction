@@ -515,7 +515,8 @@ function hubProgress(meta: Meta): SanctuaryProgress {
 export function prologueScreen(
   onBegin: () => void,
   onBack: () => void,
-  confirmLabel = 'Begin the descent'
+  confirmLabel = 'Begin the descent',
+  touch = false
 ): HTMLElement {
   const beats: Array<[string, string]> = [
     [
@@ -557,7 +558,9 @@ export function prologueScreen(
       h(
         'div',
         { class: 'gear-note' },
-        'Move WASD · Strike LMB · Bolt RMB · Dash Space · Potion Q · Mana flask R · Interact E · Weapons 1/2/3 · Relics I · Map Tab · Pause Esc · Full list in Controls'
+        touch
+          ? 'Move with the left stick · Strike RT · Bolt LT · Dash A · Potions on the touch bar · Interact with the on-screen button · Full list in Controls'
+          : 'Move WASD · Strike LMB · Bolt RMB · Dash Space · Potion Q · Mana flask R · Interact E · Weapons 1/2/3 · Relics I · Map Tab · Pause Esc · Full list in Controls'
       )
     ),
     h(

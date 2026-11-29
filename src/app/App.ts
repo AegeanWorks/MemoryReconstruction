@@ -1508,7 +1508,8 @@ export class App {
       prologueScreen(
         () => this.click(() => onDone()),
         () => this.click(onBack),
-        confirmLabel
+        confirmLabel,
+        typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
       )
     );
   }

@@ -392,7 +392,9 @@ export class Hud {
         case 'cache':
           label = near.armed
             ? 'Break the seal: double loot, blood and company'
-            : 'Strain the sealed cache (E again breaks it)';
+            : this.touch
+              ? 'Strain the sealed cache (tap again to break it)'
+              : 'Strain the sealed cache (E again breaks it)';
           break;
         case 'archive':
           label = 'Read the memory archive';

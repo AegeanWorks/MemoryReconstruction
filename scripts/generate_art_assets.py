@@ -1604,6 +1604,9 @@ def _plague_caster(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, 
     ellipse(draw, cell, cx - 0.075, 0.20 + bob, cx + 0.075, 0.36 + bob, fill=light, outline=Outline, width=3)
     poly(draw, cell, [(cx + 0.03, 0.27 + bob), (cx + 0.24, 0.30 + bob), (cx + 0.04, 0.34 + bob)],
          fill=light, outline=Outline, width=2)
+    if style.get("ears"):
+        poly(draw, cell, [(cx - 0.11, 0.26 + bob), (cx - 0.23, 0.16 + bob), (cx - 0.14, 0.33 + bob)], fill=light, outline=Outline, width=2)
+        poly(draw, cell, [(cx + 0.11, 0.26 + bob), (cx + 0.23, 0.16 + bob), (cx + 0.14, 0.33 + bob)], fill=light, outline=Outline, width=2)
     _enemy_eyes(draw, cell, cx, 0.265 + bob, style, spread=0.030, r=0.014)
     # Wide hat.
     ellipse(draw, cell, cx - 0.20, 0.17 + bob, cx + 0.20, 0.22 + bob, fill=cloth, outline=Outline, width=3)
@@ -1642,6 +1645,9 @@ def _hive_guard(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, fra
              fill=mix(cloth, light, 0.25), outline=Outline, width=2)
     # Head, many eyes and mandibles.
     ellipse(draw, cell, cx - 0.11, 0.20 + bob, cx + 0.11, 0.36 + bob, fill=light, outline=Outline, width=3)
+    if style.get("ears"):
+        poly(draw, cell, [(cx - 0.11, 0.26 + bob), (cx - 0.23, 0.16 + bob), (cx - 0.14, 0.33 + bob)], fill=light, outline=Outline, width=2)
+        poly(draw, cell, [(cx + 0.11, 0.26 + bob), (cx + 0.23, 0.16 + bob), (cx + 0.14, 0.33 + bob)], fill=light, outline=Outline, width=2)
     _enemy_eyes(draw, cell, cx, 0.275 + bob, dict(style, eyes='many'), spread=0.050, r=0.018)
     for sign in (-1, 1):
         poly(draw, cell, [(cx + sign * 0.05, 0.31 + bob), (cx + sign * 0.17, 0.34 + bob),
@@ -2478,7 +2484,7 @@ def _hound(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
     # Skull head with a long snout and a hanging jaw.
     ellipse(draw, cell, cx + 0.10, 0.36 + bob, cx + 0.34, 0.58 + bob, fill=light, outline=Outline, width=2)
     poly(draw, cell, [(cx + 0.30, 0.44 + bob), (cx + 0.46, 0.48 + bob), (cx + 0.30, 0.54 + bob)], fill=light, outline=Outline, width=1)
-    ellipse(draw, cell, cx + 0.18, 0.43 + bob, cx + 0.24, 0.49 + bob, fill=accent)
+    _enemy_eyes(draw, cell, cx + 0.21, 0.46 + bob, dict(style, eyes=style.get("eyes", "glare")), spread=0.035, r=0.018)
     line(draw, cell, [(cx + 0.30, 0.55 + bob), (cx + 0.42, 0.57 + bob)], cloth, 2)
     # Ears, tail and a broken collar.
     poly(draw, cell, [(cx + 0.14, 0.37 + bob), (cx + 0.12, 0.26 + bob), (cx + 0.22, 0.35 + bob)], fill=cloth, outline=Outline, width=1)

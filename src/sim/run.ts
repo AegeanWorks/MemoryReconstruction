@@ -477,7 +477,11 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.health = vital(health, run.player.stats.maxHealth);
   // Vitals missing or corrupt on an older snapshot refill to full instead
   // of loading as NaN, which would silently kill the dash and corrupt the HUD.
-  run.player.mana = vital(mana, run.player.stats.maxMana);
+  // Zero mana is a legitimate spent bar, not corruption; only health treats 0 as death.
+  run.player.mana =
+    typeof mana === 'number' && Number.isFinite(mana) && mana >= 0
+      ? Math.min(mana, run.player.stats.maxMana)
+      : run.player.stats.maxMana;
   // Zero is a legal, fully-spent dash bar; only corrupt values refill.
   run.player.dashCharges =
     typeof dash === 'number' && Number.isFinite(dash) && dash >= 0
@@ -542,6 +546,7 @@ export function restoreRun(data: unknown): RunState | undefined {
     run.player.traps = supply(run.player.traps, caps.maxTraps ?? 3);
   }
   run.player.status = normalizeStatus(run.player.status);
+  run.player.burnCarry = counter(run.player.burnCarry);
   run.player.rage = normalizeRage(run.player.rage);
   // A snapshot written before checkpoint banking has no bank; treat it as empty.
   run.bankedRelics = Array.isArray(run.bankedRelics)

@@ -4188,7 +4188,7 @@
   background-size: 512px 128px;
   image-rendering: pixelated;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
-  animation: doll-idle 0.9s steps(4) infinite;
+  animation: doll-idle 666.7ms steps(4) infinite;
 }
 @keyframes doll-idle {
   from {
@@ -4304,7 +4304,9 @@
   box-shadow: 0 0 14px var(--orb);
   /* With the animation off, the glow still rests at angle 0.6 of the 46x16 orbit. */
   transform: translate(38px, 9px);
-  animation: doll-orb 2.8s linear infinite;
+  animation:
+    doll-orb 2.8s linear infinite,
+    doll-orb-pulse 1.26s ease-in-out infinite;
   pointer-events: none;
 }
 /* The base rules above come later than the earlier reduced-motion block, so
@@ -4435,6 +4437,18 @@
 }
 /* The world orb traces a 20x7 ellipse beside the hand; the 46px doll radius
    maps to the same 46x16 ellipse here. Translate only, so the glow stays round. */
+/* The world orb breathes +/-12%; the doll uses the composable scale property so
+   the orbit transform keeps control of position. */
+@keyframes doll-orb-pulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.12;
+  }
+}
+
 @keyframes doll-orb {
   0% {
     transform: translate(46px, 0px);
