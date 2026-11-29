@@ -2103,9 +2103,9 @@ export function inventoryScreen(
       'div',
       { class: 'supplies-grid' },
       supplyRow('Memory Flasks', `${p.potions}/${s.maxPotions}`, 'Q — drink'),
-      supplyRow('Mana Flasks', `${p.manaPotions}`, 'R — drink'),
-      supplyRow('Bombs', `${p.bombs}`, 'G — throw'),
-      supplyRow('Traps', `${p.traps}`, 'T — place')
+      supplyRow('Mana Flasks', `${p.manaPotions}/${s.maxManaFlask}`, 'R — drink'),
+      supplyRow('Bombs', `${p.bombs}/${s.maxBombs}`, 'G — throw'),
+      supplyRow('Traps', `${p.traps}/${s.maxTraps}`, 'T — place')
     )
   );
   return h(
@@ -3180,22 +3180,19 @@ const SOURCE_TITLES: Record<UpgradeChoice['source'], string> = {
   wayfarer: 'The Wayfarer Remembers',
 };
 
-function upgradeEmblem(id: string): string {
-  if (
-    id.includes('health') ||
-    id === 'vitality' ||
-    id === 'armor' ||
-    id === 'lifesteal' ||
-    id === 'potion_capacity'
-  )
-    return 'sprites/ui/health.png';
-  if (id.includes('mana') || id.includes('bolt') || id === 'channel' || id === 'flow')
-    return 'sprites/ui/mana.png';
-  if (id.includes('dash') || id === 'swift') return 'sprites/ui/stamina.png';
-  if (id === 'shockwave' || id === 'surge') return 'sprites/ui/weapon_greatsword.png';
+/** The emblem shown on an upgrade card, keyed by the real ids in upgrades.ts. */
+export function upgradeEmblem(id: string): string {
+  // Exact techniques first: broad bolt/dash rules would shadow these two.
   if (id === 'bolt_pierce' || id === 'dash_strike') return 'sprites/ui/weapon_spear.png';
-  if (id === 'magnet') return 'sprites/ui/fragment_shard.png';
-  if (id === 'edge' || id === 'haste' || id === 'precision') return 'sprites/ui/weapon_sword.png';
+  if (['health', 'vitality', 'guard', 'aegis', 'vigor', 'leech', 'siphon', 'flask'].includes(id))
+    return 'sprites/ui/health.png';
+  if (['mana', 'bolt_power', 'bolt_split', 'channel', 'flow', 'mana_rack'].includes(id))
+    return 'sprites/ui/mana.png';
+  if (['dash', 'dash_charge', 'dash_reach', 'swift'].includes(id)) return 'sprites/ui/stamina.png';
+  if (['shockwave', 'surge', 'brutal', 'frenzy'].includes(id))
+    return 'sprites/ui/weapon_greatsword.png';
+  if (['magnet', 'bomb_rig', 'trap_kit'].includes(id)) return 'sprites/ui/fragment_shard.png';
+  if (['edge', 'haste', 'precision', 'deadeye'].includes(id)) return 'sprites/ui/weapon_sword.png';
   return 'sprites/ui/memory_fragment.png';
 }
 

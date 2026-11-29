@@ -662,7 +662,8 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 field-guide encoding (agent reviewer: opencode:hy4-flash-free)
 
-## 2026-11-29 authored boss phases (agent reviewer: opencode:hy4-flash-free)
+## 2026-11-29 upgrade emblems and supply caps (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: enemy definitions authored per-boss `phases` (thresholds, new abilities and dialogue) that no system consumed — every boss escalated at shared 60%/30% and the Keeper's three callouts were never shown. `EnemyDef` now parses phases, `bossPhaseForDef` uses the authored breakpoints, `bossPhase` events carry the crossed phase's dialogue, and the HUD toast shows it instead of the generic line.
-- **Guards**: `tests/boss-phase-data.test.ts` (3/3) failed on all three before the fix; two existing guards were updated for the new event/def shape. Browser: Keeper thresholds 0.75/0.5/0.25, dialogue shown, phase 0/1/2/3 at health fractions 0.8/0.7/0.4/0.2; evidence `docs/qa/cycle351-boss-phases.png`.
+- **Defect**: `upgradeEmblem()` matched stale ids and used broad `includes()` rules before exact ones, so `bolt_pierce`/`dash_strike` never reached the spear icon and 12 real ids shared the generic shard. It is now keyed to the ids in `upgrades.ts`, with the two spear techniques checked first; no upgrade falls through to the generic emblem.
+- **Defect**: the bag showed bare counts for mana flasks, bombs and traps even though the sim defines carry caps and the shop enforces them, making capacity upgrades look inert. All four supply rows now display `count/cap`.
+- **Guards**: `tests/upgrade-emblem-supplies.test.ts` (3/3) failed on all three before the fixes. Browser: spear icons for Piercing Bolt/Phantom Rush, health icons for guard/leech/flask, supplies 2/3, 1/3, 2/4, 1/3; evidence `docs/qa/cycle352-upgrade-emblem.png`.
