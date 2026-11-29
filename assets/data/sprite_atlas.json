@@ -507,8 +507,8 @@
     },
     "forgotten": {
       "texture": "sprites/enemies/forgotten.png",
-      "frameWidth": 96,
-      "frameHeight": 96,
+      "frameWidth": 192,
+      "frameHeight": 192,
       "columns": 4,
       "rows": 4,
       "origin": {
@@ -525,7 +525,7 @@
         "walk": {
           "row": 1,
           "frames": 4,
-          "fps": 7,
+          "fps": 6,
           "loop": true
         },
         "attack": {

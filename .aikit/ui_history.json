@@ -11001,5 +11001,61 @@
     "surface": "app",
     "surface_digest": "7dc3dd6f2a9dcf26b682f6dae53a281d1325eeaec7c12e0a242472ea7707042f",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/boss-sheets.test.ts",
+        "reason": "failing-first guard for the dedicated forgotten sheet"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "7dc3dd6f2a9dcf26b682f6dae53a281d1325eeaec7c12e0a242472ea7707042f",
+    "changed_paths": [
+      "assets/data/sprite_atlas.json",
+      "assets/sprites/enemies/forgotten.png",
+      "docs/Graphics.md",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "src/data/sprite_atlas.json",
+      "src/sim/content.ts",
+      "tests/boss-sheets.test.ts",
+      "docs/qa/cycle349-forgotten-sheet.png"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795952467.49558,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795952467.49014,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "75999c075192a2209ac34ef8b1de4862c4debf48006a0762aefc539ccc628aa3",
+      "scoped_paths": [
+        "assets/data/sprite_atlas.json",
+        "assets/sprites/enemies/forgotten.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/data/sprite_atlas.json",
+        "src/sim/content.ts",
+        "tests/boss-sheets.test.ts",
+        "docs/qa/cycle349-forgotten-sheet.png"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "a8898a5c622a5c8850342ae7e5c6bed984e2d5b0757feb86a10deb02b4aa7355",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795952396.01944,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "a8898a5c622a5c8850342ae7e5c6bed984e2d5b0757feb86a10deb02b4aa7355",
+    "visual_change": true
   }
 ]

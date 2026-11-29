@@ -224,7 +224,8 @@ const SPRITE_KEYS: Record<string, string> = {
   leviathan: 'leviathan',
   frost_warden: 'frostWarden',
   thorn_matriarch: 'thornMatriarch',
-  forgotten: 'forgottenGiant',
+  // The Forgotten has its own cracked-remnant sheet; do not fall back to the giant.
+  forgotten: 'forgotten',
   clockwork_regent: 'clockworkRegent',
   mire_sovereign: 'mireSovereign',
   ash_herald: 'ashHerald',

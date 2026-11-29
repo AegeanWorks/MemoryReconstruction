@@ -260,3 +260,7 @@ Four species (`scavenger`, `stormSquire`, `gutterRunner`, `gloomStalker`) shared
 ## Drowned duelist and frost oracle signatures (Cycle 348)
 
 `tideReaver` used the plain `_duelist` art and was a near-copy of `boneKnight` (IoU 0.977); `frostOracle`'s three tiny diamonds left it a near-copy of `tideCaller` (IoU 0.979). The reaver now has a drowned wave crest and broad second cutlass (IoU 0.636), and the frost oracle tall ice shards (IoU 0.830). Guards: `tests/family-identity.test.ts` and `tests/oracle-signature.test.ts` (9/9 combined), failing before. Evidence: `docs/qa/cycle348-{duelist,frost}.png`; audit 114/114.
+
+## The Forgotten's own sheet (Cycle 349)
+
+A single legacy override in `SPRITE_KEYS` sent the void guardian `forgotten` to `forgottenGiant`, leaving its purpose-built cracked-remnant sheet loaded but never drawn. The override now resolves to `forgotten` (atlas texture `sprites/enemies/forgotten.png`, boss display height 144). Guard: `tests/boss-sheets.test.ts` (3/3, failing before). Browser: `enemyDef('forgotten', true)` resolves to the dedicated sheet; evidence `docs/qa/cycle349-forgotten-sheet.png`.

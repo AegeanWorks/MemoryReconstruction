@@ -24,4 +24,8 @@ describe('every guardian wears its own model', () => {
       expect(atlas.has(sprite), `${id} -> ${sprite}`).toBe(true);
     }
   });
+  it('wears the dedicated sheet when one was authored for the enemy', () => {
+    expect(enemyDef('forgotten', true).sprite).toBe('forgotten');
+    expect(atlas.has('forgotten')).toBe(true);
+  });
 });

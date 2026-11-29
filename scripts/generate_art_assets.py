@@ -4020,7 +4020,7 @@ def build() -> None:
     # 96px. The runtime renders with nearest filtering.
     boss_styles = {
         "guardian", "spirit", "crystalGolem", "crystalGuardian", "cinderWarden",
-        "clockworkRegent", "leviathan", "forgottenGiant", "frostWarden",
+        "clockworkRegent", "leviathan", "forgottenGiant", "forgotten", "frostWarden",
         "mireSovereign", "thornMatriarch", "hiveQueen", "boneTyrant", "keeper",
         "choirHierophant", "hollowBehemoth", "drownedBlademaster", "stormWarlord",
         "dreadChampion", "reliquaryWarden", "ruinWarlord", "abyssalRevenant", "saltOrchardHydra",
