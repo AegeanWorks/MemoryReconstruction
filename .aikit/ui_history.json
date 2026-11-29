@@ -10387,5 +10387,35 @@
     "surface": "app",
     "surface_digest": "9ee939e5bff2a84bad732a3e3a501495a62abf9305f5c14415be044349a1f31a",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "baseline_commit": "75d3dddf3d0f56ea76875e2b172bed15e52414d2",
+    "baseline_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
+    "changed_paths": [],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795936787.78469,
+    "mode": "visual",
+    "no_change_reason": "agent review of the committed armor icon and hulk art pass",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795936787.78468,
+      "reviewer": "opencode:hy4-flash-free",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795936717.33686,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
+    "visual_change": true
   }
 ]
