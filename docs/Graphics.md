@@ -228,3 +228,7 @@ The Choir Glaive's haft dominated `dominantColor`, so its icon read brown/gold (
 ## Hound and warden signatures (Cycle 331)
 
 `graveHound` and `nullHound` both authored `"grave": True`, which `_hound` never read, so their alpha masks were byte-identical (IoU 1.000). The grave hound now has bone plaques and a ritual crest; the null hound switched to a `void` flag with spectral tails and a horned crown (IoU 0.786). `stormWarlord` likewise authored `"storm": True` without a consumer in `_warden`; forked lightning horns and a crest now render. Guards: `tests/mob-signature-completion.test.ts` (3/3), failing before. Evidence: `docs/qa/cycle331-hounds.png` and `cycle331-warden.png`; audit still 114/114.
+
+## Full death animation (Cycle 332)
+
+`sheets.ts` hard-coded `row('death', 3)` with a comment claiming the fourth frame was blank. Pixel inspection showed the fourth frame is a distinct fading pose (max alpha 105), and the atlas declares 4 frames for all 65 enemies, so the loader was silently discarding the end of every death animation. It now uses the atlas count. Guards: `tests/death-frame-count.test.ts` (2/2, failing before). Browser check: scavenger, guardian, graveHound, stormWarlord, saltOrchardHydra and nullHound all load 4 death frames at 6 fps; evidence `docs/qa/cycle332-death-frames.png`.

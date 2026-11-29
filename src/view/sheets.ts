@@ -183,8 +183,9 @@ async function loadEnemy(entry: AtlasEnemy): Promise<ActorSheet> {
     // vertical bob on top of it.
     walk: row('walk'),
     attack: row('attack'),
-    // The last death frame is blank; stop on the third.
-    death: row('death', 3),
+    // All four authored death frames are visible; the last one is a faded
+    // pose, not a blank, so trimming it skipped the end of the collapse.
+    death: row('death'),
     originX: entry.origin.x,
     originY: entry.origin.y,
     frameHeight: h,

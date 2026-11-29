@@ -10123,5 +10123,53 @@
     "surface": "app",
     "surface_digest": "96dc28bb30f37064897df9cd795a72bdb661eb4babdd6f89efd1421e53ca3b25",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/death-frame-count.test.ts",
+        "reason": "failing-first guard for the full death strip"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "96dc28bb30f37064897df9cd795a72bdb661eb4babdd6f89efd1421e53ca3b25",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/Graphics.md",
+      "src/view/sheets.ts",
+      "docs/qa/cycle332-death-frames.png",
+      "tests/death-frame-count.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795929815.1545,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795929815.15332,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "8457ea437dd13385520c11c257496474f561001c4f2cc91a14bfe32548d97db3",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/Graphics.md",
+        "src/view/sheets.ts",
+        "docs/qa/cycle332-death-frames.png",
+        "tests/death-frame-count.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "a494017a279faef876227dda5bf5df168ca74c0ee0c6c0d88174bb0e230ecbc7",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795929717.81108,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "a494017a279faef876227dda5bf5df168ca74c0ee0c6c0d88174bb0e230ecbc7",
+    "visual_change": true
   }
 ]
