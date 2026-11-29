@@ -603,7 +603,7 @@ ENEMY_STYLES = {
     },
     "nullHound": {
         "kind": "hound",
-        "grave": True,
+        "void": True,
         "body": (38, 34, 52, 255),
         "light": (110, 100, 140, 255),
         "cloth": (26, 24, 38, 255),
@@ -1898,6 +1898,18 @@ def _warden(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
         for i in range(3):
             poly(draw, cell, [(cx - 0.26 + i * 0.16, 0.30 + bob), (cx - 0.22 + i * 0.16, 0.22 + bob),
                               (cx - 0.18 + i * 0.16, 0.30 + bob)], fill=accent, outline=Outline, width=1)
+    if style.get("storm"):
+        # Forked lightning horns and a crest: the storm warden must not read
+        # as a furnace warden wearing a blue palette.
+        for side in (-1, 1):
+            line(draw, cell, [(cx + side * 0.28, 0.10 + bob), (cx + side * 0.42, 0.02 + bob),
+                              (cx + side * 0.38, 0.16 + bob)], accent, 3)
+            poly(draw, cell, [(cx + side * 0.42, 0.02 + bob), (cx + side * 0.50, 0.10 + bob),
+                              (cx + side * 0.36, 0.16 + bob)], fill=accent)
+        for i in range(3):
+            x = cx - 0.22 + i * 0.22
+            poly(draw, cell, [(x - 0.05, 0.18 + bob), (x + 0.05, 0.18 + bob), (x, 0.04 + bob)],
+                 fill=accent, outline=Outline, width=1)
 
 
 def _serpent(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:
@@ -2332,6 +2344,21 @@ def _hound(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
     if style.get("cinder"):
         for i in range(3):
             ellipse(draw, cell, cx - 0.16 + i * 0.14, 0.40 + bob - i * 0.05, cx - 0.08 + i * 0.14, 0.46 + bob - i * 0.05, fill=(70, 60, 52, 160))
+    if style.get("grave"):
+        # Bone plaques and a ritual crest: the catacomb hound must not wear
+        # the void hound's silhouette with a different palette.
+        for i in range(4):
+            x = cx - 0.20 + i * 0.11
+            poly(draw, cell, [(x - 0.03, 0.46 + bob), (x + 0.03, 0.46 + bob), (x, 0.32 + bob)],
+                 fill=accent, outline=Outline, width=1)
+        poly(draw, cell, [(cx - 0.36, 0.36 + bob), (cx - 0.46, 0.18 + bob), (cx - 0.26, 0.30 + bob)],
+             fill=light, outline=Outline, width=2)
+    if style.get("void"):
+        # Ragged spectral tails and a horned crown instead of grave plaques.
+        for side in (-1, 1):
+            line(draw, cell, [(cx - 0.20, 0.52 + bob), (cx - 0.38 + side * 0.06, 0.24 + bob)], accent, 3)
+            poly(draw, cell, [(cx + side * 0.16, 0.36 + bob), (cx + side * 0.30, 0.14 + bob),
+                              (cx + side * 0.26, 0.40 + bob)], fill=cloth, outline=Outline, width=1)
 
 
 def _hierophant(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:

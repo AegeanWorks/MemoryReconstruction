@@ -10065,5 +10065,63 @@
     "surface": "app",
     "surface_digest": "96dc28bb30f37064897df9cd795a72bdb661eb4babdd6f89efd1421e53ca3b25",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/mob-signature-completion.test.ts",
+        "reason": "failing-first guards for hound and warden signatures"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "96dc28bb30f37064897df9cd795a72bdb661eb4babdd6f89efd1421e53ca3b25",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/graveHound.png",
+      "assets/sprites/enemies/nullHound.png",
+      "assets/sprites/enemies/stormWarlord.png",
+      "docs/Graphics.md",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "docs/qa/cycle331-hounds.png",
+      "docs/qa/cycle331-warden.png",
+      "tests/mob-signature-completion.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795929114.2766,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795929114.27069,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "b4b3228b3795c46300b565960aa47ebecaa0a7b77d2c31fe97ed82c4933c5e06",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/graveHound.png",
+        "assets/sprites/enemies/nullHound.png",
+        "assets/sprites/enemies/stormWarlord.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "docs/qa/cycle331-hounds.png",
+        "docs/qa/cycle331-warden.png",
+        "tests/mob-signature-completion.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "96dc28bb30f37064897df9cd795a72bdb661eb4babdd6f89efd1421e53ca3b25",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795929014.9174,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "96dc28bb30f37064897df9cd795a72bdb661eb4babdd6f89efd1421e53ca3b25",
+    "visual_change": true
   }
 ]

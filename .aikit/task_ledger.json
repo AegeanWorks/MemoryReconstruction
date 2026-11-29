@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795935567.01978,
+    "lease_until": 1795936325.81338,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795928367.01978,
+    "updated_at": 1795929125.81338,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,59 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 324 corrects save-slot headlines, keyboard focus entry and codex dialog naming.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Slots describe their real state, keyboard users land on an actionable control, and screen readers hear the visible tab.",
-        "mitigation": "Four failing-first guards, browser verification of all three behaviours, UI contract, full gates.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: label/only.",
-        "why": "Save slots printed section 0 and called an orphaned expedition empty, the Saves screen focused a disabled button, and the codex dialog kept a stale name after a tab switch."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "86bd329bb017d5580ea99d51ae1b055c829852e5ff94c0821537a9466c27098a",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795923290.2614,
-      "timestamp_str": "2026-11-29 06:34:50",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[220/220] Sanctuary state accuracy, zero defects (Cycle 324): slotHeadline clamps to section 1 and names an orphaned expedition instead of 'Empty slot'; the orphan card keeps its meta line and loses empty styling; Screens.show focuses the first non-disabled control; memoriesScreen updates the dialog aria-label on tab switches. Added tests/sanctuary-state-accuracy.test.ts (4/4, all failing before) and updated two existing guards. Browser: saves headlines 'section 1' / 'Expedition in progress', focus on Export, codex label Recovered Memories -> Bestiary; evidence docs/qa/cycle324-saves.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/ui/SavesScreen.ts",
-        "src/ui/Screens.ts",
-        "tests/ui-focus-visible.test.ts",
-        "tests/ui-saves-screen.test.ts",
-        "docs/qa/cycle324-saves.png",
-        "tests/sanctuary-state-accuracy.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795923291.11597,
-      "timestamp_str": "2026-11-29 06:34:51",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -711,6 +658,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795928367.01978,
       "timestamp_str": "2026-11-29 07:59:27",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 331 draws the authored grave, void and storm mob signatures.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Both hounds and the storm warden have distinct silhouettes matching their authored traits.",
+        "mitigation": "Three failing-first guards, montages, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
+        "why": "Two hound species shared byte-identical alpha masks because the grave flag was never read, and the storm warden's storm flag was likewise dead art metadata."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "aa487df6386f66c3e3403637c141e6b9aa69270e158cbe274b7cbf07f36dadad",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795929125.31469,
+      "timestamp_str": "2026-11-29 08:12:05",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[227/227] Hound and warden signatures, zero defects (Cycle 331): _hound now consumes grave (bone plaques/crest) and a new void flag (spectral tails/horned crown) so graveHound vs nullHound IoU fell from 1.000 to 0.786; _warden consumes storm with forked lightning horns and a crest. Added tests/mob-signature-completion.test.ts (3/3), failing before. Evidence docs/qa/cycle331-{hounds,warden}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/sprites/enemies/graveHound.png",
+        "assets/sprites/enemies/nullHound.png",
+        "assets/sprites/enemies/stormWarlord.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "docs/qa/cycle331-hounds.png",
+        "docs/qa/cycle331-warden.png",
+        "tests/mob-signature-completion.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795929125.81338,
+      "timestamp_str": "2026-11-29 08:12:05",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -224,3 +224,7 @@ The Choir Glaive's haft dominated `dominantColor`, so its icon read brown/gold (
 ## Beast and hydra identities (Cycle 328)
 
 `briarWolf` and `thunderBrute` shared the wildling's alpha mask exactly (IoU 1.000) because `_beast` drew the same antlered quadruped for every non-slug, non-mechanical style. The wolf now has a thorn ridge and bushy tail (IoU 0.780) and the brute has shoulder plates and forward horns (IoU 0.672). The Salt Orchard Hydra drew one head despite its 'each head flowers' field-guide line; `_matriarch` now flowers three heads (`heads: 3`), with five distinct eye clusters in the idle frame. Guards: `tests/mob-identity.test.ts` (3/3), all failing before the change. Evidence: `docs/qa/cycle328-beasts.png` and `cycle328-hydra.png`.
+
+## Hound and warden signatures (Cycle 331)
+
+`graveHound` and `nullHound` both authored `"grave": True`, which `_hound` never read, so their alpha masks were byte-identical (IoU 1.000). The grave hound now has bone plaques and a ritual crest; the null hound switched to a `void` flag with spectral tails and a horned crown (IoU 0.786). `stormWarlord` likewise authored `"storm": True` without a consumer in `_warden`; forked lightning horns and a crest now render. Guards: `tests/mob-signature-completion.test.ts` (3/3), failing before. Evidence: `docs/qa/cycle331-hounds.png` and `cycle331-warden.png`; audit still 114/114.
