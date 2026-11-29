@@ -523,6 +523,7 @@ ENEMY_STYLES = {
     },
     "thunderBrute": {
         "kind": "beast",
+        "brute": True,
         "body": (72, 80, 108, 255),
         "light": (150, 168, 205, 255),
         "cloth": (48, 56, 78, 255),
@@ -573,6 +574,7 @@ ENEMY_STYLES = {
     },
     "briarWolf": {
         "kind": "beast",
+        "thorn": True,
         "body": (58, 92, 52, 255),
         "light": (130, 180, 110, 255),
         "cloth": (40, 64, 38, 255),
@@ -664,6 +666,7 @@ ENEMY_STYLES = {
     },
     "saltOrchardHydra": {
         "kind": "matriarch",
+        "heads": 3,
         "body": (168, 176, 158, 255),
         "light": (232, 236, 216, 255),
         "cloth": (96, 120, 88, 255),
@@ -1738,10 +1741,32 @@ def _beast(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
         ellipse(draw, cell, cx + 0.18, 0.34 + bob, cx + 0.34, 0.48 + bob, fill=cloth)
         _enemy_eyes(draw, cell, cx + 0.29, 0.378 + bob, dict(style, eyes=style.get("eyes", "single")),
                     spread=0.0, r=0.023)
-    if not style.get("slug") and not style.get("mechanical"):
+    if (not style.get("slug") and not style.get("mechanical")
+            and not style.get("thorn") and not style.get("brute")):
         # Antlers (wildling only).
         for sign in (-1, 1):
             line(draw, cell, [(cx + 0.23, 0.32 + bob), (cx + 0.20 + sign * 0.03, 0.19 + bob), (cx + 0.15 + sign * 0.10, 0.13 + bob)], accent, 2)
+    if style.get("thorn"):
+        # Thorn-backed pack hunter: a jagged ridge and a bushy tail replace
+        # the wildling's antlers.
+        for i in range(6):
+            x = cx - 0.24 + i * 0.075
+            poly(draw, cell, [(x - 0.035, 0.47 + bob), (x + 0.035, 0.47 + bob), (x, 0.28 + bob)],
+                 fill=accent, outline=Outline, width=1)
+        poly(draw, cell, [(cx - 0.26, 0.52 + bob), (cx - 0.46, 0.34 + bob), (cx - 0.40, 0.62 + bob)],
+             fill=light, outline=Outline, width=2)
+    if style.get("brute"):
+        # Heavy shoulder plates and forward horns broaden the brute's frame.
+        for side in (-1, 1):
+            poly(draw, cell, [
+                (cx + side * 0.10, 0.34 + bob),
+                (cx + side * 0.34, 0.30 + bob),
+                (cx + side * 0.40, 0.58 + bob),
+                (cx + side * 0.12, 0.56 + bob),
+            ], fill=light, outline=Outline, width=2)
+            line(draw, cell, [(cx + side * 0.26, 0.32 + bob),
+                              (cx + side * 0.38, 0.16 + bob),
+                              (cx + side * 0.50, 0.20 + bob)], accent, 4)
     if not style.get("slug"):
         # Legs.
         for i, x in enumerate((-0.17, -0.02, 0.12)):
@@ -1912,6 +1937,16 @@ def _matriarch(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, fram
         ellipse(draw, cell, x - 0.06, y - 0.05, x + 0.06, y + 0.05, fill=accent if i % 2 else light, outline=Outline, width=1)
     ellipse(draw, cell, cx - 0.10, 0.24 + bob, cx + 0.10, 0.40 + bob, fill=light, outline=Outline, width=2)
     ellipse(draw, cell, cx - 0.03, 0.29 + bob, cx + 0.03, 0.35 + bob, fill=style["eye"])
+    if style.get("heads", 1) > 1:
+        # The Hydra flowers a head for each name in its legend.
+        for i in range(style["heads"]):
+            hx = cx + (i - (style["heads"] - 1) / 2) * 0.20
+            hy = 0.19 + bob + (i % 2) * 0.04
+            poly(draw, cell, [
+                (hx - 0.09, hy + 0.01), (hx, hy - 0.12), (hx + 0.09, hy + 0.01),
+                (hx + 0.07, hy + 0.08), (hx - 0.07, hy + 0.08),
+            ], fill=light, outline=Outline, width=2)
+            ellipse(draw, cell, hx - 0.03, hy - 0.02, hx + 0.03, hy + 0.04, fill=style["eye"])
     # Thorn arms.
     for sign in (-1, 1):
         line(draw, cell, [(cx + sign * 0.12, 0.46), (cx + sign * 0.30, 0.44 + sway), (cx + sign * 0.38, 0.60)], body, 4)

@@ -9887,5 +9887,63 @@
     "surface": "app",
     "surface_digest": "032fa291e8ef89777020a5415a76ee60cd3ec17882052f53db9654127374366f",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/mob-identity.test.ts",
+        "reason": "failing-first guards for beast and hydra identities"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "032fa291e8ef89777020a5415a76ee60cd3ec17882052f53db9654127374366f",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/briarWolf.png",
+      "assets/sprites/enemies/saltOrchardHydra.png",
+      "assets/sprites/enemies/thunderBrute.png",
+      "docs/Graphics.md",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "docs/qa/cycle328-beasts.png",
+      "docs/qa/cycle328-hydra.png",
+      "tests/mob-identity.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795925335.45381,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795925335.45027,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "e003b8582c672294fd0df35c87de689ae7c98a83f56db528f493f9682f90656f",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/briarWolf.png",
+        "assets/sprites/enemies/saltOrchardHydra.png",
+        "assets/sprites/enemies/thunderBrute.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "docs/qa/cycle328-beasts.png",
+        "docs/qa/cycle328-hydra.png",
+        "tests/mob-identity.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "032fa291e8ef89777020a5415a76ee60cd3ec17882052f53db9654127374366f",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795925312.35208,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "032fa291e8ef89777020a5415a76ee60cd3ec17882052f53db9654127374366f",
+    "visual_change": true
   }
 ]

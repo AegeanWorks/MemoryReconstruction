@@ -220,3 +220,7 @@ The Choir Glaive's haft dominated `dominantColor`, so its icon read brown/gold (
 ## Storm oracle and trinket hue (Cycle 327)
 
 `tempestOracle` authored `"storm": True` but `_oracle` never consumed the flag, so its 16 alpha frames were pixel-identical to `tideCaller` (IoU 1.000). A forked-bolt and jagged-crest branch now gives it its own silhouette (IoU 0.777). Also, the storm-dial trinket orb was cyan (194.4°) over a blue icon (214.3°), the only trinket outside the icon-palette contract; its glow is now 0x69afff (~212°). Guards: `tests/oracle-signature.test.ts` (2/2) and a new trinket loop in `tests/item-icon-fidelity.test.ts` (3/3), all failing before. Evidence: `docs/qa/cycle327-oracle.png`.
+
+## Beast and hydra identities (Cycle 328)
+
+`briarWolf` and `thunderBrute` shared the wildling's alpha mask exactly (IoU 1.000) because `_beast` drew the same antlered quadruped for every non-slug, non-mechanical style. The wolf now has a thorn ridge and bushy tail (IoU 0.780) and the brute has shoulder plates and forward horns (IoU 0.672). The Salt Orchard Hydra drew one head despite its 'each head flowers' field-guide line; `_matriarch` now flowers three heads (`heads: 3`), with five distinct eye clusters in the idle frame. Guards: `tests/mob-identity.test.ts` (3/3), all failing before the change. Evidence: `docs/qa/cycle328-beasts.png` and `cycle328-hydra.png`.
