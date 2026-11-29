@@ -268,3 +268,7 @@ A single legacy override in `SPRITE_KEYS` sent the void guardian `forgotten` to 
 ## The Hearth interior floor (Cycle 350)
 
 `hearthkeeper` authored `theme: 'bloom'`, but `interiorDeco()` had no bloom case, leaving The Hearth the only resident room with a completely plain floor. It now paints a warm keeper ring and ember moss (17 decor tiles, was 0). Guard: `tests/sanctuary-room-floors.test.ts` (1/1), failing before. Browser counts: archivist 17, smith 29, gardener 40, warden 20, lamplighter 3, hearthkeeper 17. Evidence `docs/qa/cycle350-hearth-floor.png`.
+
+## Cinder hound and dash stances (Cycle 353)
+
+`cinderHound`'s three translucent torso ellipses could not change an alpha mask, leaving it a near-copy of `magmaHound` (IoU 0.955). Ember spines and a ragged jaw now differentiate it (IoU 0.817). Player dash strips shared one hard-coded blade angle and hand for all stances (IoU up to 0.959); dash now derives its angle from each stance's resting pose with a stance-specific hand and motion trail (IoUs 0.923 / 0.870 / 0.861). Guards: `tests/family-identity.test.ts` and `tests/stance-dash-sheets.test.ts` (8/8 combined), failing before. Evidence: `docs/qa/cycle353-{hound,dash}.png`; audit 114/114.

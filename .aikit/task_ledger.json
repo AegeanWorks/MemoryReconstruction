@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795964213.43511,
+    "lease_until": 1795966944.17043,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795957013.43511,
+    "updated_at": 1795959744.17043,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,63 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 346 gives the scavenger variants and gale archer their own silhouettes.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Each species has a visible identity matching its field-guide description.",
-        "mitigation": "Extended failing-first guards, montages, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
-        "why": "Four scavenger-family species and the gale archer were byte-identical alpha copies of their donors, so distinct lore rendered as the same creature."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "92981c13180f668bab95ba27f8c6a1c8ab0b4a0c7d933f01ce1cc6c59dfa560d",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795947929.7476,
-      "timestamp_str": "2026-11-29 13:25:29",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[242/242] Scavenger and gale signatures, zero defects (Cycle 346): _scavenger now branches on storm (crest/shield), runner (rat snout/tail) and stalker (veiled hood); _archer branches on gale (wind ribbons/quiver). IoUs vs donors fell from 1.000 to 0.828/0.818/0.837/0.847. Extended tests/family-identity.test.ts (5/5), failing before. Evidence docs/qa/cycle346-{scavengers,gale}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/data/enemies.json",
-        "assets/sprites/enemies/galeArcher.png",
-        "assets/sprites/enemies/gloomStalker.png",
-        "assets/sprites/enemies/gutterRunner.png",
-        "assets/sprites/enemies/stormSquire.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "tests/family-identity.test.ts",
-        "docs/qa/cycle346-gale.png",
-        "docs/qa/cycle346-scavengers.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795947930.25159,
-      "timestamp_str": "2026-11-29 13:25:30",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -691,6 +634,63 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795957013.43511,
       "timestamp_str": "2026-11-29 15:56:53",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 353 distinguishes the cinder hound and each dash stance.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Both ash hounds and all three dash stances have their own silhouettes.",
+        "mitigation": "Extended failing-first guards, montages, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
+        "why": "cinderHound's translucent marks could not alter an alpha mask and all dash strips reused one blade angle, so distinct creatures and stances looked identical."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "a84f949dd9a546f2f5a7f7220638b6896ca9ed95554dccf95cf651e9f1092f8a",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795959743.64237,
+      "timestamp_str": "2026-11-29 16:42:23",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[249/249] Cinder hound and dash stances, zero defects (Cycle 353): cinderHound gained ember spines and a ragged jaw (IoU vs magmaHound 0.955 -> 0.817); dash angle/hand now derive from each stance's resting pose with a stance-specific trail (IoUs 0.923/0.870/0.861, were up to 0.959). Extended tests/family-identity.test.ts and added tests/stance-dash-sheets.test.ts (8/8 combined), failing before. Evidence docs/qa/cycle353-{hound,dash}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/sprites/enemies/cinderHound.png",
+        "assets/sprites/player/dash.png",
+        "assets/sprites/player/dash_greatsword.png",
+        "assets/sprites/player/dash_spear.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "tests/family-identity.test.ts",
+        "docs/qa/cycle353-dash.png",
+        "docs/qa/cycle353-hound.png",
+        "tests/stance-dash-sheets.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795959744.17043,
+      "timestamp_str": "2026-11-29 16:42:24",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

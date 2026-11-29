@@ -11215,5 +11215,71 @@
     "surface": "app",
     "surface_digest": "5388f303f7bcfa1a9a75dac45c220c650d88d4aa3b0d1f624107c7f3386f2053",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/family-identity.test.ts",
+        "reason": "extended/higher failing-first silhouette guards"
+      },
+      {
+        "path": "tests/stance-dash-sheets.test.ts",
+        "reason": "extended/higher failing-first silhouette guards"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "5388f303f7bcfa1a9a75dac45c220c650d88d4aa3b0d1f624107c7f3386f2053",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/cinderHound.png",
+      "assets/sprites/player/dash.png",
+      "assets/sprites/player/dash_greatsword.png",
+      "assets/sprites/player/dash_spear.png",
+      "docs/Graphics.md",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "tests/family-identity.test.ts",
+      "docs/qa/cycle353-dash.png",
+      "docs/qa/cycle353-hound.png",
+      "tests/stance-dash-sheets.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795959728.17591,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795959728.17238,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "6cc71b87448ff4d11fde5cfdbc9b1a64cc0d273be45fa16a012277b905c52291",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/cinderHound.png",
+        "assets/sprites/player/dash.png",
+        "assets/sprites/player/dash_greatsword.png",
+        "assets/sprites/player/dash_spear.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "tests/family-identity.test.ts",
+        "docs/qa/cycle353-dash.png",
+        "docs/qa/cycle353-hound.png",
+        "tests/stance-dash-sheets.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "5388f303f7bcfa1a9a75dac45c220c650d88d4aa3b0d1f624107c7f3386f2053",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795959630.63576,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "5388f303f7bcfa1a9a75dac45c220c650d88d4aa3b0d1f624107c7f3386f2053",
+    "visual_change": true
   }
 ]

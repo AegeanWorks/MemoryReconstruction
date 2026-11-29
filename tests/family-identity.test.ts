@@ -55,4 +55,8 @@ describe('every dedicated mob sheet has its own silhouette', () => {
     apart('boneKnight', 'tideReaver');
   });
 
+  it('separates the magma hound from the cinder hound', () => {
+    apart('magmaHound', 'cinderHound');
+  });
+
 });

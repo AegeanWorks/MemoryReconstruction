@@ -1138,8 +1138,15 @@ def player_frame(state: str, frame: int, frames: int, weapon: str = "sword") -> 
         dashing = state == "dash"
         resting = {"sword": -0.85, "spear": -1.05, "greatsword": -0.78}[weapon]
         # A dash trails the blade behind the runner instead of reusing the idle pose.
-        angle = (-1.3 + 2.3 * t) if attacking else (-1.55 - 0.15 * t if dashing else resting)
-        hand = (0.58, 0.52) if dashing else (0.65, 0.54)
+        # A dash trails the stance's own blade behind the runner, not one
+        # shared sword angle.
+        angle = (-1.3 + 2.3 * t) if attacking else (resting - 0.7 - 0.15 * t if dashing else resting)
+        dash_hand = {
+            "sword": (0.58, 0.52),
+            "spear": (0.52, 0.44),
+            "greatsword": (0.63, 0.59),
+        }[weapon]
+        hand = dash_hand if dashing else (0.65, 0.54)
         dx, dy = math.cos(angle), math.sin(angle)
         if weapon == "spear":
             length = 0.52 if attacking else 0.48
@@ -1238,6 +1245,16 @@ def player_frame(state: str, frame: int, frames: int, weapon: str = "sword") -> 
             if state in ("idle", "walk"):
                 gr = 0.012
                 ellipse(draw, cell, tip[0] - gr, tip[1] - gr, tip[0] + gr, tip[1] + gr, fill=pal["blade_core"])
+            if dashing:
+                # A stance-specific motion trail, so switching weapons still
+                # reads during the dash and not only while standing still.
+                trails = {
+                    "sword": [(0.16, 0.42), (0.00, 0.26), (0.04, 0.66)],
+                    "spear": [(0.12, 0.24), (-0.06, 0.06), (0.00, 0.52)],
+                    "greatsword": [(0.20, 0.50), (-0.02, 0.38), (0.12, 0.78)],
+                }[weapon]
+                poly(draw, cell, trails, fill=pal["scarf_light"],
+                     outline=pal["outline"], width=1)
             if attacking and t > 0.18:
                 size = cell * SS
                 if heavy:
@@ -2450,8 +2467,16 @@ def _hound(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
             line(draw, cell, [(cx - 0.22 + i * 0.12, 0.48 + bob), (cx - 0.16 + i * 0.12, 0.62 + bob)], accent, 2)
         poly(draw, cell, [(cx + 0.44, 0.46 + bob), (cx + 0.52, 0.38 + bob), (cx + 0.49, 0.49 + bob)], fill=accent, outline=Outline, width=1)
     if style.get("cinder"):
-        for i in range(3):
-            ellipse(draw, cell, cx - 0.16 + i * 0.14, 0.40 + bob - i * 0.05, cx - 0.08 + i * 0.14, 0.46 + bob - i * 0.05, fill=(70, 60, 52, 160))
+        # Ember spines and a ragged lower jaw: the ash hound must not share
+        # the magma hound's outline with a different palette.
+        for i in range(5):
+            x = cx - 0.22 + i * 0.10
+            poly(draw, cell, [(x - 0.035, 0.46 + bob), (x + 0.035, 0.46 + bob),
+                              (x, 0.28 + bob - (i % 2) * 0.05)],
+                 fill=accent, outline=Outline, width=1)
+        poly(draw, cell, [(cx + 0.30, 0.52 + bob), (cx + 0.50, 0.58 + bob),
+                          (cx + 0.36, 0.63 + bob)], fill=accent, outline=Outline, width=1)
+        line(draw, cell, [(cx - 0.26, 0.40 + bob), (cx - 0.44, 0.22 + bob)], accent, 3)
     if style.get("grave"):
         # Bone plaques and a ritual crest: the catacomb hound must not wear
         # the void hound's silhouette with a different palette.
