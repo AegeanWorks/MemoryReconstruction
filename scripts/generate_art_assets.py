@@ -2371,6 +2371,22 @@ def rim_light(img: Image.Image, color: tuple[int, ...], offset: int = 2 * SS,
     img.alpha_composite(layer)
 
 
+def bevel_light(img: Image.Image, color: tuple[int, ...] = (255, 255, 255),
+                strength: int = 44) -> None:
+    """A tight top-left bevel highlight shared by actor sheets and UI icons.
+
+    The wider rim_light reads at gameplay size; this narrower band gives the
+    silhouette a crisp lit edge so sprites and icons do not look flat.
+    """
+    alpha = img.getchannel("A")
+    shifted = Image.new("L", img.size, 0)
+    shifted.paste(alpha, (SS, SS))
+    rim = ImageChops.subtract(alpha, shifted).filter(ImageFilter.GaussianBlur(0.45 * SS))
+    layer = Image.new("RGBA", img.size, tuple(color[:3]) + (0,))
+    layer.putalpha(rim.point(lambda value: int(value * strength / 255)))
+    img.alpha_composite(layer)
+
+
 def enemy_frame(kind: str, row: int, frame: int, frames: int, cell: int = ENEMY_CELL) -> Image.Image:
     img = blank(cell)
     draw = ImageDraw.Draw(img)
@@ -2386,6 +2402,7 @@ def enemy_frame(kind: str, row: int, frame: int, frames: int, cell: int = ENEMY_
     if row != 3:
         # Rim light belongs on living frames only; the death strip fades out.
         rim_light(img, mix(style["light"], (255, 255, 255), 0.35))
+        bevel_light(img, mix(style["light"][:3], (255, 255, 255), 0.5))
     if row == 3:
         alpha = max(60, 255 - frame * 50)
         overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -3879,7 +3896,9 @@ def build() -> None:
     ui_meta = {}
     for icon in ui:
         path = SPRITES / "ui" / f"{icon}.png"
-        save_cell(ui_image(icon), 64, path)
+        icon_image = ui_image(icon)
+        bevel_light(icon_image, strength=52)
+        save_cell(icon_image, 64, path)
         ui_meta[icon] = f"sprites/ui/{icon}.png"
         print(f"ui/{icon}.png")
 

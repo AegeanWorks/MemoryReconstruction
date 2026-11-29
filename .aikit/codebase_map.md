@@ -6,21 +6,33 @@
 ---
 
 ## 📊 Codebase Metrics
-- **Total Python Modules**: `8`
+- **Total Python Modules**: `9`
 - **Total Classes**: `0`
-- **Total Top-Level Functions**: `114`
+- **Total Top-Level Functions**: `118`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5496`
+- **Total Source Lines**: `5579`
 
 ## 🧭 Map Coverage
-- **Indexed**: python (`8` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`421` file(s))
+- **Indexed**: python (`9` module(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`422` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 
 ---
 
 ## 📦 Modules & Exported Symbols
+
+### [`scripts/audit_art_pass.py`](scripts/audit_art_pass.py)
+> *Compare regenerated actor/UI art with the git baseline to prove the bevel pass.*
+
+**Size**: `64` lines
+
+**Functions:**
+- `def luminance(image)`
+- `def baseline_for(rel)`
+- `def main()`
+
+---
 
 ### [`scripts/audit_commit_ranges.py`](scripts/audit_commit_ranges.py)
 > *Generate the cumulative commit-range inventory used by the audit.*
@@ -39,7 +51,7 @@
 ### [`scripts/generate_art_assets.py`](scripts/generate_art_assets.py)
 > *Generate the Memory Reconstruction art set.*
 
-**Size**: `4001` lines
+**Size**: `4020` lines
 
 **Functions:**
 - `def rgba(color, alpha)`
@@ -85,6 +97,7 @@
 - `def _hierophant(draw, cell, style, row, frame, t)`
 - `def _behemoth(draw, cell, style, row, frame, t)`
 - `def rim_light(img, color, offset, strength)` - *Lights the top-left silhouette edge so actors read against dark tiles.*
+- `def bevel_light(img, color, strength)` - *A tight top-left bevel highlight shared by actor sheets and UI icons.*
 - `def enemy_frame(kind, row, frame, frames, cell)`
 - `def tile_image(biome, tile_type, variant)`
 - `def background_image(biome)`

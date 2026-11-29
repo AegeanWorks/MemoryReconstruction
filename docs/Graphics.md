@@ -180,3 +180,7 @@ All 12 player stance strips and 65 enemy sheets were rendered from the running b
 Every enemy sheet's four animation rows (idle, walk, attack, death) and every player strip's full frame sequence were exported to `docs/qa/sprites/rows/`. A pixel audit found no blank or identical frames. All 36 shipped HUD, pickup and relic icons plus the memory-chest prop used by the shop were rendered in the running build (`docs/qa/cycle313-icon-review.png`) and exported individually to `docs/qa/icons/`; no icon was missing or duplicated.
 
 `tests/comprehensive-coverage.test.ts` now requires a non-empty row capture per sheet and an icon capture per shipped icon, alongside the earlier first-frame and screen-evidence guards.
+
+## Shared bevel pass
+
+Every living enemy frame and every HUD/pickup icon now receives `bevel_light()`, a tight top-left edge highlight on top of the wider rim light. `scripts/generate_art_assets.py` owns the pass; `scripts/audit_art_pass.py` compares the regenerated art with the git baseline and writes `docs/qa/art-pass-audit.json`. All 73 enemy and UI images gained lit pixels, with before/after pairs in `docs/qa/cycle314-enemy-bevel.png` and `docs/qa/cycle314-icon-bevel.png`. The audit artifact is guarded by `tests/art-bevel-pass.test.ts`.
