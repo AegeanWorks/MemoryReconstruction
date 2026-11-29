@@ -885,6 +885,9 @@ export class App {
     return `Tracking · ${quest.name} · ${Math.min(progress, quest.target)}/${quest.target}`;
   }
 
+  /** Remembered tab so claiming or tracking keeps the journal's chosen view. */
+  private questLogTab = 'all';
+
   /** The quest journal; `overlay` opens it in the middle of a run from the pause menu. */
   private showQuestLog(back: () => void, overlay = false): void {
     if (overlay) {
@@ -923,6 +926,10 @@ export class App {
                   this.hud.toast(`Weekly contract claimed · +${settled.reward} echoes`);
                   render();
                 },
+              },
+              initialTab: this.questLogTab,
+              onTab: (key) => {
+                this.questLogTab = key;
               },
               trackedQuest: this.meta.trackedQuest,
               onTrack: (id) => {

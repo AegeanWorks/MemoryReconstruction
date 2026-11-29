@@ -10229,5 +10229,61 @@
     "surface": "app",
     "surface_digest": "987f577cd395ce7bad9ab47b8466e9e8476ffd00781a1fde9113f39512097bad",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/mirror-and-tab-state.test.ts",
+        "reason": "failing-first guards for data mirror and quest tab memory"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "987f577cd395ce7bad9ab47b8466e9e8476ffd00781a1fde9113f39512097bad",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/data/equipment.json",
+      "assets/manifest.json",
+      "docs/UI_REVIEW.md",
+      "scripts/generate_art_assets.py",
+      "src/app/App.ts",
+      "src/ui/Screens.ts",
+      "docs/qa/cycle334-quest-tab.png",
+      "tests/mirror-and-tab-state.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795931474.87965,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795931474.87209,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "177b4a8e758dcf0a183c888bbb2f810c27a0a6a561d115f6147cc74ecf0d79c9",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/data/equipment.json",
+        "assets/manifest.json",
+        "docs/UI_REVIEW.md",
+        "scripts/generate_art_assets.py",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle334-quest-tab.png",
+        "tests/mirror-and-tab-state.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "a69b78e5c8c0118a78b1f49bdf9b4a2da1ab00f35055c09bb8b1aeac3dfebe46",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795931386.69392,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "a69b78e5c8c0118a78b1f49bdf9b4a2da1ab00f35055c09bb8b1aeac3dfebe46",
+    "visual_change": true
   }
 ]

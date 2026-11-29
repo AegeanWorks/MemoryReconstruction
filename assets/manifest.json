@@ -250,6 +250,7 @@
     "abilities": "data/abilities.json",
     "biomes": "data/biomes.json",
     "dialogue": "data/dialogue.json",
-    "lore": "data/lore.json"
+    "lore": "data/lore.json",
+    "equipment": "data/equipment.json"
   }
 }

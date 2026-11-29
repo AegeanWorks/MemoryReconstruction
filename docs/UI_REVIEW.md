@@ -649,3 +649,9 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 - **Defect**: the Notice Board printed `questBonusNote(quest, entry.progress)` with the progress clamped to the base target, so the bonus counter froze at e.g. 10/12 forever while the dialogue and journal used raw progress. It now passes `questRawProgress(quest, snapshot)`; the note itself already clamps to the bonus target.
 - **Defect**: giving a requested relic was a single plain click even though it permanently deletes the vault relic, its reforge rank and its attunement. It now uses `confirmButton('Give it for good?')`, consistent with every other irreversible action in these screens. Browser check: Give Iron Helm → Give it for good?; evidence `docs/qa/cycle330-relic-confirm.png`.
 - **Guards**: `tests/quest-relic-state.test.ts` (2/2) failed before the fixes; the quest-board and confirm-action guards were updated to the corrected call count.
+
+## 2026-11-29 shipped data mirror and quest log tab (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: `assets/data/equipment.json` shipped only 18 of the canonical 28 relics because `equipment` was absent from the manifest's data map, so the generator never refreshed it. The generator now advertises and mirrors the full table; verified 28/28 in both copies.
+- **Defect**: `questLogScreen` always called `show('all')`, so claiming a bounty or tracking a quest rebuilt the journal and discarded the player's chosen tab. It now accepts `initialTab` / `onTab`, and `App.showQuestLog` remembers the tab across re-renders. Browser check with `initialTab: 'ready'` selected only the Ready tab and showed just that section; evidence `docs/qa/cycle334-quest-tab.png`.
+- **Guards**: `tests/mirror-and-tab-state.test.ts` (3/3) failed on all three before the fixes.

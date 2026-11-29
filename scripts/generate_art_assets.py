@@ -4127,6 +4127,7 @@ def build() -> None:
             "biomes": "data/biomes.json",
             "dialogue": "data/dialogue.json",
             "lore": "data/lore.json",
+            "equipment": "data/equipment.json",
         },
     }
     (ASSETS / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

@@ -2584,6 +2584,9 @@ export function questLogScreen(
     };
     trackedQuest: string | null;
     onTrack: (id: string | null) => void;
+    /** Remembers the selected tab across the App's claim/track re-renders. */
+    initialTab?: string;
+    onTab?: (key: string) => void;
   },
   onBack: () => void
 ): HTMLElement {
@@ -2851,7 +2854,14 @@ export function questLogScreen(
       'div',
       { class: 'quest-tabs' },
       ...tabs.map((tab) => {
-        const b = button(tab.label, () => show(tab.key), 'btn small quest-tab');
+        const b = button(
+          tab.label,
+          () => {
+            show(tab.key);
+            opts.onTab?.(tab.key);
+          },
+          'btn small quest-tab'
+        );
         tabButtons.push(b);
         return b;
       })
@@ -2875,7 +2885,7 @@ export function questLogScreen(
       b.setAttribute('aria-pressed', String(active));
     });
   }
-  show('all');
+  show(opts.initialTab ?? 'all');
   return el;
 }
 
