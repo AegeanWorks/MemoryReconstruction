@@ -1009,6 +1009,8 @@ export function enemyHabitats(id: string): EnemyHabitat[] {
   // before its own section, so the field guide must list that appearance too.
   const seen = new Set(habitats.map((h) => h.section));
   for (let depth = 2; depth < FLOOR_PLANS.length; depth++) {
+    // Boss-only sections have no arena wave, so no echo guardian appears there.
+    if (FLOOR_PLANS[depth].bossOnly) continue;
     if (arenaBossFor(depth) !== id || seen.has(depth + 1)) continue;
     seen.add(depth + 1);
     const biome = biomeInfo(FLOOR_PLANS[depth].biome);

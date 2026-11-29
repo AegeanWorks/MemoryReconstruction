@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795968863.54734,
+    "lease_until": 1795975303.95372,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795961663.54734,
+    "updated_at": 1795968103.95372,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,61 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 348 gives the tide reaver and frost oracle distinct silhouettes.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Each has a silhouette matching its field-guide identity.",
-        "mitigation": "Extended failing-first guards, montages, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
-        "why": "Two biome-signature casters/fighters were near pixel-clones of an older family member because their authored art branches were missing or too small."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "5811d19baec2c0f9bd364657465f9c158ae79677022301a040653abbb9e5e2e0",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795950916.69497,
-      "timestamp_str": "2026-11-29 14:15:16",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[244/244] Drowned duelist and frost oracle signatures, zero defects (Cycle 348): tideReaver gained a drowned wave crest and second cutlass (IoU vs boneKnight 0.977 -> 0.636); frostOracle gained tall ice shards (IoU vs tideCaller 0.979 -> 0.830). Extended tests/family-identity.test.ts and tests/oracle-signature.test.ts (9/9 combined), failing before. Evidence docs/qa/cycle348-{duelist,frost}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/sprites/enemies/frostOracle.png",
-        "assets/sprites/enemies/tideReaver.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "tests/family-identity.test.ts",
-        "tests/oracle-signature.test.ts",
-        "docs/qa/cycle348-duelist.png",
-        "docs/qa/cycle348-frost.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795950917.44947,
-      "timestamp_str": "2026-11-29 14:15:17",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -690,6 +635,58 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795961663.54734,
       "timestamp_str": "2026-11-29 17:14:23",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave one fixes: reforge display, bestiary habitats, quest title, reduced-motion orb.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Displayed mods match the sim, habitat hints are truthful, quest naming is consistent, and reduced motion stills the live orb.",
+        "mitigation": "Four failing-first guards, full gates, UI contract review.",
+        "risks": "contract: scaledModValue exported from equipment; dependency: none; concurrency: none; state: display/data only.",
+        "why": "Four parallel subagents found concrete state/copy mismatches: reforge hid +1 integer gains, bestiary listed guardians in boss-only trials, the eighteen-guardian quest was titled Sixteen, and the in-world orb ignored reduced motion."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "1c22320858a1af398d9d79d7433671a3428ae86d5ff920cbbee8ad1850fcb048",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795968100.43411,
+      "timestamp_str": "2026-11-29 19:01:40",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[251/251] Wave one subagent fixes, zero defects: modSummary now shares scaledModValue with applyMods (+1 integer mods show +2 at reforge ranks); enemyHabitats skips bossOnly floors; the Lamplighter chapter is named Eighteen Lights; the trinket orb freezes its orbit/pulse under prefersReducedMotion. Added tests/wave1-report-fixes.test.ts (4/4), all failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/sim/content.ts",
+        "src/sim/equipment.ts",
+        "src/sim/quests.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "tests/wave1-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795968103.95372,
+      "timestamp_str": "2026-11-29 19:01:43",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

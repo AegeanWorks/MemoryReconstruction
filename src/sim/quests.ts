@@ -233,7 +233,7 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'sixteen_lights',
     npcId: 'lamplighter',
-    name: 'Sixteen Lights',
+    name: 'Eighteen Lights',
     text: 'Put down 18 guardians. The coast would be dark without them; it would also be at peace.',
     kind: 'bosses',
     target: 18,

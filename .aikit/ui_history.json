@@ -11327,5 +11327,57 @@
     "surface": "app",
     "surface_digest": "902ae9c75808ca38813ecd36aa4539b345fcfe34ffb5e38fe33164bc2c5329a4",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave1-report-fixes.test.ts",
+        "reason": "failing-first guards from wave one subagent reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "902ae9c75808ca38813ecd36aa4539b345fcfe34ffb5e38fe33164bc2c5329a4",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/sim/content.ts",
+      "src/sim/equipment.ts",
+      "src/sim/quests.ts",
+      "src/ui/Screens.ts",
+      "src/view/ActorView.ts",
+      "tests/wave1-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795968074.79675,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795968074.76489,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "5875db7f34f02d5042a0c4faa5f28ea87ac3b14578530fe7af3a84eaabb1656f",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/sim/content.ts",
+        "src/sim/equipment.ts",
+        "src/sim/quests.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "tests/wave1-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "5271c4fa3ed1aa47f6cdbc2f1bf3f22773d25c8ed4377f03a62866fd569f2e03",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795967989.19744,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "5271c4fa3ed1aa47f6cdbc2f1bf3f22773d25c8ed4377f03a62866fd569f2e03",
+    "visual_change": true
   }
 ]

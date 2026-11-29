@@ -26,6 +26,7 @@ import {
   applyEquipment,
   equipmentDef,
   reforgeScale,
+  scaledModValue,
   weaponAllows,
   isStatGain,
   isStrictUpgrade,
@@ -1253,7 +1254,7 @@ export function modSummary(mods: Record<string, unknown>, scale = 1): string {
     if (typeof raw !== 'number') continue;
     const label = MOD_LABELS[key];
     if (!label) continue;
-    const value = raw * scale;
+    const value = scaledModValue(key, raw, scale);
     const rounded = Math.abs(value) >= 1 ? Math.round(value) : Math.round(value * 10) / 10;
     const text =
       key === 'dashRecharge'

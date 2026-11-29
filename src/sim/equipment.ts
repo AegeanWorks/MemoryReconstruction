@@ -234,12 +234,17 @@ export function setMods(equipped: EquipmentSlots | undefined): Partial<PlayerSta
   return out as Partial<PlayerStats>;
 }
 
+/** One scaling rule for reforge display and the sim that actually applies it. */
+export function scaledModValue(key: string, raw: number, scale: number): number {
+  return INTEGER.has(key as keyof PlayerStats) && raw === 1 && scale > 1 ? 2 : raw * scale;
+}
+
 function applyMods(out: PlayerStats, mods: Partial<PlayerStats>, scale: number): void {
   for (const [key, raw] of Object.entries(mods)) {
     if (typeof raw !== 'number') continue;
     // Reforge must move every mod it promises: a +1 integer mod rounded back to +1 left ranks
     // 1-3 with no benefit on that line. Only that case rounds up, leaving larger mods untouched.
-    const value = INTEGER.has(key as keyof PlayerStats) && raw === 1 && scale > 1 ? 2 : raw * scale;
+    const value = scaledModValue(key, raw, scale);
     const stat = key as keyof PlayerStats;
     const current = out[stat];
     if (typeof current !== 'number') continue;
