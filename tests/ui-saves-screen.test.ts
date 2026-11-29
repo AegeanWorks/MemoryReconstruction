@@ -57,6 +57,10 @@ describe('Saves wiring', () => {
     const screen = read('../src/ui/SavesScreen.ts');
     expect(screen).toMatch(/confirmButton\(\s*'Delete'/);
     expect(screen).toContain("'Replace this slot?'");
+    // An orphaned expedition holds a playable run even without a career
+    // record; importing over it must confirm just like any other occupied slot.
+    expect(screen).toMatch(/deleteSlotEnabled\(slot\)\s*\?\s*confirmButton/);
+    expect(screen).not.toMatch(/const trigger = slot\.empty\s*\?/);
   });
   it('shows a save indicator, and keeps a failed save on screen longer', () => {
     expect(app).toContain('this.store.onWrite = ');

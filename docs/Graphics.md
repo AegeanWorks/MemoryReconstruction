@@ -216,3 +216,7 @@ Six late guardians reused earlier bosses' alpha masks exactly (IoU 1.000) despit
 ## Item icon fidelity (Cycle 326)
 
 The Choir Glaive's haft dominated `dominantColor`, so its icon read brown/gold (26.2°) while the worn blade glowed violet (247.7°). The blade is now larger and saturated, making the icon's dominant hue 253.2° — within 6° of the glow. The three relic icons whose shared bevel barely registered (storm dial, tide lens, soul anchor) gained explicit lit crescents/edges; their audit lifts are now 116, 96 and 152 pixels respectively, with no relic icon below 20. Guards: `tests/item-icon-fidelity.test.ts` (2/2, both failing before). Evidence: `docs/qa/cycle326-item-icons.png`.
+
+## Storm oracle and trinket hue (Cycle 327)
+
+`tempestOracle` authored `"storm": True` but `_oracle` never consumed the flag, so its 16 alpha frames were pixel-identical to `tideCaller` (IoU 1.000). A forked-bolt and jagged-crest branch now gives it its own silhouette (IoU 0.777). Also, the storm-dial trinket orb was cyan (194.4°) over a blue icon (214.3°), the only trinket outside the icon-palette contract; its glow is now 0x69afff (~212°). Guards: `tests/oracle-signature.test.ts` (2/2) and a new trinket loop in `tests/item-icon-fidelity.test.ts` (3/3), all failing before. Evidence: `docs/qa/cycle327-oracle.png`.

@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795931324.7559,
+    "lease_until": 1795932192.83617,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795924124.7559,
+    "updated_at": 1795924992.83617,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,102 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 320 bevels the walker and all relic icons and fixes the armor/cape recolour collision.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Every actor and item icon gets the same lit edge, and armor and cape dye independently from one original snapshot.",
-        "mitigation": "Three failing-first guards (one numeric), pixel audit, before/after montages, full gates.",
-        "risks": "contract: recolorArmorAndCape added, recolorPixels/Cape now accept an optional source; dependency: none; concurrency: none; state: regenerated palette.",
-        "why": "The shared bevel pass covered enemies and HUD icons but not the 12 player stance sheets or 28 relic icons, and a crystal_mail robe recoloured into the cape hue band was overwritten when a cloak was also worn."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "8a3579f3a6e73c35763af252e5294994051012a984e6424569c250229cddee7c",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795921101.56321,
-      "timestamp_str": "2026-11-29 05:58:21",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[216/216] Bevel everywhere and independent gear colours, zero defects (Cycle 320): player_frame() and all 28 relic icons now receive bevel_light after rim_light; relic_colors.json regenerated; recolorArmorAndCape() snapshots the original pixels so crystal_mail's 197.5-degree robe is no longer repainted by a worn cape. Added tests/art-finishing-complete.test.ts (3/3; numeric guard measured 217.4 before the fix) and updated the call-site guard in tests/armor-head-untouched.test.ts to the new API without weakening its width check. 74/74 audit assets brightened; art/regression tests 17/17. Before/after montages in docs/qa/cycle320-*.png and notes in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        "assets/sprites/player/attack.png",
-        "assets/sprites/player/attack_greatsword.png",
-        "assets/sprites/player/attack_spear.png",
-        "assets/sprites/player/dash.png",
-        "assets/sprites/player/dash_greatsword.png",
-        "assets/sprites/player/dash_spear.png",
-        "assets/sprites/player/idle.png",
-        "assets/sprites/player/idle_greatsword.png",
-        "assets/sprites/player/idle_spear.png",
-        "assets/sprites/player/walk.png",
-        "assets/sprites/player/walk_greatsword.png",
-        "assets/sprites/player/walk_spear.png",
-        "assets/sprites/ui/relic_bog_crown.png",
-        "assets/sprites/ui/relic_choir_staff.png",
-        "assets/sprites/ui/relic_clockwork_gear.png",
-        "assets/sprites/ui/relic_colossus_plate.png",
-        "assets/sprites/ui/relic_crystal_mail.png",
-        "assets/sprites/ui/relic_duelist_mantle.png",
-        "assets/sprites/ui/relic_echo_dagger.png",
-        "assets/sprites/ui/relic_ember_charm.png",
-        "assets/sprites/ui/relic_ember_core.png",
-        "assets/sprites/ui/relic_ember_drape.png",
-        "assets/sprites/ui/relic_ember_ward.png",
-        "assets/sprites/ui/relic_iron_helm.png",
-        "assets/sprites/ui/relic_mire_talisman.png",
-        "assets/sprites/ui/relic_oracle_circlet.png",
-        "assets/sprites/ui/relic_rusted_edge.png",
-        "assets/sprites/ui/relic_scavenger_vest.png",
-        "assets/sprites/ui/relic_scout_hood.png",
-        "assets/sprites/ui/relic_soul_anchor.png",
-        "assets/sprites/ui/relic_storm_dial.png",
-        "assets/sprites/ui/relic_sun_core.png",
-        "assets/sprites/ui/relic_tattered_cloak.png",
-        "assets/sprites/ui/relic_thorn_ring.png",
-        "assets/sprites/ui/relic_tide_lens.png",
-        "assets/sprites/ui/relic_tidecloak.png",
-        "assets/sprites/ui/relic_void_cleaver.png",
-        "assets/sprites/ui/relic_void_mantle.png",
-        "assets/sprites/ui/relic_void_shroud.png",
-        "assets/sprites/ui/relic_void_visor.png",
-        "docs/Graphics.md",
-        "scripts/generate_art_assets.py",
-        "scripts/generate_relic_icons.py",
-        "src/data/relic_colors.json",
-        "src/view/armorTextures.ts",
-        "src/view/gearLook.ts",
-        "tests/armor-head-untouched.test.ts",
-        "docs/qa/cycle320-crystal-mail.png",
-        "docs/qa/cycle320-player-idle.png",
-        "docs/qa/cycle320-tidecloak.png",
-        "tests/art-finishing-complete.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795921102.12762,
-      "timestamp_str": "2026-11-29 05:58:22",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -743,6 +647,63 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795924124.7559,
       "timestamp_str": "2026-11-29 06:48:44",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 327 gives the storm oracle its own silhouette, aligns the storm-dial orb and protects orphan runs from unconfirmed imports.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Distinct storm mob art, icon-consistent trinket glow, and a destructive-action guard on occupied slots.",
+        "mitigation": "Three failing-first guards, browser confirmation, montages, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated mob sheet.",
+        "why": "An authored storm flag was ignored so the tempest oracle duplicated the tide caller, the storm-dial orb hue disagreed with its icon, and importing into an orphaned expedition destroyed a run without confirmation."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "f15ca0dc5493cc69947ba2531b18d856f7e88b5b3aeff9c4eedc4f97da177b5f",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795924992.36148,
+      "timestamp_str": "2026-11-29 07:03:12",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[223/223] Storm oracle, trinket hue and orphan import, zero defects (Cycle 327): _oracle now consumes the authored storm flag with forked bolts and a jagged crest (IoU vs tideCaller 1.000 -> 0.777); storm-dial orb changed to 0x69afff (~212 deg) to match its 214.3-degree icon; Import now gates on deleteSlotEnabled(slot) so an orphaned expedition requires 'Replace this slot?' confirmation. Guards: tests/oracle-signature.test.ts (2/2), a trinket loop in tests/item-icon-fidelity.test.ts (3/3) and tests/ui-saves-screen.test.ts (8/8), all failing before. Browser: orphan Import reads 'Replace this slot?' while a genuinely empty slot keeps plain Import. Evidence docs/qa/cycle327-{oracle,import-confirm}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        "assets/sprites/enemies/tempestOracle.png",
+        "docs/Graphics.md",
+        "docs/UI_REVIEW.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/ui/SavesScreen.ts",
+        "src/view/gearLook.ts",
+        "tests/item-icon-fidelity.test.ts",
+        "tests/ui-saves-screen.test.ts",
+        "docs/qa/cycle327-import-confirm.png",
+        "docs/qa/cycle327-oracle.png",
+        "tests/oracle-signature.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795924992.83617,
+      "timestamp_str": "2026-11-29 07:03:12",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

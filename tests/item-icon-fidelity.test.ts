@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import equipmentJson from '../src/data/equipment.json';
 import relicColors from '../src/data/relic_colors.json';
-import { WEAPON_LOOKS } from '../src/view/gearLook';
+import { TRINKET_LOOKS, WEAPON_LOOKS } from '../src/view/gearLook';
 
 const root = join(__dirname, '..');
 const colors = relicColors as Record<string, { hue: number }>;
@@ -32,6 +32,14 @@ describe('item icon fidelity', () => {
       const look = WEAPON_LOOKS[item.id];
       const distance = hueDistance(rgbHue(look.color), colors[item.id].hue);
       expect(distance, `${item.id}: blade ${rgbHue(look.color).toFixed(1)} vs icon ${colors[item.id].hue}`).toBeLessThanOrEqual(30);
+    }
+  });
+
+  it('colors each orbiting trinket from its own icon', () => {
+    for (const item of items.filter((i) => i.slot === 'trinket')) {
+      const look = TRINKET_LOOKS[item.id];
+      const distance = hueDistance(rgbHue(look.color), colors[item.id].hue);
+      expect(distance, `${item.id}: orb ${rgbHue(look.color).toFixed(1)} vs icon ${colors[item.id].hue}`).toBeLessThanOrEqual(12);
     }
   });
 

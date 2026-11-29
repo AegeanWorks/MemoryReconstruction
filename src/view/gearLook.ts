@@ -66,7 +66,7 @@ export const TRINKET_LOOKS: Readonly<Record<string, TrinketLook>> = {
   sun_core: { color: 0xffd84a, scale: 1.25 },
   bog_crown: { color: 0x8fbf3a, scale: 1 },
   soul_anchor: { color: 0xb9a6ff, scale: 1 },
-  storm_dial: { color: 0x9fe8ff, scale: 1 },
+  storm_dial: { color: 0x69afff, scale: 1 },
   ember_ward: { color: 0xff5a5a, scale: 1 },
 };
 

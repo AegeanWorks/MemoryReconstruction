@@ -631,3 +631,8 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 - **Defect**: opening Saves focused the disabled Play button, dropping keyboard focus to `<body>` in the default slot. `Screens.show()` now focuses the first control that does not match `:disabled`; browser check focused Export.
 - **Defect**: switching the codex to Bestiary left the dialog named "Recovered Memories"; the tab handler now updates `aria-label` with the visible heading. Browser check: Recovered Memories → Bestiary.
 - **Guards**: `tests/sanctuary-state-accuracy.test.ts` (4/4) failed on all four before the fix; existing saves/focus guards updated. Evidence in `docs/qa/cycle324-saves.png`.
+
+## 2026-11-29 orphan import confirmation (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: Import gated on `slot.empty` (career absence), so importing into an orphaned expedition — which the same screen labels 'Expedition in progress' and protects with a Delete confirmation — silently destroyed the playable run in one click. It now uses the same `deleteSlotEnabled(slot)` owns-state predicate as Delete; genuinely empty slots stay frictionless.
+- **Guards**: `tests/ui-saves-screen.test.ts` (8/8) failed before the fix. Browser check: orphan slot's Import button now reads 'Replace this slot?' and asks for confirmation; evidence `docs/qa/cycle327-import-confirm.png`.

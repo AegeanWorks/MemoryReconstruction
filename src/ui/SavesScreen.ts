@@ -72,9 +72,9 @@ function importButton(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement 
       .catch(() => opts.onStatus(`${file.name} could not be read.`));
   });
   const choose = (): void => input.click();
-  const trigger = slot.empty
-    ? button('Import', choose, 'btn small')
-    : confirmButton('Import', 'Replace this slot?', choose, 'btn small');
+  const trigger = deleteSlotEnabled(slot)
+    ? confirmButton('Import', 'Replace this slot?', choose, 'btn small')
+    : button('Import', choose, 'btn small');
   return h('span', {}, trigger, input);
 }
 

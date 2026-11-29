@@ -2120,6 +2120,26 @@ def _oracle(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
     if style.get("tide"):
         for i in range(2):
             line(draw, cell, [(cx - 0.26, 0.46 + i * 0.06 + bob), (cx - 0.14, 0.44 + i * 0.06 + bob)], accent, 2)
+    if style.get("storm"):
+        # Forked bolts and a jagged crest: the storm oracle must not wear the
+        # tide caller's silhouette with a different palette.
+        for side in (-1, 1):
+            sx = cx + side * 0.30
+            line(draw, cell, [
+                (sx, 0.18 + bob),
+                (sx + side * 0.10, 0.32 + bob),
+                (sx - side * 0.02, 0.44 + bob),
+                (sx + side * 0.12, 0.58 + bob),
+            ], accent, 3)
+            poly(draw, cell, [
+                (sx + side * 0.12, 0.58 + bob),
+                (sx + side * 0.02, 0.48 + bob),
+                (sx + side * 0.20, 0.48 + bob),
+            ], fill=accent)
+        for i in range(3):
+            x = cx - 0.20 + i * 0.20
+            poly(draw, cell, [(x - 0.045, 0.18 + bob), (x + 0.045, 0.18 + bob), (x, 0.03 + bob)],
+                 fill=accent, outline=Outline, width=1)
 
 
 def _herald(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:
