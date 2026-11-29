@@ -10729,5 +10729,55 @@
     "surface": "app",
     "surface_digest": "b6b0c34793d2184b0818a1eb9e45efb5929964207088f62872a14e17c796a2fb",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/codex-state-memory.test.ts",
+        "reason": "failing-first guard for codex view and filter persistence"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "b6b0c34793d2184b0818a1eb9e45efb5929964207088f62872a14e17c796a2fb",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/app/App.ts",
+      "src/ui/Screens.ts",
+      "docs/qa/cycle344-codex-state.png",
+      "tests/codex-state-memory.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795944651.57506,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795944651.56973,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "e7cd1eb2b82d1becfbc6222f65a4dd81bdcda94268c4820f5f547aac75598d9f",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle344-codex-state.png",
+        "tests/codex-state-memory.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "c6a8f8c39c978c66eca9a7494325dc54b8be3c1d97e52f27552fd88fbfd5aa60",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795944572.13117,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "c6a8f8c39c978c66eca9a7494325dc54b8be3c1d97e52f27552fd88fbfd5aa60",
+    "visual_change": true
   }
 ]

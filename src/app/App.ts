@@ -77,6 +77,7 @@ import { Hud } from '../ui/Hud';
 import { createTouchControls } from '../ui/TouchControls';
 import {
   Screens,
+  type CodexViewState,
   aspectScreen,
   cairnScreen,
   choiceScreen,
@@ -140,6 +141,8 @@ export class App {
   private readonly input: Input;
   private readonly hud = new Hud();
   private readonly screens: Screens;
+  /** Remembered Codex tab and bestiary filter, restored on every reopen. */
+  private codexView: CodexViewState = { view: 'memories', filter: 'all' };
   private readonly fade = h('div', { class: 'fade' });
   private readonly prompt = h('div', { class: 'sanctuary-prompt hidden' });
   /** Overhead speech balloon shown above nearby residents. */
@@ -477,14 +480,7 @@ export class App {
             const run = this.store.loadRun();
             if (run) this.startRun(run);
           }),
-        onMemories: () =>
-          this.click(() =>
-            this.screens.show(
-              memoriesScreen(this.meta.fragments, this.meta.bestiary, this.meta.bestiaryKills, () =>
-                this.showTitle()
-              )
-            )
-          ),
+        onMemories: () => this.click(() => this.openCodex(() => this.showTitle())),
         onPrologue: () =>
           this.click(() =>
             this.showPrologue(() => {
@@ -592,14 +588,7 @@ export class App {
             const run = this.restSavedRun(restPrice);
             if (run) this.startRun(run);
           }),
-        onMemories: () =>
-          this.click(() =>
-            this.screens.show(
-              memoriesScreen(this.meta.fragments, this.meta.bestiary, this.meta.bestiaryKills, () =>
-                this.showHub()
-              )
-            )
-          ),
+        onMemories: () => this.click(() => this.openCodex(() => this.showHub())),
         onSettings: () => this.click(() => this.showSettings(() => this.showHub())),
         onControls: () => this.click(() => this.screens.show(controlsScreen(() => this.showHub()))),
         onTitle: () => this.click(() => this.showTitle()),
@@ -659,14 +648,7 @@ export class App {
             if (run) this.startRun(run);
           }),
         onRebuild: (id) => this.buyRestoration(id),
-        onMemories: () =>
-          this.click(() =>
-            this.screens.show(
-              memoriesScreen(this.meta.fragments, this.meta.bestiary, this.meta.bestiaryKills, () =>
-                reopen()
-              )
-            )
-          ),
+        onMemories: () => this.click(() => this.openCodex(reopen)),
         onSettings: () => this.click(() => this.showSettings(() => reopen())),
         onControls: () => this.click(() => this.screens.show(controlsScreen(() => reopen()))),
         onBack: () => this.click(() => this.closeHubPanel()),
@@ -1279,6 +1261,22 @@ export class App {
       this.store.saveMeta(this.meta);
     }
     this.startRun(run);
+  }
+
+  /** Opens the Codex at the last chosen tab and bestiary filter. */
+  private openCodex(back: () => void): void {
+    this.screens.show(
+      memoriesScreen(
+        this.meta.fragments,
+        this.meta.bestiary,
+        this.meta.bestiaryKills,
+        () => this.click(back),
+        this.codexView,
+        (state) => {
+          this.codexView = state;
+        }
+      )
+    );
   }
 
   /** Attune one owned relic to start every expedition. */

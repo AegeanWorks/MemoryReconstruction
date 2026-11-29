@@ -662,8 +662,7 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 field-guide encoding (agent reviewer: opencode:hy4-flash-free)
 
-## 2026-11-29 vault bosses and recharge copy (agent reviewer: opencode:hy4-flash-free)
+## 2026-11-29 codex view memory (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: the Chitin and Storm Sovereigns had no `BOSS_PATTERNS` entry, so both inherited the Keeper's full cycle and opening telegraph. They now have authored rhythms (hive swarm/bomb/spiral and storm charge/sweep/slam/bolt), distinct from each other and from the Keeper.
-- **Defect**: the Reforge screen printed beneficial dash-recharge reductions as negative percentages (`-22% dash recharge`) contradicting relic copy about recharging faster. `dashRecharge` left `MOD_PERCENT` and now reads `0.2s faster dash recharge`.
-- **Guards**: `tests/boss-patterns-recharge.test.ts` (2/2) failed on both before the fixes. Browser: both boss cycles and the new copy are shown in `docs/qa/cycle342-boss-patterns.png`.
+- **Defect**: the Codex always reopened on Recovered Memories / All, losing the player's tab and bestiary filter each visit (unlike the Quest Log). `memoriesScreen` now accepts `CodexViewState` and `onState`, seeds both the tab and bestiary filter, and App holds one `codexView` used by all three call sites through `openCodex`.
+- **Guards**: `tests/codex-state-memory.test.ts` (2/2) failed before the fix. Browser: seeding `{view:'bestiary', filter:'guardians'}` selected the Bestiary tab and Guardians filter, hid 78 of 105 cards, and reported the state back; evidence `docs/qa/cycle344-codex-state.png`.

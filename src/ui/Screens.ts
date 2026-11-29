@@ -3511,12 +3511,24 @@ export function coreTeaser(text: string): string {
   return text.match(/^[^.!?]+[.!?]?/)?.[0]?.trim() ?? text;
 }
 
+/** The codex remembers which tab and bestiary filter the player last chose. */
+export interface CodexViewState {
+  view: 'memories' | 'bestiary';
+  filter: string;
+}
+
 export function memoriesScreen(
   owned: readonly string[],
   bestiary: readonly string[],
   bestiaryKills: Readonly<Record<string, number>>,
-  onBack: () => void
+  onBack: () => void,
+  initial?: CodexViewState,
+  onState?: (state: CodexViewState) => void
 ): HTMLElement {
+  let view: CodexViewState['view'] = initial?.view ?? 'memories';
+  let filter: (typeof bestiaryFilters)[number][0] =
+    (initial?.filter as (typeof bestiaryFilters)[number][0]) ?? 'all';
+  const report = (): void => onState?.({ view, filter });
   const have = new Set(owned);
   const loreProgress = memoriesProgress(owned);
   const cores = CORE_MEMORIES.map((core) => {
@@ -3664,24 +3676,19 @@ export function memoriesScreen(
   ];
   const list = h('div', { class: 'beast-grid' }, ...cards);
   const filterButtons = bestiaryFilters.map(([id, label]) =>
-    button(
-      label,
-      () => {
-        const shown = new Set(filterBestiary(entries, id).map((entry) => entry.id));
-        cards.forEach((card, index) =>
-          card.classList.toggle('hidden', !shown.has(entries[index].id))
-        );
-        filterButtons.forEach((btn, at) => {
-          const active = bestiaryFilters[at][0] === id;
-          btn.classList.toggle('active', active);
-          btn.setAttribute('aria-pressed', String(active));
-        });
-      },
-      'btn small'
-    )
+    button(label, () => applyFilter(id), 'btn small')
   );
-  filterButtons.forEach((btn, at) => btn.setAttribute('aria-pressed', String(at === 0)));
-  filterButtons[0].classList.add('active');
+  function applyFilter(id: (typeof bestiaryFilters)[number][0]): void {
+    filter = id;
+    const shown = new Set(filterBestiary(entries, id).map((entry) => entry.id));
+    cards.forEach((card, index) => card.classList.toggle('hidden', !shown.has(entries[index].id)));
+    filterButtons.forEach((btn, at) => {
+      const active = bestiaryFilters[at][0] === id;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    report();
+  }
   const bestiaryPanel = h(
     'div',
     {
@@ -3725,7 +3732,8 @@ export function memoriesScreen(
     bestiaryPanel,
     h('div', { class: 'menu' }, button('Back', onBack))
   );
-  function show(view: 'memories' | 'bestiary'): void {
+  function show(next: CodexViewState['view']): void {
+    view = next;
     const inBestiary = view === 'bestiary';
     heading.textContent = inBestiary ? 'Bestiary' : 'Recovered Memories';
     el.setAttribute('aria-label', heading.textContent);
@@ -3738,8 +3746,10 @@ export function memoriesScreen(
     memoriesTab.setAttribute('aria-pressed', String(!inBestiary));
     bestiaryTab.classList.toggle('active', inBestiary);
     bestiaryTab.setAttribute('aria-pressed', String(inBestiary));
+    report();
   }
-  show('memories');
+  show(initial?.view ?? 'memories');
+  applyFilter((initial?.filter as (typeof bestiaryFilters)[number][0]) ?? 'all');
   return el;
 }
 

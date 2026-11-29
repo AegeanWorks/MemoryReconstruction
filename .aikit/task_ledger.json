@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795950789.74954,
+    "lease_until": 1795951877.96588,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795943589.74954,
+    "updated_at": 1795944677.96588,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,64 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 337 aligns the last armor icon and the barnacled hulk with their identities.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "All armor icons match their slot and the two slugs are distinct species.",
-        "mitigation": "Extended failing-first guards, montages, full gates, retroactive UI review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sprites/palette.",
-        "why": "void_shroud was the last armor-slot relic drawn without the torso silhouette, and brineHulk reused the bog leech mask exactly despite its barnacled-hulk lore."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "d4ef962e9311aa5a036ce2165182bdaedce9ba19eca152bddab06fb3a9a97d5d",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795936629.50862,
-      "timestamp_str": "2026-11-29 10:17:09",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[233/233] Void shroud and brine hulk identities, zero defects (Cycle 337): void_shroud now uses _torso() with void hood trim (IoU with vest 0.758 -> 0.970) and all armor icons are guarded >=0.85; brineHulk gained a barnacle flag with plated hump/shell plates (IoU with bogLeech 1.000 -> 0.700). Extended tests/armor-icon-family.test.ts and tests/mob-signature-completion.test.ts (7/7 combined), failing before. Evidence docs/qa/cycle337-{void-shroud,hulk}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        "assets/sprites/enemies/bogLeech.png",
-        "assets/sprites/enemies/brineHulk.png",
-        "assets/sprites/enemies/cogHound.png",
-        "assets/sprites/ui/relic_void_shroud.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "scripts/generate_relic_icons.py",
-        "src/data/relic_colors.json",
-        "tests/armor-icon-family.test.ts",
-        "tests/mob-signature-completion.test.ts",
-        "docs/qa/cycle337-hulk.png",
-        "docs/qa/cycle337-void-shroud.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795936630.03233,
-      "timestamp_str": "2026-11-29 10:17:10",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -688,6 +630,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795943589.74954,
       "timestamp_str": "2026-11-29 12:13:09",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 344 remembers the Codex tab and bestiary filter across reopens.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Codex navigation persists like the Quest Log, saving re-navigation across 105 species.",
+        "mitigation": "Failing-first guard, browser seeded-state check, full gates, UI contract review.",
+        "risks": "contract: memoriesScreen gains optional state props; dependency: none; concurrency: none; state: session-only view state.",
+        "why": "The Codex always reopened on Recovered Memories / All, discarding the player's chosen tab and bestiary filter on every visit."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "f7d43bb97229b894c86ebe909e4e643f4d5ab3c81ff45bdda0ad35aa50dff953",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795944677.5427,
+      "timestamp_str": "2026-11-29 12:31:17",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[240/240] Codex view memory, zero defects (Cycle 344): memoriesScreen now accepts CodexViewState and onState, seeds both the tab and bestiary filter, and reports changes; App holds one codexView used by all three call sites via openCodex. Added tests/codex-state-memory.test.ts (2/2), failing before. Browser: seeding bestiary/guardians selected the tab and filter, hid 78 of 105 cards and reported the state; evidence docs/qa/cycle344-codex-state.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle344-codex-state.png",
+        "tests/codex-state-memory.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795944677.96588,
+      "timestamp_str": "2026-11-29 12:31:17",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
