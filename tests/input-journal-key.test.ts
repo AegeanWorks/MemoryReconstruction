@@ -76,6 +76,6 @@ describe('the controls screen documents the keys it omits from the game', () => 
   });
 
   it('leaves J documented as the strike key', () => {
-    expect(rows).toMatch(/\['Left click \/ J',[^\]]*Strike/);
+    expect(rows).toMatch(/\[\s*'Left click \/ J',[\s\S]{0,240}?Strike/);
   });
 });

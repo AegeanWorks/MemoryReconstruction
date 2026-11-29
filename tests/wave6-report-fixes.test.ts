@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { questSnapshot } from '../src/sim/quests';
+import { equipmentDef } from '../src/sim/equipment';
+import { claimDailyBounty, dailyBounty, questSnapshot, requestForNpc } from '../src/sim/quests';
 
 const actor = readFileSync(join(__dirname, '../src/view/ActorView.ts'), 'utf8');
 const css = readFileSync(join(__dirname, '../src/ui/ui.css'), 'utf8');
 const screens = readFileSync(join(__dirname, '../src/ui/Screens.ts'), 'utf8');
 const world = readFileSync(join(__dirname, '../src/sim/world.ts'), 'utf8');
+const app = readFileSync(join(__dirname, '../src/app/App.ts'), 'utf8');
 const between = (start: string, end: string): string =>
   actor.slice(actor.indexOf(start), actor.indexOf(end));
 
@@ -69,5 +71,22 @@ describe('wave six report fixes', () => {
     expect(ambush).toContain('state.wavesLeft = 0');
     expect(ambush).toContain('state.spawnDelay = 0');
     expect(ambush).not.toContain('state.wavesLeft = 1');
+  });
+
+  it('points the hearthkeeper request at a relic matching its story', () => {
+    const def = equipmentDef(requestForNpc('hearthkeeper')!.defId);
+    expect(def.name).toMatch(/ember|hearth|coal/i);
+    expect(def.slot).not.toBe('weapon');
+  });
+
+  it('never stores a bounty count beyond its contract', () => {
+    expect(app).toContain('Math.min(contract.target, daily.kills + 1)');
+    expect(app).toContain('Math.min(weekly.target, weeklyProgress.kills + 1)');
+    const key = '2026-11-29';
+    const claimed = claimDailyBounty(
+      { echoes: 0, dailyBounty: { key, kills: dailyBounty(key).target + 1, claimed: false } },
+      key
+    );
+    expect(claimed!.dailyBounty.kills).toBe(dailyBounty(key).target);
   });
 });

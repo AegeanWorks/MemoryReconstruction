@@ -194,6 +194,8 @@ const ROBE_MIN_VAL = 0.14;
  * pass begins below the hood; headwear is drawn as its own layer on top.
  */
 const HOOD_BOTTOM = 26 / 64;
+/** The cloak's upper edge starts above the hood cut; only the eye rows stay protected. */
+const CAPE_TOP = 23 / 64;
 /** How much of the robe's own hue variation survives, so shading keeps a little colour shift. */
 const HUE_KEEP = 0.3;
 
@@ -273,10 +275,10 @@ export function recolorCapePixels(
   width = Math.max(1, data.length / 4),
   source: Uint8ClampedArray = data
 ): void {
-  // The eyes share the cape's cyan band; keep the hood rows untouched here
-  // too, just as the robe pass does.
+  // The cloak's top rows sit just above the hood cut; start there so the
+  // upper cloth is dyed too, while the eye rows above stay untouched.
   const height = data.length / 4 / width;
-  const minRow = height > 1 ? Math.round(height * HOOD_BOTTOM) : 0;
+  const minRow = height > 1 ? Math.round(height * CAPE_TOP) : 0;
   recolorBand(data, look, CAPE_HUE_MIN, CAPE_HUE_MAX, CAPE_HUE_CENTRE, width, minRow, source);
 }
 

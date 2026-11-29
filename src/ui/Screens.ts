@@ -3891,7 +3891,7 @@ const CONTROL_TIPS: ReadonlyArray<readonly [string, readonly string[]]> = [
     'In a fight',
     [
       'Red shapes warn of an attack; dash through the edge for a Graze.',
-      'Three stances trade reach, width and speed; bosses leave relics.',
+      'Three stances trade reach, width and speed; guardians leave memories, the echo trials leave relics.',
       'Hollow selves and rime duellists fight like you: three-swing combos, closing dashes and thin bolts.',
       'The Mirror of Self waits at the end of the road, wearing your stance.',
     ],
@@ -3916,10 +3916,12 @@ const CONTROL_TIPS: ReadonlyArray<readonly [string, readonly string[]]> = [
 
 export function controlsScreen(onBack: () => void): HTMLElement {
   const rows: Array<[string, string]> = [
-    ['WASD / Arrows', 'Move (left stick)'],
-    ['Mouse', 'Aim (right stick)'],
-    ['Left click / J', 'Strike: hold for a three-hit combo (RT)'],
-    ['Right click / K', 'Memory bolt, costs mana (LT)'],
+    [
+      'Left click / J',
+      `Strike: hold for a ${[...new Set(WEAPONS.map((weapon) => weapon.steps.length))]
+        .sort()
+        .join('-')}-hit combo by stance (RT)`,
+    ],
     ['Space / Shift', 'Dash through attacks; brief invulnerability (A / RB)'],
     ['Q', 'Drink a potion (X)'],
     ['R', 'Drink a mana flask (touch: Mana)'],

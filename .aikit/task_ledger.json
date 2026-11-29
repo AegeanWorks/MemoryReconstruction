@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795986108.91153,
+    "lease_until": 1795987973.27224,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795978908.91153,
+    "updated_at": 1795980773.27224,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,55 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 354 clamps boss phase tiers and consumes authored multipliers.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "The final boss phase no longer crashes and authored escalation applies.",
-        "mitigation": "Two failing-first behavior guards, full gates, UI contract review.",
-        "risks": "contract: EnemyPhase gains optional multipliers; dependency: none; concurrency: none; state: sim data.",
-        "why": "The previous phase fix let the Keeper reach phase 3 while PHASES only has indices 0-2, causing a mid-fight TypeError; forgotten also authored speed/damage multipliers that were never read."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "5c82c190984c36357fc4a1c5f7839bc2e6195ecf093cef00f968d83eac39dbd1",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795961660.49591,
-      "timestamp_str": "2026-11-29 17:14:20",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[250/250] Boss phase safety and multipliers, zero defects (Cycle 354): phaseTuning() clamps the boss tuning index to the last tier, so the Keeper's third authored breakpoint no longer reads PHASES[3] and throws; EnemyPhase parses speedMult/damageMult and updateBossPhase applies crossed-phase multipliers to captured base stats. Extended tests/boss-phase-data.test.ts (5/5), failing before with 'Cannot read properties of undefined (reading cooldown)'. Evidence docs/UI_REVIEW.md; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/sim/content.ts",
-        "src/sim/enemies.ts",
-        "tests/boss-phase-data.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795961663.54734,
-      "timestamp_str": "2026-11-29 17:14:23",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -775,6 +726,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795978908.91153,
       "timestamp_str": "2026-11-29 22:01:48",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave seven fixes: hearth request, bounty clamps, cape top, greatsword icon, elite crown/flash motion, Controls copy.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Quest copy matches real gear, progress counts stay bounded, capes and overlays align, accessibility is consistent, and the field manual teaches the real stances and economy.",
+        "mitigation": "Six failing-first guards, one corrected legacy guard, full gates, UI contract verified.",
+        "risks": "contract: none; dependency: WEAPONS already imported; concurrency: none; state: updated knowledge base.",
+        "why": "Wave seven found a stale renamed relic in a resident request, over-target bounty counters, an undyed cape top edge, a low greatsword doll icon, two more unstilled reduced-motion tells and two misleading Controls lines."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "f026a103b6c4ab63b6705d06e6aa041f0fba9accab7a08c4fa4b97e33e82783b",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795980772.15611,
+      "timestamp_str": "2026-11-29 22:32:52",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[257/257] Wave seven subagent fixes, zero defects: hearthkeeper asks for an ember trinket; daily and weekly kill counts clamp at their targets; cape recolouring covers the upper cloak rows without dyeing eyes; the greatsword doll icon sits above the sword icon; elite crown and windup flash hold under reduced motion; Controls copy derives combo length from WEAPONS and credits echo trials for relics. Added tests/wave7-report-fixes.test.ts (6/6), failing before, plus two guards in wave6 file; updated one keyguide regex for the wrapped row. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/app/App.ts",
+        "src/sim/quests.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "src/view/gearLook.ts",
+        "tests/input-journal-key.test.ts",
+        "tests/wave6-report-fixes.test.ts",
+        "tests/wave7-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795980773.27224,
+      "timestamp_str": "2026-11-29 22:32:53",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

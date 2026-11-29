@@ -351,7 +351,7 @@ export class App {
           // Scope the guard to today: yesterday's claimed flag must not stop today's hunt.
           const daily = bountyForDay(this.meta.dailyBounty, key);
           if (!e.boss && e.defId === contract.defId && !daily.claimed) {
-            const progress = daily.kills + 1;
+            const progress = Math.min(contract.target, daily.kills + 1);
             this.meta = {
               ...this.meta,
               dailyBounty: { key, kills: progress, claimed: false },
@@ -368,7 +368,7 @@ export class App {
           // Same rollover rule for the week: last week's claim cannot block this one.
           const weeklyProgress = bountyForDay(this.meta.weeklyBounty, week);
           if (!e.boss && e.defId === weekly.defId && !weeklyProgress.claimed) {
-            const progress = weeklyProgress.kills + 1;
+            const progress = Math.min(weekly.target, weeklyProgress.kills + 1);
             this.meta = {
               ...this.meta,
               weeklyBounty: { key: week, kills: progress, claimed: false },

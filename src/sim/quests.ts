@@ -545,7 +545,7 @@ export function claimDailyBounty(
   if (progress.claimed || progress.kills < contract.target) return undefined;
   return {
     echoes: meta.echoes + contract.reward,
-    dailyBounty: { ...progress, claimed: true },
+    dailyBounty: { ...progress, kills: Math.min(progress.kills, contract.target), claimed: true },
     reward: contract.reward,
   };
 }
@@ -582,7 +582,7 @@ export function claimWeeklyBounty(
   if (progress.claimed || progress.kills < contract.target) return undefined;
   return {
     echoes: meta.echoes + contract.reward,
-    weeklyBounty: { ...progress, claimed: true },
+    weeklyBounty: { ...progress, kills: Math.min(progress.kills, contract.target), claimed: true },
     reward: contract.reward,
   };
 }
@@ -706,9 +706,9 @@ export const RELIC_REQUESTS: Record<string, RelicRequestDef> = {
     line: 'A lens from the drowned harbor. One lamp on the coast has been dark too long.',
   },
   hearthkeeper: {
-    defId: 'ember_core',
+    defId: 'ember_ward',
     echoes: 150,
-    line: 'A hearth that never went out. The kitchen fire could use a coal of it.',
+    line: 'A ward that keeps an ember alive. The kitchen fire could use that coal.',
   },
 };
 

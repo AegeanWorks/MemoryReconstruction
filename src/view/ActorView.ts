@@ -927,7 +927,15 @@ export class ActorView {
     a.flash.currentFrame = a.body.currentFrame;
     a.flash.tint = windup ? 0xff6a3a : staggered ? 0xffdf80 : 0xffffff;
     a.flash.alpha =
-      e.flash > 0 ? 0.9 : windup ? 0.25 + 0.25 * Math.sin(this.time * 30) : staggered ? 0.35 : 0;
+      e.flash > 0
+        ? 0.9
+        : windup
+          ? prefersReducedMotion()
+            ? 0.3
+            : 0.25 + 0.25 * Math.sin(this.time * 30)
+          : staggered
+            ? 0.35
+            : 0;
     a.body.alpha =
       e.state === 'spawning' ? grow : e.state === 'dying' ? Math.max(0, e.stateTime / 0.5) : 1;
     a.shadow.scale.set(
@@ -1025,7 +1033,7 @@ export class ActorView {
     const g = this.bars;
     const visualHeight = e.def.displayHeight * (e.elite ? 1.15 : 1);
     const top = y - visualHeight * 0.95 - 14;
-    const pulse = 0.75 + 0.25 * Math.sin(this.time * 4 + e.id);
+    const pulse = prefersReducedMotion() ? 0.85 : 0.75 + 0.25 * Math.sin(this.time * 4 + e.id);
     // 3-peak golden crown
     g.moveTo(x - 8, top + 6)
       .lineTo(x - 10, top - 2)
