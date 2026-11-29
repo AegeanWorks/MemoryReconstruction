@@ -653,5 +653,9 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 ## 2026-11-29 shipped data mirror and quest log tab (agent reviewer: opencode:hy4-flash-free)
 
 - **Defect**: `assets/data/equipment.json` shipped only 18 of the canonical 28 relics because `equipment` was absent from the manifest's data map, so the generator never refreshed it. The generator now advertises and mirrors the full table; verified 28/28 in both copies.
-- **Defect**: `questLogScreen` always called `show('all')`, so claiming a bounty or tracking a quest rebuilt the journal and discarded the player's chosen tab. It now accepts `initialTab` / `onTab`, and `App.showQuestLog` remembers the tab across re-renders. Browser check with `initialTab: 'ready'` selected only the Ready tab and showed just that section; evidence `docs/qa/cycle334-quest-tab.png`.
-- **Guards**: `tests/mirror-and-tab-state.test.ts` (3/3) failed on all three before the fixes.
+
+## 2026-11-29 exporting orphan runs and local dates (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: a slot with a live expedition but no career record was deliberately shown as playable, yet `exportSlot()` refused it and the Export button was disabled — the one piece of progress the screen could not preserve. Export now succeeds whenever either the career or run key exists, and the button follows `slot.empty && !slot.hasRun`. Round-trip test confirms importing the exported file restores the run.
+- **Defect**: export filenames used UTC dates while the rest of the game dates progress locally, so a late-evening backup could be labelled with yesterday's date. `exportFileName` now uses local year/month/day.
+- **Guards**: `tests/save-orphan-run.test.ts` (6/6) and `tests/ui-saves-screen.test.ts` (9/9) failed before the fixes. Browser: orphan slot's Export is enabled while a truly empty slot's is not; evidence `docs/qa/cycle336-orphan-export.png`.

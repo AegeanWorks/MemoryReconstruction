@@ -10333,5 +10333,59 @@
     "surface": "app",
     "surface_digest": "8aee3c1a2a187cdd3f572a4da70ce8fe59c1a59e91a4cd1485edc34294100851",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/save-orphan-run.test.ts",
+        "reason": "failing-first save export guards"
+      },
+      {
+        "path": "tests/ui-saves-screen.test.ts",
+        "reason": "failing-first save export guards"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "8aee3c1a2a187cdd3f572a4da70ce8fe59c1a59e91a4cd1485edc34294100851",
+    "changed_paths": [
+      "docs/UI_REVIEW.md",
+      "src/save/SaveStore.ts",
+      "src/ui/SavesScreen.ts",
+      "tests/save-orphan-run.test.ts",
+      "tests/ui-saves-screen.test.ts",
+      "docs/qa/cycle336-orphan-export.png"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795934362.16681,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795934362.15083,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "b6eea6a679e1dd6dbe395545764e557082d9a86965ab09a3dab3005da3631837",
+      "scoped_paths": [
+        "docs/UI_REVIEW.md",
+        "src/save/SaveStore.ts",
+        "src/ui/SavesScreen.ts",
+        "tests/save-orphan-run.test.ts",
+        "tests/ui-saves-screen.test.ts",
+        "docs/qa/cycle336-orphan-export.png"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "9ee939e5bff2a84bad732a3e3a501495a62abf9305f5c14415be044349a1f31a",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795934214.80545,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "9ee939e5bff2a84bad732a3e3a501495a62abf9305f5c14415be044349a1f31a",
+    "visual_change": true
   }
 ]

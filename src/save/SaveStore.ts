@@ -471,7 +471,14 @@ export class SaveStore {
 
   /** The slot as a save file, or undefined for an empty slot. */
   exportSlot(slot: number): string | undefined {
-    if (!isSlot(slot) || this.readRaw(slotMetaKey(slot)) === undefined) return undefined;
+    if (!isSlot(slot)) return undefined;
+    // A slot whose career vanished can still hold a playable expedition;
+    // that run must be exportable instead of being trapped in this browser.
+    if (
+      this.readRaw(slotMetaKey(slot)) === undefined &&
+      this.readRaw(slotRunKey(slot)) === undefined
+    )
+      return undefined;
     const file = {
       format: SAVE_FORMAT,
       version: SAVE_FILE_VERSION,

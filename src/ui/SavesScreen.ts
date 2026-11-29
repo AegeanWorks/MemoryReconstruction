@@ -11,7 +11,12 @@ import { confirmButton } from './Screens';
 export const MAX_IMPORT_BYTES = 1_000_000;
 
 export function exportFileName(slot: number, date: Date): string {
-  return `memory-reconstruction-slot${slot}-${date.toISOString().slice(0, 10)}.json`;
+  // Save dates elsewhere are local; a UTC filename would label a late-evening
+  // or early-morning backup with the wrong day.
+  const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate()
+  ).padStart(2, '0')}`;
+  return `memory-reconstruction-slot${slot}-${day}.json`;
 }
 
 export function savedAtText(savedAt: string): string {
@@ -114,7 +119,7 @@ function slotCard(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement {
     },
     'btn small'
   );
-  exportBtn.disabled = slot.empty;
+  exportBtn.disabled = slot.empty && !slot.hasRun;
   const remove = confirmButton(
     'Delete',
     'Delete for good?',

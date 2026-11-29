@@ -39,6 +39,21 @@ describe('a slot that still holds an expedition is not an empty slot', () => {
     expect(slot.hasRun).toBe(true);
   });
 
+  it('exports the orphaned expedition so it can be backed up', () => {
+    const { store } = storeWithOrphanRun();
+    const file = store.exportSlot(1);
+    expect(file, 'orphan slot could not be exported').toBeDefined();
+    expect(JSON.parse(file!).run).toBeDefined();
+  });
+
+  it('restores the expedition when its export is imported into another slot', () => {
+    const { store } = storeWithOrphanRun();
+    const file = store.exportSlot(1)!;
+    const target = new SaveStore(new MemoryStore());
+    expect(target.importSlot(2, file).ok).toBe(true);
+    expect(target.listSlots().find((entry) => entry.slot === 2)!.hasRun).toBe(true);
+  });
+
   it('keeps its Delete action available so the blob can be cleared', () => {
     // Deleting was disabled whenever the career was missing, so this blob
     // could never be freed from the UI.

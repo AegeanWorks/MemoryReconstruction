@@ -26,6 +26,11 @@ describe('Saves screen text', () => {
       'memory-reconstruction-slot2-2026-11-15.json'
     );
   });
+  it('names the export file after the local day, not the UTC day', () => {
+    expect(exportFileName(2, new Date(2026, 10, 29, 1, 0))).toBe(
+      'memory-reconstruction-slot2-2026-11-29.json'
+    );
+  });
   it('says when a slot was last saved, and admits when it does not know', () => {
     expect(savedAtText('2026-11-15T10:00:00.000Z')).toMatch(/2026/);
     expect(savedAtText('')).toBe('Saved before save slots existed');
@@ -42,6 +47,11 @@ describe('Saves screen text', () => {
   });
 });
 describe('Saves wiring', () => {
+  it('lets an orphaned expedition be exported like any occupied slot', () => {
+    expect(read('../src/ui/SavesScreen.ts')).toContain(
+      'exportBtn.disabled = slot.empty && !slot.hasRun'
+    );
+  });
   const app = read('../src/app/App.ts');
   const screens = read('../src/ui/Screens.ts');
   it('opens the Saves screen from the title', () => {

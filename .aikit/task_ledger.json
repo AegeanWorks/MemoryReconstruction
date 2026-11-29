@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795940490.12583,
+    "lease_until": 1795941577.0997,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795933290.12583,
+    "updated_at": 1795934377.0997,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,59 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 329 aligns the paper-doll blade, settings hint and trinket orb with their sources.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Doll icons sit on the authored blade, settings hints read on one line, and the orb stays attached through attacks.",
-        "mitigation": "Three failing-first guards, browser measurements at each stance, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: display only.",
-        "why": "Three overlays ignored their source state: the doll blade used one position for every stance, the difficulty hint wrapped into the 130px label column, and the trinket orb floated free of body lean and squash."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "f8281835a0c4b1768a8bb7c0c59a0f0553ff47e6f455008992ab5a533af5e200",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795926678.24001,
-      "timestamp_str": "2026-11-29 07:31:18",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[225/225] Overlay alignment, zero defects (Cycle 329): InventoryGrid tags the doll blade with data-stance and CSS places sword/spear/greatsword at 39%/27%/40% (browser: 49.9/34.5/51.2 px); the Settings difficulty hint now spans grid columns 2 to end (448px, was 130px) with a phone override; the trinket orb mirrors body.x/body.y, normalized scale and rotation. Added tests/overlay-alignment.test.ts (3/3), all failing before. Evidence docs/qa/cycle329-{doll-stances,settings-hint}.png and docs/UI_REVIEW.md; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/ui/InventoryGrid.ts",
-        "src/ui/ui.css",
-        "src/view/ActorView.ts",
-        "docs/qa/cycle329-doll-stances.png",
-        "docs/qa/cycle329-settings-hint.png",
-        "tests/overlay-alignment.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795926678.81447,
-      "timestamp_str": "2026-11-29 07:31:18",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -690,6 +637,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795933290.12583,
       "timestamp_str": "2026-11-29 09:21:30",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 336 lets orphaned expeditions be exported and names backups by local date.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Every playable expedition can be backed up and round-tripped, and filenames match the player's calendar.",
+        "mitigation": "Failing-first guards including import round-trip, browser check, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: export only.",
+        "why": "A slot with a live run but no career record was shown as playable yet could not be exported, and backup filenames used UTC days rather than local ones."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "9e06890737687053384dfb85ff34f9aad9fdf4d653a7a95d42c2ac07f715b602",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795934375.52048,
+      "timestamp_str": "2026-11-29 09:39:35",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[232/232] Export fidelity, zero defects (Cycle 336): exportSlot now succeeds when either career or run key exists and the Saves Export button follows slot.empty && !slot.hasRun; exportFileName uses local year/month/day. Guards: tests/save-orphan-run.test.ts (6/6, including import round-trip) and tests/ui-saves-screen.test.ts (9/9), failing before the fixes. Browser: orphan Export enabled, empty slot Export disabled; evidence docs/qa/cycle336-orphan-export.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/save/SaveStore.ts",
+        "src/ui/SavesScreen.ts",
+        "tests/save-orphan-run.test.ts",
+        "tests/ui-saves-screen.test.ts",
+        "docs/qa/cycle336-orphan-export.png"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795934377.0997,
+      "timestamp_str": "2026-11-29 09:39:37",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
