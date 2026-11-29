@@ -4113,6 +4113,7 @@
   }
   .building-art img.building-portrait,
   .building-art img.building-badge,
+  .screen.sanctuary-hub .hub-walker,
   .screen.sanctuary-hub .hub-hearth {
     animation: none;
   }

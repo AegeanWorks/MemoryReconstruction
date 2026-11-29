@@ -163,11 +163,13 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
     ctx.strokeStyle =
       room.id === current?.id
         ? '#ffffff'
-        : room.kind === 'combat' || room.kind === 'start'
+        : room.kind === 'combat'
           ? 'rgba(220,210,255,0.5)'
-          : KIND_COLOR[room.kind];
+          : room.kind === 'start'
+            ? KIND_COLOR.start
+            : KIND_COLOR[room.kind];
     ctx.strokeRect(x + 0.5, y + 0.5, rw - 1, rh - 1);
-    if (room.kind !== 'combat' && room.kind !== 'start') {
+    if (room.kind !== 'combat') {
       ctx.fillStyle = KIND_COLOR[room.kind];
       ctx.beginPath();
       ctx.arc(x + rw / 2, y + rh / 2, Math.max(3, scale * 1.6), 0, Math.PI * 2);

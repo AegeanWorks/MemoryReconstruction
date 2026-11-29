@@ -3,6 +3,7 @@
  * a cape re-colours its cyan cloak (a separate hue band, so the two never fight); a trinket adds
  * an orbiting glow. Pure data and pixel maths, so it runs in tests without a canvas.
  */
+import equipmentData from '@data/equipment.json';
 import relicColors from '@data/relic_colors.json';
 import { equipmentExists, liveEquipment, type EquipmentSlots } from '../sim/equipment';
 
@@ -147,22 +148,22 @@ export interface HeadLook {
 export const HEAD_LOOKS: Readonly<Record<string, HeadLook>> = {
   scout_hood: {
     shape: 'hood',
-    color: withIconHue(0x4a6a3a, ICON_COLORS.scout_hood.hue),
+    color: withIconHue(0x4a6a3a, ICON_COLORS.scout_hood?.hue ?? 0),
     trim: 0x2c3f22,
   },
   iron_helm: {
     shape: 'helm',
-    color: withIconHue(0x8d949c, ICON_COLORS.iron_helm.hue),
+    color: withIconHue(0x8d949c, ICON_COLORS.iron_helm?.hue ?? 0),
     trim: 0x5a6169,
   },
   oracle_circlet: {
     shape: 'circlet',
-    color: withIconHue(0xd9b45a, ICON_COLORS.oracle_circlet.hue),
+    color: withIconHue(0xd9b45a, ICON_COLORS.oracle_circlet?.hue ?? 0),
     trim: 0x7ee6ff,
   },
   void_visor: {
     shape: 'visor',
-    color: withIconHue(0x4a3a6a, ICON_COLORS.void_visor.hue),
+    color: withIconHue(0x4a3a6a, ICON_COLORS.void_visor?.hue ?? 0),
     trim: 0xb9a6ff,
   },
 };
@@ -174,8 +175,14 @@ const CAPE_TUNING: Readonly<Record<string, { sat: number; val: number }>> = {
   void_mantle: { sat: 1.1, val: 0.8 },
 };
 
-/** Cape palettes, keyed by relic id. Every cape in equipment.json must have one. */
-export const CAPE_LOOKS: Readonly<Record<string, ArmorLook>> = iconLooks(CAPE_TUNING);
+/** A newly shipped cape gets a usable tint even before its tuning entry lands. */
+const ALL_CAPE_TUNING: Record<string, { sat: number; val: number }> = {};
+for (const item of equipmentData.items)
+  if (item.slot === 'cape')
+    ALL_CAPE_TUNING[item.id] = CAPE_TUNING[item.id] ?? { sat: 1.3, val: 1.2 };
+
+/** Cape palettes, keyed by relic id. Every cape in equipment.json has one. */
+export const CAPE_LOOKS: Readonly<Record<string, ArmorLook>> = iconLooks(ALL_CAPE_TUNING);
 
 /** The robe blue sits here in the player sheets; nothing else in the sprite does. */
 const ROBE_HUE_MIN = 205;

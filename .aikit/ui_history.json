@@ -11713,5 +11713,57 @@
     "surface": "app",
     "surface_digest": "827b1da40a63be9cf71d3307c1d8773b88e91d38567190302c6f8d32514c33ed",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave9-report-fixes.test.ts",
+        "reason": "failing-first guards from wave nine reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "827b1da40a63be9cf71d3307c1d8773b88e91d38567190302c6f8d32514c33ed",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/sim/quests.ts",
+      "src/ui/Minimap.ts",
+      "src/ui/ui.css",
+      "src/view/ActorView.ts",
+      "src/view/gearLook.ts",
+      "tests/wave9-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795984432.2205,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795984432.2186,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "198921a3d2db1ff0674a660e416da57d86473ba2b731874dda8efdbd92a85991",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/sim/quests.ts",
+        "src/ui/Minimap.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "src/view/gearLook.ts",
+        "tests/wave9-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "d2c4e76e97a78222f2ac6d454dc97667b2cd8491d5ea7d395b0279765f94c8ac",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795984388.72461,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "d2c4e76e97a78222f2ac6d454dc97667b2cd8491d5ea7d395b0279765f94c8ac",
+    "visual_change": true
   }
 ]

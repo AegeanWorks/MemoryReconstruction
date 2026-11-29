@@ -620,10 +620,12 @@ function maybeTrustGift(
   vault: Set<string>,
   gifted: Set<string>,
   npcId: string,
-  newTrust: number
+  newTrust: number,
+  excludeId?: string
 ): string | undefined {
   if (newTrust < 3 || gifted.has(npcId)) return undefined;
-  const gift = EQUIPMENT.map((def) => def.id).find((id) => !vault.has(id));
+  // A parting gift must never be the relic just handed over or just awarded.
+  const gift = EQUIPMENT.map((def) => def.id).find((id) => id !== excludeId && !vault.has(id));
   if (gift) {
     vault.add(gift);
     gifted.add(npcId);
@@ -759,7 +761,7 @@ export function applyRelicRequest(
   const gifted = new Set(meta.trustGifted);
   const trust = trustLevel({ trust: meta.trust }, npcId);
   const newTrust = Math.min(3, trust + 1);
-  const gift = maybeTrustGift(vault, gifted, npcId, newTrust);
+  const gift = maybeTrustGift(vault, gifted, npcId, newTrust, request.defId);
   // The relic leaves for good, so its reforge rank and any attunement to it go
   // with it, exactly as selling it at Set Out does. Otherwise a later copy of
   // the same kind would come back already forged, and the Reliquary would keep
