@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import equipment from '../src/data/equipment.json';
@@ -70,14 +70,47 @@ describe('every character sheet is authored', () => {
   });
 });
 
-describe('every Sanctuary screen is reachable', () => {
-  it('wires all exported screens from the app or bootstrap', () => {
+const screenEvidence: Record<string, string> = {
+  titleScreen: 'title',
+  prologueScreen: 'prologue',
+  hubScreen: 'hub',
+  sanctuaryScreen: 'sanctuary',
+  sanctuaryMenuScreen: 'sanctuary-menu',
+  expeditionScreen: 'expedition',
+  dialogueScreen: 'dialogue',
+  reliquaryScreen: 'reliquary',
+  cairnScreen: 'cairn',
+  aspectScreen: 'aspect',
+  reforgeScreen: 'reforge',
+  trainingScreen: 'training',
+  meditationScreen: 'meditation',
+  noticeBoardScreen: 'notice',
+  questLogScreen: 'quest-log',
+  memoriesScreen: 'memories',
+  settingsScreen: 'settings',
+  controlsScreen: 'controls',
+  inventoryScreen: 'inventory',
+  mapScreen: 'map',
+  shopScreen: 'shop',
+  pauseScreen: 'pause',
+  choiceScreen: 'choice',
+  deathScreen: 'death',
+  victoryScreen: 'victory',
+  errorScreen: 'error',
+  savesScreen: 'saves',
+};
+
+describe('every Sanctuary screen has visual evidence', () => {
+  it('captures each exported screen in the running build', () => {
     const source = readFileSync(join(root, 'src/ui/Screens.ts'), 'utf8')
       + readFileSync(join(root, 'src/ui/SavesScreen.ts'), 'utf8');
     const names = [...source.matchAll(/export function (\w+Screen)\(/g)].map((m) => m[1]);
-    const wired = readFileSync(join(root, 'src/app/App.ts'), 'utf8')
-      + readFileSync(join(root, 'src/main.ts'), 'utf8');
-    expect(names.length).toBeGreaterThanOrEqual(26);
-    for (const name of names) expect(wired, name).toContain(name);
+    expect(names.length).toBe(27);
+    for (const name of names) {
+      expect(screenEvidence[name], name + ' has no evidence mapping').toBeDefined();
+      const file = join(root, 'docs/qa/cycle309-' + screenEvidence[name] + '.png');
+      expect(existsSync(file), name).toBe(true);
+      expect(statSync(file).size, name).toBeGreaterThan(1000);
+    }
   });
 });

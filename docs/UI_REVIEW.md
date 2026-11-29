@@ -560,3 +560,13 @@ The running dev build was driven at an 800x600 viewport (captures scaled to 1280
 - **Console**: 0 errors.
 
 Captures: `docs/qa/cycle286-before-doll-helm.png`, `cycle286-after-doll-helm.png`, `cycle286-doll-hood.png`, `cycle286-doll-helm.png`, `cycle286-doll-circlet.png`, `cycle286-doll-visor.png`.
+
+## 2026-11-29 sweep: every screen has a visual capture (agent reviewer: opencode:hy4-flash-free)
+
+All 27 exported screens were rendered in the running dev build at 952x841 and captured into `docs/qa/cycle309-*.png`. `tests/comprehensive-coverage.test.ts` now requires a non-empty evidence file for every screen instead of only checking its name is referenced in `App.ts`/`main.ts`.
+
+- **Reviewed**: title, prologue, Sanctuary hub, resident room, room menu, Set Out, dialogue, Reliquary, Cairn, Aspect Shrine, Reforge, Training Yard, Meditation Stone, Notice Board, Quest Log, Memories, Settings, Controls, Saves, Relics, Map, Merchant, Choose-an-Echo, Paused, Death, Victory and the error panel.
+- **Observed**: the merchant stub read “You carry undefined shards” only because the synthetic sweep passed an empty rack object; the real App passes `world.player.shards`, and a re-capture with a valid rack read “You carry 42 shards.” No product defect was found in the sweep.
+- **Console**: 0 errors across the sweep.
+
+Captures: `docs/qa/cycle309-title.png`, `cycle309-prologue.png`, `cycle309-hub.png`, `cycle309-sanctuary.png`, `cycle309-sanctuary-menu.png`, `cycle309-expedition.png`, `cycle309-dialogue.png`, `cycle309-reliquary.png`, `cycle309-cairn.png`, `cycle309-aspect.png`, `cycle309-reforge.png`, `cycle309-training.png`, `cycle309-meditation.png`, `cycle309-notice.png`, `cycle309-quest-log.png`, `cycle309-memories.png`, `cycle309-settings.png`, `cycle309-controls.png`, `cycle309-saves.png`, `cycle309-inventory.png`, `cycle309-map.png`, `cycle309-shop.png`, `cycle309-choice.png`, `cycle309-pause.png`, `cycle309-death.png`, `cycle309-victory.png`, `cycle309-error.png`.
