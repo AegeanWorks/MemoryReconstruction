@@ -3938,7 +3938,10 @@ def build() -> None:
         },
         "notes": "Hand-painted 2.5D sprite sheets and tile atlases for the Memory Light art direction.",
     }
-    (ASSETS / "data" / "graphics.assets.json").write_text(json.dumps(graphics_assets, indent=2) + "\n", encoding="utf-8")
+    graphics_text = json.dumps(graphics_assets, indent=2) + "\n"
+    (ASSETS / "data" / "graphics.assets.json").write_text(graphics_text, encoding="utf-8")
+    # Keep the src copy in step, just as the atlas is mirrored above.
+    (SRC_DATA / "graphics.assets.json").write_text(graphics_text, encoding="utf-8")
 
     music = json.loads((SRC_DATA / "music.json").read_text(encoding="utf-8"))
     manifest = {

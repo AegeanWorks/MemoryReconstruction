@@ -683,25 +683,73 @@ export class App {
    * put focus on the filter row. Capture the panel scroll and the focused action before the rebuild,
    * then restore both, clamping the action index when the sold row no longer exists.
    */
-  private captureListState(): { scrollTop: number; index: number; key?: string } {
+  private captureListState(): {
+    scrollTop: number;
+    screenTop: number;
+    index: number;
+    key?: string;
+    label: string;
+    buttonIndex: number;
+  } {
     const active = document.activeElement as HTMLElement | null;
     const actions = [...document.querySelectorAll<HTMLElement>('.screen [data-action]')];
+    const buttons = [...document.querySelectorAll<HTMLElement>('.screen button')];
     const panel =
       active?.closest<HTMLElement>('.panel') ??
       document.querySelector<HTMLElement>('.screen .panel');
     return {
       scrollTop: panel?.scrollTop ?? 0,
+      // The quest log, board and dialogue scroll the screen itself, not a .panel.
+      screenTop: document.querySelector<HTMLElement>('.screen')?.scrollTop ?? 0,
       index: active ? actions.indexOf(active) : -1,
       key: active?.dataset.action,
+      label: (active?.getAttribute('aria-label') ?? active?.textContent ?? '').trim(),
+      buttonIndex: active ? buttons.indexOf(active) : -1,
     };
   }
 
-  private restoreListState(state: { scrollTop: number; index: number; key?: string }): void {
+  private restoreListState(state: {
+    scrollTop: number;
+    screenTop: number;
+    index: number;
+    key?: string;
+    label: string;
+    buttonIndex: number;
+  }): void {
     const panel = document.querySelector<HTMLElement>('.screen .panel');
     if (panel) panel.scrollTop = state.scrollTop;
+    const screen = document.querySelector<HTMLElement>('.screen');
+    if (screen) screen.scrollTop = state.screenTop;
+    // Screens whose buttons have no data-action (quests, board, dialogue)
+    // keep focus by label, then by position when a toggle relabels itself.
+    if (!state.key && state.index < 0) {
+      const buttons = [...document.querySelectorAll<HTMLElement>('.screen button')];
+      const same = buttons.find(
+        (el) => (el.getAttribute('aria-label') ?? el.textContent ?? '').trim() === state.label
+      );
+      const at = same ?? buttons[Math.min(Math.max(state.buttonIndex, 0), buttons.length - 1)];
+      if (at && !(at instanceof HTMLButtonElement && at.disabled))
+        at.focus({ preventScroll: true });
+      return;
+    }
     if (state.index < 0) return;
     const actions = [...document.querySelectorAll<HTMLElement>('.screen [data-action]')];
-    if (actions.length === 0) return;
+    if (actions.length === 0) {
+      // Screens without keyed actions keep focus on the same labelled button.
+      const buttons = [...document.querySelectorAll<HTMLElement>('.screen button')];
+      const same = buttons.find(
+        (el) => (el.getAttribute('aria-label') ?? el.textContent ?? '').trim() === state.label
+      );
+      if (same && !(same instanceof HTMLButtonElement && same.disabled)) {
+        same.focus({ preventScroll: true });
+        return;
+      }
+      // A toggle can relabel itself (Track -> Untrack); keep its position.
+      const at = buttons[Math.min(Math.max(state.buttonIndex, 0), buttons.length - 1)];
+      if (at && !(at instanceof HTMLButtonElement && at.disabled))
+        at.focus({ preventScroll: true });
+      return;
+    }
     const usable = (el: HTMLElement | null | undefined): el is HTMLElement =>
       !!el && !(el instanceof HTMLButtonElement && el.disabled);
     // The same control, found by its key, survives a reorder (an equipped relic leaves the bag).
@@ -734,6 +782,13 @@ export class App {
       el.focus({ preventScroll: true });
       return;
     }
+  }
+
+  /** Re-render a long Sanctuary screen without losing scroll or the focused action. */
+  private renderWithState(build: () => void): void {
+    const state = this.captureListState();
+    build();
+    this.restoreListState(state);
   }
 
   private showExpedition(): void {
@@ -837,49 +892,50 @@ export class App {
       this.sound.setSuspended(true);
     } else if (this.world?.mode === 'sanctuary') this.state = 'hub';
     this.input.releaseAll();
-    const render = (): void => {
-      const key = dailyKey();
-      const week = weeklyKey();
-      this.screens.show(
-        questLogScreen(
-          this.meta,
-          this.questSnapshotNow(),
-          { contract: dailyBounty(key), progress: bountyForDay(this.meta.dailyBounty, key) },
-          {
-            onClaimDaily: () => {
-              const settled = claimDailyBounty(this.meta, key);
-              if (!settled) return;
-              this.sound.click();
-              this.meta = { ...this.meta, ...settled };
-              this.store.saveMeta(this.meta);
-              this.hud.toast(`Daily mark claimed · +${settled.reward} echoes`);
-              render();
-            },
-            weekly: {
-              contract: weeklyBounty(week),
-              progress: bountyForDay(this.meta.weeklyBounty, week),
-              onClaim: () => {
-                const settled = claimWeeklyBounty(this.meta, week);
+    const render = (): void =>
+      this.renderWithState(() => {
+        const key = dailyKey();
+        const week = weeklyKey();
+        this.screens.show(
+          questLogScreen(
+            this.meta,
+            this.questSnapshotNow(),
+            { contract: dailyBounty(key), progress: bountyForDay(this.meta.dailyBounty, key) },
+            {
+              onClaimDaily: () => {
+                const settled = claimDailyBounty(this.meta, key);
                 if (!settled) return;
                 this.sound.click();
                 this.meta = { ...this.meta, ...settled };
                 this.store.saveMeta(this.meta);
-                this.hud.toast(`Weekly contract claimed · +${settled.reward} echoes`);
+                this.hud.toast(`Daily mark claimed · +${settled.reward} echoes`);
+                render();
+              },
+              weekly: {
+                contract: weeklyBounty(week),
+                progress: bountyForDay(this.meta.weeklyBounty, week),
+                onClaim: () => {
+                  const settled = claimWeeklyBounty(this.meta, week);
+                  if (!settled) return;
+                  this.sound.click();
+                  this.meta = { ...this.meta, ...settled };
+                  this.store.saveMeta(this.meta);
+                  this.hud.toast(`Weekly contract claimed · +${settled.reward} echoes`);
+                  render();
+                },
+              },
+              trackedQuest: this.meta.trackedQuest,
+              onTrack: (id) => {
+                this.meta = { ...this.meta, trackedQuest: id };
+                this.store.saveMeta(this.meta);
+                this.sound.click();
                 render();
               },
             },
-            trackedQuest: this.meta.trackedQuest,
-            onTrack: (id) => {
-              this.meta = { ...this.meta, trackedQuest: id };
-              this.store.saveMeta(this.meta);
-              this.sound.click();
-              render();
-            },
-          },
-          () => this.click(back)
-        )
-      );
-    };
+            () => this.click(back)
+          )
+        );
+      });
     render();
   }
 
@@ -898,36 +954,37 @@ export class App {
   private showNoticeBoard(): void {
     this.state = 'hub';
     this.input.releaseAll();
-    const render = (): void => {
-      this.screens.show(
-        noticeBoardScreen(this.meta, this.questSnapshotNow(), {
-          trackedQuest: this.meta.trackedQuest,
-          onAccept: (id) => {
-            if (this.meta.quests.accepted.includes(id)) return;
-            this.sound.click();
-            this.meta = {
-              ...this.meta,
-              quests: {
-                ...this.meta.quests,
-                accepted: [...this.meta.quests.accepted, id],
-                acceptedAt: { ...this.meta.quests.acceptedAt, [id]: Date.now() },
-              },
-            };
-            this.store.saveMeta(this.meta);
-            render();
-          },
-          onTrack: (id) => {
-            this.sound.click();
-            this.meta = { ...this.meta, trackedQuest: id };
-            this.store.saveMeta(this.meta);
-            render();
-          },
-          onVisit: (npcId) => this.showNpc(npcId),
-          onOpenLog: () => this.showQuestLog(() => this.showNoticeBoard()),
-          onBack: () => this.showHub(),
-        })
-      );
-    };
+    const render = (): void =>
+      this.renderWithState(() => {
+        this.screens.show(
+          noticeBoardScreen(this.meta, this.questSnapshotNow(), {
+            trackedQuest: this.meta.trackedQuest,
+            onAccept: (id) => {
+              if (this.meta.quests.accepted.includes(id)) return;
+              this.sound.click();
+              this.meta = {
+                ...this.meta,
+                quests: {
+                  ...this.meta.quests,
+                  accepted: [...this.meta.quests.accepted, id],
+                  acceptedAt: { ...this.meta.quests.acceptedAt, [id]: Date.now() },
+                },
+              };
+              this.store.saveMeta(this.meta);
+              render();
+            },
+            onTrack: (id) => {
+              this.sound.click();
+              this.meta = { ...this.meta, trackedQuest: id };
+              this.store.saveMeta(this.meta);
+              render();
+            },
+            onVisit: (npcId) => this.showNpc(npcId),
+            onOpenLog: () => this.showQuestLog(() => this.showNoticeBoard()),
+            onBack: () => this.showHub(),
+          })
+        );
+      });
     render();
   }
 
@@ -994,148 +1051,151 @@ export class App {
   private showNpc(npcId: string): void {
     this.state = 'hub';
     this.input.releaseAll();
-    const render = (): void => {
-      const quest = nextQuestForNpc(npcId, this.meta.quests.claimed);
-      const snapshot = this.questSnapshotNow();
-      const accepted = !!quest && this.meta.quests.accepted.includes(quest.id);
-      const claimed = !!quest && this.meta.quests.claimed.includes(quest.id);
-      // Raw, not clamped: the base counter clamps itself in the dialogue, while the bonus line
-      // must keep climbing past the base target so the stretch goal is visible where it is claimed.
-      const progress = quest ? questRawProgress(quest, snapshot) : 0;
-      const state = questStateFor(quest, accepted, claimed, progress);
-      const stories = npcStories(npcId, snapshot, this.meta.victories, state);
-      const trust = trustLevel(this.meta, npcId);
-      const request = requestForNpc(npcId);
-      const wantedRelic = request
-        ? {
-            name: equipmentDef(request.defId).name,
-            echoes: request.echoes,
-            line: request.line,
-            owned: this.meta.vault.includes(request.defId),
-            done: this.meta.relicRequests.includes(npcId),
-          }
-        : undefined;
-      this.screens.show(
-        dialogueScreen({
-          npcId,
-          progress,
-          accepted,
-          claimed,
-          trust,
-          trustBonus: quest ? trustBonus(quest.rewardEchoes, trust) : 0,
-          rushMinutes:
-            quest && accepted && !claimed
-              ? rushMinutesLeft(this.meta.quests.acceptedAt[quest.id])
-              : undefined,
-          tributeCost:
-            trust < 3 && this.meta.echoes >= tributeCost(trust) ? tributeCost(trust) : undefined,
-          stories,
-          quest,
-          epilogue: epilogueForNpc(npcId, this.meta.quests.claimed),
-          wantedRelic,
-          hint: ROAD_HINTS[npcId] ?? '',
-          onGiveRelic: () => {
-            const settled = applyRelicRequest(this.meta, npcId);
-            if (!settled || !request) return;
-            this.sound.click();
-            this.meta = { ...this.meta, ...settled };
-            this.hud.toast(
-              `Relic delivered · +${request.echoes} echoes · trust ${'♥'.repeat(
-                trustLevel(this.meta, npcId)
-              )}`
-            );
-            if (settled.gift) {
-              let name = settled.gift;
-              try {
-                name = equipmentDef(settled.gift).name;
-              } catch {
-                /* keep the raw id */
-              }
-              this.hud.toast(
-                `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
-                true
-              );
+    const render = (): void =>
+      this.renderWithState(() => {
+        const quest = nextQuestForNpc(npcId, this.meta.quests.claimed);
+        const snapshot = this.questSnapshotNow();
+        const accepted = !!quest && this.meta.quests.accepted.includes(quest.id);
+        const claimed = !!quest && this.meta.quests.claimed.includes(quest.id);
+        // Raw, not clamped: the base counter clamps itself in the dialogue, while the bonus line
+        // must keep climbing past the base target so the stretch goal is visible where it is claimed.
+        const progress = quest ? questRawProgress(quest, snapshot) : 0;
+        const state = questStateFor(quest, accepted, claimed, progress);
+        const stories = npcStories(npcId, snapshot, this.meta.victories, state);
+        const trust = trustLevel(this.meta, npcId);
+        const request = requestForNpc(npcId);
+        const wantedRelic = request
+          ? {
+              name: equipmentDef(request.defId).name,
+              echoes: request.echoes,
+              line: request.line,
+              owned: this.meta.vault.includes(request.defId),
+              done: this.meta.relicRequests.includes(npcId),
             }
-            this.store.saveMeta(this.meta);
-            render();
-          },
-          onTribute: () => {
-            const settled = applyTribute(this.meta, npcId);
-            if (!settled) return;
-            this.sound.click();
-            this.meta = { ...this.meta, ...settled };
-            this.hud.toast(`Tribute accepted · trust ${'♥'.repeat(trustLevel(this.meta, npcId))}`);
-            if (settled.gift) {
-              let name = settled.gift;
-              try {
-                name = equipmentDef(settled.gift).name;
-              } catch {
-                /* keep the raw id */
-              }
+          : undefined;
+        this.screens.show(
+          dialogueScreen({
+            npcId,
+            progress,
+            accepted,
+            claimed,
+            trust,
+            trustBonus: quest ? trustBonus(quest.rewardEchoes, trust) : 0,
+            rushMinutes:
+              quest && accepted && !claimed
+                ? rushMinutesLeft(this.meta.quests.acceptedAt[quest.id])
+                : undefined,
+            tributeCost:
+              trust < 3 && this.meta.echoes >= tributeCost(trust) ? tributeCost(trust) : undefined,
+            stories,
+            quest,
+            epilogue: epilogueForNpc(npcId, this.meta.quests.claimed),
+            wantedRelic,
+            hint: ROAD_HINTS[npcId] ?? '',
+            onGiveRelic: () => {
+              const settled = applyRelicRequest(this.meta, npcId);
+              if (!settled || !request) return;
+              this.sound.click();
+              this.meta = { ...this.meta, ...settled };
               this.hud.toast(
-                `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
-                true
+                `Relic delivered · +${request.echoes} echoes · trust ${'♥'.repeat(
+                  trustLevel(this.meta, npcId)
+                )}`
               );
-            }
-            this.store.saveMeta(this.meta);
-            render();
-          },
-          onAccept: () => {
-            if (!quest || accepted) return;
-            this.sound.click();
-            this.meta = {
-              ...this.meta,
-              quests: {
-                ...this.meta.quests,
-                accepted: [...this.meta.quests.accepted, quest.id],
-                acceptedAt: { ...this.meta.quests.acceptedAt, [quest.id]: Date.now() },
-              },
-            };
-            this.store.saveMeta(this.meta);
-            render();
-          },
-          onClaim: () => {
-            if (!quest || claimed || progress < quest.target) return;
-            this.sound.click();
-            const trustBefore = trustLevel(this.meta, npcId);
-            const bonusTier = questBonus(quest);
-            const bonusEchoes =
-              bonusTier && questBonusReached(quest, snapshot) ? bonusTier.echoes : 0;
-            const settled = applyQuestClaim(this.meta, npcId, quest, Date.now(), bonusEchoes);
-            this.meta = { ...this.meta, ...settled };
-            if (this.meta.trackedQuest === quest.id)
-              this.meta = { ...this.meta, trackedQuest: null };
-            const bonus = trustBonus(quest.rewardEchoes, trustBefore);
-            const parts = [`+${quest.rewardEchoes} echoes`];
-            if (bonus > 0) parts.push(`+${bonus} friends' share`);
-            if (bonusEchoes > 0) parts.push(`+${bonusEchoes} bonus`);
-            if (settled.rush > 0) parts.push(`+${settled.rush} rush bonus`);
-            this.hud.toast(`Task complete · ${parts.join(', ')}`);
-            if (settled.gift) {
-              const name = (() => {
+              if (settled.gift) {
+                let name = settled.gift;
                 try {
-                  return equipmentDef(settled.gift).name;
+                  name = equipmentDef(settled.gift).name;
                 } catch {
-                  return settled.gift;
+                  /* keep the raw id */
                 }
-              })();
+                this.hud.toast(
+                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
+                  true
+                );
+              }
+              this.store.saveMeta(this.meta);
+              render();
+            },
+            onTribute: () => {
+              const settled = applyTribute(this.meta, npcId);
+              if (!settled) return;
+              this.sound.click();
+              this.meta = { ...this.meta, ...settled };
               this.hud.toast(
-                `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
-                true
+                `Tribute accepted · trust ${'♥'.repeat(trustLevel(this.meta, npcId))}`
               );
-            }
-            this.store.saveMeta(this.meta);
-            render();
-          },
-          onClose: () =>
-            this.click(() => {
-              // Step away back into the room the conversation happened in.
-              if (this.world?.mode === 'sanctuary') this.resumeRoom();
-              else this.closeHubPanel();
-            }),
-        })
-      );
-    };
+              if (settled.gift) {
+                let name = settled.gift;
+                try {
+                  name = equipmentDef(settled.gift).name;
+                } catch {
+                  /* keep the raw id */
+                }
+                this.hud.toast(
+                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
+                  true
+                );
+              }
+              this.store.saveMeta(this.meta);
+              render();
+            },
+            onAccept: () => {
+              if (!quest || accepted) return;
+              this.sound.click();
+              this.meta = {
+                ...this.meta,
+                quests: {
+                  ...this.meta.quests,
+                  accepted: [...this.meta.quests.accepted, quest.id],
+                  acceptedAt: { ...this.meta.quests.acceptedAt, [quest.id]: Date.now() },
+                },
+              };
+              this.store.saveMeta(this.meta);
+              render();
+            },
+            onClaim: () => {
+              if (!quest || claimed || progress < quest.target) return;
+              this.sound.click();
+              const trustBefore = trustLevel(this.meta, npcId);
+              const bonusTier = questBonus(quest);
+              const bonusEchoes =
+                bonusTier && questBonusReached(quest, snapshot) ? bonusTier.echoes : 0;
+              const settled = applyQuestClaim(this.meta, npcId, quest, Date.now(), bonusEchoes);
+              this.meta = { ...this.meta, ...settled };
+              if (this.meta.trackedQuest === quest.id)
+                this.meta = { ...this.meta, trackedQuest: null };
+              const bonus = trustBonus(quest.rewardEchoes, trustBefore);
+              const parts = [`+${quest.rewardEchoes} echoes`];
+              if (bonus > 0) parts.push(`+${bonus} friends' share`);
+              if (bonusEchoes > 0) parts.push(`+${bonusEchoes} bonus`);
+              if (settled.rush > 0) parts.push(`+${settled.rush} rush bonus`);
+              this.hud.toast(`Task complete · ${parts.join(', ')}`);
+              if (settled.gift) {
+                const name = (() => {
+                  try {
+                    return equipmentDef(settled.gift).name;
+                  } catch {
+                    return settled.gift;
+                  }
+                })();
+                this.hud.toast(
+                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
+                  true
+                );
+              }
+              this.store.saveMeta(this.meta);
+              render();
+            },
+            onClose: () =>
+              this.click(() => {
+                // Step away back into the room the conversation happened in.
+                if (this.world?.mode === 'sanctuary') this.resumeRoom();
+                else this.closeHubPanel();
+              }),
+          })
+        );
+      });
     render();
   }
 
@@ -1323,7 +1383,7 @@ export class App {
     this.meta = { ...this.meta, echoes: next.echoes, restorations: next.restorations };
     this.store.saveMeta(this.meta);
     this.sound.click();
-    this.openHubPanel();
+    this.renderWithState(() => this.openHubPanel());
   }
 
   /** Prompt for whatever the Walker is standing next to in the Sanctuary. */
@@ -1537,7 +1597,7 @@ export class App {
     };
     let status =
       'Pick a relic to see it. Drag it onto its slot or your wanderer to wear it; arrow keys move, Enter picks.';
-    const render = (list?: { scrollTop: number; index: number }): void => {
+    const render = (list?: Parameters<App['restoreListState']>[0]): void => {
       this.screens.show(
         inventoryScreen(
           world,

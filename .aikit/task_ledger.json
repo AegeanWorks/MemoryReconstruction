@@ -1,6 +1,6 @@
 {
   "active_task": {
-    "active_phase": 2,
+    "active_phase": 4,
     "continuations": [
       {
         "agent": "kilo:1f247de1",
@@ -183,19 +183,13 @@
         "from": "kilo:mr285"
       }
     ],
-    "impact_assessment": {
-      "benefits": "Inactive relics stay visually dark, backdrops work at any base path, and completion is announced as completion.",
-      "mitigation": "Four failing-first guards, browser check of the resolved backdrop variable, UI contract, full gates.",
-      "risks": "contract: gearLooks gains an optional stance argument; dependency: none; concurrency: none; state: none.",
-      "why": "A stance-locked relic grants no stats while dark but still recoloured the walker and doll; hub CSS used root-absolute backdrop URLs that break under a subpath; maxed rows announced a dead Restore action."
-    },
-    "last_phase": "phase 2",
-    "lease_until": 1795917191.0133,
+    "last_phase": "phase 4",
+    "lease_until": 1795917873.99967,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795909991.0133,
+    "updated_at": 1795910673.99967,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -332,61 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[192/192] HUD, map and live quest progress from the swarm audit, zero defects (Cycle 296): Hud printed '[E]/[1-3]/[V]/[G]/[T]' on touch layouts, the map key was scaled to ~6px and could promise rings in undiscovered rooms, questSnapshotNow read only settled meta counters, enemyHabitats ignored echo arenas, and rushRemaining advertised 30 minutes for a future acceptance. Added tests/live-quest-and-hud.test.ts (6): failed 6/6 on old source and now 6/6; updated ui-touch-landscape.test.ts to pin direct canvas sizing instead of container scale (9/9 together). HUD tokens are gated on this.touch, the map canvas is sized directly at both breakpoints, marker hints use the same known-room test as drawMap, quest snapshots add live kills/elites/bosses/depth while meta stays canonical, echo-arena appearances are listed, and future timestamps no longer pay or advertise a rush. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "src/app/App.ts",
-        "src/sim/content.ts",
-        "src/sim/quests.ts",
-        "src/ui/Hud.ts",
-        "src/ui/Minimap.ts",
-        "src/ui/ui.css",
-        "tests/ui-touch-landscape.test.ts",
-        "tests/live-quest-and-hud.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795906553.76581,
-      "timestamp_str": "2026-11-29 01:55:53",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 297 closes the asset-pipeline and lore findings: mirrored data files, current graphics docs and a non-misleading fragment hint.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Every advertised data mirror matches its canonical file, contributor docs match the generated art, and the final fragment gets an honest location line.",
-        "mitigation": "Four failing-first guards, deterministic regeneration, existing lore suites, full gates.",
-        "risks": "contract: none, generated copies and presentation only; dependency: none; concurrency: none; state: canonical src/data files are untouched.",
-        "why": "The manifest advertised nine data files that were stale copies of src/data, Graphics.md still described 64px enemies and four player strips, and the codex promised 'Sanctuary' for a fragment that can be awarded by the fallback queue on any floor."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e82e87a64bf7c05783375b8198a5599dc70bfdec8a1355f50032de0a874dd061",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795907100.3,
-      "timestamp_str": "2026-11-29 02:05:00",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -719,6 +658,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795909991.0133,
       "timestamp_str": "2026-11-29 02:53:11",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 304 keeps scroll and focus through Sanctuary re-renders and mirrors the generated asset catalogue into src/data.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Long Sanctuary screens keep their place and focused action after an update, and both copies of the generated catalogue agree.",
+        "mitigation": "Three failing-first guards, browser check of scroll and focus after a Track toggle, UI contract, full gates.",
+        "risks": "contract: captureListState gains screenTop/label/buttonIndex fields; dependency: none; concurrency: none; state: none.",
+        "why": "Quest log, Notice Board, dialogue and Restore actions rebuilt their screens and jumped focus to the first control while losing scroll; the art generator wrote graphics.assets.json only into assets/data, leaving the src copy stale."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "0b56cfa9f0981bf24898ff4905ed1cafe36a0aa4c70667014f562d48f6db24cd",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795910673.56177,
+      "timestamp_str": "2026-11-29 03:04:33",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[200/200] State-preserving Sanctuary screens and asset mirror, zero defects (Cycle 304): claim/track/accept and restore actions re-rendered screens via Screens.show, which re-focused the first button and reset scroll to the top; the catalogue generator never mirrored graphics.assets.json into src/data. Added tests/render-state-and-mirror.test.ts (3): failed 3/3 on old source, now 15/15 with the list-state guard. captureListState now records screen scroll, focus label and button index; renderWithState wraps the four re-render sites; restoreListState returns focus by key, label or position (so Track -> Untrack keeps focus) and restores both panel and screen scroll. The generator mirrors the catalogue text into src/data. Browser proof on the Notice Board: scrollTop 200 before and after clicking Track, focus moved from 'Track' to the relabelled 'Untrack' in place. UI contract verify/finish clean; npm test, mechanics, typecheck, lint, build and aikit check 8/8 pass; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "scripts/generate_art_assets.py",
+        "src/app/App.ts",
+        "src/data/graphics.assets.json",
+        "tests/render-state-and-mirror.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795910673.99967,
+      "timestamp_str": "2026-11-29 03:04:33",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
