@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795921417.14624,
+    "lease_until": 1795921912.709,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795914217.14624,
+    "updated_at": 1795914712.709,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,55 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 305 lifts the HUD interaction prompt above the vitals plate on narrow and short screens.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "It wraps, caps its width and sits 190px above the bottom so the prompt and vitals stay readable.",
-        "mitigation": "Failing-first CSS guard, runtime computed-style check in a 390px iframe, UI contract, full gates.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
-        "why": "The prompt kept bottom:18% and white-space:nowrap at 390x844 and 844x390, painting on top of the full-width vitals plate and running off small screens."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "a8438639f7c8c5b035ea2fd744fda014749ff9444587b9fefc2fc2275035fb10",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795911117.73047,
-      "timestamp_str": "2026-11-29 03:11:57",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[201/201] Small-screen HUD prompt, zero defects (Cycle 305): .prompt had no small/short override, so at 390x844 and 844x390 it overlapped the full-width vitals and its nowrap label could run offscreen. Added tests/ui-prompt-small-screen.test.ts (1): failed before the CSS block, passes now; updated ui-responsive-layout.test.ts to match media queries exactly so a comma-separated block cannot shadow the 560px one (5/5). New @media (max-width: 560px), (max-height: 460px) block sets bottom calc(190px + var(--safe-bottom)), max-width calc(100vw - 24px), white-space normal, centred text and 12px font. Runtime check in a running-game iframe sized 390x844: media query matches, computed bottom 190px, max-width 362px, white-space normal. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "src/ui/ui.css",
-        "tests/ui-responsive-layout.test.ts",
-        "tests/ui-prompt-small-screen.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795911118.45621,
-      "timestamp_str": "2026-11-29 03:11:58",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -710,6 +661,130 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795914217.14624,
       "timestamp_str": "2026-11-29 04:03:37",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 312 sweeps all 77 actor sheets and pins per-sheet visual evidence.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Every player stance and enemy sheet has a rendered capture, pinned by the guard, plus a full cast overview.",
+        "mitigation": "Running-build canvas sweep, 77 per-sheet captures, mutation check, full gates.",
+        "risks": "contract: none, docs/tests/assets only; dependency: none; concurrency: none; state: none.",
+        "why": "The coverage guard proved sheets existed but never showed their rendered appearance; per-species visual proof was missing."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "fbab66e19e58af1be4e9e37365fd7443f2bc4660b3acd5ba833dfa4e33caa22b",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795914712.2208,
+      "timestamp_str": "2026-11-29 04:11:52",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[208/208] Actor art visual sweep, zero defects (Cycle 312): rendered all 12 player stance strips and 65 enemy sheets in the running build into docs/qa/cycle312-actor-overview.png and produced one cropped evidence image per sheet in docs/qa/sprites/ (77 files, 216KB). No broken or duplicate sheet found. Extended tests/comprehensive-coverage.test.ts to require a non-empty evidence file for each of the 77 sheets (7/7); mutation check removing sprites/idle.png failed with 'idle: expected false to be true' and passed after restore. Documented in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        "docs/Graphics.md",
+        "tests/comprehensive-coverage.test.ts",
+        "docs/qa/cycle312-actor-overview.png",
+        "docs/qa/sprites/abyssalRevenant.png",
+        "docs/qa/sprites/ashHerald.png",
+        "docs/qa/sprites/attack.png",
+        "docs/qa/sprites/attack_greatsword.png",
+        "docs/qa/sprites/attack_spear.png",
+        "docs/qa/sprites/bogLeech.png",
+        "docs/qa/sprites/bombardier.png",
+        "docs/qa/sprites/boneKnight.png",
+        "docs/qa/sprites/boneTyrant.png",
+        "docs/qa/sprites/briarWolf.png",
+        "docs/qa/sprites/brineHulk.png",
+        "docs/qa/sprites/catacombArcher.png",
+        "docs/qa/sprites/caveDweller.png",
+        "docs/qa/sprites/chitinSovereign.png",
+        "docs/qa/sprites/choirHierophant.png",
+        "docs/qa/sprites/cinderHound.png",
+        "docs/qa/sprites/cinderWarden.png",
+        "docs/qa/sprites/clockworkRegent.png",
+        "docs/qa/sprites/cogHound.png",
+        "docs/qa/sprites/crystalGolem.png",
+        "docs/qa/sprites/crystalGuardian.png",
+        "docs/qa/sprites/dash.png",
+        "docs/qa/sprites/dash_greatsword.png",
+        "docs/qa/sprites/dash_spear.png",
+        "docs/qa/sprites/dreadChampion.png",
+        "docs/qa/sprites/drownedBlademaster.png",
+        "docs/qa/sprites/echo.png",
+        "docs/qa/sprites/firstMemory.png",
+        "docs/qa/sprites/forgotten.png",
+        "docs/qa/sprites/forgottenGiant.png",
+        "docs/qa/sprites/frostOracle.png",
+        "docs/qa/sprites/frostWarden.png",
+        "docs/qa/sprites/galeArcher.png",
+        "docs/qa/sprites/gloomStalker.png",
+        "docs/qa/sprites/graveHound.png",
+        "docs/qa/sprites/guardian.png",
+        "docs/qa/sprites/gutterRunner.png",
+        "docs/qa/sprites/harborGunner.png",
+        "docs/qa/sprites/hiveDrone.png",
+        "docs/qa/sprites/hiveGuard.png",
+        "docs/qa/sprites/hiveQueen.png",
+        "docs/qa/sprites/hollowBehemoth.png",
+        "docs/qa/sprites/idle.png",
+        "docs/qa/sprites/idle_greatsword.png",
+        "docs/qa/sprites/idle_spear.png",
+        "docs/qa/sprites/keeper.png",
+        "docs/qa/sprites/leviathan.png",
+        "docs/qa/sprites/magmaHound.png",
+        "docs/qa/sprites/mireSovereign.png",
+        "docs/qa/sprites/nullHound.png",
+        "docs/qa/sprites/petalWitch.png",
+        "docs/qa/sprites/plagueCaster.png",
+        "docs/qa/sprites/prismEntity.png",
+        "docs/qa/sprites/prismWisp.png",
+        "docs/qa/sprites/reliquaryWarden.png",
+        "docs/qa/sprites/ruinWarlord.png",
+        "docs/qa/sprites/saltOrchardHydra.png",
+        "docs/qa/sprites/scavenger.png",
+        "docs/qa/sprites/shadow.png",
+        "docs/qa/sprites/sirenCaller.png",
+        "docs/qa/sprites/slagGolem.png",
+        "docs/qa/sprites/solderWisp.png",
+        "docs/qa/sprites/spirit.png",
+        "docs/qa/sprites/stormSovereign.png",
+        "docs/qa/sprites/stormSquire.png",
+        "docs/qa/sprites/stormWarlord.png",
+        "docs/qa/sprites/tempestOracle.png",
+        "docs/qa/sprites/thornMatriarch.png",
+        "docs/qa/sprites/thunderBrute.png",
+        "docs/qa/sprites/tideCaller.png",
+        "docs/qa/sprites/tideReaver.png",
+        "docs/qa/sprites/voidCantor.png",
+        "docs/qa/sprites/voidWalker.png",
+        "docs/qa/sprites/walk.png",
+        "docs/qa/sprites/walk_greatsword.png",
+        "docs/qa/sprites/walk_spear.png",
+        "docs/qa/sprites/wildling.png"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795914712.709,
+      "timestamp_str": "2026-11-29 04:11:52",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

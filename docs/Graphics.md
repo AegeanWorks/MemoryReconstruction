@@ -170,3 +170,7 @@ near-black with cyan rifts; the sanctuary is ivory and gold.
 
 - `npm test` checks that every image the atlas references exists.
 - `npm run build` copies `assets/` into `dist/` and bundles the atlas metadata.
+
+## Actor art review
+
+All 12 player stance strips and 65 enemy sheets were rendered from the running build into `docs/qa/cycle312-actor-overview.png`, with one cropped evidence image per sheet in `docs/qa/sprites/`. `tests/comprehensive-coverage.test.ts` requires a non-empty capture for every sheet, so a missing sprite cannot ship with a green suite. The sweep found no broken or duplicate sheet.

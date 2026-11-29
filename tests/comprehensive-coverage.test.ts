@@ -63,6 +63,16 @@ describe('every character sheet is authored', () => {
     }
   });
 
+  it('keeps a visual capture for every player and enemy sheet', () => {
+    const states = Object.keys(player.animations);
+    const kinds = Object.keys(enemies);
+    for (const name of [...states, ...kinds]) {
+      const file = join(root, 'docs/qa/sprites/' + name + '.png');
+      expect(existsSync(file), name).toBe(true);
+      expect(statSync(file).size, name).toBeGreaterThan(1000);
+    }
+  });
+
   it('covers every enemy sheet in both directions', () => {
     const files = readdirSync(join(root, 'assets/sprites/enemies'))
       .filter((f) => f.endsWith('.png'))
