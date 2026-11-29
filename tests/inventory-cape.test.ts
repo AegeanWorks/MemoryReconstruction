@@ -63,7 +63,7 @@ describe('the cape changes the wanderer’s colours', () => {
     const art = read('../src/ui/dollArt.ts');
     expect(grid).toContain('looks.cape');
     expect(actor).toContain('looks.cape');
-    expect(art).toContain('recolorCapePixels');
+    expect(art).toContain('recolorArmorAndCape');
   });
 
   it('lays out a cape box on the doll', () => {

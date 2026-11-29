@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795928596.90973,
+    "lease_until": 1795929423.72791,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795921396.90973,
+    "updated_at": 1795922223.72791,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,59 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 315 gives the error screen its own treatment and corrects the settled-state evidence for death/victory.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Errors read as amber operational messages with an assertive live region, and the evidence shows the real settled run summaries.",
-        "mitigation": "Failing-first guard, browser recapture with 1.9s settle, UI contract, full gates.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: none.",
-        "why": "The error screen borrowed the defeat heading and animation, and the earlier death/victory captures were taken before the stat rows finished their staggered reveal."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "7c725dcf8ca17a6e06254d2e59375842064951678160c919b97db2779977c7fa",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795917276.90057,
-      "timestamp_str": "2026-11-29 04:54:36",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[211/211] Error screen treatment and settled evidence, zero defects (Cycle 315): errorScreen used the game-over heading class and crimson settle animation, making a save/export failure look like a death; it now uses heading.error in amber with no defeat animation and an aria-live assertive Why/Fix panel, guarded by tests/ui-error-screen.test.ts (2/2, failed before). Re-captured death, victory and error after a 1.9s settle so all ten run-stat rows are visible, replacing the premature frames in docs/qa/cycle311-*.png; documented in docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "docs/qa/cycle311-death.png",
-        "docs/qa/cycle311-error.png",
-        "docs/qa/cycle311-victory.png",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "tests/ui-error-screen.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795917277.33372,
-      "timestamp_str": "2026-11-29 04:54:37",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -732,6 +679,60 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795921396.90973,
       "timestamp_str": "2026-11-29 06:03:16",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 322 aligns the paper doll with the walker and sews headwear to the swing offset.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Both gear renderers use one snapshot helper, and hats stay on heads through swings.",
+        "mitigation": "Failing-first guard, browser capture, UI contract, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: display only.",
+        "why": "The doll recoloured robe and cape in separate mutating passes, contradicting the walker, and the headwear overlay ignored the body's attack offset."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "6683f6a2c38bfff347358eaa431ccb751b6bcea20e36505c45f92b6e2253b964",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795922223.29958,
+      "timestamp_str": "2026-11-29 06:17:03",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[218/218] Gear renderer agreement, zero defects (Cycle 322): dollArt.ts now calls recolorArmorAndCape() with one untouched snapshot, matching armorTextures.ts, so crystal_mail plus a cape no longer paints both layers the same colour; headwearG.position follows body.x/body.y so a hat stays on the head during attacks. Added tests/gear-render-consistency.test.ts (2/2, both failing before) and updated three existing call-site guards to the shared API without weakening intent. Browser capture docs/qa/cycle322-paper-doll.png; notes in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/Graphics.md",
+        "src/ui/dollArt.ts",
+        "src/view/ActorView.ts",
+        "tests/armor-head-untouched.test.ts",
+        "tests/inventory-cape.test.ts",
+        "tests/ui-doll-gear.test.ts",
+        "docs/qa/cycle322-paper-doll.png",
+        "tests/gear-render-consistency.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795922223.72791,
+      "timestamp_str": "2026-11-29 06:17:03",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

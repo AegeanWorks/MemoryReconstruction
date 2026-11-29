@@ -9589,5 +9589,73 @@
     "surface": "app",
     "surface_digest": "c67112b403fdbd24613000cef817aaf4096c5909b114bcdc3937d86def607586",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/gear-render-consistency.test.ts",
+        "reason": "failing-first guard for gear renderer agreement"
+      },
+      {
+        "path": "tests/armor-head-untouched.test.ts",
+        "reason": "existing call-site guards updated to the shared recolour API"
+      },
+      {
+        "path": "tests/inventory-cape.test.ts",
+        "reason": "existing call-site guards updated to the shared recolour API"
+      },
+      {
+        "path": "tests/ui-doll-gear.test.ts",
+        "reason": "existing call-site guards updated to the shared recolour API"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "c67112b403fdbd24613000cef817aaf4096c5909b114bcdc3937d86def607586",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/Graphics.md",
+      "src/ui/dollArt.ts",
+      "src/view/ActorView.ts",
+      "tests/armor-head-untouched.test.ts",
+      "tests/inventory-cape.test.ts",
+      "tests/ui-doll-gear.test.ts",
+      "docs/qa/cycle322-paper-doll.png",
+      "tests/gear-render-consistency.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795922215.12363,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795922215.12222,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "fb8c6ea20de86d86871623aeafaf84a2bb5994f99bbf2c055f989188b7b7c87d",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/Graphics.md",
+        "src/ui/dollArt.ts",
+        "src/view/ActorView.ts",
+        "tests/armor-head-untouched.test.ts",
+        "tests/inventory-cape.test.ts",
+        "tests/ui-doll-gear.test.ts",
+        "docs/qa/cycle322-paper-doll.png",
+        "tests/gear-render-consistency.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "7ed98388890491c1510f26f9b52e8ce1f16a1197e88abbe99b7d82c44c0a889f",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795922188.81541,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "7ed98388890491c1510f26f9b52e8ce1f16a1197e88abbe99b7d82c44c0a889f",
+    "visual_change": true
   }
 ]

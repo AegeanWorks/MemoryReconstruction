@@ -198,3 +198,9 @@ The gear recolour passes now classify every pixel from one untouched snapshot vi
 ## Stance-aware weapon glow (Cycle 321)
 
 `drawWeaponRelic()` used one fixed sword line for every stance. `weaponGlowLine()` now supplies a distinct display-space highlight for sword, spear and greatsword, and `syncGear()` mirrors the body's normalized lean, squash and swing offset onto the glow layer so it stays on the blade through attacks and dashes. Guard: `tests/weapon-glow-stance.test.ts` (2/2), which failed before the change.
+
+## Gear renderer agreement (Cycle 322)
+
+`dollArt.ts` still recoloured robe and cape in two separate passes on a mutating buffer, so a `crystal_mail` robe plus any cape showed the same colour on the inventory doll while the in-game walker showed two. It now calls the same `recolorArmorAndCape()` snapshot helper as `armorTextures.ts`.
+
+The headwear overlay mirrored the body's flip, lean and squash but not its attack swing offset, so a hat slid off the head in the aim direction while the weapon glow stayed attached. `headwearG.position` now follows `body.x` and `body.y`. Guard: `tests/gear-render-consistency.test.ts` (2/2), failing before the change. Evidence: `docs/qa/cycle322-paper-doll.png`.

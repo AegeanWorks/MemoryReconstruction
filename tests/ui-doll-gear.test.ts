@@ -16,7 +16,7 @@ describe('the paper doll wears what the wanderer wears', () => {
   });
   it('re-colours with the shared pixel rules, not a second copy of them', () => {
     const art = read('../src/ui/dollArt.ts');
-    expect(art).toContain('recolorPixels(');
+    expect(art).toContain('recolorArmorAndCape(');
     expect(art).toContain('new Map<string, Promise<string>>()');
   });
   it('stills the orb orbit under reduced motion', () => {

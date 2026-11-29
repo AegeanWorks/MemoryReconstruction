@@ -588,7 +588,7 @@ export class ActorView {
       const sy = body.scale.y / this.player.baseScale;
       this.headwearG.scale.set(0.82 * sx, 0.82 * sy);
       this.headwearG.rotation = body.rotation;
-      this.headwearG.position.y = -33.5 * sy;
+      this.headwearG.position.set(body.x, body.y - 33.5 * sy);
     }
     const orb = this.trinketOrb;
     orb.visible = looks.trinket !== null && p.action !== 'dead';

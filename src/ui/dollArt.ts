@@ -3,7 +3,7 @@
  * background. Uses the same pixel rules as the in-game gear layer, so the doll and the wanderer
  * always match.
  */
-import { recolorCapePixels, recolorPixels, type ArmorLook } from '../view/gearLook';
+import { recolorArmorAndCape, type ArmorLook } from '../view/gearLook';
 
 const cache = new Map<string, Promise<string>>();
 
@@ -30,8 +30,7 @@ export function recolorSheetUrl(
         ctx.canvas.height = image.naturalHeight;
         ctx.drawImage(image, 0, 0);
         const data = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
-        if (armor) recolorPixels(data.data, armor, ctx.canvas.width);
-        if (cape) recolorCapePixels(data.data, cape, ctx.canvas.width);
+        recolorArmorAndCape(data.data, armor, cape, ctx.canvas.width);
         ctx.putImageData(data, 0, 0);
         resolve(ctx.canvas.toDataURL('image/png'));
       };
