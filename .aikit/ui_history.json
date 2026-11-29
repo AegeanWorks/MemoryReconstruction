@@ -11529,5 +11529,35 @@
     "surface": "app",
     "surface_digest": "00362aa172bd5a9a1910d98b5eb9f14dcc1285b35b973711eaa9d3a480051afe",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "baseline_commit": "456a3e3a9d656aad424e7bdc2230ee4be241de1b",
+    "baseline_digest": "4d62775b84911e80119ef774da0323043b1b6eae690041e6a9d8ba985560eebc",
+    "changed_paths": [],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795977358.4399,
+    "mode": "visual",
+    "no_change_reason": "agent review of the committed wave five fixes",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795977358.4399,
+      "reviewer": "opencode:hy4-flash-free",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "4d62775b84911e80119ef774da0323043b1b6eae690041e6a9d8ba985560eebc",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795977335.05655,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "4d62775b84911e80119ef774da0323043b1b6eae690041e6a9d8ba985560eebc",
+    "visual_change": true
   }
 ]
