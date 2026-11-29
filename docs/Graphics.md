@@ -232,3 +232,7 @@ The Choir Glaive's haft dominated `dominantColor`, so its icon read brown/gold (
 ## Full death animation (Cycle 332)
 
 `sheets.ts` hard-coded `row('death', 3)` with a comment claiming the fourth frame was blank. Pixel inspection showed the fourth frame is a distinct fading pose (max alpha 105), and the atlas declares 4 frames for all 65 enemies, so the loader was silently discarding the end of every death animation. It now uses the atlas count. Guards: `tests/death-frame-count.test.ts` (2/2, failing before). Browser check: scavenger, guardian, graveHound, stormWarlord, saltOrchardHydra and nullHound all load 4 death frames at 6 fps; evidence `docs/qa/cycle332-death-frames.png`.
+
+## Armor and cape icon families (Cycle 333)
+
+`duelist_mantle` occupied the armor slot but was drawn as a flared cloak, so its icon contradicted the red robe it actually dyes. It now uses the shared `_torso()` silhouette with crimson mantle trim (alpha IoU with `scavenger_vest` 1.000). `ember_drape` duplicated `tidecloak`'s smooth cloak outline (IoU 0.986); it now has a pointed flame hem (IoU 0.908). Guards: `tests/armor-icon-family.test.ts` (2/2), failing before. Evidence: `docs/qa/cycle333-{armor-icon,cape-icons}.png`; audit still 114/114.

@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795937025.67143,
+    "lease_until": 1795937748.16739,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795929825.67143,
+    "updated_at": 1795930548.16739,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,62 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 326 aligns the Choir Glaive icon with its glow and lifts the weakest relic icons.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Icon and worn blade share a hue, and every relic icon has a measurable lit edge.",
-        "mitigation": "Two failing-first guards, before/after montage, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated palette and icons.",
-        "why": "The glaive's brown haft dominated its icon palette while the worn glow was violet, and three relic icons got almost no finishing lift because their bright rims absorbed the shared bevel."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "0f31baf6b30aa87e4c391407b6f50b03b5b81e2e0873ff30d4a93400d6a85584",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795924124.36444,
-      "timestamp_str": "2026-11-29 06:48:44",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[222/222] Item icon fidelity, zero defects (Cycle 326): the Choir Glaive's blade is larger and saturated so dominantColor yields hue 253.2, within 6 degrees of its 247.7-degree worn glow (was 26.2, a 138-degree conflict); storm dial, tide lens and soul anchor gained explicit lit crescents/edges, lifting their audit deltas to 116, 96 and 152 pixels with no relic icon below 20. Added tests/item-icon-fidelity.test.ts (2/2, both failing before). Evidence docs/qa/cycle326-item-icons.png and docs/Graphics.md; audit still 114/114. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/sprites/ui/relic_choir_staff.png",
-        "assets/sprites/ui/relic_soul_anchor.png",
-        "assets/sprites/ui/relic_storm_dial.png",
-        "assets/sprites/ui/relic_tide_lens.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_relic_icons.py",
-        "src/data/relic_colors.json",
-        "docs/qa/cycle326-item-icons.png",
-        "tests/item-icon-fidelity.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795924124.7559,
-      "timestamp_str": "2026-11-29 06:48:44",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -699,6 +643,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795929825.67143,
       "timestamp_str": "2026-11-29 08:23:45",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 333 makes armor and cape icons match their slots and identities.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "The mantle icon matches the robe it dyes, and both capes are distinguishable by silhouette.",
+        "mitigation": "Two failing-first guards, before/after montages, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated icons/palette.",
+        "why": "The armor-slot duelist_mantle was drawn as a cloak, and ember_drape duplicated tidecloak's outline so two capes differed only by hue."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "790d31845374a9052bdd9b4ba1f14d81f613207b557354c4e231ee11357632f1",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795930547.60952,
+      "timestamp_str": "2026-11-29 08:35:47",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[229/229] Armor and cape icon families, zero defects (Cycle 333): duelist_mantle now uses _torso() with crimson mantle trim (IoU with scavenger_vest 1.000); ember_drape gained a pointed flame hem (IoU with tidecloak 0.908, was 0.986). Added tests/armor-icon-family.test.ts (2/2), both failing before; regenerated icons and relic_colors.json. Evidence docs/qa/cycle333-{armor-icon,cape-icons}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/sprites/ui/relic_duelist_mantle.png",
+        "assets/sprites/ui/relic_ember_drape.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_relic_icons.py",
+        "src/data/relic_colors.json",
+        "docs/qa/cycle333-armor-icon.png",
+        "docs/qa/cycle333-cape-icons.png",
+        "tests/armor-icon-family.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795930548.16739,
+      "timestamp_str": "2026-11-29 08:35:48",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

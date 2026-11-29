@@ -176,10 +176,12 @@ def colossus_plate(img, d) -> None:
 
 
 def duelist_mantle(img, d) -> None:
-    poly(d, CELL, [(0.26, 0.24), (0.74, 0.24), (0.86, 0.80), (0.64, 0.70), (0.50, 0.84), (0.36, 0.70),
-                   (0.14, 0.80)], fill=(168, 36, 52), outline=Outline, width=2)
-    poly(d, CELL, [(0.26, 0.24), (0.74, 0.24), (0.66, 0.36), (0.34, 0.36)], fill=(214, 70, 82), outline=Outline, width=1)
-    line(d, CELL, [(0.28, 0.27), (0.72, 0.27)], GOLD, 2)
+    # This relic lives in the armor slot: it shares the torso silhouette so
+    # the bag shows a breastplate, with the crimson mantle only as trim.
+    _torso(d, (168, 36, 52), (214, 70, 82), (120, 24, 36))
+    poly(d, CELL, [(0.34, 0.24), (0.50, 0.34), (0.66, 0.24), (0.62, 0.36), (0.50, 0.44), (0.38, 0.36)],
+         fill=(214, 70, 82), outline=Outline, width=1)
+    line(d, CELL, [(0.30, 0.80), (0.70, 0.80)], GOLD, 2)
     ellipse(d, CELL, 0.45, 0.25, 0.55, 0.35, fill=GOLD, outline=Outline, width=1)
 
 
@@ -361,8 +363,11 @@ def tidecloak(img, d) -> None:
 
 def ember_drape(img, d) -> None:
     # A crimson drape with a burning hem.
-    poly(d, CELL, [(0.50, 0.10), (0.78, 0.26), (0.82, 0.60), (0.70, 0.86), (0.30, 0.86), (0.18, 0.60),
-                   (0.22, 0.26)], fill=(150, 34, 34), outline=Outline, width=2)
+    # A pointed flame hem instead of the tidecloak's smooth scallop, so the
+    # two capes are distinguishable by silhouette and not only by hue.
+    poly(d, CELL, [(0.50, 0.10), (0.78, 0.26), (0.82, 0.60), (0.72, 0.70), (0.78, 0.92),
+                   (0.58, 0.74), (0.50, 0.92), (0.42, 0.74), (0.22, 0.92), (0.28, 0.70),
+                   (0.18, 0.60), (0.22, 0.26)], fill=(150, 34, 34), outline=Outline, width=2)
     poly(d, CELL, [(0.50, 0.10), (0.60, 0.22), (0.50, 0.34), (0.40, 0.22)], fill=(96, 20, 24))
     glow(img, lambda g: ellipse(g, CELL, 0.20, 0.62, 0.80, 0.90, fill=(255, 120, 50, 120)), 2)
     line(d, CELL, [(0.22, 0.66), (0.34, 0.60), (0.46, 0.68), (0.58, 0.60), (0.70, 0.68), (0.80, 0.62)],

@@ -10171,5 +10171,63 @@
     "surface": "app",
     "surface_digest": "a494017a279faef876227dda5bf5df168ca74c0ee0c6c0d88174bb0e230ecbc7",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/armor-icon-family.test.ts",
+        "reason": "failing-first guards for armor/cape icon identity"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "a494017a279faef876227dda5bf5df168ca74c0ee0c6c0d88174bb0e230ecbc7",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/ui/relic_duelist_mantle.png",
+      "assets/sprites/ui/relic_ember_drape.png",
+      "docs/Graphics.md",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_relic_icons.py",
+      "src/data/relic_colors.json",
+      "docs/qa/cycle333-armor-icon.png",
+      "docs/qa/cycle333-cape-icons.png",
+      "tests/armor-icon-family.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795930537.23113,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795930537.22677,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "a9d3cd3a2de1c7fe10d274c43a652b7d5c9601e8f474d76a326444620e17b06a",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/ui/relic_duelist_mantle.png",
+        "assets/sprites/ui/relic_ember_drape.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_relic_icons.py",
+        "src/data/relic_colors.json",
+        "docs/qa/cycle333-armor-icon.png",
+        "docs/qa/cycle333-cape-icons.png",
+        "tests/armor-icon-family.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "987f577cd395ce7bad9ab47b8466e9e8476ffd00781a1fde9113f39512097bad",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795930433.096,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "987f577cd395ce7bad9ab47b8466e9e8476ffd00781a1fde9113f39512097bad",
+    "visual_change": true
   }
 ]
