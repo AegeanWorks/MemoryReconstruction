@@ -601,3 +601,11 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 - **Defect**: every room menu showed the same subtitle "A quiet room in the Sanctuary" even though each interior has its own authored blurb, and its last button said "Title" where every other menu says "Title Screen". `sanctuaryMenuScreen` now resolves the building by name and uses its `blurb`, with the generic line only as a fallback, and names the button "Title Screen". Failing-first guard in `tests/ui-room-menu.test.ts` (2/2).
 - **Verified**: The Forge menu now reads "Heat, hammer and a rack of half-finished blades." with the five buttons in `docs/qa/cycle311-sanctuary-menu.png`.
+
+## 2026-11-29 keyboard and gamepad affordances (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: level-up cards rejected Enter/Space/gamepad confirm for 1.5s because synthetic clicks (`detail === 0`) still ran through the swing-click guard, and rerolling restarted the lockout. A synthetic click is now treated as deliberate; browser check: dispatching `detail: 0` on the first card immediately called `onPick('vitality')`.
+- **Defect**: Back on the first-descent Prologue returned to Title instead of the Sanctuary. `showPrologue` now takes an optional back callback and the Set Out path passes `showHub`; the Title replay still goes to Title.
+- **Defect**: the map canvas, the screen's primary content, had no accessible name. It now carries `role="img"` and a live label such as "Floor map: 1 rooms known, 3 cleared".
+- **Defect**: Controls omitted the README's gamepad bindings for dash (RB), weapon switch (D-pad), bomb/trap (L3/R3), weapon art (LB) and card pick (B). All are now listed; the card tip says "1 / 2 / 3 or B".
+- **Guards**: `tests/ui-key-affordances.test.ts` (4/4) failed on all four before the fix. Recaptured `docs/qa/cycle311-{choice,map,controls}.png`; 0 console errors.

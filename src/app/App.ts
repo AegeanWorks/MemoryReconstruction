@@ -1246,10 +1246,14 @@ export class App {
     // First descent goes through the prologue: story first, controls fresh.
     // Backing out leaves it unseen so the next descent still shows it.
     if (!this.meta.seenTutorial) {
-      this.showPrologue(() => {
-        this.markTutorialSeen();
-        this.startExpedition(startDepth, replaySeed);
-      });
+      this.showPrologue(
+        () => {
+          this.markTutorialSeen();
+          this.startExpedition(startDepth, replaySeed);
+        },
+        'Begin the descent',
+        () => this.showHub()
+      );
       return;
     }
     const seed = replaySeed ?? Math.floor(Math.random() * 2 ** 31);
@@ -1495,12 +1499,16 @@ export class App {
   }
 
   /** The opening story. First-time walkers must pass through it; veterans can replay it. */
-  private showPrologue(onDone: () => void, confirmLabel = 'Begin the descent'): void {
+  private showPrologue(
+    onDone: () => void,
+    confirmLabel = 'Begin the descent',
+    onBack = () => this.showTitle()
+  ): void {
     this.state = 'hub';
     this.screens.show(
       prologueScreen(
         () => this.click(() => onDone()),
-        () => this.click(() => this.showTitle()),
+        () => this.click(onBack),
         confirmLabel
       )
     );

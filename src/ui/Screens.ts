@@ -3163,7 +3163,11 @@ export function choiceScreen(
       if (!deliberateClick(event.detail)) return;
       const now = performance.now();
       const touch = lastPointer === 'touch';
-      const armed = touch ? now - openedAt >= 550 : choiceArmed(now, openedAt, pointerTravel);
+      // A synthetic click (detail 0) comes from Enter, Space or the gamepad
+      // confirm button, never from the swing that opened the level-up.
+      const deliberate = event.detail === 0;
+      const armed =
+        deliberate || (touch ? now - openedAt >= 550 : choiceArmed(now, openedAt, pointerTravel));
       if (!armed) return;
       pick(choice.options[index]);
     })
@@ -3748,7 +3752,7 @@ const CONTROL_TIPS: ReadonlyArray<readonly [string, readonly string[]]> = [
     'At home and on choices',
     [
       'In the Sanctuary, structures rebuild with echoes, NPCs give tasks, the Training Yard sets your stance, the Meditation Stone grants a boon, and the Notice Board lists quests.',
-      'Upgrade cards ignore the swing click and double-clicks; a deliberate click or 1 / 2 / 3 takes a card, and R rerolls.',
+      'Upgrade cards ignore the swing click and double-clicks; a deliberate click, 1 / 2 / 3 or B takes a card, and R rerolls.',
     ],
   ],
 ];
@@ -3759,14 +3763,14 @@ export function controlsScreen(onBack: () => void): HTMLElement {
     ['Mouse', 'Aim (right stick)'],
     ['Left click / J', 'Strike: hold for a three-hit combo (RT)'],
     ['Right click / K', 'Memory bolt, costs mana (LT)'],
-    ['Space / Shift', 'Dash through attacks; brief invulnerability (A)'],
+    ['Space / Shift', 'Dash through attacks; brief invulnerability (A / RB)'],
     ['Q', 'Drink a potion (X)'],
     ['R', 'Drink a mana flask (touch: Mana)'],
     ['E / F', 'Interact: chests, wells, levers, fountains, NPCs, merchants, the gate (Y)'],
-    ['1 / 2 / 3', 'Switch weapon: sword, spear, greatsword'],
+    ['1 / 2 / 3', 'Switch weapon: sword, spear, greatsword (D-pad)'],
     ['I', 'Relics and supplies: equip, swap, discard'],
-    ['G / T', 'Throw a bomb / place a trap (hurts everyone)'],
-    ['V', 'Stance weapon art (7s cooldown)'],
+    ['G / T', 'Throw a bomb / place a trap (L3 / R3, hurts everyone)'],
+    ['V', 'Stance weapon art (LB, 7s cooldown)'],
     ['X', 'Rage stance: frenzy hits hardest but breaks when struck; berserker holds (touch: Rage)'],
     ['Pause → Quests', 'Open the quest log (also the Notice Board)'],
     ['Tab / M', 'Map (Back)'],
@@ -3802,7 +3806,17 @@ export function controlsScreen(onBack: () => void): HTMLElement {
 }
 
 export function mapScreen(world: World, onClose: () => void): HTMLElement {
-  const canvas = h('canvas', { class: 'big-map', width: '640', height: '480' });
+  const knownCount = Object.values(world.visited).filter(Boolean).length;
+  const clearedCount = world.floor.rooms.filter(
+    (r) => world.rooms[r.id]?.phase === 'cleared'
+  ).length;
+  const canvas = h('canvas', {
+    class: 'big-map',
+    width: '640',
+    height: '480',
+    role: 'img',
+    'aria-label': `Floor map: ${knownCount} rooms known, ${clearedCount} cleared`,
+  });
   drawMap(canvas, world, 0);
   return h(
     'div',

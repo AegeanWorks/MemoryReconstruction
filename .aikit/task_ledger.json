@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795925114.20366,
+    "lease_until": 1795926275.26025,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795917914.20366,
+    "updated_at": 1795919075.26025,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,63 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 310 sweeps Sanctuary screens with real state, fixes the Reliquary vault caption and covers every HUD/pickup icon.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Populated-state evidence exists for eight screens, the vault caption is honest, and all item icons are pinned by the guard.",
-        "mitigation": "Failing-first caption guard, seeded browser sweep, UI contract, full gates.",
-        "risks": "contract: reliquaryCaption gains an optional count; dependency: none; concurrency: none; state: none.",
-        "why": "The first visual sweep used empty state, and the Reliquary claimed no relic waited even with eight in the vault; the coverage guard omitted the eight HUD/pickup icons."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "b5cf1bc9f4a61ce96609c7aadd3afcc63fca96f4a26049ea79615f43c64dd5e4",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795913673.41231,
-      "timestamp_str": "2026-11-29 03:54:33",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[206/206] Populated-state sweep and Reliquary caption, zero defects (Cycle 310): rendered eight screens with 640 echoes, eight vault relics, six carried relics in all five worn slots, 5/40 fragments, restorations, checkpoints and a stocked shop; captured docs/qa/cycle310-*.png and documented them in docs/UI_REVIEW.md. Found and fixed the Reliquary claiming 'No relic waits on the shrine yet' with eight relics in the vault: reliquaryCaption(attuned, vaultCount) now reports the count, with a failing-first guard in tests/ui-reliquary.test.ts (9/9). Extended tests/comprehensive-coverage.test.ts to cover all eight HUD/pickup atlas icons alongside the 28 relic icons (coverage guard 6/6). npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        "docs/UI_REVIEW.md",
-        "src/ui/Screens.ts",
-        "src/ui/reliquary.ts",
-        "tests/comprehensive-coverage.test.ts",
-        "tests/ui-reliquary.test.ts",
-        "docs/qa/cycle310-bag.png",
-        "docs/qa/cycle310-expedition.png",
-        "docs/qa/cycle310-hub.png",
-        "docs/qa/cycle310-memories.png",
-        "docs/qa/cycle310-notice.png",
-        "docs/qa/cycle310-reforge.png",
-        "docs/qa/cycle310-reliquary.png",
-        "docs/qa/cycle310-shop.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795913674.01377,
-      "timestamp_str": "2026-11-29 03:54:34",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -953,6 +896,59 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795917914.20366,
       "timestamp_str": "2026-11-29 05:05:14",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 317 fixes card-pick, prologue-back, map-accessibility and gamepad-label defects.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Cards respond instantly to Enter/Space/B, Back returns to the Sanctuary, the map has a live accessible name, and Controls matches the README.",
+        "mitigation": "Four failing-first guards, browser verification of the synthetic click and map label, UI contract, full gates.",
+        "risks": "contract: showPrologue gains optional back callback; dependency: none; concurrency: none; state: none.",
+        "why": "Four concrete defects remained in keyboard/gamepad reachable screens: level-up cards ignored synthetic clicks, first-descent Back exited to Title, the map canvas was unnamed, and Controls omitted published gamepad bindings."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "e26e2a01b81e5ca44473fbe70c7909979658e018d0ec1fa74a5cadb2c95baafc",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795919074.59723,
+      "timestamp_str": "2026-11-29 05:24:34",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[213/213] Keyboard and gamepad affordances, zero defects (Cycle 317): synthetic clicks (detail 0) from Enter/Space/gamepad now take upgrade cards immediately instead of waiting 1.5s through the swing guard; showPrologue accepts an onBack callback so the Set Out path returns to the hub while the Title replay still returns to Title; the map canvas carries role=img with a live known/cleared label; Controls lists RB, D-pad, L3/R3, LB and B as the README promises. Added tests/ui-key-affordances.test.ts (4/4), all failing before. Browser check: synthetic click picked 'vitality' immediately, map label 'Floor map: 1 rooms known, 3 cleared', Controls text includes RB/D-pad. Recaptured docs/qa/cycle311-{choice,map,controls}.png and documented in docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "docs/qa/cycle311-choice.png",
+        "docs/qa/cycle311-controls.png",
+        "docs/qa/cycle311-map.png",
+        "src/app/App.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-key-affordances.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795919075.26025,
+      "timestamp_str": "2026-11-29 05:24:35",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
