@@ -10,11 +10,11 @@
 - **Total Classes**: `0`
 - **Total Top-Level Functions**: `120`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5649`
+- **Total Source Lines**: `5661`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`9` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`434` file(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`435` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 
@@ -157,7 +157,7 @@
 ### [`scripts/generate_relic_icons.py`](scripts/generate_relic_icons.py)
 > *Draw one icon per relic in src/data/equipment.json into assets/sprites/ui/relic_<id>.png,*
 
-**Size**: `453` lines
+**Size**: `465` lines
 
 **Functions:**
 - `def _diagonal_blade(d, tip, hilt, half_width, fill, edge, guard, grip, pommel)` - *A straight blade from hilt to tip with a crossguard, grip and pommel.*

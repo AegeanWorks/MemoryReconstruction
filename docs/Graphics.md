@@ -212,3 +212,7 @@ The headwear overlay mirrored the body's flip, lean and squash but not its attac
 ## Distinct guardian silhouettes (Cycle 325)
 
 Six late guardians reused earlier bosses' alpha masks exactly (IoU 1.000) despite an explicit own-silhouette policy; the reuse actually spanned 16 pairs across 13 guardians once the full guardian set was compared. `guardian_signature()` now gives each variant its own deterministic crown spike count, wing spread and trailing count, and their sheets were regenerated. `tests/guardian-mask-iou.test.ts` decodes PNG alpha with a dependency-free reader and compares every guardian idle frame: **325 pairs, max IoU 0.860** (was 1.000), none at or above 0.9. Evidence: `docs/qa/cycle325-guardian-silhouettes.png`.
+
+## Item icon fidelity (Cycle 326)
+
+The Choir Glaive's haft dominated `dominantColor`, so its icon read brown/gold (26.2°) while the worn blade glowed violet (247.7°). The blade is now larger and saturated, making the icon's dominant hue 253.2° — within 6° of the glow. The three relic icons whose shared bevel barely registered (storm dial, tide lens, soul anchor) gained explicit lit crescents/edges; their audit lifts are now 116, 96 and 152 pixels respectively, with no relic icon below 20. Guards: `tests/item-icon-fidelity.test.ts` (2/2, both failing before). Evidence: `docs/qa/cycle326-item-icons.png`.

@@ -9797,5 +9797,65 @@
     "surface": "app",
     "surface_digest": "7e68b0dab21b6b327816aab6cda4586a553d553bd366a53722b66a4c6bf0ce25",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/item-icon-fidelity.test.ts",
+        "reason": "failing-first guards for icon hue and bevel lift"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "7e68b0dab21b6b327816aab6cda4586a553d553bd366a53722b66a4c6bf0ce25",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/ui/relic_choir_staff.png",
+      "assets/sprites/ui/relic_soul_anchor.png",
+      "assets/sprites/ui/relic_storm_dial.png",
+      "assets/sprites/ui/relic_tide_lens.png",
+      "docs/Graphics.md",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_relic_icons.py",
+      "src/data/relic_colors.json",
+      "docs/qa/cycle326-item-icons.png",
+      "tests/item-icon-fidelity.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795924114.82375,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795924114.82277,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "bd1983cc6591597a227b28126ebd9354f9ab1aec21f13aa213383960e0afe972",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/ui/relic_choir_staff.png",
+        "assets/sprites/ui/relic_soul_anchor.png",
+        "assets/sprites/ui/relic_storm_dial.png",
+        "assets/sprites/ui/relic_tide_lens.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_relic_icons.py",
+        "src/data/relic_colors.json",
+        "docs/qa/cycle326-item-icons.png",
+        "tests/item-icon-fidelity.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "2440b69a192c73a5b7a58405540b51b85033b8f58fbb28b25c4efe4750a87a64",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795924082.49912,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "2440b69a192c73a5b7a58405540b51b85033b8f58fbb28b25c4efe4750a87a64",
+    "visual_change": true
   }
 ]

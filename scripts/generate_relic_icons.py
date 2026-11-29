@@ -87,14 +87,16 @@ def echo_dagger(img, d) -> None:
 def choir_staff(img, d) -> None:
     """Choir Glaive: a long polearm with a curved hymn-blade (the spear stance's relic)."""
     # Haft from the lower left to the head at the upper right.
-    line(d, CELL, [(0.22, 0.88), (0.66, 0.24)], WOOD, 4)
+    line(d, CELL, [(0.22, 0.88), (0.66, 0.24)], WOOD, 3)
     line(d, CELL, [(0.22, 0.88), (0.66, 0.24)], (150, 108, 70), 1)
     # A single curved blade sweeping off the head, so it reads as a glaive, not a stave.
-    glow(img, lambda g: poly(g, CELL, [(0.62, 0.28), (0.86, 0.12), (0.80, 0.34), (0.66, 0.40)],
-                             fill=(206, 190, 255, 120)), 3)
-    poly(d, CELL, [(0.62, 0.28), (0.86, 0.12), (0.80, 0.34), (0.66, 0.40)], fill=(214, 208, 255),
+    # It is deliberately saturated: the dominant-colour pass must pick the
+    # violet blade, not the brown haft, or the worn glow fights its own icon.
+    glow(img, lambda g: poly(g, CELL, [(0.56, 0.32), (0.92, 0.08), (0.86, 0.40), (0.62, 0.48)],
+                             fill=(176, 152, 255, 120)), 3)
+    poly(d, CELL, [(0.56, 0.32), (0.92, 0.08), (0.86, 0.40), (0.62, 0.48)], fill=(176, 152, 255),
          outline=Outline, width=2)
-    line(d, CELL, [(0.66, 0.30), (0.83, 0.15)], GOLD, 1)
+    line(d, CELL, [(0.66, 0.32), (0.88, 0.14)], GOLD, 1)
     # A small bell tied under the blade: the "choir" signature.
     ellipse(d, CELL, 0.58, 0.42, 0.68, 0.54, fill=GOLD, outline=Outline, width=1)
     line(d, CELL, [(0.63, 0.42), (0.63, 0.48)], GOLD_DARK, 1)
@@ -197,6 +199,9 @@ def tide_lens(img, d) -> None:
     glow(img, lambda g: ellipse(g, CELL, 0.18, 0.18, 0.82, 0.82, fill=(79, 184, 255, 90)), 3)
     ellipse(d, CELL, 0.20, 0.20, 0.80, 0.80, fill=(36, 82, 140), outline=GOLD, width=3)
     ellipse(d, CELL, 0.28, 0.28, 0.72, 0.72, fill=(79, 184, 255), outline=Outline, width=1)
+    # The bright rim absorbs the shared bevel; a lit crescent keeps the dark
+    # face readable against the inventory's near-black slot.
+    line(d, CELL, [(0.34, 0.42), (0.42, 0.33), (0.52, 0.30), (0.62, 0.33), (0.70, 0.42)], (205, 245, 255), 3)
     line(d, CELL, [(0.30, 0.56), (0.40, 0.50), (0.50, 0.56), (0.60, 0.50), (0.70, 0.56)], (210, 245, 255), 2)
     ellipse(d, CELL, 0.36, 0.32, 0.46, 0.42, fill=(230, 250, 255))
 
@@ -254,10 +259,17 @@ def soul_anchor(img, d) -> None:
     line(d, CELL, [(0.22, 0.60), (0.30, 0.76), (0.50, 0.82), (0.70, 0.76), (0.78, 0.60)], (200, 190, 230), 4)
     poly(d, CELL, [(0.18, 0.62), (0.26, 0.56), (0.26, 0.66)], fill=(200, 190, 230))
     poly(d, CELL, [(0.82, 0.62), (0.74, 0.56), (0.74, 0.66)], fill=(200, 190, 230))
+    # Pale metal cannot be lifted by the shared white bevel; a brighter
+    # inner edge keeps the anchor readable on a dark slot.
+    line(d, CELL, [(0.50, 0.30), (0.50, 0.78)], (250, 246, 255), 2)
+    ellipse(d, CELL, 0.43, 0.13, 0.57, 0.27, outline=(250, 246, 255), width=1)
 
 
 def storm_dial(img, d) -> None:
     ellipse(d, CELL, 0.18, 0.18, 0.82, 0.82, fill=(30, 46, 70), outline=STEEL, width=3)
+    # A lit crescent on the dark dial face, since the steel rim already
+    # saturates the shared top-left highlight.
+    line(d, CELL, [(0.32, 0.40), (0.40, 0.31), (0.50, 0.28), (0.60, 0.31), (0.68, 0.40)], (160, 230, 255), 3)
     for k in range(12):
         a = k * math.pi / 6
         line(d, CELL, [(0.5 + math.cos(a) * 0.24, 0.5 + math.sin(a) * 0.24),
