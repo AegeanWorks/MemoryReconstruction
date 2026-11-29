@@ -8,13 +8,13 @@
 ## 📊 Codebase Metrics
 - **Total Python Modules**: `9`
 - **Total Classes**: `0`
-- **Total Top-Level Functions**: `119`
+- **Total Top-Level Functions**: `120`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5607`
+- **Total Source Lines**: `5649`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`9` module(s))
-- **Not indexed by this map**: javascript (`1` file(s)), typescript (`432` file(s))
+- **Not indexed by this map**: javascript (`1` file(s)), typescript (`434` file(s))
 
 > Only Python symbols are catalogued. A language above is reported as not indexed, never as verified by this map.
 
@@ -52,7 +52,7 @@
 ### [`scripts/generate_art_assets.py`](scripts/generate_art_assets.py)
 > *Generate the Memory Reconstruction art set.*
 
-**Size**: `4025` lines
+**Size**: `4067` lines
 
 **Functions:**
 - `def rgba(color, alpha)`
@@ -99,6 +99,7 @@
 - `def _behemoth(draw, cell, style, row, frame, t)`
 - `def rim_light(img, color, offset, strength)` - *Lights the top-left silhouette edge so actors read against dark tiles.*
 - `def bevel_light(img, color, strength)` - *A tight top-left bevel highlight shared by actor sheets and UI icons.*
+- `def guardian_signature(draw, cell, style, seed)` - *Give a guardian variant its own crown, wing spread and trailing count.*
 - `def enemy_frame(kind, row, frame, frames, cell)`
 - `def tile_image(biome, tile_type, variant)`
 - `def background_image(biome)`

@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795930491.11597,
+    "lease_until": 1795930954.98753,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795923291.11597,
+    "updated_at": 1795923754.98753,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,63 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 318 removes the dead title Continue action and improves stall/pickup item icons.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Title shows only live actions; bomb/trap icons and the chest icon share the art direction, with pixel-level proof.",
-        "mitigation": "Failing-first guard, 74-asset pixel audit, browser recaptures, full gates.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: generated art only.",
-        "why": "A fresh title showed a disabled Continue next to the no-expedition explanation, and the inline SVG stall icons plus memory-chest pickup lacked the finishing pass given to other item art."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "15f1f47cfa57ebef6456debde36f8b258cff8ba9dbd5dbaf68ebaa79e55834e0",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795919567.85876,
-      "timestamp_str": "2026-11-29 05:32:47",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[214/214] Title and item icon polish, zero defects (Cycle 318): titleScreen now omits Continue when no run exists (browser shows six live buttons); bomb/trap SVG stall icons gained gradients and highlight strokes; memory_chest prop now takes the shared bevel pass and the audit reports 74/74 brightened. Added tests/title-icon-polish.test.ts (3/3, all failing before) and added memory_chest to comprehensive icon coverage (12/12). Recaptured docs/qa/cycle311-title.png and cycle310-shop.png, added docs/qa/icons/memory_chest.png, documented in docs/Graphics.md and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        "assets/sprites/props/memory_chest.png",
-        "docs/Graphics.md",
-        "docs/UI_REVIEW.md",
-        "docs/qa/art-pass-audit.json",
-        "docs/qa/cycle310-shop.png",
-        "docs/qa/cycle311-title.png",
-        "scripts/audit_art_pass.py",
-        "scripts/generate_art_assets.py",
-        "src/ui/Screens.ts",
-        "tests/comprehensive-coverage.test.ts",
-        "docs/qa/icons/memory_chest.png",
-        "tests/title-icon-polish.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795919568.39017,
-      "timestamp_str": "2026-11-29 05:32:48",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -733,6 +676,70 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795923291.11597,
       "timestamp_str": "2026-11-29 06:34:51",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 325 gives every guardian variant its own silhouette and adds a pixel IoU guard.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Each variant has a distinct crown, wing and trailing silhouette; a dependency-free pixel guard pins the difference.",
+        "mitigation": "Failing-first IoU guard, montage evidence, 114/114 audit, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sprite sheets only.",
+        "why": "Thirteen guardian variants shared alpha masks with earlier bosses (16 pairs at IoU >= 0.9, six at exactly 1.000), so late threats read as recolours despite the authored own-silhouette policy."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "11086d9b2a4537b51c9ffda107b39dacc1ae675aa664f46087426eadf0035d51",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795923754.6137,
+      "timestamp_str": "2026-11-29 06:42:34",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[221/221] Distinct guardian silhouettes, zero defects (Cycle 325): guardian_signature() adds a deterministic crown, wing spread and trailing count to 13 variant sprites in generate_art_assets.py; 13 sheets regenerated. Added tests/guardian-mask-iou.test.ts plus a dependency-free PNG alpha reader in tests/helpers/png-alpha.ts: 325 guardian pairs compared, max IoU 0.860 (was 1.000), guard failing before the fix. Evidence docs/qa/cycle325-guardian-silhouettes.png and docs/Graphics.md; audit still 114/114. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        "assets/sprites/enemies/abyssalRevenant.png",
+        "assets/sprites/enemies/chitinSovereign.png",
+        "assets/sprites/enemies/crystalGolem.png",
+        "assets/sprites/enemies/crystalGuardian.png",
+        "assets/sprites/enemies/dreadChampion.png",
+        "assets/sprites/enemies/drownedBlademaster.png",
+        "assets/sprites/enemies/firstMemory.png",
+        "assets/sprites/enemies/frostWarden.png",
+        "assets/sprites/enemies/reliquaryWarden.png",
+        "assets/sprites/enemies/ruinWarlord.png",
+        "assets/sprites/enemies/saltOrchardHydra.png",
+        "assets/sprites/enemies/stormSovereign.png",
+        "assets/sprites/enemies/stormWarlord.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "docs/qa/cycle325-guardian-silhouettes.png",
+        "tests/guardian-mask-iou.test.ts",
+        "tests/helpers/png-alpha.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795923754.98753,
+      "timestamp_str": "2026-11-29 06:42:34",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

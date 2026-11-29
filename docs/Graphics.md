@@ -208,3 +208,7 @@ The headwear overlay mirrored the body's flip, lean and squash but not its attac
 ## Full-class pixel audit (Cycle 323)
 
 `scripts/audit_art_pass.py` now audits **114/114** assets, not just the 74 mob/HUD/chest images: the 12 player stance sheets and 28 relic icons are compared against the pinned pre-bevel commit `632c041`, while the earlier classes keep their original HEAD baseline cache. Measured lift: 12 player sheets (min +394 pixels), 28 relic icons (min +3), 65 enemies (min +1762), 8 HUD icons (min +24), chest. `tests/art-audit-coverage.test.ts` (2/2) failed before the change and asserts every class is present and positive.
+
+## Distinct guardian silhouettes (Cycle 325)
+
+Six late guardians reused earlier bosses' alpha masks exactly (IoU 1.000) despite an explicit own-silhouette policy; the reuse actually spanned 16 pairs across 13 guardians once the full guardian set was compared. `guardian_signature()` now gives each variant its own deterministic crown spike count, wing spread and trailing count, and their sheets were regenerated. `tests/guardian-mask-iou.test.ts` decodes PNG alpha with a dependency-free reader and compares every guardian idle frame: **325 pairs, max IoU 0.860** (was 1.000), none at or above 0.9. Evidence: `docs/qa/cycle325-guardian-silhouettes.png`.

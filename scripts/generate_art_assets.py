@@ -700,6 +700,24 @@ ENEMY_STYLES = {
     },
 }
 
+# Variants that share a base rig need a large, deterministic silhouette
+# difference; a different palette alone reads as the same threat twice.
+GUARDIAN_SIGNATURES = {
+    "firstMemory": 1,
+    "chitinSovereign": 2,
+    "saltOrchardHydra": 3,
+    "stormSovereign": 4,
+    "abyssalRevenant": 5,
+    "ruinWarlord": 6,
+    "frostWarden": 7,
+    "stormWarlord": 8,
+    "crystalGolem": 9,
+    "reliquaryWarden": 10,
+    "crystalGuardian": 11,
+    "drownedBlademaster": 12,
+    "dreadChampion": 13,
+}
+
 BIOME_ART = {
     "ruins": {
         "dark": (58, 48, 42, 255),
@@ -2388,6 +2406,28 @@ def bevel_light(img: Image.Image, color: tuple[int, ...] = (255, 255, 255),
     img.alpha_composite(layer)
 
 
+def guardian_signature(draw: ImageDraw.ImageDraw, cell: int, style: dict, seed: int) -> None:
+    """Give a guardian variant its own crown, wing spread and trailing count."""
+    body = style["light"][:3]
+    trim = style["accent"][:3]
+    spikes = 3 + seed % 5
+    for i in range(spikes):
+        x = 0.16 + i * (0.68 / max(1, spikes - 1))
+        top = 0.005 + ((seed + i * 3) % 4) * 0.035
+        poly(draw, cell, [(x - 0.035, 0.24), (x + 0.035, 0.24), (x, top)], fill=body)
+    spread = 0.17 + (seed % 6) * 0.02
+    for side in (-1, 1):
+        poly(draw, cell, [
+            (0.5 + side * 0.28, 0.32),
+            (0.5 + side * (0.28 + spread), 0.12 + (seed % 3) * 0.03),
+            (0.5 + side * (0.20 + spread * 0.5), 0.58),
+        ], fill=body)
+    tails = 2 + seed % 4
+    for i in range(tails):
+        x = 0.26 + i * (0.48 / max(1, tails - 1))
+        line(draw, cell, [(x, 0.74), (x + 0.08 * ((seed + i) % 3 - 1), 0.99)], trim, 3 + seed % 3)
+
+
 def enemy_frame(kind: str, row: int, frame: int, frames: int, cell: int = ENEMY_CELL) -> Image.Image:
     img = blank(cell)
     draw = ImageDraw.Draw(img)
@@ -2400,6 +2440,8 @@ def enemy_frame(kind: str, row: int, frame: int, frames: int, cell: int = ENEMY_
         _enemy_common(draw, cell, style, row, frame, t)
     glow(img, lambda g: ellipse(g, cell, 0.42, 0.26 + bob, 0.58, 0.42 + bob, fill=style["accent"], ), 2.4)
     ENEMY_DRAW[style["kind"]](draw, cell, style, row, frame, t)
+    if kind in GUARDIAN_SIGNATURES:
+        guardian_signature(draw, cell, style, GUARDIAN_SIGNATURES[kind])
     if row != 3:
         # Rim light belongs on living frames only; the death strip fades out.
         rim_light(img, mix(style["light"], (255, 255, 255), 0.35))
