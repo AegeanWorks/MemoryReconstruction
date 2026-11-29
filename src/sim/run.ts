@@ -457,7 +457,11 @@ export function restoreRun(data: unknown): RunState | undefined {
   // Vitals missing or corrupt on an older snapshot refill to full instead
   // of loading as NaN, which would silently kill the dash and corrupt the HUD.
   run.player.mana = vital(mana, run.player.stats.maxMana);
-  run.player.dashCharges = vital(dash, run.player.stats.dashCharges);
+  // Zero is a legal, fully-spent dash bar; only corrupt values refill.
+  run.player.dashCharges =
+    typeof dash === 'number' && Number.isFinite(dash) && dash >= 0
+      ? Math.min(dash, run.player.stats.dashCharges)
+      : run.player.stats.dashCharges;
   // The wallet and progression counters are printed raw by the HUD and the
   // shop, so a hand-edited negative or non-numeric value must not load.
   run.player.shards = counter(run.player.shards);

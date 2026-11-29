@@ -4286,6 +4286,16 @@
   animation: doll-orb 2.8s linear infinite;
   pointer-events: none;
 }
+/* The base rules above come later than the earlier reduced-motion block, so
+   restate the override here to actually win the cascade. */
+@media (prefers-reduced-motion: reduce) {
+  .doll-figure {
+    animation: none;
+  }
+  .doll-orb {
+    animation: none;
+  }
+}
 /* A worn weapon relic puts its own icon in the doll's hand. */
 .doll-weapon {
   position: absolute;

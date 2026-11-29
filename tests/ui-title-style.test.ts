@@ -31,7 +31,9 @@ describe('title screen style', () => {
   });
 
   it('stills every title animation under reduced motion', () => {
-    const idx = css.lastIndexOf('@media (prefers-reduced-motion: reduce)');
+    // The title stilling lives in the earlier reduced-motion block; the
+    // paper-doll loops re-state theirs later to win the cascade.
+    const idx = css.indexOf('@media (prefers-reduced-motion: reduce)');
     const tail = css.slice(idx);
     expect(tail).toContain('.title');
     expect(tail).toContain('.title-menu .btn.primary');

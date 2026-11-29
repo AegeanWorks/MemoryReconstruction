@@ -77,7 +77,7 @@ describe('Saves wiring', () => {
     const indicator = read('../src/ui/saveIndicator.ts');
     expect(indicator).toContain('Could not save');
     const css = read('../src/ui/ui.css');
-    const tail = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+    const tail = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(tail).toMatch(/\.save-indicator\s*\{\s*transition:\s*none/);
   });
 });

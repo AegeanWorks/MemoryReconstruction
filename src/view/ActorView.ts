@@ -578,6 +578,7 @@ export class ActorView {
       const sy = body.scale.y / this.player.baseScale;
       this.weaponG.scale.set(sx, sy);
       this.weaponG.rotation = body.rotation;
+      this.weaponG.alpha = body.alpha;
       this.weaponG.position.set(body.x, body.y);
     }
     if (looks.head !== null && p.action !== 'dead') {
@@ -588,6 +589,7 @@ export class ActorView {
       const sy = body.scale.y / this.player.baseScale;
       this.headwearG.scale.set(0.82 * sx, 0.82 * sy);
       this.headwearG.rotation = body.rotation;
+      this.headwearG.alpha = body.alpha;
       this.headwearG.position.set(body.x, body.y - 33.5 * sy);
     }
     const orb = this.trinketOrb;
@@ -603,6 +605,7 @@ export class ActorView {
     const sy = body.scale.y / this.player.baseScale;
     orb.position.set(body.x + Math.cos(angle) * 20 * sx, body.y + (-34 + Math.sin(angle) * 7) * sy);
     orb.rotation = body.rotation;
+    orb.alpha = 0.9 * body.alpha;
     orb.tint = looks.trinket.color;
     orb.width = orb.height =
       16 * looks.trinket.scale * (still ? 1 : 1 + Math.sin(this.time * 5) * 0.12);

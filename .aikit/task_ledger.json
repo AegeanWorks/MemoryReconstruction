@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795975303.95372,
+    "lease_until": 1795979713.20092,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795968103.95372,
+    "updated_at": 1795972513.20092,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,60 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 349 puts The Forgotten back on its own authored boss sheet.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "The boss and its codex portrait wear the authored model at a boss-resolution frame size.",
-        "mitigation": "Failing-first guard, boss-size regeneration, browser resolution check, full gates.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheet/atlas.",
-        "why": "A legacy SPRITE_KEYS override sent the void guardian to forgottenGiant, leaving its purpose-built cracked-remnant sheet loaded but never drawn."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "ab67f24259d2e876ad099223cd23f0ecfd9f5bcb958d92d47932266a7159a786",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795952493.54734,
-      "timestamp_str": "2026-11-29 14:41:33",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[245/245] The Forgotten's own sheet, zero defects (Cycle 349): SPRITE_KEYS now resolves forgotten to its dedicated sheet instead of forgottenGiant, and the generator authors that sheet at 192px boss frames (atlas/mirrors regenerated). Added guard in tests/boss-sheets.test.ts (3/3, failing before). Browser: sprite forgotten -> sprites/enemies/forgotten.png at 192x192 frames, displayHeight 144; evidence docs/qa/cycle349-forgotten-sheet.png and docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/data/sprite_atlas.json",
-        "assets/sprites/enemies/forgotten.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "src/data/sprite_atlas.json",
-        "src/sim/content.ts",
-        "tests/boss-sheets.test.ts",
-        "docs/qa/cycle349-forgotten-sheet.png"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795952494.01064,
-      "timestamp_str": "2026-11-29 14:41:34",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -687,6 +633,68 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795968103.95372,
       "timestamp_str": "2026-11-29 19:01:43",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave two fixes: copy, reduced motion, dash restore, gear alpha, wisp and boss signatures.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Copy matches the sim, accessibility settings hold in both views, gear fades with the body, and the solder wisp/drowned boss read as their authored identities.",
+        "mitigation": "Seven failing-first guards plus two art guards, full gates, retroactive UI review.",
+        "risks": "contract: scaledModValue already exported in wave one; dependency: none; concurrency: none; state: regenerated sheets.",
+        "why": "Four wave-two subagents found misleading copy, ineffective reduced-motion overrides, a corrupt-only dash clamp, overlays that ignored body alpha, and two incomplete monster signatures."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "a77634a0335a6298a40d30185255f8824e256746de19e431426b752611bc17a9",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795972511.92569,
+      "timestamp_str": "2026-11-29 20:15:11",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[252/252] Wave two subagent fixes, zero defects: Story copy now promises damage not toughness; weekly contract name matches the real species; restoreRun keeps a legal zero dash bar while still refilling corrupt negatives; worn gear inherits body alpha; reduced-motion CSS override wins the cascade; solder wisp has a flame tail (IoU vs echo <0.9); drowned blademaster carries the drowned signature. Added tests/wave2-report-fixes.test.ts (5/5) plus two art guards; updated reduced-motion guards for the added cascade block. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        "assets/sprites/enemies/drownedBlademaster.png",
+        "assets/sprites/enemies/solderWisp.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/sim/quests.ts",
+        "src/sim/run.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "tests/family-identity.test.ts",
+        "tests/mob-signature-completion.test.ts",
+        "tests/ui-death-style.test.ts",
+        "tests/ui-doll-gear.test.ts",
+        "tests/ui-inventory-grid.test.ts",
+        "tests/ui-saves-screen.test.ts",
+        "tests/ui-title-style.test.ts",
+        "tests/wave2-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795972513.20092,
+      "timestamp_str": "2026-11-29 20:15:13",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

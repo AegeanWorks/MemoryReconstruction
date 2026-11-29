@@ -20,7 +20,7 @@ describe('the paper doll wears what the wanderer wears', () => {
     expect(art).toContain('new Map<string, Promise<string>>()');
   });
   it('stills the orb orbit under reduced motion', () => {
-    const tail = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+    const tail = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(tail).toMatch(/\.doll-orb\s*\{\s*animation:\s*none/);
   });
 });

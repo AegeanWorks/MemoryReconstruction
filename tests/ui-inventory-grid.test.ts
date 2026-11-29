@@ -63,7 +63,7 @@ describe('inventory grid wiring', () => {
     expect(grid).toContain("box.setAttribute('aria-label', emptyName)");
   });
   it('stills the doll idle animation under reduced motion', () => {
-    const tail = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+    const tail = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(tail).toMatch(/\.doll-figure\s*\{\s*animation:\s*none/);
   });
 });

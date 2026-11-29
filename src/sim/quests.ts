@@ -559,7 +559,7 @@ const WEEKLY_BOUNTY_POOL: ReadonlyArray<{ defId: string; name: string }> = [
   { defId: 'lantern_wraith', name: 'Lantern Wraiths' },
   { defId: 'cinder_stalker', name: 'Cinder Stalkers' },
   { defId: 'spire_marksman', name: 'Spire Marksmen' },
-  { defId: 'rime_duelist', name: 'Rime Duellists' },
+  { defId: 'rime_duelist', name: 'Rime Duelists' },
   { defId: 'ossuary_chanter', name: 'Ossuary Chanters' },
 ];
 

@@ -197,6 +197,7 @@ ENEMY_STYLES = {
     },
     "solderWisp": {
         "kind": "wisp",
+        "solder": True,
         "body": (186, 128, 58, 255),
         "light": (255, 206, 128, 255),
         "cloth": (110, 72, 34, 255),
@@ -551,6 +552,7 @@ ENEMY_STYLES = {
     # --- Melee bosses: full duelist/warden rigs at boss scale ---
     "drownedBlademaster": {
         "kind": "duelist",
+        "drowned": True,
         "body": (40, 70, 84, 255),
         "light": (130, 195, 205, 255),
         "cloth": (22, 42, 52, 255),
@@ -1791,6 +1793,15 @@ def _wisp(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: in
             poly(draw, cell, [(x, y - 0.05), (x + 0.04, y), (x, y + 0.07), (x - 0.04, y)], fill=accent, outline=Outline, width=1)
     if style.get("rift"):
         poly(draw, cell, [(cx - 0.025, 0.46), (cx + 0.03, 0.52), (cx - 0.01, 0.63), (cx - 0.045, 0.57)], fill=accent, outline=Outline, width=1)
+    if style.get("solder"):
+        # A molten tail streaming behind the core, not just a tiny crown spark.
+        poly(draw, cell, [(cx - 0.06, 0.48 + bob), (cx + 0.06, 0.48 + bob),
+                          (cx + 0.14 + sway, 0.84), (cx, 0.70 - sway),
+                          (cx - 0.14 + sway, 0.84)],
+             fill=accent, outline=Outline, width=2)
+        for i in range(3):
+            ellipse(draw, cell, cx - 0.10 + i * 0.10, 0.26 + bob - (i % 2) * 0.06,
+                    cx - 0.06 + i * 0.10, 0.30 + bob - (i % 2) * 0.06, fill=accent)
 
 
 def _beast(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:

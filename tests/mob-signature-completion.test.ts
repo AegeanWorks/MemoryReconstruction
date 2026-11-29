@@ -29,4 +29,9 @@ describe('authored mob signatures', () => {
     const iou = maskIoU(sheet('brineHulk', 96), sheet('bogLeech', 96));
     expect(iou, `brineHulk/bogLeech IoU ${iou.toFixed(3)}`).toBeLessThan(0.9);
   });
+  it('gives the drowned blademaster the drowned duelist signature', () => {
+    const source = readFileSync(join(root, 'scripts/generate_art_assets.py'), 'utf8');
+    const block = source.slice(source.indexOf('"drownedBlademaster": {'));
+    expect(block.slice(0, 400)).toContain('"drowned": True');
+  });
 });

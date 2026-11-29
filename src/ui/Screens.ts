@@ -1550,7 +1550,7 @@ export function expeditionScreen(opts: {
           'div',
           { class: 'gear-desc' },
           opts.meta.settings.difficulty === 'story'
-            ? 'Softer enemies, harder walker. For the tale.'
+            ? 'The walker hits harder. For the tale.'
             : opts.meta.settings.difficulty === 'nightmare'
               ? '+35% incoming, tougher hides, more elites.'
               : 'The deep as remembered.'
@@ -3801,7 +3801,7 @@ export function settingsScreen(
   };
   const difficulties: Array<Settings['difficulty']> = ['story', 'normal', 'nightmare'];
   const difficultyHints: Record<Settings['difficulty'], string> = {
-    story: 'Softer enemies, harder walker.',
+    story: 'The walker hits harder.',
     normal: 'The deep as remembered.',
     nightmare: '+35% incoming, tougher hides, more elites.',
   };

@@ -34,7 +34,7 @@ describe('death screen style', () => {
   });
 
   it('stills them all under reduced motion', () => {
-    const tail = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+    const tail = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(tail).toContain('.heading.dead');
     expect(tail).toContain('.stats-panel .stats > *');
   });

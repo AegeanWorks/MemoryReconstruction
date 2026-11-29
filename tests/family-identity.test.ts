@@ -59,4 +59,9 @@ describe('every dedicated mob sheet has its own silhouette', () => {
     apart('magmaHound', 'cinderHound');
   });
 
+  it('draws a flame tail for the solder wisp', () => {
+    expect(wisp).toContain('style.get("solder")');
+    apart('echo', 'solderWisp');
+  });
+
 });
