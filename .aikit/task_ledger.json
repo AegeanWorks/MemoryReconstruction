@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795983266.73967,
+    "lease_until": 1795984498.53986,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795976066.73967,
+    "updated_at": 1795977298.53986,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 352 maps upgrade emblems to real ids and shows supply caps.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Every upgrade card shows a meaningful icon and all carry caps are visible.",
-        "mitigation": "Three failing-first guards, browser check, full gates, UI contract review.",
-        "risks": "contract: upgradeEmblem now exported; dependency: none; concurrency: none; state: display only.",
-        "why": "Upgrade emblems matched stale ids and broad rules shadowed the spear techniques; the bag showed bare counts for capped supplies, making capacity upgrades look inert."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "9e18fd44b2ab14d7dd7187f855dab564b85229f3d8660b4f740cf33fda76195c",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795957012.93966,
-      "timestamp_str": "2026-11-29 15:56:52",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[248/248] Upgrade emblems and supply caps, zero defects (Cycle 352): upgradeEmblem is keyed to real ids with exact spear techniques checked first (no card falls through to the generic shard); mana flasks, bombs and traps display count/cap like memory flasks. Added tests/upgrade-emblem-supplies.test.ts (3/3), failing before. Browser: spear icons for bolt_pierce/dash_strike, health icons for guard/leech/flask, supplies 2/3, 1/3, 2/4, 1/3; evidence docs/qa/cycle352-upgrade-emblem.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/ui/Screens.ts",
-        "docs/qa/cycle352-upgrade-emblem.png",
-        "tests/upgrade-emblem-supplies.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795957013.43511,
-      "timestamp_str": "2026-11-29 15:56:53",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -702,6 +652,128 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795976066.73967,
       "timestamp_str": "2026-11-29 21:14:26",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave five fixes: unknown-relic gear looks, reduced-motion breath, attack windup, onboarding bits, merchant RNG, replay depth, cairn chip.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Robust rendering for forward saves, consistent reduced motion, real anticipation poses, honest onboarding and replay, deterministic loot, data-driven copy.",
+        "mitigation": "Nine failing-first guards, two corrected legacy guards, full gates, retroactive UI review.",
+        "risks": "contract: onReplay signature narrowed to seed; dependency: none; concurrency: none; state: regenerated art sheets and knowledge base.",
+        "why": "Wave five found render crashes on stale relic ids, an unstilled player breath, dead attack-windup art, checklist bits set on denied actions, a seeded RNG leak on refused purchases, replay starting at the terminal section, and a hard-coded cairn capacity."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "3811e612c83a755fe5349f2a29bc730d1bca4425fa29bac58526a64001e0b7ec",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795977297.95299,
+      "timestamp_str": "2026-11-29 21:34:57",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[255/255] Wave five subagent fixes, zero defects: gearLooks filters unknown defIds before stance resolution and WeaponLook's JSDoc is corrected; idle breathing respects reduced motion; frame-0 attack recoil is live across regenerated sheets; onboarding heal/bolt bits set only on success; a refused merchant relic no longer advances the seeded RNG; Replay restarts at section one; the cairn full chip interpolates CAIRN_MAX. Added tests/wave5-report-fixes.test.ts (9/9), failing before; updated two legacy guards to the corrected contracts. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        "assets/sprites/enemies/abyssalRevenant.png",
+        "assets/sprites/enemies/ashHerald.png",
+        "assets/sprites/enemies/bogLeech.png",
+        "assets/sprites/enemies/bombardier.png",
+        "assets/sprites/enemies/boneKnight.png",
+        "assets/sprites/enemies/boneTyrant.png",
+        "assets/sprites/enemies/briarWolf.png",
+        "assets/sprites/enemies/brineHulk.png",
+        "assets/sprites/enemies/catacombArcher.png",
+        "assets/sprites/enemies/caveDweller.png",
+        "assets/sprites/enemies/chitinSovereign.png",
+        "assets/sprites/enemies/choirHierophant.png",
+        "assets/sprites/enemies/cinderHound.png",
+        "assets/sprites/enemies/cinderWarden.png",
+        "assets/sprites/enemies/clockworkRegent.png",
+        "assets/sprites/enemies/cogHound.png",
+        "assets/sprites/enemies/crystalGolem.png",
+        "assets/sprites/enemies/crystalGuardian.png",
+        "assets/sprites/enemies/dreadChampion.png",
+        "assets/sprites/enemies/drownedBlademaster.png",
+        "assets/sprites/enemies/echo.png",
+        "assets/sprites/enemies/firstMemory.png",
+        "assets/sprites/enemies/forgotten.png",
+        "assets/sprites/enemies/forgottenGiant.png",
+        "assets/sprites/enemies/frostOracle.png",
+        "assets/sprites/enemies/frostWarden.png",
+        "assets/sprites/enemies/galeArcher.png",
+        "assets/sprites/enemies/gloomStalker.png",
+        "assets/sprites/enemies/graveHound.png",
+        "assets/sprites/enemies/guardian.png",
+        "assets/sprites/enemies/gutterRunner.png",
+        "assets/sprites/enemies/harborGunner.png",
+        "assets/sprites/enemies/hiveDrone.png",
+        "assets/sprites/enemies/hiveGuard.png",
+        "assets/sprites/enemies/hiveQueen.png",
+        "assets/sprites/enemies/hollowBehemoth.png",
+        "assets/sprites/enemies/keeper.png",
+        "assets/sprites/enemies/leviathan.png",
+        "assets/sprites/enemies/magmaHound.png",
+        "assets/sprites/enemies/mireSovereign.png",
+        "assets/sprites/enemies/nullHound.png",
+        "assets/sprites/enemies/petalWitch.png",
+        "assets/sprites/enemies/plagueCaster.png",
+        "assets/sprites/enemies/prismEntity.png",
+        "assets/sprites/enemies/prismWisp.png",
+        "assets/sprites/enemies/reliquaryWarden.png",
+        "assets/sprites/enemies/ruinWarlord.png",
+        "assets/sprites/enemies/saltOrchardHydra.png",
+        "assets/sprites/enemies/scavenger.png",
+        "assets/sprites/enemies/shadow.png",
+        "assets/sprites/enemies/sirenCaller.png",
+        "assets/sprites/enemies/slagGolem.png",
+        "assets/sprites/enemies/solderWisp.png",
+        "assets/sprites/enemies/spirit.png",
+        "assets/sprites/enemies/stormSovereign.png",
+        "assets/sprites/enemies/stormSquire.png",
+        "assets/sprites/enemies/stormWarlord.png",
+        "assets/sprites/enemies/tempestOracle.png",
+        "assets/sprites/enemies/thornMatriarch.png",
+        "assets/sprites/enemies/thunderBrute.png",
+        "assets/sprites/enemies/tideCaller.png",
+        "assets/sprites/enemies/tideReaver.png",
+        "assets/sprites/enemies/voidCantor.png",
+        "assets/sprites/enemies/voidWalker.png",
+        "assets/sprites/enemies/wildling.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/app/App.ts",
+        "src/sim/player.ts",
+        "src/sim/world.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/gearLook.ts",
+        "tests/codex-hub-honesty.test.ts",
+        "tests/sim/systems.test.ts",
+        "tests/wave4-report-fixes.test.ts",
+        "tests/wave5-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795977298.53986,
+      "timestamp_str": "2026-11-29 21:34:58",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

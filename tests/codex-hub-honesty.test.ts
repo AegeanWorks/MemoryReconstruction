@@ -22,10 +22,10 @@ describe('codex and hub honesty from the swarm audit', () => {
     expect(art).toContain('.texture,');
   });
 
-  it('replays a past expedition at its recorded section', () => {
-    expect(screens).toContain('onReplay: (seed: number, depth: number)');
-    expect(screens).toContain('opts.onReplay(entry.seed!, entry.depth)');
-    expect(app).toContain('this.startExpedition(depth, seed)');
+  it('replays a past expedition from its first section', () => {
+    expect(screens).toContain('onReplay: (seed: number) => void');
+    expect(screens).toContain('opts.onReplay(entry.seed!)');
+    expect(app).toContain('this.startExpedition(0, seed)');
   });
 
   it('shows live stretch-goal progress on the Notice Board', () => {

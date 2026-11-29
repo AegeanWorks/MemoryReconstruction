@@ -680,7 +680,7 @@ export function sanctuaryScreen(opts: {
   onSettings: () => void;
   onControls: () => void;
   onTitle: () => void;
-  onReplay: (seed: number, depth: number) => void;
+  onReplay: (seed: number) => void;
 }): HTMLElement {
   const { meta } = opts;
   const progress = hubProgress(meta);
@@ -946,7 +946,7 @@ export function sanctuaryScreen(opts: {
                   ? (() => {
                       const replay = button(
                         'Replay',
-                        () => opts.onReplay(entry.seed!, entry.depth),
+                        () => opts.onReplay(entry.seed!),
                         'btn small'
                       );
                       replay.title = 'Run it back on the same seed';
@@ -1112,7 +1112,7 @@ export function cairnScreen(opts: {
   const cost = cairnCost(opts.meta);
   const offer =
     cost === undefined
-      ? h('div', { class: 'cairn-full-chip' }, '3/3 · The cairn is full')
+      ? h('div', { class: 'cairn-full-chip' }, `${CAIRN_MAX}/${CAIRN_MAX} · The cairn is full`)
       : button(`Leave an offering · ${CAIRN_COST} echoes`, opts.onOffer, 'btn primary');
   if (offer instanceof HTMLButtonElement) {
     offer.disabled = opts.meta.echoes < CAIRN_COST;

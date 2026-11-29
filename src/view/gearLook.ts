@@ -4,7 +4,7 @@
  * an orbiting glow. Pure data and pixel maths, so it runs in tests without a canvas.
  */
 import relicColors from '@data/relic_colors.json';
-import { liveEquipment, type EquipmentSlots } from '../sim/equipment';
+import { equipmentExists, liveEquipment, type EquipmentSlots } from '../sim/equipment';
 
 export interface ArmorLook {
   /** Target hue of the robe, in degrees. */
@@ -96,7 +96,6 @@ function withIconHue(color: number, hue: number): number {
     Math.round((rgb[2] + m) * 255)
   );
 }
-/** Headwear silhouettes: each head relic changes the shape worn above the head. */
 /** A worn weapon relic lights the held blade in its own palette. */
 export interface WeaponLook {
   /** Metal or haft colour, as 0xRRGGBB. */
@@ -315,7 +314,12 @@ export interface GearLooks {
 export function gearLooks(equipment: EquipmentSlots, stance = ''): GearLooks {
   // A stance-locked relic grants nothing while dark, so it must not recolour
   // the wanderer or the doll either.
-  const live = stance ? (liveEquipment(equipment, stance) ?? equipment) : equipment;
+  // Forward-version or hand-edited saves can carry a defId this build does not
+  // know. Drop those entries before liveEquipment() resolves their definitions.
+  const known = Object.fromEntries(
+    Object.entries(equipment).filter(([, item]) => !item || equipmentExists(item.defId))
+  ) as EquipmentSlots;
+  const live = stance ? (liveEquipment(known, stance) ?? known) : known;
   const weaponId = live.weapon?.defId ?? null;
   const weapon = weaponId !== null ? (WEAPON_LOOKS[weaponId] ?? null) : null;
   const armorId = live.armor?.defId ?? null;

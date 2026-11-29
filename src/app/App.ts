@@ -592,8 +592,7 @@ export class App {
         onSettings: () => this.click(() => this.showSettings(() => this.showHub())),
         onControls: () => this.click(() => this.screens.show(controlsScreen(() => this.showHub()))),
         onTitle: () => this.click(() => this.showTitle()),
-        onReplay: (seed: number, depth: number) =>
-          this.click(() => this.startExpedition(depth, seed)),
+        onReplay: (seed: number) => this.click(() => this.startExpedition(0, seed)),
       })
     );
   }

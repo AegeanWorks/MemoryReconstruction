@@ -1307,7 +1307,7 @@ def _enemy_common(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, f
     # Attack: windup crouch on frame 0, then a committed lunge that grows
     # through the strip so the hit frame reads at gameplay size.
     if row == 2:
-        lunge = (-0.03 if frame == 0 else 0.02 + frame * 0.035) if t > 0.2 else 0.0
+        lunge = -0.03 if frame == 0 else 0.02 + frame * 0.035
         bob += -0.018 if frame == 0 else 0.008 * frame
     else:
         lunge = 0.0

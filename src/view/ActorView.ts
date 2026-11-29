@@ -505,7 +505,8 @@ export class ActorView {
     if (this.deathFall > 0) a.body.rotation = (Math.cos(p.aim) < 0 ? 1 : -1) * fall * 1.45;
     a.flash.rotation = a.body.rotation;
 
-    const breathe = p.action === 'idle' ? 1 + Math.sin(this.time * 3.5) * 0.025 : 1;
+    const breathe =
+      p.action === 'idle' && !prefersReducedMotion() ? 1 + Math.sin(this.time * 3.5) * 0.025 : 1;
     const facing = Math.cos(p.aim) < 0 ? -1 : 1;
     // Hit impact: a 0.25s squash that flattens and widens the walker as the blow lands, then lets
     // them spring back, so damage has weight beyond the red tint. Not while falling over.

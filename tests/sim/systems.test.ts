@@ -1085,6 +1085,9 @@ describe('engagement mechanics', () => {
     expect(w.run.stats.onboarding & 2).toBe(2);
     w.step({ ...NO_INPUT, dash: true, moveX: 1, moveY: 0 }, DT);
     expect(w.run.stats.onboarding & 4).toBe(4);
+    // The checklist now ticks on a real heal, not on pressing an empty flask.
+    p.potions = 1;
+    p.health = p.stats.maxHealth - 10;
     w.step({ ...NO_INPUT, potion: true }, DT);
     expect(w.run.stats.onboarding & 8).toBe(8);
   });

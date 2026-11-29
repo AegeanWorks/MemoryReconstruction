@@ -66,8 +66,8 @@ describe('wave four report fixes', () => {
 
   it('refuses a merchant relic that cannot be kept', () => {
     expect(world).toMatch(/rollEquipment\(this\.rng, this\.run\.depth\)/);
-    expect(world).toContain('rolledRelic.slot');
-    expect(world).toContain('this.dropEquipment(target.x, target.y + 16, rolledRelic)');
+    expect(world).toContain('new Rng(this.rng.getState())');
+    expect(world).toContain('preview.slot');
   });
 
   it('coerces corrupt flow timers and dash id lists on restore', () => {

@@ -153,10 +153,7 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (input.bomb && !staggered) throwBomb(arena);
   if (input.trap && !staggered) placeTrap(arena);
   if (input.art && !staggered) useWeaponArt(arena);
-  if (input.potion) {
-    arena.run.stats.onboarding |= 8;
-    drinkPotion(arena);
-  }
+  if (input.potion) drinkPotion(arena);
   if (input.manaPotion) drinkManaPotion(arena);
   if (input.dash && !staggered) {
     if (p.dashTime > 0) {
@@ -192,7 +189,6 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   }
 
   if ((input.bolt || p.boltBuffer > 0) && !staggered) {
-    arena.run.stats.onboarding |= 2;
     if (!fireBolt(arena) && input.bolt) arena.emit({ type: 'actionDenied', action: 'bolt' });
     p.boltBuffer = 0;
   }
@@ -233,6 +229,8 @@ function drinkPotion(arena: Arena): void {
     arena.emit({ type: 'actionDenied', action: 'potion' });
     return;
   }
+  // The field manual only ticks once the flask is actually drunk.
+  arena.run.stats.onboarding |= 8;
   const healed = Math.min(
     p.stats.maxHealth - p.health,
     Math.round(p.stats.maxHealth * POTION_HEAL)
@@ -309,6 +307,8 @@ function fireBolt(arena: Arena): boolean {
   const p = arena.player;
   const s = p.stats;
   if (p.boltCooldown > 0 || p.mana < s.boltCost) return false;
+  // A denied cast must not satisfy the field manual's bolt step.
+  arena.run.stats.onboarding |= 2;
   p.mana -= s.boltCost;
   p.boltCooldown = BOLT_COOLDOWN;
   for (let i = 0; i < s.boltCount; i++) {
