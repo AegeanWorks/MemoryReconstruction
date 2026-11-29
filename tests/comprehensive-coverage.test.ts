@@ -36,6 +36,22 @@ describe('every item graphic is present and has a worn look', () => {
   });
 });
 
+describe('every HUD and pickup item icon is present', () => {
+  it('covers all atlas UI icons', () => {
+    const uiIcons = Object.values(
+      (atlas as unknown as { ui: Record<string, string> }).ui
+    );
+    expect(uiIcons.length).toBeGreaterThanOrEqual(8);
+    for (const icon of uiIcons) expect(existsSync(join(root, 'assets', icon)), icon).toBe(true);
+    for (const id of [
+      'health', 'mana', 'stamina', 'memory_fragment', 'fragment_shard',
+      'weapon_sword', 'weapon_spear', 'weapon_greatsword',
+    ]) {
+      expect((atlas as unknown as { ui: Record<string, string> }).ui[id], id).toBeDefined();
+    }
+  });
+});
+
 describe('every character sheet is authored', () => {
   it('covers all 12 player stance strips', () => {
     const states = Object.keys(player.animations);

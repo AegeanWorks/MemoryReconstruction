@@ -570,3 +570,14 @@ All 27 exported screens were rendered in the running dev build at 952x841 and ca
 - **Console**: 0 errors across the sweep.
 
 Captures: `docs/qa/cycle309-title.png`, `cycle309-prologue.png`, `cycle309-hub.png`, `cycle309-sanctuary.png`, `cycle309-sanctuary-menu.png`, `cycle309-expedition.png`, `cycle309-dialogue.png`, `cycle309-reliquary.png`, `cycle309-cairn.png`, `cycle309-aspect.png`, `cycle309-reforge.png`, `cycle309-training.png`, `cycle309-meditation.png`, `cycle309-notice.png`, `cycle309-quest-log.png`, `cycle309-memories.png`, `cycle309-settings.png`, `cycle309-controls.png`, `cycle309-saves.png`, `cycle309-inventory.png`, `cycle309-map.png`, `cycle309-shop.png`, `cycle309-choice.png`, `cycle309-pause.png`, `cycle309-death.png`, `cycle309-victory.png`, `cycle309-error.png`.
+
+## 2026-11-29 populated-state sweep (agent reviewer: opencode:hy4-flash-free)
+
+The earlier sweep rendered most screens with empty state. This one seeded a real kit: 640 echoes, eight vault relics, six carried relics with all five worn slots, 5/40 fragments, six bestiary entries, 6/12 restorations, a checkpoint at section 9 and a stocked merchant rack. Eight screens were re-rendered in the running build and captured into `docs/qa/cycle310-*.png`.
+
+- **Defect found**: the Reliquary still said "No relic waits on the shrine yet" with eight relics in the vault. `reliquaryCaption()` now takes the vault count and reads "8 relics wait in the vault. Attune one to bring it on every expedition."; the empty-state wording is unchanged. Failing-first guard in `tests/ui-reliquary.test.ts`.
+- **Item icons**: `tests/comprehensive-coverage.test.ts` now enumerates all eight HUD/pickup atlas icons (health, mana, stamina, memory fragment, shard and three weapon icons) in addition to the 28 relic icons.
+- **Verified populated**: restoration progress bar and Fully restored rows; eight relic rows with icons in Reliquary and Reforge; 11 filled slots in the bag with the worn kit recoloured; a five-line stocked stall with correct shard count; Notice Board bonus progress at 4/4 and 4/5; recovered fragment text; unlocked Set Out checkpoints and vault relic list.
+- **Console**: 0 errors.
+
+Captures: `docs/qa/cycle310-hub.png`, `cycle310-reliquary.png`, `cycle310-reforge.png`, `cycle310-bag.png`, `cycle310-shop.png`, `cycle310-notice.png`, `cycle310-memories.png`, `cycle310-expedition.png`.

@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795920186.36668,
+    "lease_until": 1795920874.01377,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795912986.36668,
+    "updated_at": 1795913674.01377,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,64 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[198/198] Worn weapon relics and portrait helper, zero defects (Cycle 302): GearLooks had no weapon field so both renderers chose art by stance alone; an equipped relic was invisible on the walker and the doll. Added tests/weapon-relic-visual.test.ts (3, failed 3/3), tests/portrait-helper.test.ts (2, failed 2/2) and weapon coverage in gear-look.test.ts (28/28 focused, 23/23 with neighbours). gearLook now exposes WEAPON_LOOKS and gearLooks(weaponId, weapon); ActorView draws a lit blade overlay at the held hand, mirrored with facing and hidden on death; InventoryGrid shows the relic's own icon beside the doll with a matching glow; portraitForNpc() in sanctuary.ts resolves all four UI portrait sites from residentSprite with a fallback. Browser check seeded Emberfang: doll overlay src /sprites/ui/relic_ember_core.png, glow #ff7a3a, 0 console errors (docs/qa/cycle302-weapon-doll.png). UI contract verify/finish clean; npm test, mechanics, typecheck, lint, build and aikit check 8/8 pass; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "src/sim/sanctuary.ts",
-        "src/ui/InventoryGrid.ts",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "src/view/ActorView.ts",
-        "src/view/gearLook.ts",
-        "tests/gear-look.test.ts",
-        "tests/ui-quest-log.test.ts",
-        "docs/qa/cycle302-weapon-doll.png",
-        "tests/portrait-helper.test.ts",
-        "tests/weapon-relic-visual.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795909394.51227,
-      "timestamp_str": "2026-11-29 02:43:14",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 303 makes gear looks stance-aware, backdrops base-relative and maxed restorations honestly labelled.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Inactive relics stay visually dark, backdrops work at any base path, and completion is announced as completion.",
-        "mitigation": "Four failing-first guards, browser check of the resolved backdrop variable, UI contract, full gates.",
-        "risks": "contract: gearLooks gains an optional stance argument; dependency: none; concurrency: none; state: none.",
-        "why": "A stance-locked relic grants no stats while dark but still recoloured the walker and doll; hub CSS used root-absolute backdrop URLs that break under a subpath; maxed rows announced a dead Restore action."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "79dee37f869017829477f3704749b516a8dd01c6769fccb9a692df76282cd1de",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795909991.0133,
-      "timestamp_str": "2026-11-29 02:53:11",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -697,6 +639,63 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795912986.36668,
       "timestamp_str": "2026-11-29 03:43:06",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 310 sweeps Sanctuary screens with real state, fixes the Reliquary vault caption and covers every HUD/pickup icon.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Populated-state evidence exists for eight screens, the vault caption is honest, and all item icons are pinned by the guard.",
+        "mitigation": "Failing-first caption guard, seeded browser sweep, UI contract, full gates.",
+        "risks": "contract: reliquaryCaption gains an optional count; dependency: none; concurrency: none; state: none.",
+        "why": "The first visual sweep used empty state, and the Reliquary claimed no relic waited even with eight in the vault; the coverage guard omitted the eight HUD/pickup icons."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "b5cf1bc9f4a61ce96609c7aadd3afcc63fca96f4a26049ea79615f43c64dd5e4",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795913673.41231,
+      "timestamp_str": "2026-11-29 03:54:33",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[206/206] Populated-state sweep and Reliquary caption, zero defects (Cycle 310): rendered eight screens with 640 echoes, eight vault relics, six carried relics in all five worn slots, 5/40 fragments, restorations, checkpoints and a stocked shop; captured docs/qa/cycle310-*.png and documented them in docs/UI_REVIEW.md. Found and fixed the Reliquary claiming 'No relic waits on the shrine yet' with eight relics in the vault: reliquaryCaption(attuned, vaultCount) now reports the count, with a failing-first guard in tests/ui-reliquary.test.ts (9/9). Extended tests/comprehensive-coverage.test.ts to cover all eight HUD/pickup atlas icons alongside the 28 relic icons (coverage guard 6/6). npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/task_ledger.json",
+        "docs/UI_REVIEW.md",
+        "src/ui/Screens.ts",
+        "src/ui/reliquary.ts",
+        "tests/comprehensive-coverage.test.ts",
+        "tests/ui-reliquary.test.ts",
+        "docs/qa/cycle310-bag.png",
+        "docs/qa/cycle310-expedition.png",
+        "docs/qa/cycle310-hub.png",
+        "docs/qa/cycle310-memories.png",
+        "docs/qa/cycle310-notice.png",
+        "docs/qa/cycle310-reforge.png",
+        "docs/qa/cycle310-reliquary.png",
+        "docs/qa/cycle310-shop.png"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795913674.01377,
+      "timestamp_str": "2026-11-29 03:54:34",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

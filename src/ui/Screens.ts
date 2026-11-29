@@ -1006,7 +1006,7 @@ export function reliquaryScreen(opts: {
         'div',
         { class: 'place-art' },
         h('img', { src: assetUrl('sprites/props/furn_weapon_rack.png'), alt: '' }),
-        h('div', { class: 'place-art-caption' }, reliquaryCaption(attuned))
+        h('div', { class: 'place-art-caption' }, reliquaryCaption(attuned, opts.meta.vault.length))
       ),
       h(
         'div',
