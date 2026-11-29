@@ -11057,5 +11057,53 @@
     "surface": "app",
     "surface_digest": "a8898a5c622a5c8850342ae7e5c6bed984e2d5b0757feb86a10deb02b4aa7355",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sanctuary-room-floors.test.ts",
+        "reason": "failing-first guard for themed Sanctuary interiors"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "a8898a5c622a5c8850342ae7e5c6bed984e2d5b0757feb86a10deb02b4aa7355",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/Graphics.md",
+      "src/sim/sanctuary.ts",
+      "docs/qa/cycle350-hearth-floor.png",
+      "tests/sanctuary-room-floors.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795953911.91478,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795953911.91421,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "c0184f7743ea9a187c1789653a5eb82defc098fcbfeaa5a3606570d91b94dade",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/Graphics.md",
+        "src/sim/sanctuary.ts",
+        "docs/qa/cycle350-hearth-floor.png",
+        "tests/sanctuary-room-floors.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "742bb8a84435c20848241fdb68aa17c1f150539fa6d893f5300c4e266684f69f",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795953797.82554,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "742bb8a84435c20848241fdb68aa17c1f150539fa6d893f5300c4e266684f69f",
+    "visual_change": true
   }
 ]

@@ -264,3 +264,7 @@ Four species (`scavenger`, `stormSquire`, `gutterRunner`, `gloomStalker`) shared
 ## The Forgotten's own sheet (Cycle 349)
 
 A single legacy override in `SPRITE_KEYS` sent the void guardian `forgotten` to `forgottenGiant`, leaving its purpose-built cracked-remnant sheet loaded but never drawn. The override now resolves to `forgotten` (atlas texture `sprites/enemies/forgotten.png`, boss display height 144). Guard: `tests/boss-sheets.test.ts` (3/3, failing before). Browser: `enemyDef('forgotten', true)` resolves to the dedicated sheet; evidence `docs/qa/cycle349-forgotten-sheet.png`.
+
+## The Hearth interior floor (Cycle 350)
+
+`hearthkeeper` authored `theme: 'bloom'`, but `interiorDeco()` had no bloom case, leaving The Hearth the only resident room with a completely plain floor. It now paints a warm keeper ring and ember moss (17 decor tiles, was 0). Guard: `tests/sanctuary-room-floors.test.ts` (1/1), failing before. Browser counts: archivist 17, smith 29, gardener 40, warden 20, lamplighter 3, hearthkeeper 17. Evidence `docs/qa/cycle350-hearth-floor.png`.

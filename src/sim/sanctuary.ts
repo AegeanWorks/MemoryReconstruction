@@ -485,6 +485,13 @@ function interiorDeco(building: SanctuaryBuilding, tx: number, ty: number): Deco
       const pool = Math.hypot(tx - cx, ty - cy) < 2.2 || (ty === ROOM_Y + 2 && (tx - cx) % 5 === 0);
       return pool ? Deco.Glyph : undefined;
     }
+    case 'bloom': {
+      // The Hearth: a warm ring around the keeper and scattered ember moss.
+      const ring = Math.hypot(tx - cx, ty - cy);
+      const glyph = ring > 2.6 && ring < 3.6 && Math.round(ring) === 3;
+      const embers = ring > 4 && (tx * 3 + ty * 5) % 17 === 0;
+      return glyph ? Deco.Glyph : embers ? Deco.Moss : undefined;
+    }
     default:
       return undefined;
   }

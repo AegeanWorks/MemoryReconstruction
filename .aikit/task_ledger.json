@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795959694.01064,
+    "lease_until": 1795961129.85845,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795952494.01064,
+    "updated_at": 1795953929.85845,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 343 paints bestiary thumbnails with each species' authored tint.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Bestiary thumbnails carry the same tint as the live enemy body.",
-        "mitigation": "Failing-first guard, browser thumbnail check, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: display only.",
-        "why": "The codex cropped raw donor sheets for 63 tinted borrowers, so the art did not match the creature fought in the world."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "6218e2c578741abafbd12526b1ec09e0afa27732b65d0abce47b1b527b4b3422",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795943589.29485,
-      "timestamp_str": "2026-11-29 12:13:09",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[239/239] Bestiary thumbnail tint, zero defects (Cycle 343): beastArt now multiplies the donor-sheet crop by enemyDef(id).tint via a cached canvas pass, matching ActorView's live body tint for all 63 sheet-borrowing species. Added tests/bestiary-tint.test.ts (1/1), failing before. Browser: tinted borrowers render as data-URL thumbnails; evidence docs/qa/cycle343-bestiary-tint.png and docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/Graphics.md",
-        "src/ui/Screens.ts",
-        "docs/qa/cycle343-bestiary-tint.png",
-        "tests/bestiary-tint.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795943589.74954,
-      "timestamp_str": "2026-11-29 12:13:09",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -688,6 +638,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795952494.01064,
       "timestamp_str": "2026-11-29 14:41:34",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 350 paints the Hearth's themed interior floor.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "All six Sanctuary interiors now have a distinct authored floor.",
+        "mitigation": "Failing-first guard, browser decor counts, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: floor decor only.",
+        "why": "hearthkeeper declares theme bloom, but interiorDeco has no bloom case, so The Hearth was the only resident room with a flat unthemed floor."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "6657a7fce923506db2e621a59806fc840ad00d8818d3d531d13a77e82c7aae89",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795953929.27174,
+      "timestamp_str": "2026-11-29 15:05:29",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[246/246] The Hearth interior floor, zero defects (Cycle 350): interiorDeco now handles bloom with a warm keeper ring and ember moss (17 decor tiles, was 0). Added tests/sanctuary-room-floors.test.ts (1/1), failing before. Browser decor counts: archivist 17, smith 29, gardener 40, warden 20, lamplighter 3, hearthkeeper 17. Evidence docs/qa/cycle350-hearth-floor.png and docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/Graphics.md",
+        "src/sim/sanctuary.ts",
+        "docs/qa/cycle350-hearth-floor.png",
+        "tests/sanctuary-room-floors.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795953929.85845,
+      "timestamp_str": "2026-11-29 15:05:29",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
