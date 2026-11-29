@@ -8949,5 +8949,55 @@
     "surface": "app",
     "surface_digest": "9fb627e95ab30be8cc323eb77cf7c5f2d9592938f7c1c8ddb9eb3ffae81b214f",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/no-dead-ai-config.test.ts",
+        "reason": "failing-first guard for removing the dead AI config"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "9fb627e95ab30be8cc323eb77cf7c5f2d9592938f7c1c8ddb9eb3ffae81b214f",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/data/ai.config.json",
+      "assets/manifest.json",
+      "scripts/generate_art_assets.py",
+      "src/data/ai.config.json",
+      "tests/no-dead-ai-config.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795911409.45737,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795911409.45589,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "bd3bcd4225f73c7ec58ac003e30cd866c59611db2707822211b4aa279a7d43af",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/data/ai.config.json",
+        "assets/manifest.json",
+        "scripts/generate_art_assets.py",
+        "src/data/ai.config.json",
+        "tests/no-dead-ai-config.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "69eb355cc591c0f91863f12f4014e235b27547c7f8d91259fb22e8456e437374",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795911324.53937,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "69eb355cc591c0f91863f12f4014e235b27547c7f8d91259fb22e8456e437374",
+    "visual_change": true
   }
 ]

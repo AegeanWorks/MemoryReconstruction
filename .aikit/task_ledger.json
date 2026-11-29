@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795918318.45621,
+    "lease_until": 1795918675.69373,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795911118.45621,
+    "updated_at": 1795911475.69373,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[194/194] Saves status announcements, zero defects (Cycle 298): savesScreen created a fresh role=status div on every export, import or refusal, so assistive tech often announced nothing and focus jumped to the first slot. Added tests/saves-live-region.test.ts (2): failed 2/2 on old source, now 26/26 with the Saves and text guards. SavesScreenOptions accepts an optional statusNode whose textContent is updated in place; App owns one polite aria-live region mounted across renders and focuses it when a message is present. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/task_ledger_archive.jsonl",
-        ".aikit/ui_history.json",
-        "src/app/App.ts",
-        "src/ui/SavesScreen.ts",
-        "tests/saves-live-region.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795907446.56345,
-      "timestamp_str": "2026-11-29 02:10:46",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 299 closes the next reviewer batch: full asset existence gate, synced music metadata, and codex/quest UI gaps.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "The gate checks every atlas and manifest path, music metadata matches the shipped tracks, and the codex and hub/board states read correctly.",
-        "mitigation": "Seven failing-first guards, deterministic regeneration, UI contract, full gates.",
-        "risks": "contract: Atlas type gains tilesets/partitions entries; dependency: none; concurrency: none; state: generated metadata only.",
-        "why": "Deleted tilesets or particle sheets could ship green, the 34th music track was missing from both Muse manifests and audio was absent from the asset manifest, the Bestiary kept the Memories heading, and completed/available quest states were invisible."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "dfc3616b2835b315acd95843975cf6456a02ecde1f0d37c8b19d70f483ce187c",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795908064.55971,
-      "timestamp_str": "2026-11-29 02:21:04",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -698,6 +648,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795911118.45621,
       "timestamp_str": "2026-11-29 03:11:58",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 306 removes the dead duplicated ai.config.json and its manifest entry.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "No dead duplicate remains and the generated manifest no longer promises a file that does nothing.",
+        "mitigation": "Failing-first guard, repo-wide consumer grep, deterministic manifest regeneration, UI contract, full gates.",
+        "risks": "contract: none, unused data removal; dependency: none; concurrency: none; state: none.",
+        "why": "Two copies of ai.config.json shipped with tuning knobs no source ever reads; the manifest advertised one of them to mod tools."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "9be73e519acd89d9b18f75480a3e2ac8b9c04014f311cc21a1657ba64e5bce7e",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795911475.27243,
+      "timestamp_str": "2026-11-29 03:17:55",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[202/202] Dead AI config removed, zero defects (Cycle 306): src/data/ai.config.json and assets/data/ai.config.json held duplicated tuning values that no source file imported, while assets/manifest.json advertised the asset copy and the generator kept recreating that entry. Added tests/no-dead-ai-config.test.ts (2): failed 2/2 before, now 14/14 with the asset-gate guards. Removed both files and the generator's manifest entry, regenerated assets/manifest.json, and a repo-wide grep confirms no remaining 'ai.config' references in src, scripts, tests, docs, README or manifest. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/data/ai.config.json",
+        "assets/manifest.json",
+        "scripts/generate_art_assets.py",
+        "src/data/ai.config.json",
+        "tests/no-dead-ai-config.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795911475.69373,
+      "timestamp_str": "2026-11-29 03:17:55",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

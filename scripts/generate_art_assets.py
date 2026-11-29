@@ -3971,7 +3971,6 @@ def build() -> None:
             "graphics": "data/graphics.config.json",
             "audio": "data/audio.config.json",
             "gameplay": "data/gameplay.config.json",
-            "ai": "data/ai.config.json",
             "sprite_atlas": "data/sprite_atlas.json",
             "graphics_assets": "data/graphics.assets.json",
             "items": "data/items.json",
