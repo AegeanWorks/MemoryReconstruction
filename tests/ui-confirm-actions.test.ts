@@ -20,8 +20,8 @@ describe('destructive actions need two presses', () => {
       "confirmButton('Abandon Run', 'Confirm abandon', opts.onAbandon)"
     );
     const calls = screens.match(/confirmButton\(/g) ?? [];
-    // One definition plus the six call sites.
-    expect(calls.length).toBe(7);
+    // One definition plus the seven call sites.
+    expect(calls.length).toBe(8);
     expect(screens).toContain("'Confirm sale'");
     expect(screens).toContain("'Confirm abandon'");
   });

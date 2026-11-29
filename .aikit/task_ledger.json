@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795945210.75617,
+    "lease_until": 1795946104.5951,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795938010.75617,
+    "updated_at": 1795938904.5951,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 332 loads all four authored death frames for every enemy.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Death animations play the complete collapse pose.",
-        "mitigation": "Failing-first guard, browser frame-count check, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: display only.",
-        "why": "sheets.ts truncated every death strip to three frames on a false claim that the fourth was blank, while the atlas declares four for all 65 enemies."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "09a69da007c142cf5d6cdad69e7ce4873e918707a48f1a73f767f2248eaebcd2",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795929825.16619,
-      "timestamp_str": "2026-11-29 08:23:45",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[228/228] Full death animation, zero defects (Cycle 332): sheets.ts now uses death: row('death') instead of the hard-coded 3, restoring the fourth visible fading pose for all 65 enemies (atlas frames: 4). Added tests/death-frame-count.test.ts (2/2), failing before the fix. Browser check via loadSprites: scavenger, guardian, graveHound, stormWarlord, saltOrchardHydra and nullHound each load 4 death frames at 6 fps; evidence docs/qa/cycle332-death-frames.png and docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/Graphics.md",
-        "src/view/sheets.ts",
-        "docs/qa/cycle332-death-frames.png",
-        "tests/death-frame-count.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795929825.67143,
-      "timestamp_str": "2026-11-29 08:23:45",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -694,6 +644,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795938010.75617,
       "timestamp_str": "2026-11-29 10:40:10",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 339 confirms before Set Out overwrites a saved expedition.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Starting over now takes two presses whenever a run is saved.",
+        "mitigation": "Failing-first guard, browser two-step check, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: confirmation only.",
+        "why": "Every checkpoint start was a plain button, so one click silently destroyed the expedition waiting in the slot."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "c15911cf48cedf2337cee6e351569c7db1c3fba218bf006324dc6257d80bceb7",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795938904.0347,
+      "timestamp_str": "2026-11-29 10:55:04",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[235/235] Set Out confirmation, zero defects (Cycle 339): expeditionScreen now uses confirmButton('Discard saved run?') for checkpoint starts when opts.saved exists, keeping plain buttons for empty slots; disabled state set via instanceof HTMLButtonElement. Added tests/setout-confirmation.test.ts (2/2), failing before, and raised the pinned call-site count to 8. Browser: saved run's first click shows 'Discard saved run?' while an empty slot keeps 'Begin at Section 1'; evidence docs/qa/cycle339-setout-confirm.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/ui/Screens.ts",
+        "tests/ui-confirm-actions.test.ts",
+        "docs/qa/cycle339-setout-confirm.png",
+        "tests/setout-confirmation.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795938904.5951,
+      "timestamp_str": "2026-11-29 10:55:04",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -656,6 +656,7 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 exporting orphan runs and local dates (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: a slot with a live expedition but no career record was deliberately shown as playable, yet `exportSlot()` refused it and the Export button was disabled — the one piece of progress the screen could not preserve. Export now succeeds whenever either the career or run key exists, and the button follows `slot.empty && !slot.hasRun`. Round-trip test confirms importing the exported file restores the run.
-- **Defect**: export filenames used UTC dates while the rest of the game dates progress locally, so a late-evening backup could be labelled with yesterday's date. `exportFileName` now uses local year/month/day.
-- **Guards**: `tests/save-orphan-run.test.ts` (6/6) and `tests/ui-saves-screen.test.ts` (9/9) failed before the fixes. Browser: orphan slot's Export is enabled while a truly empty slot's is not; evidence `docs/qa/cycle336-orphan-export.png`.
+## 2026-11-29 Set Out confirmation (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: every checkpoint start was a plain button, so clicking Begin at Section N silently overwrote the expedition already saved in the slot. When `opts.saved` is present, starts now use `confirmButton('Discard saved run?')`; empty slots keep the frictionless button. The confirm-call-site guard was raised from 7 to 8.
+- **Guards**: `tests/setout-confirmation.test.ts` (2/2) failed before the fix. Browser: with a saved run the first click changes the button to 'Discard saved run?'; without one it stays 'Begin at Section 1'. Evidence `docs/qa/cycle339-setout-confirm.png`.

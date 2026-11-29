@@ -10477,5 +10477,59 @@
     "surface": "app",
     "surface_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/setout-confirmation.test.ts",
+        "reason": "failing-first guard for the Set Out destructive action"
+      },
+      {
+        "path": "tests/ui-confirm-actions.test.ts",
+        "reason": "call-site count updated for the new confirmation"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "1983f9f038cfed2759837c6687fece549d35d3e846f800aee2fa9965dd651f7b",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/ui/Screens.ts",
+      "tests/ui-confirm-actions.test.ts",
+      "docs/qa/cycle339-setout-confirm.png",
+      "tests/setout-confirmation.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795938892.06797,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795938892.06027,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "634bc46ebc56bb7fc4ecfc02a3799f1f857ba2021f15724753700289f391bd66",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/ui/Screens.ts",
+        "tests/ui-confirm-actions.test.ts",
+        "docs/qa/cycle339-setout-confirm.png",
+        "tests/setout-confirmation.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "fa7a3ad4340137666e28f1bd08ecbeaf4565dad0a88f94ade1f5eb480456ef54",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795938788.9759,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "fa7a3ad4340137666e28f1bd08ecbeaf4565dad0a88f94ade1f5eb480456ef54",
+    "visual_change": true
   }
 ]

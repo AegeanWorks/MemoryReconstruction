@@ -1374,12 +1374,19 @@ export function expeditionScreen(opts: {
   const rows = checkpointDepths().map((depth) => {
     const unlocked = depth <= opts.meta.checkpoint;
     const name = `Section ${depth + 1} \u00b7 ${FLOOR_PLANS[depth].trialName ?? biomeInfo(FLOOR_PLANS[depth].biome).name}`;
-    const start = button(
-      unlocked ? `Begin at Section ${depth + 1}` : `Reach Section ${depth + 1} to unlock`,
-      () => opts.onStart(depth),
-      'btn checkpoint-start'
-    );
-    start.disabled = !unlocked;
+    const label = unlocked
+      ? `Begin at Section ${depth + 1}`
+      : `Reach Section ${depth + 1} to unlock`;
+    // Starting overwrites the slot's live expedition; never do it on one click.
+    const start = opts.saved
+      ? confirmButton(
+          label,
+          'Discard saved run?',
+          () => opts.onStart(depth),
+          'btn checkpoint-start'
+        )
+      : button(label, () => opts.onStart(depth), 'btn checkpoint-start');
+    if (start instanceof HTMLButtonElement) start.disabled = !unlocked;
     return h(
       'div',
       { class: `checkpoint${unlocked ? '' : ' locked'}` },
