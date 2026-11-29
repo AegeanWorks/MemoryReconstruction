@@ -9705,5 +9705,67 @@
     "surface": "app",
     "surface_digest": "7ed98388890491c1510f26f9b52e8ce1f16a1197e88abbe99b7d82c44c0a889f",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/sanctuary-state-accuracy.test.ts",
+        "reason": "failing-first guards for save-slot, focus and codex state"
+      },
+      {
+        "path": "tests/ui-saves-screen.test.ts",
+        "reason": "existing guards updated to the corrected state contract"
+      },
+      {
+        "path": "tests/ui-focus-visible.test.ts",
+        "reason": "existing guards updated to the corrected state contract"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "7ed98388890491c1510f26f9b52e8ce1f16a1197e88abbe99b7d82c44c0a889f",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/ui/SavesScreen.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-focus-visible.test.ts",
+      "tests/ui-saves-screen.test.ts",
+      "docs/qa/cycle324-saves.png",
+      "tests/sanctuary-state-accuracy.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795923281.38685,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795923281.38527,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "b0d3317802df3c5bfde1a941dd3bdc7c56d038163e04d75c49f278e471d136ed",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/ui/SavesScreen.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-focus-visible.test.ts",
+        "tests/ui-saves-screen.test.ts",
+        "docs/qa/cycle324-saves.png",
+        "tests/sanctuary-state-accuracy.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "7e68b0dab21b6b327816aab6cda4586a553d553bd366a53722b66a4c6bf0ce25",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795923260.18364,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "7e68b0dab21b6b327816aab6cda4586a553d553bd366a53722b66a4c6bf0ce25",
+    "visual_change": true
   }
 ]

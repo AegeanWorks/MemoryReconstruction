@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795929709.45348,
+    "lease_until": 1795930491.11597,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795922509.45348,
+    "updated_at": 1795923291.11597,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,59 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 317 fixes card-pick, prologue-back, map-accessibility and gamepad-label defects.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Cards respond instantly to Enter/Space/B, Back returns to the Sanctuary, the map has a live accessible name, and Controls matches the README.",
-        "mitigation": "Four failing-first guards, browser verification of the synthetic click and map label, UI contract, full gates.",
-        "risks": "contract: showPrologue gains optional back callback; dependency: none; concurrency: none; state: none.",
-        "why": "Four concrete defects remained in keyboard/gamepad reachable screens: level-up cards ignored synthetic clicks, first-descent Back exited to Title, the map canvas was unnamed, and Controls omitted published gamepad bindings."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e26e2a01b81e5ca44473fbe70c7909979658e018d0ec1fa74a5cadb2c95baafc",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795919074.59723,
-      "timestamp_str": "2026-11-29 05:24:34",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[213/213] Keyboard and gamepad affordances, zero defects (Cycle 317): synthetic clicks (detail 0) from Enter/Space/gamepad now take upgrade cards immediately instead of waiting 1.5s through the swing guard; showPrologue accepts an onBack callback so the Set Out path returns to the hub while the Title replay still returns to Title; the map canvas carries role=img with a live known/cleared label; Controls lists RB, D-pad, L3/R3, LB and B as the README promises. Added tests/ui-key-affordances.test.ts (4/4), all failing before. Browser check: synthetic click picked 'vitality' immediately, map label 'Floor map: 1 rooms known, 3 cleared', Controls text includes RB/D-pad. Recaptured docs/qa/cycle311-{choice,map,controls}.png and documented in docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "docs/qa/cycle311-choice.png",
-        "docs/qa/cycle311-controls.png",
-        "docs/qa/cycle311-map.png",
-        "src/app/App.ts",
-        "src/ui/Screens.ts",
-        "tests/ui-key-affordances.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795919075.26025,
-      "timestamp_str": "2026-11-29 05:24:35",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -733,6 +680,59 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795922509.45348,
       "timestamp_str": "2026-11-29 06:21:49",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 324 corrects save-slot headlines, keyboard focus entry and codex dialog naming.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Slots describe their real state, keyboard users land on an actionable control, and screen readers hear the visible tab.",
+        "mitigation": "Four failing-first guards, browser verification of all three behaviours, UI contract, full gates.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: label/only.",
+        "why": "Save slots printed section 0 and called an orphaned expedition empty, the Saves screen focused a disabled button, and the codex dialog kept a stale name after a tab switch."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "86bd329bb017d5580ea99d51ae1b055c829852e5ff94c0821537a9466c27098a",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795923290.2614,
+      "timestamp_str": "2026-11-29 06:34:50",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[220/220] Sanctuary state accuracy, zero defects (Cycle 324): slotHeadline clamps to section 1 and names an orphaned expedition instead of 'Empty slot'; the orphan card keeps its meta line and loses empty styling; Screens.show focuses the first non-disabled control; memoriesScreen updates the dialog aria-label on tab switches. Added tests/sanctuary-state-accuracy.test.ts (4/4, all failing before) and updated two existing guards. Browser: saves headlines 'section 1' / 'Expedition in progress', focus on Export, codex label Recovered Memories -> Bestiary; evidence docs/qa/cycle324-saves.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/ui/SavesScreen.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-focus-visible.test.ts",
+        "tests/ui-saves-screen.test.ts",
+        "docs/qa/cycle324-saves.png",
+        "tests/sanctuary-state-accuracy.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795923291.11597,
+      "timestamp_str": "2026-11-29 06:34:51",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

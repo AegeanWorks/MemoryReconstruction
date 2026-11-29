@@ -19,6 +19,6 @@ describe('keyboard focus visibility', () => {
   });
 
   it('starts a screen on its first control, inputs included, so Settings begins at the sliders', () => {
-    expect(screens).toContain("el.querySelector<HTMLElement>('button, .card, input')?.focus");
+    expect(screens).toContain("node.matches(':disabled')");
   });
 });

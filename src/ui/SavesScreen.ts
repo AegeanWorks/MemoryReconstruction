@@ -22,8 +22,14 @@ export function savedAtText(savedAt: string): string {
 }
 
 export function slotHeadline(slot: SlotSummary): string {
-  if (slot.empty) return 'Empty slot';
-  return `${slot.echoes} echoes · ${slot.restorations} restorations · ${slot.runs} expeditions · section ${slot.bestDepth}`;
+  // A slot can hold an expedition but no career record, and a career record
+  // can exist before the first run. Neither may be described as empty, and
+  // the section number is 1-based everywhere else in the game.
+  if (slot.empty && !slot.hasRun) return 'Empty slot';
+  const career = `${slot.echoes} echoes · ${slot.restorations} restorations · ${slot.runs} expeditions`;
+  const section = Math.max(1, slot.bestDepth);
+  if (slot.hasRun && slot.empty) return 'Expedition in progress · no career saved in this slot';
+  return `${career} · section ${section}${slot.hasRun ? ' · expedition in progress' : ''}`;
 }
 
 /** Offers `text` to the player as a file download. */
@@ -118,7 +124,9 @@ function slotCard(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement {
   if (!deleteSlotEnabled(slot) && remove instanceof HTMLButtonElement) remove.disabled = true;
   return h(
     'div',
-    { class: `panel save-slot${slot.active ? ' active' : ''}${slot.empty ? ' empty' : ''}` },
+    {
+      class: `panel save-slot${slot.active ? ' active' : ''}${slot.empty && !slot.hasRun ? ' empty' : ''}`,
+    },
     h(
       'div',
       { class: 'save-slot-head' },
@@ -126,7 +134,7 @@ function slotCard(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement {
       slot.active ? h('span', { class: 'save-slot-tag' }, 'Active') : null
     ),
     h('div', { class: 'save-slot-line' }, slotHeadline(slot)),
-    slot.empty
+    slot.empty && !slot.hasRun
       ? null
       : h(
           'div',

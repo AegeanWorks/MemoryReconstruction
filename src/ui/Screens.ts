@@ -241,7 +241,10 @@ export class Screens {
     // Focus the first control so keyboard and gamepad-as-keyboard users can act at once. Inputs count:
     // Settings opens on the volume sliders, and Tab then runs through them in DOM order instead of
     // starting at the difficulty buttons and leaving the sliders behind.
-    el.querySelector<HTMLElement>('button, .card, input')?.focus({ preventScroll: true });
+    const first = [...el.querySelectorAll<HTMLElement>('button, .card, input')].find(
+      (node) => !node.matches(':disabled')
+    );
+    first?.focus({ preventScroll: true });
   }
 
   /** Every screen replaces the canvas, so expose it as one named modal dialog. */
@@ -3640,6 +3643,7 @@ export function memoriesScreen(
   function show(view: 'memories' | 'bestiary'): void {
     const inBestiary = view === 'bestiary';
     heading.textContent = inBestiary ? 'Bestiary' : 'Recovered Memories';
+    el.setAttribute('aria-label', heading.textContent);
     subtitle.textContent = inBestiary
       ? 'Bestiary field notes: every species, its habitat and the wounds it leaves behind.'
       : 'Fragments are kept between runs. Gather a memory’s fragments to restore it.';

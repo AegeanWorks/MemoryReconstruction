@@ -623,3 +623,11 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 - **Defect**: the ten-row stats panel was the only scrollable panel without region semantics. It now carries `tabindex="0"`, `role="region"`, `aria-label="Run summary"` and a cyan focus ring; `.echo-parts` also gained distinct styling.
 - **Verified**: browser check on a nightmare victory showed `Score 7618` with parts summing to 7618, the gold audit line, and the labelled region; evidence in `docs/qa/cycle311-victory.png`.
 - **Guards**: `tests/ui-victory-score.test.ts` (4/4) failed on all four before the fix; `tests/ui-echo-parts`, `tests/sim/score` and `tests/ui-scroll-regions` still pass (16/16 combined).
+
+## 2026-11-29 save slots and codex state (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: a slot with a career record but no run printed the impossible "section 0"; it now clamps to section 1, matching the rest of the game.
+- **Defect**: an orphaned expedition (run blob, no career) was labelled "Empty slot" and hid its meta line even though Delete was enabled. It now reads "Expedition in progress · no career saved in this slot", keeps its meta line, and loses the empty styling.
+- **Defect**: opening Saves focused the disabled Play button, dropping keyboard focus to `<body>` in the default slot. `Screens.show()` now focuses the first control that does not match `:disabled`; browser check focused Export.
+- **Defect**: switching the codex to Bestiary left the dialog named "Recovered Memories"; the tab handler now updates `aria-label` with the visible heading. Browser check: Recovered Memories → Bestiary.
+- **Guards**: `tests/sanctuary-state-accuracy.test.ts` (4/4) failed on all four before the fix; existing saves/focus guards updated. Evidence in `docs/qa/cycle324-saves.png`.

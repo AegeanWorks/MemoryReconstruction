@@ -31,8 +31,10 @@ describe('Saves screen text', () => {
     expect(savedAtText('')).toBe('Saved before save slots existed');
   });
   it('sums a slot up in one line, and calls an empty slot empty', () => {
-    expect(slotHeadline(summary)).toBe('42 echoes · 4 restorations · 5 expeditions · section 3');
-    expect(slotHeadline({ ...summary, empty: true })).toBe('Empty slot');
+    expect(slotHeadline(summary)).toBe('42 echoes · 4 restorations · 5 expeditions · section 3 · expedition in progress');
+    expect(slotHeadline({ ...summary, empty: true }).toLowerCase()).toContain('expedition in progress');
+    expect(slotHeadline({ ...summary, empty: true, hasRun: false })).toBe('Empty slot');
+    expect(slotHeadline({ ...summary, bestDepth: 0, hasRun: false })).toContain('section 1');
   });
   it('refuses import files over a megabyte before reading them', () => {
     expect(MAX_IMPORT_BYTES).toBe(1_000_000);
