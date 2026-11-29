@@ -594,7 +594,12 @@ export class ActorView {
     orb.visible = looks.trinket !== null && p.action !== 'dead';
     if (!looks.trinket) return;
     const angle = this.time * 2.2;
-    orb.position.set(Math.cos(angle) * 20, -34 + Math.sin(angle) * 7);
+    // The orb orbits the hand, so it must follow the same flip, squash and
+    // attack offset as the blade and the hat on the layers beside it.
+    const sx = body.scale.x / this.player.baseScale;
+    const sy = body.scale.y / this.player.baseScale;
+    orb.position.set(body.x + Math.cos(angle) * 20 * sx, body.y + (-34 + Math.sin(angle) * 7) * sy);
+    orb.rotation = body.rotation;
     orb.tint = looks.trinket.color;
     orb.width = orb.height = 16 * looks.trinket.scale * (1 + Math.sin(this.time * 5) * 0.12);
   }

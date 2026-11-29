@@ -9945,5 +9945,59 @@
     "surface": "app",
     "surface_digest": "032fa291e8ef89777020a5415a76ee60cd3ec17882052f53db9654127374366f",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/overlay-alignment.test.ts",
+        "reason": "failing-first guards for doll stance, settings hint and orb transform"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "032fa291e8ef89777020a5415a76ee60cd3ec17882052f53db9654127374366f",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/ui.css",
+      "src/view/ActorView.ts",
+      "docs/qa/cycle329-doll-stances.png",
+      "docs/qa/cycle329-settings-hint.png",
+      "tests/overlay-alignment.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795926666.93927,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795926666.9216,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "f1c1a4ac16f452aa10685af60ee1f6713adad0cf4e88daabb87d03d095fbbeb1",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "docs/qa/cycle329-doll-stances.png",
+        "docs/qa/cycle329-settings-hint.png",
+        "tests/overlay-alignment.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "f02820827700fc647042da146fb745450b10563e545ef40da9b830de66981dd1",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795926538.60783,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "f02820827700fc647042da146fb745450b10563e545ef40da9b830de66981dd1",
+    "visual_change": true
   }
 ]

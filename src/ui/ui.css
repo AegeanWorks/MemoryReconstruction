@@ -1458,6 +1458,11 @@
   letter-spacing: 0.02em;
   margin-top: 2px;
 }
+/* The difficulty row has no value column: its hint spans the button columns
+   too instead of auto-placing into the narrow 130px label column. */
+.setting:has(.setting-options) .setting-hint {
+  grid-column: 2 / -1;
+}
 /* Toggle rows: label, box, then a hint with the room to read on one line. */
 .setting:has(input[type='checkbox']) {
   grid-template-columns: 130px 22px 1fr;
@@ -3846,6 +3851,9 @@
     grid-column: 1;
     flex-wrap: nowrap;
   }
+  .setting:has(.setting-options) .setting-hint {
+    grid-column: 1;
+  }
   .setting-options .btn {
     flex: 1;
   }
@@ -4289,6 +4297,16 @@
   pointer-events: none;
   z-index: 1;
   filter: drop-shadow(0 0 7px var(--blade-glow));
+}
+.doll-weapon[data-stance='sword'] {
+  top: 39%;
+}
+/* The spear is thrust high and the greatsword sits broader but higher than the sword idle. */
+.doll-weapon[data-stance='spear'] {
+  top: 27%;
+}
+.doll-weapon[data-stance='greatsword'] {
+  top: 40%;
 }
 .doll-weapon img {
   width: 100%;

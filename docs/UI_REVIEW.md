@@ -636,3 +636,10 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 - **Defect**: Import gated on `slot.empty` (career absence), so importing into an orphaned expedition — which the same screen labels 'Expedition in progress' and protects with a Delete confirmation — silently destroyed the playable run in one click. It now uses the same `deleteSlotEnabled(slot)` owns-state predicate as Delete; genuinely empty slots stay frictionless.
 - **Guards**: `tests/ui-saves-screen.test.ts` (8/8) failed before the fix. Browser check: orphan slot's Import button now reads 'Replace this slot?' and asks for confirmation; evidence `docs/qa/cycle327-import-confirm.png`.
+
+## 2026-11-29 doll stances, settings hint and trinket overlay (agent reviewer: opencode:hy4-flash-free)
+
+- **Defect**: the paper-doll weapon icon used one fixed position for all stances, hanging below the thrust spear blade. The blade now carries `data-stance` and CSS places sword/spear/greatsword icons at their authored heights; browser measured 49.9px / 34.5px / 51.2px on the 128px doll. Evidence `docs/qa/cycle329-doll-stances.png`.
+- **Defect**: the Settings difficulty hint auto-placed into the 130px label column on desktop and wrapped to two lines. It now spans columns 2 to end (448px in the browser) like the checkbox hints, with a phone override. Evidence `docs/qa/cycle329-settings-hint.png`.
+- **Defect**: the trinket orb orbited in root space and ignored the body's lean, squash and attack offset, unlike the blade and hat beside it. It now mirrors `body.x/body.y`, normalized scale and rotation.
+- **Guards**: `tests/overlay-alignment.test.ts` (3/3) failed on all three before the fix; existing settings and gear-render guards still pass (8/8 combined).

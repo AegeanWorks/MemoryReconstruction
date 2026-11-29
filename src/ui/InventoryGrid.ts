@@ -304,6 +304,9 @@ export function inventoryGrid(
       h('img', { src: relicIconUrl(looks.weaponId!), alt: '', draggable: 'false' })
     );
     blade.style.setProperty('--blade-glow', cssHex(looks.weapon.glow));
+    // The stance sheets draw the blade at different heights; CSS uses this
+    // to place the icon on the blade instead of below it.
+    blade.dataset.stance = player.weapon;
     figure.append(blade);
   }
   if (looks.head) {

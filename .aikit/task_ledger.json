@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795932545.12243,
+    "lease_until": 1795933878.81447,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795925345.12243,
+    "updated_at": 1795926678.81447,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,60 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 322 aligns the paper doll with the walker and sews headwear to the swing offset.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Both gear renderers use one snapshot helper, and hats stay on heads through swings.",
-        "mitigation": "Failing-first guard, browser capture, UI contract, full gates.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: display only.",
-        "why": "The doll recoloured robe and cape in separate mutating passes, contradicting the walker, and the headwear overlay ignored the body's attack offset."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "6683f6a2c38bfff347358eaa431ccb751b6bcea20e36505c45f92b6e2253b964",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795922223.29958,
-      "timestamp_str": "2026-11-29 06:17:03",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[218/218] Gear renderer agreement, zero defects (Cycle 322): dollArt.ts now calls recolorArmorAndCape() with one untouched snapshot, matching armorTextures.ts, so crystal_mail plus a cape no longer paints both layers the same colour; headwearG.position follows body.x/body.y so a hat stays on the head during attacks. Added tests/gear-render-consistency.test.ts (2/2, both failing before) and updated three existing call-site guards to the shared API without weakening intent. Browser capture docs/qa/cycle322-paper-doll.png; notes in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/Graphics.md",
-        "src/ui/dollArt.ts",
-        "src/view/ActorView.ts",
-        "tests/armor-head-untouched.test.ts",
-        "tests/inventory-cape.test.ts",
-        "tests/ui-doll-gear.test.ts",
-        "docs/qa/cycle322-paper-doll.png",
-        "tests/gear-render-consistency.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795922223.72791,
-      "timestamp_str": "2026-11-29 06:17:03",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -709,6 +655,59 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795925345.12243,
       "timestamp_str": "2026-11-29 07:09:05",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 329 aligns the paper-doll blade, settings hint and trinket orb with their sources.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Doll icons sit on the authored blade, settings hints read on one line, and the orb stays attached through attacks.",
+        "mitigation": "Three failing-first guards, browser measurements at each stance, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: display only.",
+        "why": "Three overlays ignored their source state: the doll blade used one position for every stance, the difficulty hint wrapped into the 130px label column, and the trinket orb floated free of body lean and squash."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "f8281835a0c4b1768a8bb7c0c59a0f0553ff47e6f455008992ab5a533af5e200",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795926678.24001,
+      "timestamp_str": "2026-11-29 07:31:18",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[225/225] Overlay alignment, zero defects (Cycle 329): InventoryGrid tags the doll blade with data-stance and CSS places sword/spear/greatsword at 39%/27%/40% (browser: 49.9/34.5/51.2 px); the Settings difficulty hint now spans grid columns 2 to end (448px, was 130px) with a phone override; the trinket orb mirrors body.x/body.y, normalized scale and rotation. Added tests/overlay-alignment.test.ts (3/3), all failing before. Evidence docs/qa/cycle329-{doll-stances,settings-hint}.png and docs/UI_REVIEW.md; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "docs/qa/cycle329-doll-stances.png",
+        "docs/qa/cycle329-settings-hint.png",
+        "tests/overlay-alignment.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795926678.81447,
+      "timestamp_str": "2026-11-29 07:31:18",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
