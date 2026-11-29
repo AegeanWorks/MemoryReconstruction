@@ -10631,5 +10631,55 @@
     "surface": "app",
     "surface_digest": "20b0e8916010c4bc47128528ff23d99b6465095ed1cf40e061e470e3ddeb78bd",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/boss-patterns-recharge.test.ts",
+        "reason": "failing-first guards for boss patterns and recharge copy"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "20b0e8916010c4bc47128528ff23d99b6465095ed1cf40e061e470e3ddeb78bd",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/sim/enemies.ts",
+      "src/ui/Screens.ts",
+      "docs/qa/cycle342-boss-patterns.png",
+      "tests/boss-patterns-recharge.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795942010.84872,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795942010.84546,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "79e9cc16596ac6bb98aa9df4a2e2cc904401b371330d2fc1be04098189178105",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/sim/enemies.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle342-boss-patterns.png",
+        "tests/boss-patterns-recharge.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "fbd67fb036cd37fdfc3f0c0165d6ee2ffad4dcc5a493a76fb41733bf5b673f4b",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795941913.05012,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "fbd67fb036cd37fdfc3f0c0165d6ee2ffad4dcc5a493a76fb41733bf5b673f4b",
+    "visual_change": true
   }
 ]

@@ -1199,7 +1199,7 @@ const MOD_PERCENT = new Set([
   'lifesteal',
   'damageReduction',
   'moveSpeed',
-  'dashRecharge',
+  // dashRecharge is seconds shaved off the dash cooldown, not a fraction.
   // manaRegen is flat mana per second, not a fraction: Tide Lens grants +1/s.
 ]);
 
@@ -1211,9 +1211,12 @@ export function modSummary(mods: Record<string, unknown>, scale = 1): string {
     if (!label) continue;
     const value = raw * scale;
     const rounded = Math.abs(value) >= 1 ? Math.round(value) : Math.round(value * 10) / 10;
-    const text = MOD_PERCENT.has(key)
-      ? `${value > 0 ? '+' : ''}${Math.round(value * 100)}%`
-      : `${value > 0 ? '+' : ''}${rounded}`;
+    const text =
+      key === 'dashRecharge'
+        ? `${Math.abs(value).toFixed(1)}s faster`
+        : MOD_PERCENT.has(key)
+          ? `${value > 0 ? '+' : ''}${Math.round(value * 100)}%`
+          : `${value > 0 ? '+' : ''}${rounded}`;
     parts.push(`${text} ${label}`);
   }
   return parts.join(' · ');

@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795947948.9021,
+    "lease_until": 1795949226.72661,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795940748.9021,
+    "updated_at": 1795942026.72661,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 335 maps the skitterer behavior to its skirmisher archetype.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Both mobs circle and lunge as authored, including on the first floor.",
-        "mitigation": "Failing-first guard, browser archetype/attack check, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: AI behavior only.",
-        "why": "skitterer was the only behavior in enemies.json without an ARCHETYPES entry, so both skittering mobs silently used plain melee AI despite their speed and lunge data."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "9a2d6b4889ffa7086fbb5da57bdea933c848dd0b866d22706c63afd2ea798974",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795933289.25478,
-      "timestamp_str": "2026-11-29 09:21:29",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[231/231] Skitterer archetype, zero defects (Cycle 335): ARCHETYPES now maps skitterer to skirmisher, so gutter_runner and bone_picker use the circling/lunging AI and lunge telegraph instead of falling through to melee. Added tests/skitterer-archetype.test.ts (2/2), failing before the fix. Browser check: both mobs resolve to skirmisher with attack lunge; evidence docs/qa/cycle335-skitterer.png and docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/Graphics.md",
-        "src/sim/content.ts",
-        "docs/qa/cycle335-skitterer.png",
-        "tests/skitterer-archetype.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795933290.12583,
-      "timestamp_str": "2026-11-29 09:21:30",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -688,6 +638,57 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795940748.9021,
       "timestamp_str": "2026-11-29 11:25:48",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 342 gives the vault bosses own attack cycles and fixes recharge wording.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Each vault boss has an authored fight and the recharge stat reads as a benefit.",
+        "mitigation": "Two failing-first guards, browser check, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: display/sim data only.",
+        "why": "Two endgame bosses inherited the Keeper's full attack cycle through a missing pattern fallback, and the Reforge screen printed a beneficial recharge reduction as a negative percent."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "cd88c15872849c01f8b9426d3f2e90da91eda8c598d33d6b0b503bb048ca3195",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795942026.15198,
+      "timestamp_str": "2026-11-29 11:47:06",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[238/238] Boss patterns and recharge copy, zero defects (Cycle 342): BOSS_PATTERNS gained authored cycles for chitin_sovereign (summon/swarm/bomb/spiral/ring) and storm_sovereign (charge/sweep/slam/bolt/ring), distinct from each other and the Keeper; dashRecharge left MOD_PERCENT and now prints '0.2s faster dash recharge'. Added tests/boss-patterns-recharge.test.ts (2/2), failing before. Browser: both cycles and the new copy shown in docs/qa/cycle342-boss-patterns.png; review in docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/sim/enemies.ts",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle342-boss-patterns.png",
+        "tests/boss-patterns-recharge.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795942026.72661,
+      "timestamp_str": "2026-11-29 11:47:06",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
