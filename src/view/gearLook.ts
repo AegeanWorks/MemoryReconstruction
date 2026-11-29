@@ -88,6 +88,23 @@ export const WEAPON_LOOKS: Readonly<Record<string, WeaponLook>> = {
   ember_core: { color: 0xd64c1e, glow: 0xff7a3a },
 };
 
+/**
+ * Display-space blade highlight for each stance, so a worn weapon lights the
+ * shape the stance sheet actually draws instead of always tracing a sword.
+ */
+const WEAPON_GLOW_LINES: Readonly<Record<string, readonly [number, number, number, number]>> = {
+  sword: [9, -21, 17, -39],
+  // The spear's haft thrusts long and near-vertical from the same hand.
+  spear: [11, -18, 13, -48],
+  // The greatsword's wide diagonal catches a broader, shorter highlight.
+  greatsword: [6, -18, 21, -42],
+};
+
+/** Blade glow endpoints (x1, y1, x2, y2) for a stance; unknown stances use the sword. */
+export function weaponGlowLine(stance: string): readonly [number, number, number, number] {
+  return WEAPON_GLOW_LINES[stance] ?? WEAPON_GLOW_LINES.sword;
+}
+
 export type HeadShape = 'hood' | 'helm' | 'circlet' | 'visor';
 
 export interface HeadLook {

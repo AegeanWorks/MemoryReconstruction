@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795928302.12762,
+    "lease_until": 1795928596.90973,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795921102.12762,
+    "updated_at": 1795921396.90973,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,131 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 314 applies a shared bevel pass to all living enemy frames and HUD/pickup icons.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "All 73 enemy/UI images gain a tight lit edge from one shared generator pass, with pixel-level before/after proof and a guard.",
-        "mitigation": "73-asset pixel audit, mutation check, before/after montages, full gates.",
-        "risks": "contract: none; dependency: Pillow already used; concurrency: none; state: generated art only.",
-        "why": "Mobs and UI icons only had a wide rim light; their edges still read flat compared with the new player sheets and relic icons."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "be568753d3abd0f7d92f8479e0ed0c28f778e14938198dba0d479cae3296bde5",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795916372.33106,
-      "timestamp_str": "2026-11-29 04:39:32",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[210/210] Shared bevel pass on mob and UI art, zero defects (Cycle 314): added bevel_light() to generate_art_assets.py and applied it to all living enemy frames (death strip excluded) and the eight HUD/pickup icons. Regenerated 73 images; scripts/audit_art_pass.py compares them with git HEAD and reports 73/73 brightened, guarded by tests/art-bevel-pass.test.ts (2/2). Mutation setting one audit delta to 0 failed the guard and passed after restore. Before/after pairs in docs/qa/cycle314-enemy-bevel.png and cycle314-icon-bevel.png; documented in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        "assets/sprites/enemies/abyssalRevenant.png",
-        "assets/sprites/enemies/ashHerald.png",
-        "assets/sprites/enemies/bogLeech.png",
-        "assets/sprites/enemies/bombardier.png",
-        "assets/sprites/enemies/boneKnight.png",
-        "assets/sprites/enemies/boneTyrant.png",
-        "assets/sprites/enemies/briarWolf.png",
-        "assets/sprites/enemies/brineHulk.png",
-        "assets/sprites/enemies/catacombArcher.png",
-        "assets/sprites/enemies/caveDweller.png",
-        "assets/sprites/enemies/chitinSovereign.png",
-        "assets/sprites/enemies/choirHierophant.png",
-        "assets/sprites/enemies/cinderHound.png",
-        "assets/sprites/enemies/cinderWarden.png",
-        "assets/sprites/enemies/clockworkRegent.png",
-        "assets/sprites/enemies/cogHound.png",
-        "assets/sprites/enemies/crystalGolem.png",
-        "assets/sprites/enemies/crystalGuardian.png",
-        "assets/sprites/enemies/dreadChampion.png",
-        "assets/sprites/enemies/drownedBlademaster.png",
-        "assets/sprites/enemies/echo.png",
-        "assets/sprites/enemies/firstMemory.png",
-        "assets/sprites/enemies/forgotten.png",
-        "assets/sprites/enemies/forgottenGiant.png",
-        "assets/sprites/enemies/frostOracle.png",
-        "assets/sprites/enemies/frostWarden.png",
-        "assets/sprites/enemies/galeArcher.png",
-        "assets/sprites/enemies/gloomStalker.png",
-        "assets/sprites/enemies/graveHound.png",
-        "assets/sprites/enemies/guardian.png",
-        "assets/sprites/enemies/gutterRunner.png",
-        "assets/sprites/enemies/harborGunner.png",
-        "assets/sprites/enemies/hiveDrone.png",
-        "assets/sprites/enemies/hiveGuard.png",
-        "assets/sprites/enemies/hiveQueen.png",
-        "assets/sprites/enemies/hollowBehemoth.png",
-        "assets/sprites/enemies/keeper.png",
-        "assets/sprites/enemies/leviathan.png",
-        "assets/sprites/enemies/magmaHound.png",
-        "assets/sprites/enemies/mireSovereign.png",
-        "assets/sprites/enemies/nullHound.png",
-        "assets/sprites/enemies/petalWitch.png",
-        "assets/sprites/enemies/plagueCaster.png",
-        "assets/sprites/enemies/prismEntity.png",
-        "assets/sprites/enemies/prismWisp.png",
-        "assets/sprites/enemies/reliquaryWarden.png",
-        "assets/sprites/enemies/ruinWarlord.png",
-        "assets/sprites/enemies/saltOrchardHydra.png",
-        "assets/sprites/enemies/scavenger.png",
-        "assets/sprites/enemies/shadow.png",
-        "assets/sprites/enemies/sirenCaller.png",
-        "assets/sprites/enemies/slagGolem.png",
-        "assets/sprites/enemies/solderWisp.png",
-        "assets/sprites/enemies/spirit.png",
-        "assets/sprites/enemies/stormSovereign.png",
-        "assets/sprites/enemies/stormSquire.png",
-        "assets/sprites/enemies/stormWarlord.png",
-        "assets/sprites/enemies/tempestOracle.png",
-        "assets/sprites/enemies/thornMatriarch.png",
-        "assets/sprites/enemies/thunderBrute.png",
-        "assets/sprites/enemies/tideCaller.png",
-        "assets/sprites/enemies/tideReaver.png",
-        "assets/sprites/enemies/voidCantor.png",
-        "assets/sprites/enemies/voidWalker.png",
-        "assets/sprites/enemies/wildling.png",
-        "assets/sprites/ui/fragment_shard.png",
-        "assets/sprites/ui/health.png",
-        "assets/sprites/ui/mana.png",
-        "assets/sprites/ui/memory_fragment.png",
-        "assets/sprites/ui/stamina.png",
-        "assets/sprites/ui/weapon_greatsword.png",
-        "assets/sprites/ui/weapon_spear.png",
-        "assets/sprites/ui/weapon_sword.png",
-        "docs/Graphics.md",
-        "scripts/generate_art_assets.py",
-        "docs/qa/art-pass-audit.json",
-        "docs/qa/cycle314-enemy-bevel.png",
-        "docs/qa/cycle314-icon-bevel.png",
-        "scripts/audit_art_pass.py",
-        "tests/art-bevel-pass.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795916372.83771,
-      "timestamp_str": "2026-11-29 04:39:32",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -807,6 +682,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795921102.12762,
       "timestamp_str": "2026-11-29 05:58:22",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 321 makes the worn weapon glow follow the held stance and body transform.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Each stance lights its authored blade shape and the glow tracks the body's lean, squash and swing.",
+        "mitigation": "Failing-first guard, full gates, UI contract review.",
+        "risks": "contract: weaponGlowLine added; dependency: none; concurrency: none; state: display only.",
+        "why": "The glow always traced one sword line, so spear and greatsword stances lit the wrong blade and the highlight detached during attacks and dashes."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "c659c6d84bdc009faf3582de133e5f27d8d8283e82f55434de1f38d896b6cb0e",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795921390.64583,
+      "timestamp_str": "2026-11-29 06:03:10",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[217/217] Stance-aware weapon glow, zero defects (Cycle 321): weaponGlowLine() supplies distinct sword/spear/greatsword highlight endpoints; syncGear passes p.weapon into drawWeaponRelic and mirrors the body's normalized lean, squash and swing offset onto weaponG. Added tests/weapon-glow-stance.test.ts (2/2), failing before the fix; documented in docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/Graphics.md",
+        "src/view/ActorView.ts",
+        "src/view/gearLook.ts",
+        "tests/weapon-glow-stance.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795921396.90973,
+      "timestamp_str": "2026-11-29 06:03:16",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -194,3 +194,7 @@ The memory-chest prop doubles as the shop's relic line and a world pickup; it no
 `player_frame()` now applies `bevel_light()` after its rim light, and `generate_relic_icons.py` does the same for all 28 icons before writing them. The derived `relic_colors.json` palette was regenerated from the lit icons. Side-by-side evidence: `docs/qa/cycle320-player-idle.png`, `cycle320-crystal-mail.png` and `cycle320-tidecloak.png`.
 
 The gear recolour passes now classify every pixel from one untouched snapshot via `recolorArmorAndCape()`. Previously a `crystal_mail` robe (hue 197.5) was repainted by the cape pass whenever a cloak was worn; the failing guard measured hue 217.4 instead of 197.5. The art audit still reports 74/74 brightened assets.
+
+## Stance-aware weapon glow (Cycle 321)
+
+`drawWeaponRelic()` used one fixed sword line for every stance. `weaponGlowLine()` now supplies a distinct display-space highlight for sword, spear and greatsword, and `syncGear()` mirrors the body's normalized lean, squash and swing offset onto the glow layer so it stays on the blade through attacks and dashes. Guard: `tests/weapon-glow-stance.test.ts` (2/2), which failed before the change.

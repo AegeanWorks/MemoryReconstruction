@@ -9541,5 +9541,53 @@
     "surface": "app",
     "surface_digest": "4b6f6fa2cc20a01db09fcbc1445cef3a99e8b7f510ebb4aa40ec781f46e22eb0",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/weapon-glow-stance.test.ts",
+        "reason": "failing-first guard for stance-aware weapon glow"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "4b6f6fa2cc20a01db09fcbc1445cef3a99e8b7f510ebb4aa40ec781f46e22eb0",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/Graphics.md",
+      "src/view/ActorView.ts",
+      "src/view/gearLook.ts",
+      "tests/weapon-glow-stance.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795921383.10424,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795921383.10328,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "f39a3805d7d62eee7840bfdebac763955efa4f589034de3f678cec173e4e8567",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/Graphics.md",
+        "src/view/ActorView.ts",
+        "src/view/gearLook.ts",
+        "tests/weapon-glow-stance.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "c67112b403fdbd24613000cef817aaf4096c5909b114bcdc3937d86def607586",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795921361.45184,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "c67112b403fdbd24613000cef817aaf4096c5909b114bcdc3937d86def607586",
+    "visual_change": true
   }
 ]
