@@ -1740,7 +1740,7 @@ export class ActorView {
           alpha: urgency * 0.9,
         });
         for (let i = 0; i < 4; i++) {
-          const a = (i * Math.PI) / 2 + this.time * 2;
+          const a = (i * Math.PI) / 2 + (prefersReducedMotion() ? 0 : this.time * 2);
           g.moveTo(tx + Math.cos(a) * (strikeR - 6), ty + Math.sin(a) * (strikeR - 6))
             .lineTo(tx + Math.cos(a) * (strikeR + 6), ty + Math.sin(a) * (strikeR + 6))
             .stroke({ width: 2, color: 0xffe6ff, alpha: urgency });

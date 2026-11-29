@@ -892,7 +892,7 @@ export class App {
                 this.sound.click();
                 this.meta = { ...this.meta, ...settled };
                 this.store.saveMeta(this.meta);
-                this.hud.toast(`Daily mark claimed · +${settled.reward} echoes`);
+                this.screens.notice(`Daily mark claimed · +${settled.reward} echoes`);
                 render();
               },
               weekly: {
@@ -904,7 +904,7 @@ export class App {
                   this.sound.click();
                   this.meta = { ...this.meta, ...settled };
                   this.store.saveMeta(this.meta);
-                  this.hud.toast(`Weekly contract claimed · +${settled.reward} echoes`);
+                  this.screens.notice(`Weekly contract claimed · +${settled.reward} echoes`);
                   render();
                 },
               },
@@ -1000,7 +1000,7 @@ export class App {
             this.sound.click();
             this.meta = next;
             this.store.saveMeta(this.meta);
-            this.hud.toast(`Dash reach trained · x${dashTrainingTier(this.meta) + 1}`);
+            this.screens.notice(`Dash reach trained · x${dashTrainingTier(this.meta) + 1}`);
             render();
             this.restoreListState(list);
           },
@@ -1086,7 +1086,7 @@ export class App {
               if (!settled || !request) return;
               this.sound.click();
               this.meta = { ...this.meta, ...settled };
-              this.hud.toast(
+              this.screens.notice(
                 `Relic delivered · +${request.echoes} echoes · trust ${'♥'.repeat(
                   trustLevel(this.meta, npcId)
                 )}`
@@ -1098,9 +1098,8 @@ export class App {
                 } catch {
                   /* keep the raw id */
                 }
-                this.hud.toast(
-                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
-                  true
+                this.screens.notice(
+                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`
                 );
               }
               this.store.saveMeta(this.meta);
@@ -1111,7 +1110,7 @@ export class App {
               if (!settled) return;
               this.sound.click();
               this.meta = { ...this.meta, ...settled };
-              this.hud.toast(
+              this.screens.notice(
                 `Tribute accepted · trust ${'♥'.repeat(trustLevel(this.meta, npcId))}`
               );
               if (settled.gift) {
@@ -1121,9 +1120,8 @@ export class App {
                 } catch {
                   /* keep the raw id */
                 }
-                this.hud.toast(
-                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
-                  true
+                this.screens.notice(
+                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`
                 );
               }
               this.store.saveMeta(this.meta);
@@ -1159,7 +1157,7 @@ export class App {
               if (bonus > 0) parts.push(`+${bonus} friends' share`);
               if (bonusEchoes > 0) parts.push(`+${bonusEchoes} bonus`);
               if (settled.rush > 0) parts.push(`+${settled.rush} rush bonus`);
-              this.hud.toast(`Task complete · ${parts.join(', ')}`);
+              this.screens.notice(`Task complete · ${parts.join(', ')}`);
               if (settled.gift) {
                 const name = (() => {
                   try {
@@ -1168,9 +1166,8 @@ export class App {
                     return settled.gift;
                   }
                 })();
-                this.hud.toast(
-                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`,
-                  true
+                this.screens.notice(
+                  `A parting gift from ${NPCS[npcId]?.name ?? 'an old friend'}: ${name}`
                 );
               }
               this.store.saveMeta(this.meta);

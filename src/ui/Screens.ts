@@ -263,6 +263,7 @@ export function confirmButton(
 export class Screens {
   private current: HTMLElement | undefined;
   private keyHandler: ((e: KeyboardEvent) => void) | undefined;
+  private noticeNode: HTMLElement | undefined;
 
   constructor(private readonly host: HTMLElement) {}
 
@@ -305,8 +306,23 @@ export class Screens {
     el.setAttribute('aria-label', label);
   }
 
+  /** Show a short confirmation inside the open screen, where it is actually visible. */
+  notice(text: string): void {
+    if (!this.current) return;
+    if (!this.noticeNode || !this.noticeNode.isConnected) {
+      this.noticeNode = h('div', {
+        class: 'screen-notice',
+        role: 'status',
+        'aria-live': 'polite',
+      });
+      this.current.append(this.noticeNode);
+    }
+    this.noticeNode.textContent = text;
+  }
+
   close(): void {
     this.current?.remove();
+    this.noticeNode = undefined;
     this.current = undefined;
     if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
     this.keyHandler = undefined;

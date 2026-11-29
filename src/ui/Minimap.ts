@@ -5,6 +5,7 @@
 import type { RoomKind } from '../sim/dungeon';
 import { TILE_SIZE } from '../sim/tiles';
 import type { World } from '../sim/world';
+import { prefersReducedMotion } from '../view/atmosphere';
 
 const PALE = 'rgba(255, 243, 196, 0.92)';
 
@@ -112,6 +113,7 @@ function knownRooms(world: World): Set<number> {
 export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const still = prefersReducedMotion();
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
@@ -206,7 +208,7 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
 
       if (hasUnclaimed) {
         // Glowing alert pip indicating unclaimed secrets remain in this cleared room
-        ctx.fillStyle = `rgba(255, 176, 74, ${0.6 + 0.4 * Math.sin(time * 5)})`;
+        ctx.fillStyle = `rgba(255, 176, 74, ${still ? 0.8 : 0.6 + 0.4 * Math.sin(time * 5)})`;
         ctx.beginPath();
         ctx.arc(cx - s * 1.5, cy, 2, 0, Math.PI * 2);
         ctx.fill();
@@ -220,7 +222,13 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
       const state = world.rooms[room.id];
       const reinforcing = state?.phase === 'active' && state.wavesLeft > 0;
       const spent = state?.phase === 'cleared';
-      const glow = reinforcing ? 0.55 + 0.45 * Math.sin(time * 6) : spent ? 0.32 : 0.95;
+      const glow = reinforcing
+        ? still
+          ? 0.78
+          : 0.55 + 0.45 * Math.sin(time * 6)
+        : spent
+          ? 0.32
+          : 0.95;
       ctx.strokeStyle = `rgba(255, 106, 74, ${glow.toFixed(2)})`;
       ctx.lineWidth = Math.max(1.8, scale * 0.4);
       for (const gate of room.gates) {
@@ -258,7 +266,7 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
   }
 
   // Unclaimed objectives pulse so a missed chest, well, archive or merchant is easy to find again.
-  const pulse = 0.55 + 0.45 * Math.sin(time * 4);
+  const pulse = still ? 0.78 : 0.55 + 0.45 * Math.sin(time * 4);
   for (const item of world.interactables) {
     if (
       item.used ||
@@ -328,7 +336,7 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(Math.PI / 4);
-    ctx.globalAlpha = 0.65 + 0.35 * Math.sin(time * 5);
+    ctx.globalAlpha = still ? 0.82 : 0.65 + 0.35 * Math.sin(time * 5);
     ctx.fillStyle = PALE;
     ctx.fillRect(-s / 2, -s / 2, s, s);
     ctx.globalAlpha = 1;

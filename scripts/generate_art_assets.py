@@ -1735,6 +1735,16 @@ def _wisp(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: in
         poly(draw, cell, [(cx - 0.09, 0.18 + bob), (cx + 0.09, 0.18 + bob), (cx + 0.13, 0.52 + bob),
                           (cx + 0.05, 0.70 + bob + sway * 0.5), (cx - 0.05, 0.70 + bob - sway * 0.5),
                           (cx - 0.13, 0.52 + bob)], fill=body, outline=Outline, width=2)
+        # Jagged tear flares reach past the shared tatter silhouette, so the
+        # Void Walker reads as its own threat rather than a trimmed Shadow.
+        for side in (-1, 1):
+            poly(draw, cell, [(cx + side * 0.12, 0.44 + bob),
+                              (cx + side * 0.29, 0.57 + bob),
+                              (cx + side * 0.18, 0.67 + bob),
+                              (cx + side * 0.33, 0.83 + bob),
+                              (cx + side * 0.17, 0.79 + bob),
+                              (cx + side * 0.24, 0.97),
+                              (cx + side * 0.07, 0.85)], fill=body, outline=Outline, width=2)
         ellipse(draw, cell, cx - 0.05, 0.22 + bob, cx + 0.05, 0.34 + bob, fill=light)
     elif style.get("antlers"):  # spirit: tall ghost with a trailing tail
         ellipse(draw, cell, cx - 0.16, 0.18 + bob, cx + 0.16, 0.50 + bob, fill=body, outline=Outline, width=2)

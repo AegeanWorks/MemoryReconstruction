@@ -17,7 +17,7 @@ import { Rng } from './rng';
 import { normalizeRage } from './rage';
 import { normalizeStatus } from './status';
 import { ENGAGEMENT_TUNING } from './tuning';
-import { computeStats, upgradeExists } from './upgrades';
+import { computeStats, UPGRADES, upgradeExists } from './upgrades';
 import { isWeaponId } from './weapons';
 
 export type ChoiceSource = 'level' | 'chest' | 'shrine' | 'wayfarer';
@@ -450,13 +450,23 @@ export function restoreRun(data: unknown): RunState | undefined {
   if (!isWeaponId(run.player.weapon)) run.player.weapon = 'sword';
   run.player.bombs ??= 0;
   run.player.traps ??= 0;
-  run.player.artCooldown ??= 0;
+  run.player.artCooldown = counter(run.player.artCooldown);
+  run.player.boltCooldown = counter(run.player.boltCooldown);
   run.player.equipment ??= emptyEquipment();
   run.player.inventory ??= [];
   run.player.nextEquipmentId ??= 1;
   run.player.aspect ??= 'none';
   // refreshStats reads the saved block for its delta, so a missing one would
   // throw before the vitals below could be repaired.
+  // Upgrade stacks are whole, known counts; a fractional or string count from
+  // a hand-edited save would otherwise become free stat stacks via computeStats.
+  const stacks: Record<string, number> = {};
+  for (const def of UPGRADES) {
+    const value = (run.player.upgrades as Record<string, unknown>)[def.id];
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0)
+      stacks[def.id] = Math.min(Math.floor(value), def.maxStacks);
+  }
+  run.player.upgrades = stacks;
   if (!run.player.stats || typeof run.player.stats !== 'object')
     run.player.stats = computeStats(run.player.upgrades);
   refreshStats(run.player);
