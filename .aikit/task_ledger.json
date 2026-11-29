@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1796000454.32499,
+    "lease_until": 1796002599.14066,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795993254.32499,
+    "updated_at": 1795995399.14066,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,58 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave nine fixes: walk bob and daze stars motion, hub walker, start-room map colour, head/cape looks, trust-gift loop.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Consistent reduced motion, honest map legend, robust forward-compatible gear looks, and a trust errand that stays completed.",
-        "mitigation": "Eight failing-first guards, full gates, UI contract verified.",
-        "risks": "contract: maybeTrustGift gains optional exclusion; dependency: equipment.json now read by gearLook; concurrency: none; state: updated knowledge base.",
-        "why": "Wave nine found the last unstilled actor FX, an animated hub walker, a map legend colour never painted, unguarded head icon reads, capes with no automatic look and a parting gift that returned the surrendered relic."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "6934d6753b7b2f747d01988fa480d2ef2fa07336c0cfbab502c1466dc7dc94dc",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795984443.0606,
-      "timestamp_str": "2026-11-29 23:34:03",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[259/259] Wave nine subagent fixes, zero defects: chasing bob and stagger daze stars freeze under reduced motion and the elite daze ring matches its head; the Sanctuary hub walker is stilled in the reduced-motion cascade; drawMap paints the legend's blue start-room marker; head hues use a safe manifest fallback and cape looks derive from equipment.json; a full-trust relic request cannot gift back the relic just surrendered. Added tests/wave9-report-fixes.test.ts (8/8), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "src/sim/quests.ts",
-        "src/ui/Minimap.ts",
-        "src/ui/ui.css",
-        "src/view/ActorView.ts",
-        "src/view/gearLook.ts",
-        "tests/wave9-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795984443.99204,
-      "timestamp_str": "2026-11-29 23:34:03",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -707,6 +655,62 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795993254.32499,
       "timestamp_str": "2026-11-30 02:00:54",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave sixteen fixes: dash/lantern motion, pickup colours, drag ghost a11y, habitat honesty, reliquary and meditation copy.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Reduced motion is comprehensive, item feedback matches rarity, assistive tech sees one control, the field guide is truthful and Sanctuary copy is sensible.",
+        "mitigation": "Seven failing-first guards, full gates, UI contract verified.",
+        "risks": "contract: pickup event gains defId; dependency: none; concurrency: none; state: updated knowledge base.",
+        "why": "Wave sixteen found two more unstilled canvas effects, wrong pickup burst colours, a duplicated a11y button, a fabricated finale habitat and two broken menu strings."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "e1d917f3b2e4f5b882152a90125e77ec565fb9f3c24f27bba7e01d0ba2278ddd",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795995395.86718,
+      "timestamp_str": "2026-11-30 02:36:35",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[266/266] Wave sixteen subagent fixes, zero defects: dash afterimages and lantern glow freeze under reduced motion; pickup bursts use rarity and per-kind colours; the drag ghost is aria-hidden; no arena habitat is advertised in the finale; the Reliquary omits a zero stay-home clause and the Meditation Stone only mentions replacement when a boon exists. Added tests/wave16-report-fixes.test.ts (7/7), failing before; updated two legacy guards for extracted helpers. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/sim/content.ts",
+        "src/sim/events.ts",
+        "src/sim/world.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "tests/ui-meditation-layout.test.ts",
+        "tests/wave13-report-fixes.test.ts",
+        "tests/wave16-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795995399.14066,
+      "timestamp_str": "2026-11-30 02:36:39",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -6,6 +6,7 @@
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import type { HazardKind } from '../sim/entities';
 import type { SimEvent } from '../sim/events';
+import { equipmentDef, equipmentExists } from '../sim/equipment';
 import { flowMilestone } from '../sim/feats';
 import { atmosphereFor, type AtmosphereLayer, type AtmosphereProfile } from './atmosphere';
 import { fxTextures } from './fxArt';
@@ -267,17 +268,25 @@ export class Effects {
         case 'enemySpawned':
           this.burst(e.x, e.y, this.accent, 8, 50, 0.5, 4);
           break;
-        case 'pickup':
-          this.burst(
-            e.x,
-            e.y,
-            e.kind === 'shard' ? 0xb89cff : e.kind === 'fragment' ? 0xffd98a : 0xff5a6a,
-            5,
-            60,
-            0.3,
-            3
-          );
+        case 'pickup': {
+          const rarity = e.defId && equipmentExists(e.defId) ? equipmentDef(e.defId).rarity : null;
+          const rarityColor =
+            rarity === 'epic' ? 0xd86cff : rarity === 'rare' ? 0x45caff : 0xffd060;
+          const color =
+            e.kind === 'shard'
+              ? 0xb89cff
+              : e.kind === 'fragment'
+                ? 0xffd98a
+                : e.kind === 'mana'
+                  ? 0x4fb8ff
+                  : e.kind === 'bomb'
+                    ? 0xffa040
+                    : e.kind === 'trap'
+                      ? 0xffd060
+                      : rarityColor;
+          this.burst(e.x, e.y, color, 5, 60, 0.3, 3);
           break;
+        }
         case 'fragmentFound':
           this.ring(playerX, playerY, 140, 0xffd98a, 0.7);
           this.star(playerX, playerY, 0xffd98a, 56, 0.5);

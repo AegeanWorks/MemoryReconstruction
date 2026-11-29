@@ -1127,10 +1127,10 @@ export function reliquaryScreen(opts: {
                 'div',
                 { class: 'place-note' },
                 attuned
-                  ? `The attuned relic is equipped first; worn slots and bag fill first; ${
+                  ? `The attuned relic is equipped first; worn slots and bag fill first.${homeStayNote(
                       [...vaultCarryPlan(opts.meta).values()].filter((state) => state === 'home')
                         .length
-                    } stay home.`
+                    )}`
                   : 'No relic is attuned. The first vault relic is equipped by default.'
               )
             )
@@ -1460,7 +1460,20 @@ function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   return plan;
 }
 
+/** Explains how many vault relics stay at home, omitting the clause when none do. */
+export function homeStayNote(count: number): string {
+  if (count <= 0) return '';
+  return count === 1 ? ` ${count} stays home.` : ` ${count} stay home.`;
+}
 /** A full bag still has room on an empty worn slot; only promise selling when nowhere fits. */
+/** First-time meditators are not told they will replace a boon they never took. */
+export function meditationNote(echoes: number, boon: string | null): string {
+  if (echoes < MEDITATION_COST)
+    return `You need ${MEDITATION_COST - echoes} more echoes to meditate.`;
+  return boon
+    ? `Meditating again replaces ${BOON_NAMES[boon as keyof typeof BOON_NAMES] ?? boon}.`
+    : 'This boon lasts one expedition.';
+}
 export function bagFullNote(bagFull: boolean, emptyWornSlots: number): string | null {
   if (!bagFull) return null;
   return emptyWornSlots > 0
@@ -2527,10 +2540,7 @@ export function meditationScreen(
     );
   });
   const chosen = options.find((option) => option.id === meta.boon);
-  const note =
-    meta.echoes < MEDITATION_COST
-      ? `You need ${MEDITATION_COST - meta.echoes} more echoes to meditate.`
-      : 'Meditating again replaces the boon you carry.';
+  const note = meditationNote(meta.echoes, meta.boon);
   return h(
     'div',
     { class: 'screen place-screen' },

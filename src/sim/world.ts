@@ -2784,7 +2784,14 @@ export class World implements Arena {
         break;
       }
     }
-    this.emit({ type: 'pickup', kind: item.kind, x: item.x, y: item.y, amount: item.amount });
+    this.emit({
+      type: 'pickup',
+      kind: item.kind,
+      x: item.x,
+      y: item.y,
+      amount: item.amount,
+      defId: item.equipment?.defId,
+    });
     return true;
   }
 }

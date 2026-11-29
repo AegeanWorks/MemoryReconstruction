@@ -12021,5 +12021,73 @@
     "surface": "app",
     "surface_digest": "6345514b833f1466a481647d9c3ad26704ad18d26caa097d2ad9c5448c471a37",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave16-report-fixes.test.ts",
+        "reason": "failing-first guards from wave sixteen reports"
+      },
+      {
+        "path": "tests/wave13-report-fixes.test.ts",
+        "reason": "legacy guard updated for extracted helper"
+      },
+      {
+        "path": "tests/ui-meditation-layout.test.ts",
+        "reason": "legacy guard updated for extracted helper"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "6345514b833f1466a481647d9c3ad26704ad18d26caa097d2ad9c5448c471a37",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/sim/content.ts",
+      "src/sim/events.ts",
+      "src/sim/world.ts",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Screens.ts",
+      "src/view/ActorView.ts",
+      "src/view/Effects.ts",
+      "tests/ui-meditation-layout.test.ts",
+      "tests/wave13-report-fixes.test.ts",
+      "tests/wave16-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795995380.93064,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795995380.92621,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "577fa337563e65dbe272912aacae98a7632d0398fa52946f926a7b5cbdbc151a",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/sim/content.ts",
+        "src/sim/events.ts",
+        "src/sim/world.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "tests/ui-meditation-layout.test.ts",
+        "tests/wave13-report-fixes.test.ts",
+        "tests/wave16-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "1acd632c6c8f7f23d90bdc076fb01b42e548f71c738ffc81d0e13bf12929acf9",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795995300.43335,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "1acd632c6c8f7f23d90bdc076fb01b42e548f71c738ffc81d0e13bf12929acf9",
+    "visual_change": true
   }
 ]

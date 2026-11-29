@@ -62,7 +62,7 @@ describe('wave thirteen report fixes', () => {
       screens.indexOf('export function cairnScreen(')
     );
     expect(block).not.toContain('every other vault relic still travels with you');
-    expect(block).toContain('stay home');
+    expect(block).toContain('homeStayNote(');
   });
 
   it('updates the accessible name when a destructive button is armed', () => {

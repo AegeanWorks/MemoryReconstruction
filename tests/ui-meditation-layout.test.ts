@@ -22,7 +22,7 @@ describe('the Meditation Stone matches the other place screens', () => {
     expect(meditation).toContain('${meta.echoes} echoes');
   });
   it('says why a boon cannot be bought', () => {
-    expect(meditation).toContain('MEDITATION_COST - meta.echoes');
+    expect(meditation).toContain('meditationNote(meta.echoes, meta.boon)');
     expect(meditation).toContain("class: 'place-note'");
   });
   it('keeps the stable action keys the focus restore relies on', () => {

@@ -46,7 +46,7 @@ export type SimEvent =
   | { type: 'playerDied' }
   | { type: 'soulAnchor'; x: number; y: number }
   | { type: 'potion'; healed: number }
-  | { type: 'pickup'; kind: PickupKind; x: number; y: number; amount: number }
+  | { type: 'pickup'; kind: PickupKind; x: number; y: number; amount: number; defId?: string }
   | { type: 'levelUp'; level: number }
   | { type: 'resonance'; count: number; multiplier: number }
   | { type: 'resonanceBreak'; count: number }

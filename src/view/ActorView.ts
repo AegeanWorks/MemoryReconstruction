@@ -396,9 +396,10 @@ export class ActorView {
   }
 
   private updateSanctuaryLights(): void {
+    const still = prefersReducedMotion();
     for (const light of this.sanctuaryLights) {
-      light.sprite.alpha = 0.18 + 0.06 * Math.sin(this.time * 2.8 + light.phase);
-      const scale = 1 + 0.08 * Math.sin(this.time * 2.1 + light.phase);
+      light.sprite.alpha = still ? 0.24 : 0.18 + 0.06 * Math.sin(this.time * 2.8 + light.phase);
+      const scale = still ? 1 : 1 + 0.08 * Math.sin(this.time * 2.1 + light.phase);
       light.sprite.scale.set(scale);
     }
   }
@@ -464,7 +465,7 @@ export class ActorView {
     play(a, anim);
 
     // Dashing ghost afterimages
-    if (p.action === 'dash') {
+    if (p.action === 'dash' && !prefersReducedMotion()) {
       this.dashGhostTimer -= dt;
       if (this.dashGhostTimer <= 0) {
         this.dashGhostTimer = 0.04;

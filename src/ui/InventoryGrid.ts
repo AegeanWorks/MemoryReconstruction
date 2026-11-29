@@ -204,7 +204,18 @@ function makeDraggable(
       if (!dragStarted(event.clientX - origin.x, event.clientY - origin.y)) return;
       ghost = box.cloneNode(true) as HTMLElement;
       ghost.classList.add('relic-ghost');
-      ghost.removeAttribute('data-drop');
+      // The clone is decorative: keep it out of the accessibility tree entirely.
+      ghost.setAttribute('aria-hidden', 'true');
+      for (const attr of [
+        'role',
+        'aria-label',
+        'aria-pressed',
+        'title',
+        'data-key',
+        'data-action',
+        'data-drop',
+      ])
+        ghost.removeAttribute(attr);
       document.body.append(ghost);
       box.classList.add('dragging');
       root.classList.add('drag-active');

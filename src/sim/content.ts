@@ -1010,7 +1010,7 @@ export function enemyHabitats(id: string): EnemyHabitat[] {
   const seen = new Set(habitats.map((h) => h.section));
   for (let depth = 2; depth < FLOOR_PLANS.length; depth++) {
     // Boss-only sections have no arena wave, so no echo guardian appears there.
-    if (FLOOR_PLANS[depth].bossOnly) continue;
+    if (FLOOR_PLANS[depth].bossOnly || FLOOR_PLANS[depth].finale) continue;
     if (arenaBossFor(depth) !== id || seen.has(depth + 1)) continue;
     seen.add(depth + 1);
     const biome = biomeInfo(FLOOR_PLANS[depth].biome);
@@ -1019,7 +1019,7 @@ export function enemyHabitats(id: string): EnemyHabitat[] {
       biome: biome.name,
       title: FLOOR_PLANS[depth].trialName ?? biome.name,
       guardian: true,
-      finale: false,
+      finale: !!FLOOR_PLANS[depth].finale,
     });
   }
   return habitats;
