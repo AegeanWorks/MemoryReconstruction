@@ -508,6 +508,7 @@ ENEMY_STYLES = {
     # --- Howling Spire: the militant order in stormplate and grey ---
     "stormSquire": {
         "kind": "scavenger",
+        "storm": True,
         "body": (84, 96, 122, 255),
         "light": (168, 188, 216, 255),
         "cloth": (58, 70, 96, 255),
@@ -517,6 +518,7 @@ ENEMY_STYLES = {
     },
     "galeArcher": {
         "kind": "archer",
+        "gale": True,
         "body": (70, 82, 110, 255),
         "light": (150, 172, 205, 255),
         "cloth": (44, 54, 76, 255),
@@ -568,6 +570,7 @@ ENEMY_STYLES = {
     # --- Second wave: deepen the early and middle rosters ---
     "gutterRunner": {
         "kind": "scavenger",
+        "runner": True,
         "body": (96, 78, 58, 255),
         "light": (178, 150, 112, 255),
         "cloth": (66, 54, 42, 255),
@@ -588,6 +591,7 @@ ENEMY_STYLES = {
     },
     "gloomStalker": {
         "kind": "scavenger",
+        "stalker": True,
         "body": (48, 56, 84, 255),
         "light": (110, 126, 168, 255),
         "cloth": (32, 38, 58, 255),
@@ -1455,6 +1459,31 @@ def _scavenger(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, fram
     # Legs.
     rect(draw, cell, cx - 0.10, 0.72, cx - 0.02, 0.92, fill=body, outline=Outline, width=2, radius=0.02)
     rect(draw, cell, cx + 0.03, 0.72, cx + 0.11, 0.92, fill=body, outline=Outline, width=2, radius=0.02)
+    if style.get("storm"):
+        # A junior knight: stormplate crest and a raised kite shield.
+        poly(draw, cell, [(cx - 0.12, 0.22 + bob), (cx, 0.06 + bob), (cx + 0.12, 0.22 + bob)],
+             fill=accent, outline=Outline, width=2)
+        poly(draw, cell, [(cx - 0.44, 0.48 + bob), (cx - 0.24, 0.38 + bob),
+                          (cx - 0.20, 0.72), (cx - 0.42, 0.80)],
+             fill=light, outline=Outline, width=2)
+    if style.get("runner"):
+        # A ruin rat: a long bare tail and a low, forward-leaning back.
+        line(draw, cell, [(cx - 0.20, 0.70), (cx - 0.46, 0.76 + sway), (cx - 0.52, 0.48)], accent, 4)
+        poly(draw, cell, [(cx - 0.16, 0.34 + bob), (cx + 0.14, 0.40 + bob),
+                          (cx + 0.10, 0.56 + bob), (cx - 0.18, 0.52 + bob)],
+             fill=body, outline=Outline, width=2)
+        # A long rat snout reads at gameplay size, not just a recoloured mask.
+        poly(draw, cell, [(cx + 0.06, 0.28 + bob), (cx + 0.44, 0.34 + bob),
+                          (cx + 0.46, 0.44 + bob), (cx + 0.08, 0.42 + bob)],
+             fill=light, outline=Outline, width=2)
+    if style.get("stalker"):
+        # The gloom stalker vanishes under a veiled hood and trailing rags.
+        poly(draw, cell, [(cx - 0.20, 0.32 + bob), (cx, 0.10 + bob), (cx + 0.20, 0.32 + bob),
+                          (cx + 0.14, 0.48 + bob), (cx - 0.14, 0.48 + bob)],
+             fill=cloth, outline=Outline, width=2)
+        for side in (-1, 1):
+            line(draw, cell, [(cx + side * 0.16, 0.50 + bob),
+                              (cx + side * 0.34, 0.72 + sway), (cx + side * 0.40, 0.94)], accent, 2)
     if row == 2:
         line(draw, cell, [(cx - 0.34, 0.70), (cx - 0.44, 0.62)], accent, 3)
 
@@ -1649,6 +1678,15 @@ def _archer(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
         for i in range(3):
             rect(draw, cell, cx - 0.06 + i * 0.07, 0.56 + bob, cx - 0.02 + i * 0.07, 0.62 + bob,
                  fill=accent, outline=Outline, width=1)
+    if style.get("gale"):
+        # Wind ribbons and a feathered quiver: the arrows arrive before the sound.
+        for side in (-1, 1):
+            line(draw, cell, [(cx + side * 0.14, 0.28 + bob),
+                              (cx + side * 0.38, 0.12 + bob + sway),
+                              (cx + side * 0.46, 0.26 + bob)], accent, 3)
+        poly(draw, cell, [(cx + 0.16, 0.26 + bob), (cx + 0.34, 0.14 + bob),
+                          (cx + 0.30, 0.34 + bob), (cx + 0.18, 0.40 + bob)],
+             fill=light, outline=Outline, width=2)
     line(draw, cell, [(cx - 0.10, 0.44 + bob), (cx - 0.24, 0.50 + sway)], body, 3)
     if row == 2:
         line(draw, cell, [(cx - 0.30, 0.50), (cx - 0.40, 0.46)], accent, 2)

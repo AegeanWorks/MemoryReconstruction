@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795953357.95506,
+    "lease_until": 1795955130.25159,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795946157.95506,
+    "updated_at": 1795947930.25159,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,57 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 339 confirms before Set Out overwrites a saved expedition.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Starting over now takes two presses whenever a run is saved.",
-        "mitigation": "Failing-first guard, browser two-step check, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: confirmation only.",
-        "why": "Every checkpoint start was a plain button, so one click silently destroyed the expedition waiting in the slot."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "c15911cf48cedf2337cee6e351569c7db1c3fba218bf006324dc6257d80bceb7",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795938904.0347,
-      "timestamp_str": "2026-11-29 10:55:04",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[235/235] Set Out confirmation, zero defects (Cycle 339): expeditionScreen now uses confirmButton('Discard saved run?') for checkpoint starts when opts.saved exists, keeping plain buttons for empty slots; disabled state set via instanceof HTMLButtonElement. Added tests/setout-confirmation.test.ts (2/2), failing before, and raised the pinned call-site count to 8. Browser: saved run's first click shows 'Discard saved run?' while an empty slot keeps 'Begin at Section 1'; evidence docs/qa/cycle339-setout-confirm.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/ui/Screens.ts",
-        "tests/ui-confirm-actions.test.ts",
-        "docs/qa/cycle339-setout-confirm.png",
-        "tests/setout-confirmation.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795938904.5951,
-      "timestamp_str": "2026-11-29 10:55:04",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -676,6 +625,63 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795946157.95506,
       "timestamp_str": "2026-11-29 12:55:57",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 346 gives the scavenger variants and gale archer their own silhouettes.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Each species has a visible identity matching its field-guide description.",
+        "mitigation": "Extended failing-first guards, montages, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
+        "why": "Four scavenger-family species and the gale archer were byte-identical alpha copies of their donors, so distinct lore rendered as the same creature."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "92981c13180f668bab95ba27f8c6a1c8ab0b4a0c7d933f01ce1cc6c59dfa560d",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795947929.7476,
+      "timestamp_str": "2026-11-29 13:25:29",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[242/242] Scavenger and gale signatures, zero defects (Cycle 346): _scavenger now branches on storm (crest/shield), runner (rat snout/tail) and stalker (veiled hood); _archer branches on gale (wind ribbons/quiver). IoUs vs donors fell from 1.000 to 0.828/0.818/0.837/0.847. Extended tests/family-identity.test.ts (5/5), failing before. Evidence docs/qa/cycle346-{scavengers,gale}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/data/enemies.json",
+        "assets/sprites/enemies/galeArcher.png",
+        "assets/sprites/enemies/gloomStalker.png",
+        "assets/sprites/enemies/gutterRunner.png",
+        "assets/sprites/enemies/stormSquire.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "tests/family-identity.test.ts",
+        "docs/qa/cycle346-gale.png",
+        "docs/qa/cycle346-scavengers.png"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795947930.25159,
+      "timestamp_str": "2026-11-29 13:25:30",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

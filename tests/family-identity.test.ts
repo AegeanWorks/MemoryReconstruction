@@ -10,6 +10,8 @@ const slice = (start: string, end: string): string =>
 const wisp = slice('def _wisp(', 'def _beast(');
 const archer = slice('def _archer(', 'def _wisp(');
 const witch = slice('def _witch(', 'def _tyrant(');
+const scavenger = slice('def _scavenger(', 'def _bombardier(');
+
 const sheet = (id: string): Uint8Array =>
   frameAlpha(join(root, 'assets/sprites/enemies', `${id}.png`), 96, 0, 0);
 const apart = (a: string, b: string): void => {
@@ -33,5 +35,18 @@ describe('every dedicated mob sheet has its own silhouette', () => {
   it('draws the siren with a lightning signature', () => {
     expect(witch).toContain('style.get("siren")');
     apart('petalWitch', 'sirenCaller');
+  });
+  it('draws distinct scavenger signatures', () => {
+    expect(scavenger).toContain('style.get("storm")');
+    expect(scavenger).toContain('style.get("runner")');
+    expect(scavenger).toContain('style.get("stalker")');
+    apart('scavenger', 'stormSquire');
+    apart('scavenger', 'gutterRunner');
+    apart('scavenger', 'gloomStalker');
+  });
+
+  it('draws a wind signature for the gale archer', () => {
+    expect(archer).toContain('style.get("gale")');
+    apart('catacombArcher', 'galeArcher');
   });
 });

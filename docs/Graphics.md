@@ -252,3 +252,7 @@ Three dedicated sheets were exact alpha copies of a cousin: `prismWisp` and `hiv
 ## Bestiary thumbnail tint (Cycle 343)
 
 `beastArt` cut the raw donor sheet for all 63 sheet-borrowing species, so codex art ignored the per-species tint that gives each creature its in-game identity. Thumbnails now multiply the crop by `enemyDef(id).tint` through a cached canvas pass, matching `ActorView`'s live body tint. Guard: `tests/bestiary-tint.test.ts` (1/1), failing before. Browser: tinted borrowers now resolve to data-URL thumbnails in the Bestiary; evidence `docs/qa/cycle343-bestiary-tint.png`.
+
+## Scavenger and gale signatures (Cycle 346)
+
+Four species (`scavenger`, `stormSquire`, `gutterRunner`, `gloomStalker`) shared one byte-identical alpha mask because `_scavenger` consumed no style flag, and `galeArcher` duplicated `catacombArcher` because `_archer` only forked on `rifle`. New branches add a storm crest/shield, a rat snout/tail, a veiled hood, and wind ribbons respectively. IoUs vs their donors: 0.828 / 0.818 / 0.837 / 0.847 (all were 1.000). Guards: `tests/family-identity.test.ts` (5/5), failing before. Evidence: `docs/qa/cycle346-{scavengers,gale}.png`; audit 114/114.
