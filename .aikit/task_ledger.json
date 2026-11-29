@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795955130.25159,
+    "lease_until": 1795956663.89353,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795947930.25159,
+    "updated_at": 1795949463.89353,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,57 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 340 lets players clear an attunement and stops false trust promises.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Attunements can be deliberately cleared and reward copy matches settled state.",
-        "mitigation": "Failing-first guards, browser checks, full gates, UI contract review.",
-        "risks": "contract: onAttune now accepts null; dependency: none; concurrency: none; state: display only.",
-        "why": "The Reliquary never exposed attuneRelic(null), and relic requests advertised a heart the sim refuses to pay at 3/3 trust."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "8ffa888414608ec54e6c84040a062e40a734bd14b6f76f35d99b5212e1dd36fb",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795939745.20242,
-      "timestamp_str": "2026-11-29 11:09:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[236/236] Attunement clearing and full-trust copy, zero defects (Cycle 340): the attuned Reliquary row now offers Clear, calling onAttune(null) which the App already routes through attuneRelic; dialogueScreen receives trustFull so a 3/3 resident's request says 'trust already full' instead of promising a heart. Added tests/relic-request-attunement.test.ts (2/2), failing before. Browser: Clear calls through with null; full trust shows 'Reward 40 echoes · trust already full' while below-full keeps the heart. Evidence docs/qa/cycle340-clear-attunement.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/app/App.ts",
-        "src/ui/Screens.ts",
-        "docs/qa/cycle340-clear-attunement.png",
-        "tests/relic-request-attunement.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795939745.67288,
-      "timestamp_str": "2026-11-29 11:09:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -682,6 +631,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795947930.25159,
       "timestamp_str": "2026-11-29 13:25:30",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 347 makes the Relics subtitle tell the truth about the checkpoint bank.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Players are told the bank mechanic actually protects their relic kinds.",
+        "mitigation": "Failing-first guard, browser capture, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: copy only.",
+        "why": "The Relics screen claimed all relics are lost on death while its own bank meter and the death summary explicitly preserve kinds banked at a checkpoint."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "c171f3185637bd525314c70600f91589569eb7b9bbcd7e3247f5af39f476609a",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795949463.31777,
+      "timestamp_str": "2026-11-29 13:51:03",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[243/243] Relics subtitle honesty, zero defects (Cycle 347): the in-run Relics subtitle now reads 'kinds banked at a checkpoint survive a fall' instead of 'They are lost on death', matching the bank meter and death summary. Added tests/relics-subtitle-bank-honesty.test.ts (1/1), failing before. Browser: new subtitle renders above the truthful checkpoint-bank line; evidence docs/qa/cycle347-relics-subtitle.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/UI_REVIEW.md",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle347-relics-subtitle.png",
+        "tests/relics-subtitle-bank-honesty.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795949463.89353,
+      "timestamp_str": "2026-11-29 13:51:03",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

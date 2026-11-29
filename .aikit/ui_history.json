@@ -10891,5 +10891,53 @@
     "surface": "app",
     "surface_digest": "48a19a645098a7ed3de2f46bcaee74043c25ebff92c9c49d42fba67068fa12f0",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/relics-subtitle-bank-honesty.test.ts",
+        "reason": "failing-first guard for checkpoint-bank honesty"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "48a19a645098a7ed3de2f46bcaee74043c25ebff92c9c49d42fba67068fa12f0",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/ui/Screens.ts",
+      "docs/qa/cycle347-relics-subtitle.png",
+      "tests/relics-subtitle-bank-honesty.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795949447.91688,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795949447.91376,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "889f2914f4007da22c68654d91bbe8753201f3d7465002502d6507583810c814",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/ui/Screens.ts",
+        "docs/qa/cycle347-relics-subtitle.png",
+        "tests/relics-subtitle-bank-honesty.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "7dc3dd6f2a9dcf26b682f6dae53a281d1325eeaec7c12e0a242472ea7707042f",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795949354.86593,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "7dc3dd6f2a9dcf26b682f6dae53a281d1325eeaec7c12e0a242472ea7707042f",
+    "visual_change": true
   }
 ]

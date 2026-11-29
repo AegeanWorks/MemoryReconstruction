@@ -2112,7 +2112,11 @@ export function inventoryScreen(
     'div',
     { class: 'screen' },
     h('div', { class: 'heading' }, 'Relics'),
-    h('div', { class: 'subtitle' }, 'Worn relics shape this expedition. They are lost on death.'),
+    h(
+      'div',
+      { class: 'subtitle' },
+      'Worn relics shape this expedition; kinds banked at a checkpoint survive a fall.'
+    ),
     panel,
     h('div', { class: 'gear-status' }, status),
     h('div', { class: 'menu' }, button('Close', onClose, 'btn primary'))

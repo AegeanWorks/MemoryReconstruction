@@ -662,8 +662,7 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 field-guide encoding (agent reviewer: opencode:hy4-flash-free)
 
-## 2026-11-29 fresh hub actions and Drowned Court lore (agent reviewer: opencode:hy4-flash-free)
+## 2026-11-29 Relics subtitle honesty (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: the Sanctuary hub still showed a greyed-out Continue Expedition and Rest beside 'No expedition in progress' on a fresh save — the same dead-action bug already fixed on the title and restoration panel. Both buttons are now omitted unless a run can actually be continued/rested.
-- **Defect**: the Abyssal Revenant's boss guide promised attacks 'in rings, mines, and spirals', but its pattern had no ring and the alternate ring branch was unreachable. `abyssal_revenant` now includes `ring` in its attack cycle.
-- **Guards**: `tests/hub-actions-boss-lore.test.ts` (2/2) failed before the fixes. Browser: fresh hub has no Continue/Rest while a saved hub shows both; the revenant cycle is charge/ring/volley/mines/spiral. Evidence `docs/qa/cycle345-fresh-hub.png`.
+- **Defect**: the in-run Relics screen said 'They are lost on death', contradicting the checkpoint-bank line on the same screen and the death summary that explicitly keeps banked kinds. The subtitle now reads 'kinds banked at a checkpoint survive a fall'.
+- **Guards**: `tests/relics-subtitle-bank-honesty.test.ts` (1/1) failed before the fix. Browser: the new subtitle renders above the truthful 'Checkpoint bank · nothing banked yet · every kind carried is banked' line; evidence `docs/qa/cycle347-relics-subtitle.png`.
