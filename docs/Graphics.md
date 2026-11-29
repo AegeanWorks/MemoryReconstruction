@@ -236,3 +236,7 @@ The Choir Glaive's haft dominated `dominantColor`, so its icon read brown/gold (
 ## Armor and cape icon families (Cycle 333)
 
 `duelist_mantle` occupied the armor slot but was drawn as a flared cloak, so its icon contradicted the red robe it actually dyes. It now uses the shared `_torso()` silhouette with crimson mantle trim (alpha IoU with `scavenger_vest` 1.000). `ember_drape` duplicated `tidecloak`'s smooth cloak outline (IoU 0.986); it now has a pointed flame hem (IoU 0.908). Guards: `tests/armor-icon-family.test.ts` (2/2), failing before. Evidence: `docs/qa/cycle333-{armor-icon,cape-icons}.png`; audit still 114/114.
+
+## Skitterer archetype (Cycle 335)
+
+Both `skitterer` mobs (`gutter_runner`, first-floor; `bone_picker`) fell through `ARCHETYPES[behavior] ?? 'melee'` and charged in with a generic strike, despite data speeds of 118/126 and a circling lunge telegraph in the AI. `skitterer` now maps to `skirmisher`; browser check confirms both resolve to `skirmisher` with a `lunge` attack. Guard: `tests/skitterer-archetype.test.ts` (2/2), failing before. Evidence: `docs/qa/cycle335-skitterer.png`.

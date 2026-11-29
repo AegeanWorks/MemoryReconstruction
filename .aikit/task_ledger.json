@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795938686.02324,
+    "lease_until": 1795940490.12583,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795931486.02324,
+    "updated_at": 1795933290.12583,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,61 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 328 gives the wolf, brute and hydra their own authored identities.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Each creature now has a distinct silhouette and the hydra matches its field guide.",
-        "mitigation": "Three failing-first guards, montages, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
-        "why": "Three mob identities were palette swaps: wolf and brute duplicated the wildling mask exactly, and the hydra had one head despite its plural-head lore."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "a5b4c468225ccf4a98fbd0641bd4125feca29014ca06e340c9d4369a262c13eb",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795925344.7118,
-      "timestamp_str": "2026-11-29 07:09:04",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[224/224] Beast and hydra identities, zero defects (Cycle 328): _beast now consumes thorn/brute flags - briarWolf gained a thorn ridge and bushy tail (IoU vs wildling 1.000 -> 0.780), thunderBrute shoulder plates and horns (1.000 -> 0.672); _matriarch flowers three heads for saltOrchardHydra (5 distinct eye clusters vs 1). Added tests/mob-identity.test.ts (3/3), all failing before the change; evidence docs/qa/cycle328-{beasts,hydra}.png and docs/Graphics.md. Audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/sprites/enemies/briarWolf.png",
-        "assets/sprites/enemies/saltOrchardHydra.png",
-        "assets/sprites/enemies/thunderBrute.png",
-        "docs/Graphics.md",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "docs/qa/cycle328-beasts.png",
-        "docs/qa/cycle328-hydra.png",
-        "tests/mob-identity.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795925345.12243,
-      "timestamp_str": "2026-11-29 07:09:05",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -695,6 +640,56 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795931486.02324,
       "timestamp_str": "2026-11-29 08:51:26",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 335 maps the skitterer behavior to its skirmisher archetype.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Both mobs circle and lunge as authored, including on the first floor.",
+        "mitigation": "Failing-first guard, browser archetype/attack check, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: AI behavior only.",
+        "why": "skitterer was the only behavior in enemies.json without an ARCHETYPES entry, so both skittering mobs silently used plain melee AI despite their speed and lunge data."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "9a2d6b4889ffa7086fbb5da57bdea933c848dd0b866d22706c63afd2ea798974",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795933289.25478,
+      "timestamp_str": "2026-11-29 09:21:29",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[231/231] Skitterer archetype, zero defects (Cycle 335): ARCHETYPES now maps skitterer to skirmisher, so gutter_runner and bone_picker use the circling/lunging AI and lunge telegraph instead of falling through to melee. Added tests/skitterer-archetype.test.ts (2/2), failing before the fix. Browser check: both mobs resolve to skirmisher with attack lunge; evidence docs/qa/cycle335-skitterer.png and docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "docs/Graphics.md",
+        "src/sim/content.ts",
+        "docs/qa/cycle335-skitterer.png",
+        "tests/skitterer-archetype.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795933290.12583,
+      "timestamp_str": "2026-11-29 09:21:30",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

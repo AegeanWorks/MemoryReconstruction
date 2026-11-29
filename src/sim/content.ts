@@ -159,6 +159,9 @@ const ARCHETYPES: Record<string, Archetype> = {
   relentless: 'melee',
   hit_and_run: 'skirmisher',
   ambush: 'skirmisher',
+  // Fast ankle-biters circle before lunging; without this they fell through
+  // to melee and lost their whole identity on the first floor.
+  skitterer: 'skirmisher',
   ranged_support: 'caster',
   splitter: 'caster',
   tank: 'brute',

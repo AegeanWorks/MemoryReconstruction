@@ -10285,5 +10285,53 @@
     "surface": "app",
     "surface_digest": "a69b78e5c8c0118a78b1f49bdf9b4a2da1ab00f35055c09bb8b1aeac3dfebe46",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/skitterer-archetype.test.ts",
+        "reason": "failing-first guard for the missing skitterer archetype mapping"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "a69b78e5c8c0118a78b1f49bdf9b4a2da1ab00f35055c09bb8b1aeac3dfebe46",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/Graphics.md",
+      "src/sim/content.ts",
+      "docs/qa/cycle335-skitterer.png",
+      "tests/skitterer-archetype.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795933276.68835,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795933276.68672,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "5999e5b6a056e334f8fcbaee8ada6a8bda32c86a61c26d5f8b8e53f6fe3cdd9f",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/Graphics.md",
+        "src/sim/content.ts",
+        "docs/qa/cycle335-skitterer.png",
+        "tests/skitterer-archetype.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "8aee3c1a2a187cdd3f572a4da70ce8fe59c1a59e91a4cd1485edc34294100851",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795933143.12576,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "8aee3c1a2a187cdd3f572a4da70ce8fe59c1a59e91a4cd1485edc34294100851",
+    "visual_change": true
   }
 ]
