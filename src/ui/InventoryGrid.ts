@@ -293,7 +293,7 @@ export function inventoryGrid(
   if (looks.trinket) {
     const orb = h('div', { class: 'doll-orb' });
     orb.style.setProperty('--orb', cssHex(looks.trinket.color));
-    orb.style.setProperty('--orb-size', `${Math.round(14 * looks.trinket.scale)}px`);
+    orb.style.setProperty('--orb-size', `${Math.round(16 * looks.trinket.scale)}px`);
     figure.append(orb);
   }
   if (looks.weapon) {

@@ -38,10 +38,10 @@ import {
 } from './enemies';
 import {
   equipmentDef,
-  EQUIPMENT_SLOTS,
   INVENTORY_SLOTS,
   relicSellShards,
   rollEquipment,
+  type EquipmentDef,
   weaponAllows,
   type EquipmentItem,
   type EquipmentSlot,
@@ -549,10 +549,12 @@ export class World implements Arena {
     // A relic with nowhere to go is sold on the spot for 8-24 shards, so the
     // stall refuses instead of charging 110+ for that. One free bag slot or one
     // empty worn slot is enough for the relic to be kept.
+    let rolledRelic: EquipmentDef | undefined;
     if (itemId === 'relic') {
       const bagFull = p.inventory.length >= INVENTORY_SLOTS;
-      const allWorn = EQUIPMENT_SLOTS.every((slot) => !!p.equipment[slot]);
-      if (bagFull && allWorn) return false;
+      rolledRelic = rollEquipment(this.rng, this.run.depth);
+      // The rolled relic, not merely the last empty slot, decides if it can be kept.
+      if (bagFull && !!p.equipment[rolledRelic.slot]) return false;
     }
     p.shards -= item.cost;
     switch (itemId) {
@@ -569,7 +571,7 @@ export class World implements Arena {
         p.traps += 2;
         break;
       case 'relic':
-        this.dropEquipment(target.x, target.y + 16);
+        this.dropEquipment(target.x, target.y + 16, rolledRelic);
         break;
     }
     this.shopSold.add(`${targetId}:${itemId}`);
@@ -1975,10 +1977,10 @@ export class World implements Arena {
     return best ?? { x, y };
   }
 
-  private dropEquipment(x: number, y: number): void {
+  private dropEquipment(x: number, y: number, forced?: EquipmentDef): void {
     const at = this.safeDropPosition(x, y);
     const p = this.player;
-    const def = rollEquipment(this.rng, this.run.depth);
+    const def = forced ?? rollEquipment(this.rng, this.run.depth);
     const item: EquipmentItem = { uid: p.nextEquipmentId++, defId: def.id };
     this.pickups.push({
       id: this.nextId++,

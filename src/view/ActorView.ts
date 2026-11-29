@@ -960,7 +960,7 @@ export class ActorView {
   /** Rotating runic aura beneath bosses that intensifies across phase transitions into critical frenzy. */
   private drawBossAura(e: Enemy, x: number, y: number): void {
     const g = this.bossAuras;
-    const phase = bossAuraTier(e.health, e.maxHealth);
+    const phase = bossAuraTier(e.health, e.maxHealth, e.def);
     const speed = phase === 4 ? 4.8 : phase === 3 ? 3.4 : phase === 2 ? 2.2 : 1.2;
     const angle = this.time * speed;
     const radius = e.radius * 2.2;

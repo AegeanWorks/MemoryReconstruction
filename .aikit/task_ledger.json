@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795980868.09594,
+    "lease_until": 1795983266.73967,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795973668.09594,
+    "updated_at": 1795976066.73967,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,61 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 351 makes authored boss phases and dialogue live.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Bosses escalate at their authored beats and each crossed phase surfaces its authored callout.",
-        "mitigation": "Three failing-first guards, browser phase check, full gates, UI contract review.",
-        "risks": "contract: bossPhase event gains optional dialogue; dependency: none; concurrency: none; state: sim data.",
-        "why": "Boss phase thresholds, abilities and dialogue were authored in enemies.json but never parsed or consumed, so every boss used shared 60/30 breakpoints and the Keeper never spoke."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "2f3726b9b240608b5d8cea1ed4ba808dbe905f6afe0dd25cbdcb108da22df746",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795955424.96393,
-      "timestamp_str": "2026-11-29 15:30:24",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[247/247] Authored boss phases, zero defects (Cycle 351): EnemyDef parses per-boss phases, bossPhaseForDef uses authored breakpoints (Keeper 0.75/0.5/0.25), bossPhase events carry the crossed phase's dialogue and the HUD toast shows it. Added tests/boss-phase-data.test.ts (3/3), failing before; updated two existing event-shape guards. Browser: Keeper phases/callouts and phase 0/1/2/3 at 0.8/0.7/0.4/0.2 health; evidence docs/qa/cycle351-boss-phases.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/UI_REVIEW.md",
-        "src/sim/content.ts",
-        "src/sim/enemies.ts",
-        "src/sim/events.ts",
-        "src/sim/world.ts",
-        "src/ui/Hud.ts",
-        "tests/view-boss-phase-fx.test.ts",
-        "docs/qa/cycle351-boss-phases.png",
-        "tests/boss-phase-data.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795955425.42045,
-      "timestamp_str": "2026-11-29 15:30:25",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -702,6 +647,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795973668.09594,
       "timestamp_str": "2026-11-29 20:34:28",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave four fixes: reroll hint, ArrowLeft focus, boss phase tells, orb size, headwear hue, merchant slot guard, save coercion.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Keyboard and copy match reality; phase tells follow authored bosses; worn colours and bag glow agree; purchases cannot silently vanish; imported saves cannot poison the flow system.",
+        "mitigation": "Eight failing-first guards, full gates, UI contract review.",
+        "risks": "contract: bossAuraTier and bossBarEnraged gained optional def arguments; dependency: none; concurrency: none; state: regenerated knowledge base.",
+        "why": "Wave four found a dishonest reroll hint, an ArrowLeft off-by-one, boss aura and bar tells pinned to generic thresholds, two inconsistent orb sizes, stale headwear tints, a merchant relic that could be sold back, and corrupt timers surviving restore."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "a4e8704050ea1948ba18ffa3b54ad6efb240fa335213192b8cd33e0006eec8d8",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795976062.61316,
+      "timestamp_str": "2026-11-29 21:14:22",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[254/254] Wave four subagent fixes, zero defects: choice hint only promises R when reroll is affordable; ArrowLeft from no focus lands on the last card; boss aura tier and bar ticks/enrage follow authored phases; the bag orb matches the world orb size; all four headwear tints derive from their icon hues; the merchant pre-rolls and refuses a relic it cannot keep; restoreRun coerces flow timers and dash id lists. Added tests/wave4-report-fixes.test.ts (8/8), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "src/sim/run.ts",
+        "src/sim/world.ts",
+        "src/ui/Hud.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/bossAura.ts",
+        "src/view/gearLook.ts",
+        "tests/wave4-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795976066.73967,
+      "timestamp_str": "2026-11-29 21:14:26",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

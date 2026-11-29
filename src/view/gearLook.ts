@@ -70,6 +70,32 @@ export const TRINKET_LOOKS: Readonly<Record<string, TrinketLook>> = {
   ember_ward: { color: 0xff5a5a, scale: 1 },
 };
 
+/** Retint a hand-tuned colour to its own icon's hue, keeping saturation and value. */
+function withIconHue(color: number, hue: number): number {
+  const r = ((color >> 16) & 255) / 255;
+  const g = ((color >> 8) & 255) / 255;
+  const b = (color & 255) / 255;
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return color;
+  const c = d;
+  const h = hue / 60;
+  const x = c * (1 - Math.abs((h % 2) - 1));
+  const m = max - c;
+  const rgb = [
+    [c, x, 0],
+    [x, c, 0],
+    [0, c, x],
+    [0, x, c],
+    [x, 0, c],
+    [c, 0, x],
+  ][Math.floor(h) % 6];
+  return (
+    (Math.round((rgb[0] + m) * 255) << 16) |
+    (Math.round((rgb[1] + m) * 255) << 8) |
+    Math.round((rgb[2] + m) * 255)
+  );
+}
 /** Headwear silhouettes: each head relic changes the shape worn above the head. */
 /** A worn weapon relic lights the held blade in its own palette. */
 export interface WeaponLook {
@@ -120,10 +146,26 @@ export interface HeadLook {
  * one, so a new hat cannot ship without its silhouette.
  */
 export const HEAD_LOOKS: Readonly<Record<string, HeadLook>> = {
-  scout_hood: { shape: 'hood', color: 0x4a6a3a, trim: 0x2c3f22 },
-  iron_helm: { shape: 'helm', color: 0x8d949c, trim: 0x5a6169 },
-  oracle_circlet: { shape: 'circlet', color: 0xd9b45a, trim: 0x7ee6ff },
-  void_visor: { shape: 'visor', color: 0x4a3a6a, trim: 0xb9a6ff },
+  scout_hood: {
+    shape: 'hood',
+    color: withIconHue(0x4a6a3a, ICON_COLORS.scout_hood.hue),
+    trim: 0x2c3f22,
+  },
+  iron_helm: {
+    shape: 'helm',
+    color: withIconHue(0x8d949c, ICON_COLORS.iron_helm.hue),
+    trim: 0x5a6169,
+  },
+  oracle_circlet: {
+    shape: 'circlet',
+    color: withIconHue(0xd9b45a, ICON_COLORS.oracle_circlet.hue),
+    trim: 0x7ee6ff,
+  },
+  void_visor: {
+    shape: 'visor',
+    color: withIconHue(0x4a3a6a, ICON_COLORS.void_visor.hue),
+    trim: 0xb9a6ff,
+  },
 };
 
 const CAPE_TUNING: Readonly<Record<string, { sat: number; val: number }>> = {

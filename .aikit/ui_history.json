@@ -11471,5 +11471,63 @@
     "surface": "app",
     "surface_digest": "e05d8b0b1c9d2d0009669c22d19fb6376b6895aab0e39eff25140d01a5bc934c",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave4-report-fixes.test.ts",
+        "reason": "failing-first guards from wave four reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "e05d8b0b1c9d2d0009669c22d19fb6376b6895aab0e39eff25140d01a5bc934c",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/sim/run.ts",
+      "src/sim/world.ts",
+      "src/ui/Hud.ts",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Screens.ts",
+      "src/view/ActorView.ts",
+      "src/view/bossAura.ts",
+      "src/view/gearLook.ts",
+      "tests/wave4-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795976046.58689,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795976046.58337,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "298c5ce4310960ef9782bad65bc9c140146927c281ad684c86f7f69221a04db8",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/sim/run.ts",
+        "src/sim/world.ts",
+        "src/ui/Hud.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/bossAura.ts",
+        "src/view/gearLook.ts",
+        "tests/wave4-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "00362aa172bd5a9a1910d98b5eb9f14dcc1285b35b973711eaa9d3a480051afe",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795975994.54009,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "00362aa172bd5a9a1910d98b5eb9f14dcc1285b35b973711eaa9d3a480051afe",
+    "visual_change": true
   }
 ]

@@ -3280,7 +3280,11 @@ export function choiceScreen(
     h('div', { class: 'heading' }, SOURCE_TITLES[choice.source]),
     h('div', { class: 'cards' }, ...cards),
     rerollButton ? h('div', { class: 'menu reroll-menu' }, rerollButton) : null,
-    h('div', { class: 'meta-line' }, choiceHint(choice.options.length, rerollButton !== null))
+    h(
+      'div',
+      { class: 'meta-line' },
+      choiceHint(choice.options.length, affordable && choice.options.length > 0)
+    )
   );
   el.addEventListener('pointerdown', (event) => {
     lastPointer = event.pointerType;
@@ -3303,7 +3307,12 @@ export function choiceScreen(
       reroll.onReroll();
     if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
       const focused = cards.indexOf(document.activeElement as HTMLButtonElement);
-      const next = (focused + (e.code === 'ArrowRight' ? 1 : cards.length - 1)) % cards.length;
+      const next =
+        focused < 0
+          ? e.code === 'ArrowRight'
+            ? 0
+            : cards.length - 1
+          : (focused + (e.code === 'ArrowRight' ? 1 : cards.length - 1)) % cards.length;
       cards[next]?.focus();
     }
   };

@@ -2,8 +2,8 @@
  * In-game heads-up display. Built once; each frame writes only the values
  * that changed, so the DOM stays cheap to update.
  */
-import { biomeInfo, MEMORY_FRAGMENTS } from '../sim/content';
-import { BOSS_PHASE_THRESHOLDS, bossPhaseFor } from '../sim/enemies';
+import { biomeInfo, MEMORY_FRAGMENTS, type EnemyDef } from '../sim/content';
+import { BOSS_PHASE_THRESHOLDS, bossPhaseFor, bossPhaseForDef } from '../sim/enemies';
 import type { SimEvent } from '../sim/events';
 import {
   nextOnboardingStep,
@@ -39,7 +39,8 @@ function bar(kind: string, withText: boolean, withLag = false): Bar {
  * phase threshold rather than a second copy of the number, so a retune of the
  * fight can never leave the bar's red tell behind.
  */
-export function bossBarEnraged(health: number, maxHealth: number): boolean {
+export function bossBarEnraged(health: number, maxHealth: number, def?: EnemyDef): boolean {
+  if (def?.phases?.length) return bossPhaseForDef(def, health, maxHealth) >= 1;
   return bossPhaseFor(health, maxHealth) === 2;
 }
 
@@ -335,12 +336,25 @@ export class Hud {
     if (boss) {
       this.setText(this.bossName, boss.def.name);
       this.setText(this.bossLore, boss.def.description);
+      // Authored phases move the bar's ticks; generic bosses keep the shared ones.
+      const beats = boss.def.phases;
+      this.bossBar.style.setProperty(
+        '--phase-1',
+        `${((beats?.[0]?.healthThreshold ?? BOSS_PHASE_THRESHOLDS.phase1) * 100).toFixed(1)}%`
+      );
+      this.bossBar.style.setProperty(
+        '--phase-2',
+        `${((beats?.[1]?.healthThreshold ?? BOSS_PHASE_THRESHOLDS.phase2) * 100).toFixed(1)}%`
+      );
       this.bossLore.classList.toggle('hidden', boss.def.description.length === 0);
       const ratio = boss.health / boss.maxHealth;
       this.setWidth(this.boss.fill, ratio);
       this.setWidth(this.boss.lag!, ratio);
       this.setText(this.boss.text!, `${Math.max(0, Math.ceil(ratio * 100))}%`);
-      this.bossBar.classList.toggle('enraged', bossBarEnraged(boss.health, boss.maxHealth));
+      this.bossBar.classList.toggle(
+        'enraged',
+        bossBarEnraged(boss.health, boss.maxHealth, boss.def)
+      );
     }
     this.syncTracker();
 

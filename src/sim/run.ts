@@ -351,6 +351,13 @@ function vital(value: unknown, cap: number): number {
     : cap;
 }
 
+/** A persisted id list: only finite numbers survive a hand-edited save. */
+function idList(value: unknown): number[] {
+  return Array.isArray(value)
+    ? value.filter((id): id is number => typeof id === 'number' && Number.isFinite(id))
+    : [];
+}
+
 /** Rebuilds derived fields after JSON.parse; returns undefined for unusable data. */
 export function restoreRun(data: unknown): RunState | undefined {
   if (!data || typeof data !== 'object') return undefined;
@@ -467,14 +474,16 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.shards = counter(run.player.shards);
   run.player.xp = counter(run.player.xp);
   run.player.level = Math.max(1, Math.floor(counter(run.player.level)));
-  run.player.resonance ??= 0;
-  run.player.resonanceTime ??= 0;
-  run.player.attackBuffer ??= 0;
-  run.player.boltBuffer ??= 0;
-  run.player.dashBuffer ??= 0;
-  run.player.dashGrazes ??= [];
-  run.player.dashHits ??= [];
-  run.player.stagger ??= 0;
+  // ??= only covers null and undefined; a hand-edited string or NaN here would
+  // poison the flow timer and dash tracking for the whole run.
+  run.player.resonance = counter(run.player.resonance);
+  run.player.resonanceTime = counter(run.player.resonanceTime);
+  run.player.attackBuffer = counter(run.player.attackBuffer);
+  run.player.boltBuffer = counter(run.player.boltBuffer);
+  run.player.dashBuffer = counter(run.player.dashBuffer);
+  run.player.stagger = counter(run.player.stagger);
+  run.player.dashGrazes = idList(run.player.dashGrazes);
+  run.player.dashHits = idList(run.player.dashHits);
   if (run.difficulty !== 'story' && run.difficulty !== 'nightmare') run.difficulty = 'normal';
   // Stat counters are normalised once, in the RUN_COUNTERS pass above. Do not
   // add a second pass here: `count` floors and `counter` does not, so the two
