@@ -11105,5 +11105,67 @@
     "surface": "app",
     "surface_digest": "742bb8a84435c20848241fdb68aa17c1f150539fa6d893f5300c4e266684f69f",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/boss-phase-data.test.ts",
+        "reason": "failing-first phase guard and updated event-shape guard"
+      },
+      {
+        "path": "tests/view-boss-phase-fx.test.ts",
+        "reason": "failing-first phase guard and updated event-shape guard"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "742bb8a84435c20848241fdb68aa17c1f150539fa6d893f5300c4e266684f69f",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "docs/UI_REVIEW.md",
+      "src/sim/content.ts",
+      "src/sim/enemies.ts",
+      "src/sim/events.ts",
+      "src/sim/world.ts",
+      "src/ui/Hud.ts",
+      "tests/view-boss-phase-fx.test.ts",
+      "docs/qa/cycle351-boss-phases.png",
+      "tests/boss-phase-data.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1795955409.78728,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1795955409.77339,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "4bc4782822cd24f415f55fc156a16deb2b6ca2f9fca73916d4a4fd6063947367",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "docs/UI_REVIEW.md",
+        "src/sim/content.ts",
+        "src/sim/enemies.ts",
+        "src/sim/events.ts",
+        "src/sim/world.ts",
+        "src/ui/Hud.ts",
+        "tests/view-boss-phase-fx.test.ts",
+        "docs/qa/cycle351-boss-phases.png",
+        "tests/boss-phase-data.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "8ef35f75405e4461e7edd8d745df15b4d733954a44cb6ae61a61095b00b3da32",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1795955271.99806,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "8ef35f75405e4461e7edd8d745df15b4d733954a44cb6ae61a61095b00b3da32",
+    "visual_change": true
   }
 ]

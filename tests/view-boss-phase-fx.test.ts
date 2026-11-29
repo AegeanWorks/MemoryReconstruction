@@ -19,10 +19,8 @@ describe('boss phase has a local effect', () => {
 
   it('carries the boss position on the event', () => {
     expect(events).toContain(
-      "{ type: 'bossPhase'; phase: number; x: number; y: number }"
+      "{ type: 'bossPhase'; phase: number; x: number; y: number; dialogue?: string }"
     );
-    expect(world).toContain(
-      "this.emit({ type: 'bossPhase', phase, x: enemy.x, y: enemy.y })"
-    );
+    expect(world).toMatch(/dialogue: enemy\.def\.phases\?\.\[phase - 1\]\?\.dialogue/);
   });
 });

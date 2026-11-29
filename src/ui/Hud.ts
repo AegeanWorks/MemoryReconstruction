@@ -259,7 +259,7 @@ export class Hud {
           world.floor.rooms[e.roomId].kind === 'boss' ? 'The guardian falls' : 'Room cleared'
         );
       if (e.type === 'bossPhase')
-        this.toast(e.phase === 2 ? 'It grows desperate' : 'It grows angry', true);
+        this.toast(e.dialogue ?? (e.phase === 2 ? 'It grows desperate' : 'It grows angry'), true);
       if (e.type === 'notice') this.toast(e.text, true);
       if (e.type === 'fragmentFound') this.showFragment(e.fragmentId);
       if (e.type === 'levelUp') this.toast(`Level ${e.level}`);

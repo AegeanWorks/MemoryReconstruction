@@ -44,6 +44,13 @@ export interface BiomeInfo {
   };
 }
 
+/** An authored boss escalation beat from enemies.json. */
+export interface EnemyPhase {
+  healthThreshold: number;
+  newAbilities?: readonly string[];
+  dialogue?: string;
+}
+
 export interface EnemyDef {
   id: string;
   name: string;
@@ -67,6 +74,8 @@ export interface EnemyDef {
   displayHeight: number;
   /** Optional sprite tint, so a reused sheet still reads as a new enemy. */
   tint?: number;
+  /** Authored phase breakpoints and callouts; absent for ordinary enemies. */
+  phases?: readonly EnemyPhase[];
 }
 
 export interface FloorPlan {
@@ -843,6 +852,7 @@ interface RawEnemy {
   ai: { behavior: string; attackRange: number; attackCooldown: number };
   hitbox: { width: number };
   sprite: { height: number };
+  phases?: Array<{ healthThreshold: number; newAbilities?: string[]; dialogue?: string }>;
 }
 
 const rawEnemies = (enemiesJson as { enemies: RawEnemy[] }).enemies;
@@ -868,6 +878,7 @@ function toEnemyDef(raw: RawEnemy, asBoss: boolean): EnemyDef {
     displayHeight:
       Math.max(48, raw.sprite.height) * (asBoss ? 1.5 : 1) * (ENEMY_SCALE_OVERRIDES[raw.id] ?? 1),
     tint: ENEMY_TINTS[raw.id],
+    phases: raw.phases?.map((phase) => ({ ...phase })),
   };
 }
 

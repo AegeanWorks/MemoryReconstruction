@@ -663,7 +663,13 @@ export class World implements Arena {
       // A single big hit can cross both phase thresholds; announce each one
       // so audio and shake never lag the aura the view already shows.
       for (const phase of updateBossPhase(enemy)) {
-        this.emit({ type: 'bossPhase', phase, x: enemy.x, y: enemy.y });
+        this.emit({
+          type: 'bossPhase',
+          phase,
+          x: enemy.x,
+          y: enemy.y,
+          dialogue: enemy.def.phases?.[phase - 1]?.dialogue,
+        });
         this.emit({ type: 'shake', strength: 8 });
       }
     }

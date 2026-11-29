@@ -1011,10 +1011,20 @@ export function bossPhaseFor(health: number, maxHealth: number): 0 | 1 | 2 {
       : 0;
 }
 
+/** Phase count at a health fraction, honouring the boss's authored breakpoints. */
+export function bossPhaseForDef(def: EnemyDef, health: number, maxHealth: number): number {
+  const phases = def?.phases;
+  if (!phases || phases.length === 0) return bossPhaseFor(health, maxHealth);
+  const fraction = maxHealth > 0 ? health / maxHealth : 1;
+  let phase = 0;
+  for (const beat of phases) if (fraction <= beat.healthThreshold) phase++;
+  return phase;
+}
+
 /** Advances a boss to its health phase and returns each phase crossed. */
 export function updateBossPhase(enemy: Enemy): number[] {
   if (!enemy.isBoss) return [];
-  const target = bossPhaseFor(enemy.health, enemy.maxHealth);
+  const target = bossPhaseForDef(enemy.def, enemy.health, enemy.maxHealth);
   const crossed: number[] = [];
   while (enemy.phase < target) {
     enemy.phase++;

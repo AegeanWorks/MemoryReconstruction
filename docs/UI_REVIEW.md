@@ -662,7 +662,7 @@ Re-captured death, victory and error with a full 1.9s settle, replacing the earl
 
 ## 2026-11-29 field-guide encoding (agent reviewer: opencode:hy4-flash-free)
 
-## 2026-11-29 Relics subtitle honesty (agent reviewer: opencode:hy4-flash-free)
+## 2026-11-29 authored boss phases (agent reviewer: opencode:hy4-flash-free)
 
-- **Defect**: the in-run Relics screen said 'They are lost on death', contradicting the checkpoint-bank line on the same screen and the death summary that explicitly keeps banked kinds. The subtitle now reads 'kinds banked at a checkpoint survive a fall'.
-- **Guards**: `tests/relics-subtitle-bank-honesty.test.ts` (1/1) failed before the fix. Browser: the new subtitle renders above the truthful 'Checkpoint bank · nothing banked yet · every kind carried is banked' line; evidence `docs/qa/cycle347-relics-subtitle.png`.
+- **Defect**: enemy definitions authored per-boss `phases` (thresholds, new abilities and dialogue) that no system consumed — every boss escalated at shared 60%/30% and the Keeper's three callouts were never shown. `EnemyDef` now parses phases, `bossPhaseForDef` uses the authored breakpoints, `bossPhase` events carry the crossed phase's dialogue, and the HUD toast shows it instead of the generic line.
+- **Guards**: `tests/boss-phase-data.test.ts` (3/3) failed on all three before the fix; two existing guards were updated for the new event/def shape. Browser: Keeper thresholds 0.75/0.5/0.25, dialogue shown, phase 0/1/2/3 at health fractions 0.8/0.7/0.4/0.2; evidence `docs/qa/cycle351-boss-phases.png`.

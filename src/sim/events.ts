@@ -89,7 +89,7 @@ export type SimEvent =
       action: 'dash' | 'bolt' | 'bomb' | 'trap' | 'potion' | 'manaPotion' | 'art';
     }
   | { type: 'bossIntro'; name: string; x: number; y: number }
-  | { type: 'bossPhase'; phase: number; x: number; y: number }
+  | { type: 'bossPhase'; phase: number; x: number; y: number; dialogue?: string }
   | { type: 'fragmentFound'; fragmentId: string }
   | { type: 'interact'; kind: InteractableKind; x: number; y: number }
   | { type: 'shop'; targetId: number }
