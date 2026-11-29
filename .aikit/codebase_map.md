@@ -10,7 +10,7 @@
 - **Total Classes**: `0`
 - **Total Top-Level Functions**: `120`
 - **Total Class Methods**: `0`
-- **Total Source Lines**: `5844`
+- **Total Source Lines**: `5860`
 
 ## 🧭 Map Coverage
 - **Indexed**: python (`9` module(s))
@@ -52,7 +52,7 @@
 ### [`scripts/generate_art_assets.py`](scripts/generate_art_assets.py)
 > *Generate the Memory Reconstruction art set.*
 
-**Size**: `4242` lines
+**Size**: `4258` lines
 
 **Functions:**
 - `def rgba(color, alpha)`

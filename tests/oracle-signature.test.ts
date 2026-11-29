@@ -18,4 +18,8 @@ describe('oracle families have their own silhouettes', () => {
     const iou = maskIoU(sheet('tideCaller'), sheet('tempestOracle'));
     expect(iou, `tideCaller/tempestOracle IoU ${iou.toFixed(3)}`).toBeLessThan(0.9);
   });
+  it('separates the frost oracle from the tide caller', () => {
+    const iou = maskIoU(sheet('tideCaller'), sheet('frostOracle'));
+    expect(iou, `tideCaller/frostOracle IoU ${iou.toFixed(3)}`).toBeLessThan(0.9);
+  });
 });

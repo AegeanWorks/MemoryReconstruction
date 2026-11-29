@@ -11,6 +11,7 @@ const wisp = slice('def _wisp(', 'def _beast(');
 const archer = slice('def _archer(', 'def _wisp(');
 const witch = slice('def _witch(', 'def _tyrant(');
 const scavenger = slice('def _scavenger(', 'def _bombardier(');
+const duelist = slice('def _duelist(', 'def _keeper(');
 
 const sheet = (id: string): Uint8Array =>
   frameAlpha(join(root, 'assets/sprites/enemies', `${id}.png`), 96, 0, 0);
@@ -49,4 +50,9 @@ describe('every dedicated mob sheet has its own silhouette', () => {
     expect(archer).toContain('style.get("gale")');
     apart('catacombArcher', 'galeArcher');
   });
+  it('draws a drowned cutlass silhouette for the tide reaver', () => {
+    expect(duelist).toContain('style.get("drowned")');
+    apart('boneKnight', 'tideReaver');
+  });
+
 });

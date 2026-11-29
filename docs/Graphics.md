@@ -256,3 +256,7 @@ Three dedicated sheets were exact alpha copies of a cousin: `prismWisp` and `hiv
 ## Scavenger and gale signatures (Cycle 346)
 
 Four species (`scavenger`, `stormSquire`, `gutterRunner`, `gloomStalker`) shared one byte-identical alpha mask because `_scavenger` consumed no style flag, and `galeArcher` duplicated `catacombArcher` because `_archer` only forked on `rifle`. New branches add a storm crest/shield, a rat snout/tail, a veiled hood, and wind ribbons respectively. IoUs vs their donors: 0.828 / 0.818 / 0.837 / 0.847 (all were 1.000). Guards: `tests/family-identity.test.ts` (5/5), failing before. Evidence: `docs/qa/cycle346-{scavengers,gale}.png`; audit 114/114.
+
+## Drowned duelist and frost oracle signatures (Cycle 348)
+
+`tideReaver` used the plain `_duelist` art and was a near-copy of `boneKnight` (IoU 0.977); `frostOracle`'s three tiny diamonds left it a near-copy of `tideCaller` (IoU 0.979). The reaver now has a drowned wave crest and broad second cutlass (IoU 0.636), and the frost oracle tall ice shards (IoU 0.830). Guards: `tests/family-identity.test.ts` and `tests/oracle-signature.test.ts` (9/9 combined), failing before. Evidence: `docs/qa/cycle348-{duelist,frost}.png`; audit 114/114.

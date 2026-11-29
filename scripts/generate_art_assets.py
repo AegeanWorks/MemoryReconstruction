@@ -466,6 +466,7 @@ ENEMY_STYLES = {
     # --- Sunken Tideways: drowned press gangs in teal steel and brine ---
     "tideReaver": {
         "kind": "duelist",
+        "drowned": True,
         "body": (52, 84, 96, 255),
         "light": (140, 200, 210, 255),
         "cloth": (28, 48, 58, 255),
@@ -1890,6 +1891,14 @@ def _duelist(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame:
         for i in range(3):
             line(draw, cell, [(cx - 0.08, 0.40 + i * 0.09 + bob), (cx + 0.08, 0.40 + i * 0.09 + bob)], light, 1)
         poly(draw, cell, [(cx - 0.06, 0.18 + bob), (cx + 0.06, 0.18 + bob), (cx + 0.04, 0.13 + bob), (cx - 0.04, 0.13 + bob)], fill=light, outline=Outline, width=1)
+    if style.get("drowned"):
+        # A drowned cutlass crew: wave crest and a broad second blade.
+        poly(draw, cell, [(cx - 0.32, 0.26 + bob), (cx - 0.18, 0.08 + bob), (cx, 0.24 + bob),
+                          (cx + 0.18, 0.08 + bob), (cx + 0.32, 0.26 + bob)],
+             fill=accent, outline=Outline, width=2)
+        line(draw, cell, [(cx - 0.30, 0.46 + bob), (cx - 0.46, 0.30 + bob), (cx - 0.48, 0.56 + bob)], accent, 4)
+        poly(draw, cell, [(cx + 0.14, 0.62), (cx + 0.40, 0.48), (cx + 0.46, 0.72)],
+             fill=light, outline=Outline, width=2)
 
 
 def _keeper(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:
@@ -2242,6 +2251,13 @@ def _oracle(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
         my = 0.86 - ((t * 0.5 + i * 0.33) % 1) * 0.22
         ellipse(draw, cell, cx - 0.20 + i * 0.16, my, cx - 0.185 + i * 0.16, my + 0.015, fill=accent)
     if style.get("frost"):
+        # Tall ice shards and a crystalline crest: a frost caster is not a
+        # tide caller wearing a blue palette.
+        for side in (-1, 1):
+            poly(draw, cell, [(cx + side * 0.16, 0.48 + bob),
+                              (cx + side * 0.44, 0.06 + bob),
+                              (cx + side * 0.30, 0.52 + bob)],
+                 fill=accent, outline=Outline, width=2)
         for i in range(3):
             x = cx - 0.22 + i * 0.22
             y = 0.20 + (i % 2) * 0.06

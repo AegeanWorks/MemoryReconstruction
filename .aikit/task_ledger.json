@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795956663.89353,
+    "lease_until": 1795958117.44947,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795949463.89353,
+    "updated_at": 1795950917.44947,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,57 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 341 repairs mojibake in a boss field-guide line.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Player-facing lore shows a real em dash in both canonical and shipped data.",
-        "mitigation": "Failing-first guard, browser text check, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: copy only.",
-        "why": "A Windows-1252 mojibake em dash shipped in the Drowned Blademaster's description and rendered under the boss bar and in the Bestiary."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "86af063b115f81b6c61703c70dcd264dd2a5b875f3d0d84de2f60fb46410f313",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795940748.24859,
-      "timestamp_str": "2026-11-29 11:25:48",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[237/237] Field-guide encoding, zero defects (Cycle 341): replaced the mojibake em dash with U+2014 in src/data/enemies.json and its shipped mirror for drowned_blademaster (2-line diff). Added tests/text-and-borrowers.test.ts (2/2), failing before; its borrower-identity half already passed because shared-sheet pairs differ by >=8% display height. Browser: enemyDef description renders a real em dash; evidence docs/qa/cycle341-field-guide.png and docs/UI_REVIEW.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/data/enemies.json",
-        "docs/UI_REVIEW.md",
-        "src/data/enemies.json",
-        "docs/qa/cycle341-field-guide.png",
-        "tests/text-and-borrowers.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795940748.9021,
-      "timestamp_str": "2026-11-29 11:25:48",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -681,6 +630,61 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795949463.89353,
       "timestamp_str": "2026-11-29 13:51:03",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Cycle 348 gives the tide reaver and frost oracle distinct silhouettes.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Each has a silhouette matching its field-guide identity.",
+        "mitigation": "Extended failing-first guards, montages, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets.",
+        "why": "Two biome-signature casters/fighters were near pixel-clones of an older family member because their authored art branches were missing or too small."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "5811d19baec2c0f9bd364657465f9c158ae79677022301a040653abbb9e5e2e0",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795950916.69497,
+      "timestamp_str": "2026-11-29 14:15:16",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[244/244] Drowned duelist and frost oracle signatures, zero defects (Cycle 348): tideReaver gained a drowned wave crest and second cutlass (IoU vs boneKnight 0.977 -> 0.636); frostOracle gained tall ice shards (IoU vs tideCaller 0.979 -> 0.830). Extended tests/family-identity.test.ts and tests/oracle-signature.test.ts (9/9 combined), failing before. Evidence docs/qa/cycle348-{duelist,frost}.png; audit 114/114; npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/sprites/enemies/frostOracle.png",
+        "assets/sprites/enemies/tideReaver.png",
+        "docs/Graphics.md",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "tests/family-identity.test.ts",
+        "tests/oracle-signature.test.ts",
+        "docs/qa/cycle348-duelist.png",
+        "docs/qa/cycle348-frost.png"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795950917.44947,
+      "timestamp_str": "2026-11-29 14:15:17",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
