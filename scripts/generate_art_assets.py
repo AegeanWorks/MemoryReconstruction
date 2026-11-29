@@ -1845,7 +1845,8 @@ def _beast(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
             ellipse(draw, cell, x - 0.055, 0.44 + bob, x + 0.055, 0.58 + bob,
                     fill=light, outline=Outline, width=2)
         line(draw, cell, [(cx + 0.38, 0.44 + bob), (cx + 0.50, 0.30 + bob)], light, 4)
-    else:  # wildling: quadruped (original)
+    elif not style.get("slug") and not style.get("mechanical"):
+        # wildling: quadruped (original)
         ellipse(draw, cell, cx - 0.26, 0.45 + bob, cx + 0.23, 0.76 + bob, fill=body, outline=Outline, width=3)
         ellipse(draw, cell, cx - 0.20, 0.49 + bob, cx + 0.15, 0.70 + bob, fill=mix(body, light, 0.28))
         ellipse(draw, cell, cx + 0.13, 0.30 + bob, cx + 0.38, 0.55 + bob, fill=light, outline=Outline, width=3)
@@ -2378,13 +2379,14 @@ def _witch(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
     poly(draw, cell, [(cx - 0.075, 0.26 + bob), (cx - 0.02, 0.20 + bob + sway), (cx + 0.02, 0.12 + bob), (cx + 0.045, 0.20 + bob), (cx + 0.075, 0.26 + bob)],
          fill=cloth, outline=Outline, width=2)
     ellipse(draw, cell, cx - 0.03, 0.225 + bob, cx + 0.03, 0.255 + bob, fill=accent)
-    # Staff crowned with a blossom.
-    line(draw, cell, [(cx + 0.29 + sway, 0.16), (cx + 0.27, 0.92)], mix(cloth, light, 0.4), 3)
-    for i in range(5):
-        a = i * math.tau / 5
-        bx, by = cx + 0.29 + math.cos(a) * 0.035, 0.13 + math.sin(a) * 0.035
-        ellipse(draw, cell, bx - 0.028, by - 0.028, bx + 0.028, by + 0.028, fill=accent, outline=Outline, width=1)
-    ellipse(draw, cell, cx + 0.275, 0.115, cx + 0.305, 0.145, fill=(255, 248, 220))
+    if not style.get("siren"):
+        # Staff crowned with a blossom; the siren carries lightning instead.
+        line(draw, cell, [(cx + 0.29 + sway, 0.16), (cx + 0.27, 0.92)], mix(cloth, light, 0.4), 3)
+        for i in range(5):
+            a = i * math.tau / 5
+            bx, by = cx + 0.29 + math.cos(a) * 0.035, 0.13 + math.sin(a) * 0.035
+            ellipse(draw, cell, bx - 0.028, by - 0.028, bx + 0.028, by + 0.028, fill=accent, outline=Outline, width=1)
+        ellipse(draw, cell, cx + 0.275, 0.115, cx + 0.305, 0.145, fill=(255, 248, 220))
     if style.get("siren"):
         # A storm-caller: forked lightning around the hat instead of a petal staff.
         for side in (-1, 1):

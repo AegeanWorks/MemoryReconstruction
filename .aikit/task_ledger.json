@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1795979713.20092,
+    "lease_until": 1795980868.09594,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795972513.20092,
+    "updated_at": 1795973668.09594,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,56 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Cycle 350 paints the Hearth's themed interior floor.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "All six Sanctuary interiors now have a distinct authored floor.",
-        "mitigation": "Failing-first guard, browser decor counts, full gates, UI contract review.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: floor decor only.",
-        "why": "hearthkeeper declares theme bloom, but interiorDeco has no bloom case, so The Hearth was the only resident room with a flat unthemed floor."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "6657a7fce923506db2e621a59806fc840ad00d8818d3d531d13a77e82c7aae89",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795953929.27174,
-      "timestamp_str": "2026-11-29 15:05:29",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[246/246] The Hearth interior floor, zero defects (Cycle 350): interiorDeco now handles bloom with a warm keeper ring and ember moss (17 decor tiles, was 0). Added tests/sanctuary-room-floors.test.ts (1/1), failing before. Browser decor counts: archivist 17, smith 29, gardener 40, warden 20, lamplighter 3, hearthkeeper 17. Evidence docs/qa/cycle350-hearth-floor.png and docs/Graphics.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "docs/Graphics.md",
-        "src/sim/sanctuary.ts",
-        "docs/qa/cycle350-hearth-floor.png",
-        "tests/sanctuary-room-floors.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795953929.85845,
-      "timestamp_str": "2026-11-29 15:05:29",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -695,6 +645,63 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795972513.20092,
       "timestamp_str": "2026-11-29 20:15:13",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave three fixes: beast rig reparent, siren staff, cape eyes, first replay, station CSS, relic copy.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Each dedicated rig and UI affordance now matches its authored identity.",
+        "mitigation": "Six failing-first guards, full gates, UI contract review.",
+        "risks": "contract: none; dependency: none; concurrency: none; state: regenerated sheets and mirrored data.",
+        "why": "Wave three found a reparented else that overpainted slug/mechanical beasts, an unconditional siren staff, cape recolour bleeding onto the eyes, an unreachable first replay, a dead CSS selector and seconds-vs-percent relic copy."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "94e9631bed856e6c42fa4a24fba6f3aeef0da52c07da15d3d4b06d8552f65cd9",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795973666.98975,
+      "timestamp_str": "2026-11-29 20:34:26",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[253/253] Wave three subagent fixes, zero defects: _beast's quadruped branch no longer overpaints slug/mechanical rigs; sirenCaller drops the petal staff; recolorCapePixels keeps hood/eye rows untouched; the first recorded run can be replayed; the short-window grid styles .station-row; dash-recharge relic copy states seconds. Added tests/wave3-report-fixes.test.ts (6/6), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/data/equipment.json",
+        "assets/sprites/enemies/bogLeech.png",
+        "assets/sprites/enemies/cogHound.png",
+        "assets/sprites/enemies/sirenCaller.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/data/equipment.json",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/gearLook.ts",
+        "tests/wave3-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795973668.09594,
+      "timestamp_str": "2026-11-29 20:34:28",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

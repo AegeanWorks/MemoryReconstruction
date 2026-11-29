@@ -920,7 +920,7 @@ export function sanctuaryScreen(opts: {
           }`
         )
       : null,
-    meta.runHistory.length > 1
+    meta.runHistory.length > 0
       ? h(
           'div',
           {

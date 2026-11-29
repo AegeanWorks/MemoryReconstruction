@@ -232,7 +232,11 @@ export function recolorCapePixels(
   width = Math.max(1, data.length / 4),
   source: Uint8ClampedArray = data
 ): void {
-  recolorBand(data, look, CAPE_HUE_MIN, CAPE_HUE_MAX, CAPE_HUE_CENTRE, width, 0, source);
+  // The eyes share the cape's cyan band; keep the hood rows untouched here
+  // too, just as the robe pass does.
+  const height = data.length / 4 / width;
+  const minRow = height > 1 ? Math.round(height * HOOD_BOTTOM) : 0;
+  recolorBand(data, look, CAPE_HUE_MIN, CAPE_HUE_MAX, CAPE_HUE_CENTRE, width, minRow, source);
 }
 
 /**
