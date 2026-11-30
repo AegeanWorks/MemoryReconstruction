@@ -12413,5 +12413,65 @@
     "surface": "app",
     "surface_digest": "12326694c6618e481182202174404e31edbb115a078fb72a63850f7465d37f66",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave24-report-fixes.test.ts",
+        "reason": "failing-first guards from wave twenty four reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "12326694c6618e481182202174404e31edbb115a078fb72a63850f7465d37f66",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/prismWisp.png",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "src/app/App.ts",
+      "src/save/SaveStore.ts",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "src/view/ActorView.ts",
+      "tests/wave24-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796025981.86482,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796025981.85718,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "ff487bc92d5e9afd5702b698cea816d572e09c602c794eca5c00c47b9ebf1e70",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/prismWisp.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/app/App.ts",
+        "src/save/SaveStore.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "tests/wave24-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "8680241fef4e6c19eaa0622eac3219556d8e1fc62f818e6d6710e8fe20b5e63c",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796025941.56774,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "8680241fef4e6c19eaa0622eac3219556d8e1fc62f818e6d6710e8fe20b5e63c",
+    "visual_change": true
   }
 ]

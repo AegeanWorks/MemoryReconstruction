@@ -1778,8 +1778,8 @@ def _wisp(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: in
     elif style.get("prism"):
         # A faceted splinter of the crystal choir, not the drifting echo orb.
         for i in range(3):
-            x = cx - 0.14 + i * 0.14
-            poly(draw, cell, [(x - 0.07, 0.50 + bob), (x, 0.14 + bob), (x + 0.07, 0.50 + bob)],
+            x = cx - 0.30 + i * 0.30
+            poly(draw, cell, [(x - 0.14, 0.54 + bob), (x, 0.04 + bob), (x + 0.14, 0.54 + bob)],
                  fill=light, outline=Outline, width=2)
         poly(draw, cell, [(cx - 0.18, 0.50 + bob), (cx + 0.18, 0.50 + bob),
                           (cx + 0.10, 0.74 + sway), (cx - 0.10, 0.74 - sway)],

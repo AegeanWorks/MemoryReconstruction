@@ -1655,7 +1655,7 @@ export class App {
             if (world.rerollChoices()) render();
             else if (world.player.shards < world.rerollCost())
               this.hud.toast(`Reroll needs ${world.rerollCost()} shards`, true);
-            else this.hud.toast('No echoes left to offer', true);
+            else this.hud.toast(`Reroll needs ${world.rerollCost()} shards`, true);
           },
         }
       );

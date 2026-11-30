@@ -157,8 +157,9 @@ function relicBox(
   });
   if (dropValue) box.dataset.drop = dropValue;
   if (item && def) {
-    box.title = label(item);
-    box.setAttribute('aria-label', label(item));
+    const accessibleName = `${label(item)}${inactive ? ' · inactive without the stance' : ''}`;
+    box.title = accessibleName;
+    box.setAttribute('aria-label', accessibleName);
     box.append(
       h('img', { class: 'relic-icon', src: relicIconUrl(item.defId), alt: '', draggable: 'false' })
     );

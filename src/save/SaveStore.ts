@@ -859,7 +859,7 @@ export function recordRun(meta: Meta, run: RunState, won: boolean): Meta {
   next.lastRun = { depth: run.depth, score, won, feats: fresh };
   next.runHistory = [
     ...next.runHistory,
-    { depth: run.depth, score, won, date: dailyKey(), seed: run.seed >>> 0 },
+    { depth: run.depth, score, won, date: run.dailyKey ?? dailyKey(), seed: run.seed >>> 0 },
   ].slice(-12);
   next.daily = settleDaily(next.daily, run.dailyKey, score);
   return next;

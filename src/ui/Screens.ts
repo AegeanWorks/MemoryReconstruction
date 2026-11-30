@@ -2672,7 +2672,7 @@ export function noticeBoardScreen(
     'div',
     { class: 'screen hub notice-board' },
     h('div', { class: 'heading' }, 'The Notice Board'),
-    h('div', { class: 'subtitle' }, 'The Notice Board'),
+    h('div', { class: 'subtitle' }, 'Tasks the residents still need done.'),
     h('div', { class: 'title small' }, 'Work for the willing'),
     h(
       'div',

@@ -2118,11 +2118,19 @@ export class ActorView {
             const s = root.children[2] as Sprite | undefined;
             if (s) s.scale.x = it.used ? -Math.abs(s.scale.x) : Math.abs(s.scale.x);
             if (root.children[1]) {
-              root.children[1].alpha = it.used ? 0.06 : 0.35 + 0.15 * Math.sin(this.time * 3);
+              root.children[1].alpha = it.used
+                ? 0.06
+                : still
+                  ? 0.35
+                  : 0.35 + 0.15 * Math.sin(this.time * 3);
             }
           } else {
             // Spent chests and wells go dark.
-            root.children[1].alpha = it.used ? 0 : 0.3 + 0.12 * Math.sin(this.time * 2.5);
+            root.children[1].alpha = it.used
+              ? 0
+              : still
+                ? 0.3
+                : 0.3 + 0.12 * Math.sin(this.time * 2.5);
             root.children[2].alpha = it.used ? 0.55 : 1;
             if (
               it.kind === 'npc' ||
@@ -2139,16 +2147,18 @@ export class ActorView {
             if (fx && fx instanceof Graphics) {
               fx.clear();
               if (it.used) {
-                const pulse = 0.5 + 0.5 * Math.sin(this.time * 3 + it.id);
+                const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 3 + it.id);
                 fx.rect(-14, -54, 28, 30).fill({ color: 0xffd98a, alpha: 0.12 + 0.08 * pulse });
                 for (let i = 0; i < 3; i++) {
-                  const progress = (this.time * 0.8 + i * 0.33 + (it.id % 5) * 0.2) % 1;
+                  const progress = still
+                    ? (i + 0.5) / 3
+                    : (this.time * 0.8 + i * 0.33 + (it.id % 5) * 0.2) % 1;
                   const py = -24 - progress * 32;
-                  const px = Math.sin(this.time * 4 + i * 2) * 8;
+                  const px = still ? (i - 1) * 5 : Math.sin(this.time * 4 + i * 2) * 8;
                   fx.circle(px, py, 1.2).fill({ color: 0xffffff, alpha: (1 - progress) * 0.8 });
                 }
               } else {
-                const gleam = 0.4 + 0.4 * Math.sin(this.time * 3.5 + it.id);
+                const gleam = still ? 0.6 : 0.4 + 0.4 * Math.sin(this.time * 3.5 + it.id);
                 fx.circle(0, -18, 2.5).fill({ color: 0xfff0b0, alpha: gleam });
               }
             }
@@ -2166,7 +2176,7 @@ export class ActorView {
               water.ellipse(0, wy, rx, ry).fill({ color: waterColor, alpha: baseAlpha });
               if (!it.used) {
                 for (let i = 0; i < 3; i++) {
-                  const progress = (this.time * 0.9 + i * 0.33) % 1;
+                  const progress = still ? (i + 0.5) / 3 : (this.time * 0.9 + i * 0.33) % 1;
                   const rippleRx = 3 + (rx - 4) * progress;
                   const rippleRy = 1.5 + (ry - 2) * progress;
                   const ripAlpha = (1 - progress) * 0.7;
@@ -2177,12 +2187,12 @@ export class ActorView {
                   });
                 }
                 for (let i = 0; i < 3; i++) {
-                  const a = this.time * 2 + i * 2.1;
+                  const a = still ? i * 2.1 : this.time * 2 + i * 2.1;
                   const gx = Math.cos(a) * (rx * 0.5);
                   const gy = wy + Math.sin(a) * (ry * 0.5);
                   water.circle(gx, gy, 1.2).fill({
                     color: 0xffffff,
-                    alpha: 0.65 + 0.35 * Math.sin(this.time * 6 + i),
+                    alpha: still ? 0.65 : 0.65 + 0.35 * Math.sin(this.time * 6 + i),
                   });
                 }
               }

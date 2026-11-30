@@ -214,8 +214,9 @@
 }
 .hud.dim {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s;
+  transition: opacity 0.2s, visibility 0.2s;
 }
 .hud-flow {
   position: relative;
