@@ -463,6 +463,8 @@ export class ActorView {
     if (p.action === 'attack' && a.current === attackAnim && p.swingTime < 0.02)
       a.current = undefined;
     play(a, anim);
+    // Refresh the dyed gear layer before the afterimage samples its texture.
+    this.syncGear(p);
 
     // Dashing ghost afterimages
     if (p.action === 'dash' && !prefersReducedMotion()) {
@@ -553,7 +555,6 @@ export class ActorView {
             : 1;
     this.drawPlayerAura(p, pos.x, pos.y);
     this.drawAimReticle(p, pos.x, pos.y);
-    this.syncGear(p);
   }
 
   /** Shows the worn armor's robe colours and cape's cloak colour, plus the trinket glow. */
@@ -585,7 +586,7 @@ export class ActorView {
       const sy = body.scale.y / this.player.baseScale;
       this.weaponG.scale.set(sx, sy);
       this.weaponG.rotation = body.rotation;
-      this.weaponG.alpha = body.alpha;
+      this.weaponG.alpha = body.alpha * (p.hurtFlash > 0 ? 0.45 : 1);
       this.weaponG.position.set(body.x, body.y);
     }
     if (looks.head !== null && p.action !== 'dead') {
@@ -596,7 +597,7 @@ export class ActorView {
       const sy = body.scale.y / this.player.baseScale;
       this.headwearG.scale.set(0.82 * sx, 0.82 * sy);
       this.headwearG.rotation = body.rotation;
-      this.headwearG.alpha = body.alpha;
+      this.headwearG.alpha = body.alpha * (p.hurtFlash > 0 ? 0.45 : 1);
       this.headwearG.position.set(body.x, body.y - 33.5 * sy);
     }
     const orb = this.trinketOrb;
@@ -612,7 +613,7 @@ export class ActorView {
     const sy = body.scale.y / this.player.baseScale;
     orb.position.set(body.x + Math.cos(angle) * 20 * sx, body.y + (-34 + Math.sin(angle) * 7) * sy);
     orb.rotation = body.rotation;
-    orb.alpha = 0.9 * body.alpha;
+    orb.alpha = 0.9 * body.alpha * (p.hurtFlash > 0 ? 0.45 : 1);
     orb.tint = looks.trinket.color;
     orb.width = orb.height =
       16 * looks.trinket.scale * (still ? 1 : 1 + Math.sin(this.time * 5) * 0.12);
@@ -1408,7 +1409,7 @@ export class ActorView {
 
   /** A struck prop jitters briefly; the offset rides on the hazard's hit timer. */
   private shaken(h: Hazard): { x: number; y: number } {
-    if (!h.hitFlash) return { x: h.x, y: h.y };
+    if (!h.hitFlash || prefersReducedMotion()) return { x: h.x, y: h.y };
     const amp = h.hitFlash * 30;
     return {
       x: h.x + Math.sin(this.time * 110 + h.id) * amp,

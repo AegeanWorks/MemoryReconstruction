@@ -513,6 +513,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.swingTime = counter(run.player.swingTime);
   run.player.swingDuration = counter(run.player.swingDuration);
   run.player.swingHitDone = run.player.swingHitDone === true;
+  run.player.clutchUsed = run.player.clutchUsed === true;
   // A corrupt knockback would make moveAndCollide step NaN times and freeze
   // the walker in place; the remaining timers gate dashes and i-frames.
   const signed = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);

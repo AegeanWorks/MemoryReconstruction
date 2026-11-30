@@ -1481,8 +1481,10 @@ export function homeStayNote(count: number): string {
 /** A full bag still has room on an empty worn slot; only promise selling when nowhere fits. */
 /** First-time meditators are not told they will replace a boon they never took. */
 export function meditationNote(echoes: number, boon: string | null): string {
-  if (echoes < MEDITATION_COST)
-    return `You need ${MEDITATION_COST - echoes} more echoes to meditate.`;
+  if (echoes < MEDITATION_COST) {
+    const short = MEDITATION_COST - echoes;
+    return `You need ${short} more ${short === 1 ? 'echo' : 'echoes'} to meditate.`;
+  }
   return boon
     ? `Meditating again replaces ${BOON_NAMES[boon as keyof typeof BOON_NAMES] ?? boon}.`
     : 'This boon lasts one expedition.';
@@ -3237,7 +3239,8 @@ function pauseSummary(world: World): HTMLElement {
 export function dashTrainingNote(meta: Meta): string | null {
   const cost = dashTrainingCost(meta);
   if (cost === undefined || meta.echoes >= cost) return null;
-  return `You need ${cost - meta.echoes} more echoes to train the next tier.`;
+  const short = cost - meta.echoes;
+  return `You need ${short} more ${short === 1 ? 'echo' : 'echoes'} to train the next tier.`;
 }
 
 /**
