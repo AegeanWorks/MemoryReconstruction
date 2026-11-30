@@ -254,7 +254,7 @@ export function mirrorSheet(player: ActorSheet, weapon: WeaponId): ActorSheet {
     idle: stance.idle,
     walk: stance.walk,
     attack: stance.attack,
-    death: player.death,
+    death: { ...stance.idle, loop: false },
     originX: player.originX,
     originY: player.originY,
     frameHeight: player.frameHeight,

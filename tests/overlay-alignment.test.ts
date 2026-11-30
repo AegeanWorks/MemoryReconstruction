@@ -17,7 +17,7 @@ function rule(selector: string): string {
 
 describe('doll, settings and overlay alignment', () => {
   it('tags the doll blade with the live stance', () => {
-    expect(grid).toContain('blade.dataset.stance = player.weapon');
+    expect(grid).toContain('blade.dataset.stance = stance;');
     expect(rule(".doll-weapon[data-stance='spear']")).toContain('top:');
     expect(rule(".doll-weapon[data-stance='greatsword']")).toContain('top:');
   });

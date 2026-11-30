@@ -383,15 +383,15 @@ export function equipNote(
   }
 }
 
+/** Counts echoes in captions, singular only when exactly one is held. */
+export function echoCount(n: number): string {
+  return `${n} echo${n === 1 ? '' : 'es'}`;
+}
 /**
  * The checkpoint bank stores relic kinds, not items, so two copies of one relic
  * bank once. Every count the player reads has to say "kind" or a walker holding
  * two copies is told one relic is at risk while two would be lost.
  */
-/** Counts echoes in captions, singular only when exactly one is held. */
-export function echoCount(n: number): string {
-  return `${n} echo${n === 1 ? '' : 'es'}`;
-}
 export function relicKinds(count: number): string {
   return `${count} relic kind${count === 1 ? '' : 's'}`;
 }
@@ -1221,7 +1221,6 @@ export function cairnScreen(opts: {
   );
 }
 
-/** Choose the long-term element that colours every expedition. */
 /** A "Choose" button for one aspect, keyed so a re-render can keep focus on it. */
 function aspectChooseButton(
   id: AspectId,
@@ -1234,6 +1233,7 @@ function aspectChooseButton(
   return btn;
 }
 
+/** Choose the long-term element that colours every expedition. */
 export function aspectScreen(opts: {
   current: string;
   onChoose: (id: AspectId) => void;
@@ -1468,18 +1468,17 @@ function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   return plan;
 }
 
-/** Explains how many vault relics stay at home, omitting the clause when none do. */
 /** Status line after selling spare common relics; the count decides the noun. */
 export function commonSaleNote(sold: number, gained: number): string {
   return sold > 0
     ? `Sold ${sold} common relic${sold === 1 ? '' : 's'} for ${gained} shards.`
     : 'Nothing left to sell.';
 }
+/** Explains how many vault relics stay at home, omitting the clause when none do. */
 export function homeStayNote(count: number): string {
   if (count <= 0) return '';
   return count === 1 ? ` ${count} stays home.` : ` ${count} stay home.`;
 }
-/** A full bag still has room on an empty worn slot; only promise selling when nowhere fits. */
 /** First-time meditators are not told they will replace a boon they never took. */
 export function meditationNote(echoes: number, boon: string | null): string {
   if (echoes < MEDITATION_COST) {
@@ -1490,6 +1489,7 @@ export function meditationNote(echoes: number, boon: string | null): string {
     ? `Meditating again replaces ${BOON_NAMES[boon as keyof typeof BOON_NAMES] ?? boon}.`
     : 'This boon lasts one expedition.';
 }
+/** A full bag still has room on an empty worn slot; only promise selling when nowhere fits. */
 export function bagFullNote(bagFull: boolean, emptyWornSlots: number): string | null {
   if (!bagFull) return null;
   return emptyWornSlots > 0
@@ -1911,7 +1911,6 @@ export function sanctuaryMenuScreen(opts: {
   );
 }
 
-/** Relics carried and worn, with click-to-equip rows, live stats and safe selling. */
 /** The picked relic box (`worn:<slot>`, `bag:<uid>` or `empty:<i>`); module scope so it survives each re-render. */
 let selectedRelic: string | null = null;
 /** Longer than the gap between the two clicks of a typical double click. */
@@ -1989,6 +1988,7 @@ function rarityTag(rarity: EquipmentRarity): HTMLElement {
   return h('span', { class: 'rarity-tag' }, `\u00a0\u00b7 ${rarity}`);
 }
 
+/** Relics carried and worn, with click-to-equip rows, live stats and safe selling. */
 export function inventoryScreen(
   world: World,
   onClose: () => void,
@@ -2232,15 +2232,15 @@ interface DetailActions {
   discard: (uid: number) => void;
 }
 
+function weaponName(id: string): string {
+  return WEAPONS.find((w) => w.id === id)?.name ?? id;
+}
+
 /**
  * What the picked box holds, with its actions. A carried relic shows its stat changes against what
  * is worn in its slot and offers Equip (Upgrade or Swap), Sell and Discard; a worn one offers
  * Unequip. Every action button carries a key so the re-render can keep focus on it.
  */
-function weaponName(id: string): string {
-  return WEAPONS.find((w) => w.id === id)?.name ?? id;
-}
-
 function relicDetail(p: World['player'], key: string | null, act: DetailActions): HTMLElement {
   const empty = (title: string, text: string): HTMLElement =>
     h(
@@ -2606,7 +2606,6 @@ export function meditationScreen(
   );
 }
 
-/** The quest section: every task, its giver, and where it stands. */
 /** The Sanctuary Notice Board: one posted note per resident's next chapter. */
 export function noticeBoardScreen(
   meta: Meta,
@@ -2749,6 +2748,7 @@ export function noticeBoardScreen(
   );
 }
 
+/** The quest section: every task, its giver, and where it stands. */
 export function questLogScreen(
   meta: Meta,
   snapshot: QuestSnapshot,

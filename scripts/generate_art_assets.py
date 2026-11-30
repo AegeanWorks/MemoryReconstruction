@@ -2451,7 +2451,8 @@ def _witch(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
 def _tyrant(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:
     bob, lunge = _enemy_common(draw, cell, style, row, frame, t)
     body, light, cloth, accent = style["body"], style["light"], style["cloth"], style["accent"]
-    cx = 0.50 + lunge
+    # Clamp the lunge so the cloak hem and cleaver stay inside the 192px cell.
+    cx = min(0.50 + lunge, 0.52)
     sway = math.sin(t * math.tau) * 0.02
     bone = mix(light, (232, 226, 208), 0.45)
     dark_bone = mix(bone, Outline, 0.34)

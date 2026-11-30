@@ -91,7 +91,7 @@ function wireKeys(
       if (!dir) return;
       event.preventDefault();
       boxes[0].box.focus();
-      at = 0;
+      return;
     }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -332,7 +332,7 @@ export function inventoryGrid(
     blade.style.setProperty('--blade-glow', cssHex(looks.weapon.glow));
     // The stance sheets draw the blade at different heights; CSS uses this
     // to place the icon on the blade instead of below it.
-    blade.dataset.stance = player.weapon;
+    blade.dataset.stance = stance;
     figure.append(blade);
   }
   if (looks.head) {

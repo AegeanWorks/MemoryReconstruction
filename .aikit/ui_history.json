@@ -12837,5 +12837,65 @@
     "surface": "app",
     "surface_digest": "e6ef213c7d2361b251cf2cd29e261fb23738cb37e5d09bd94fd2f46323583874",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave32-report-fixes.test.ts",
+        "reason": "failing-first guards from wave thirty two reports"
+      },
+      {
+        "path": "tests/overlay-alignment.test.ts",
+        "reason": "updated assertion for normalized doll stance tag"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "e6ef213c7d2361b251cf2cd29e261fb23738cb37e5d09bd94fd2f46323583874",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/boneTyrant.png",
+      "scripts/generate_art_assets.py",
+      "src/sim/quests.ts",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Screens.ts",
+      "src/view/sheets.ts",
+      "tests/overlay-alignment.test.ts",
+      "tests/wave32-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796042834.65966,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796042834.63941,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "576626d776bd5c693e2fe5a4abd526165765d96ea9bd6821aff56ad05960fa3d",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/boneTyrant.png",
+        "scripts/generate_art_assets.py",
+        "src/sim/quests.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/view/sheets.ts",
+        "tests/overlay-alignment.test.ts",
+        "tests/wave32-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "f7a0fb1bcd47c053aed96fd85dfd129bf88519232061cc0f55eff9702a636e4e",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796042699.06756,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "f7a0fb1bcd47c053aed96fd85dfd129bf88519232061cc0f55eff9702a636e4e",
+    "visual_change": true
   }
 ]

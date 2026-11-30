@@ -877,11 +877,11 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     },
     {
       text: 'Past the foundry the records go strange — pages fused to slag. Bring me what survives.',
-      minDepth: 6,
+      minDepth: 7,
     },
     {
       text: 'The tide took whole streets of names. If you walk the harbor, listen for them.',
-      minDepth: 7,
+      minDepth: 8,
     },
     { text: 'Guardians fall and the index grows teeth. Keep count for me.', minBosses: 5 },
     {
@@ -890,11 +890,11 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     },
     {
       text: 'The Gilded Reliquary keeps a ledger of every relic that passes through it. Bring back one line.',
-      minDepth: 21,
+      minDepth: 22,
     },
     {
       text: 'The first name is not in the index. It is the index. Bring it back carefully.',
-      minDepth: 24,
+      minDepth: 25,
     },
   ],
   smith: [
@@ -905,7 +905,7 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     { text: 'Cinder work for cinder hands. You earned that edge.', questState: 'done' },
     {
       text: 'Storm steel is brittle until you fold the lightning out of it. The warlord never learned that.',
-      minDepth: 14,
+      minDepth: 15,
     },
     {
       text: 'Bring me a blademaster’s sword if you best one. I want to study the drowning in it.',
@@ -913,7 +913,7 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     },
     {
       text: 'Reliquary steel rings like a bell with no tongue. Bring me a shard and I will forge the answer.',
-      minDepth: 21,
+      minDepth: 22,
     },
   ],
   gardener: [
@@ -927,12 +927,12 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     },
     {
       text: 'Bloom petals close at night and dream of the mire. Do not ask how I know.',
-      minDepth: 12,
+      minDepth: 13,
     },
-    { text: 'Frost moss only roots where something brave stood still. Like you.', minDepth: 10 },
+    { text: 'Frost moss only roots where something brave stood still. Like you.', minDepth: 11 },
     {
       text: 'The Salt Orchard grows fruit that tastes of the road home. I have never managed to keep one alive here.',
-      minDepth: 22,
+      minDepth: 23,
     },
   ],
   warden: [
@@ -946,16 +946,16 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     },
     {
       text: 'The spire drills day and night. Match their forms and their warlord falls like any recruit.',
-      minDepth: 14,
+      minDepth: 15,
     },
     { text: 'Five guardians down. The road behind you is quiet. Good.', minBosses: 5 },
     {
       text: 'The reliquary gate does not open for strength. It opens for a walker who has kept a promise.',
-      minDepth: 21,
+      minDepth: 22,
     },
     {
       text: 'Past the Keeper there is no gate. That is what worries me. Come back through the one you left.',
-      minDepth: 23,
+      minDepth: 24,
     },
   ],
   lamplighter: [
@@ -966,12 +966,12 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     { text: 'Five guardians quiet. My rounds are a walk in the park now.', questState: 'done' },
     {
       text: 'The harbor lamps burn green ever since the tide came. Still counts as lit.',
-      minDepth: 7,
+      minDepth: 8,
     },
     { text: 'A victor’s lamp burns a shade brighter. I can always tell.', minVictories: 1 },
     {
       text: 'Salt-white lamps burn without oil. I have stopped asking the orchard why.',
-      minDepth: 22,
+      minDepth: 23,
     },
   ],
   hearthkeeper: [
@@ -982,15 +982,15 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     { text: 'Twelve sections of stories. You have fed this house for a year.', questState: 'done' },
     {
       text: 'Blademasters ate here once, before the harbor drowned. Terrible tippers, wonderful swordsmen.',
-      minDepth: 7,
+      minDepth: 8,
     },
     {
       text: 'Storm knights drink their soup cold and standing up. I allow it. Barely.',
-      minDepth: 14,
+      minDepth: 15,
     },
     {
       text: 'The reliquary road is long enough to make a stew of its own. Bring me the story that goes with it.',
-      minDepth: 21,
+      minDepth: 22,
     },
   ],
 };
