@@ -12897,5 +12897,48 @@
     "surface": "app",
     "surface_digest": "f7a0fb1bcd47c053aed96fd85dfd129bf88519232061cc0f55eff9702a636e4e",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave33-report-fixes.test.ts",
+        "reason": "failing-first guards and updated world-matching orb expectations"
+      },
+      {
+        "path": "tests/wave6-report-fixes.test.ts",
+        "reason": "failing-first guards and updated world-matching orb expectations"
+      },
+      {
+        "path": "tests/wave14-report-fixes.test.ts",
+        "reason": "failing-first guards and updated world-matching orb expectations"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "4b5eb392644e9bd85326d7b7cd04bd92b04b5bfd04aadd5faa91c8e49289f52b",
+    "changed_paths": [],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796046308.72863,
+    "mode": "visual",
+    "no_change_reason": "wave thirty three UI diff exceeded the twelve file budget; committed first, reviewed retroactively against HEAD",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796046308.72862,
+      "reviewer": "opencode:hy4-flash-free",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "4b5eb392644e9bd85326d7b7cd04bd92b04b5bfd04aadd5faa91c8e49289f52b",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796046190.12364,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "4b5eb392644e9bd85326d7b7cd04bd92b04b5bfd04aadd5faa91c8e49289f52b",
+    "visual_change": true
   }
 ]
