@@ -193,7 +193,8 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
             it.kind === 'shrine' ||
             it.kind === 'archive' ||
             it.kind === 'lever' ||
-            it.kind === 'fountain')
+            it.kind === 'fountain' ||
+            it.kind === 'merchant')
       );
       ctx.strokeStyle = hasUnclaimed ? 'rgba(157, 243, 255, 0.85)' : 'rgba(255, 217, 138, 0.95)';
       ctx.lineWidth = 1.5;

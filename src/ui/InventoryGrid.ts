@@ -7,6 +7,7 @@ import {
   EQUIPMENT_SLOTS,
   INVENTORY_SLOTS,
   equipmentDef,
+  weaponAllows,
   type EquipmentItem,
   type EquipmentSlot,
   type EquipmentSlots,
@@ -144,11 +145,15 @@ function relicBox(
   item: EquipmentItem | null,
   slot: EquipmentSlot | null,
   dropValue: string | null,
-  emptyName: string
+  emptyName: string,
+  weapon = ''
 ): HTMLElement {
   const def = item ? equipmentDef(item.defId) : null;
+  const inactive = !!def && !!weapon && !weaponAllows(def, weapon);
   const box = h('div', {
-    class: `relic-box${def ? ` filled ${def.rarity}` : ' empty'}${slot ? ` slot-${slot}` : ''}`,
+    class: `relic-box${def ? ` filled ${def.rarity}` : ' empty'}${slot ? ` slot-${slot}` : ''}${
+      inactive ? ' inactive' : ''
+    }`,
   });
   if (dropValue) box.dataset.drop = dropValue;
   if (item && def) {
@@ -274,7 +279,7 @@ export function inventoryGrid(
 
   const slotBoxes = EQUIPMENT_SLOTS.map((slot) => {
     const item = player.equipment[slot];
-    const box = relicBox(item, slot, `slot:${slot}`, emptyBoxLabel(slot, 0));
+    const box = relicBox(item, slot, `slot:${slot}`, emptyBoxLabel(slot, 0), player.weapon);
     const key = `worn:${slot}`;
     if (item) {
       makeDraggable(

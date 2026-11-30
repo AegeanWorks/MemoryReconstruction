@@ -1299,7 +1299,9 @@ def _enemy_common(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, f
     # Idle breathes visibly (2px at 96px cell); walk bounces twice as hard
     # with an alternating lateral step so consecutive frames never match.
     if row == 1:
-        bob = abs(cycle) * 0.028
+        # A per-frame phase gives the four walk poses distinct lifts; using
+        # abs(cycle) repeated frames 0/2 and 1/3 and halved the stride cadence.
+        bob = math.sin(t * math.tau + frame * 0.5) * 0.028
     else:
         # A quarter-phase shift keeps all four idle frames distinct; an
         # unshifted sine repeats frames 0 and 2 and stutters the breathing loop.
@@ -1315,7 +1317,9 @@ def _enemy_common(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, f
         lunge = 0.0
     if row == 1:
         # Alternate which foot leads: even frames push right, odd push left.
-        step = (0.055 if frame % 2 == 0 else -0.055) * (0.6 + 0.4 * abs(cycle))
+        step = (0.055 if frame % 2 == 0 else -0.055) * (
+            0.6 + 0.4 * math.sin(t * math.tau + frame * 0.5)
+        )
     else:
         step = 0.0
     ellipse(draw, cell, 0.24, 0.86, 0.76, 0.95, fill=Shadow)

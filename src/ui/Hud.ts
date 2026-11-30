@@ -70,7 +70,8 @@ export class Hud {
     { class: 'boss-bar hidden' },
     this.bossName,
     this.bossLore,
-    this.boss.root
+    this.boss.root,
+    h('div', { class: 'phase-tick' })
   );
   /** True while a guardian is on screen, so the quest tracker yields the top band. */
   private bossActive = false;
@@ -346,6 +347,10 @@ export class Hud {
       this.bossBar.style.setProperty(
         '--phase-2',
         `${((beats?.[1]?.healthThreshold ?? BOSS_PHASE_THRESHOLDS.phase2) * 100).toFixed(1)}%`
+      );
+      this.bossBar.style.setProperty(
+        '--phase-3',
+        `${((beats?.[2]?.healthThreshold ?? 0.15) * 100).toFixed(1)}%`
       );
       this.bossLore.classList.toggle('hidden', boss.def.description.length === 0);
       const ratio = boss.health / boss.maxHealth;

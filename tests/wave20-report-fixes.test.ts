@@ -6,13 +6,22 @@ import { frameAlpha, maskIoU } from './helpers/png-alpha';
 const read = (p: string): string => readFileSync(join(__dirname, '..', p), 'utf8');
 const root = join(__dirname, '..');
 const dir = join(root, 'assets/sprites/enemies');
+const atlas = JSON.parse(read('src/data/sprite_atlas.json')) as {
+  enemies: Record<string, { texture: string; frameWidth: number }>;
+};
+const frameWidth = (file: string): number => {
+  const hit = Object.values(atlas.enemies).find((e) => e.texture.endsWith('/' + file));
+  if (!hit) throw new Error(`no atlas entry for ${file}`);
+  return hit.frameWidth;
+};
 
 describe('wave twenty art report fixes', () => {
   it('gives every idle strip four distinct poses', () => {
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.png'))) {
       const sheet = join(dir, file);
-      const first = frameAlpha(sheet, 96, 0, 0);
-      const third = frameAlpha(sheet, 96, 0, 2);
+      const cell = frameWidth(file);
+      const first = frameAlpha(sheet, cell, 0, 0);
+      const third = frameAlpha(sheet, cell, 0, 2);
       expect([...first].join(','), file).not.toBe([...third].join(','));
     }
   });

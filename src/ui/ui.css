@@ -495,6 +495,24 @@
 .boss-bar .bar::after {
   left: var(--phase-2, 30%);
 }
+.boss-bar .bar .phase-tick {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 0 6px rgba(255, 255, 255, 0.55),
+    0 0 10px rgba(0, 0, 0, 0.9);
+  z-index: 2;
+  pointer-events: none;
+  left: var(--phase-3, 15%);
+}
+.relic-box.inactive {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
 
 .hud-map {
   position: absolute;
@@ -4445,7 +4463,7 @@
 @keyframes doll-orb-pulse {
   0%,
   100% {
-    scale: 1;
+    scale: 0.88;
   }
   50% {
     scale: 1.12;
