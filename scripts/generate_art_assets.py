@@ -697,6 +697,7 @@ ENEMY_STYLES = {
     },
     "stormSovereign": {
         "kind": "regent",
+        "storm": True,
         "body": (52, 58, 88, 255),
         "light": (140, 158, 210, 255),
         "cloth": (32, 36, 60, 255),
@@ -2137,6 +2138,26 @@ def _regent(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
     # Pendulum arms.
     line(draw, cell, [(cx - 0.14, 0.44), (cx - 0.28, 0.62), (cx - 0.26, 0.82)], body, 4)
     line(draw, cell, [(cx + 0.14, 0.44), (cx + 0.28, 0.62), (cx + 0.26, 0.82)], body, 4)
+    if style.get("storm"):
+        # Forked bolts above the crown so the storm sovereign reads as the
+        # weather boss rather than a recast clockwork regent.
+        for side in (-1, 1):
+            sx = cx + side * 0.30
+            line(draw, cell, [
+                (sx, 0.16 + bob),
+                (sx + side * 0.11, 0.28 + bob),
+                (sx - side * 0.03, 0.40 + bob),
+                (sx + side * 0.13, 0.54 + bob),
+            ], accent, 3)
+            poly(draw, cell, [
+                (sx + side * 0.13, 0.54 + bob),
+                (sx + side * 0.03, 0.44 + bob),
+                (sx + side * 0.21, 0.44 + bob),
+            ], fill=accent)
+        for i in range(3):
+            x = cx - 0.20 + i * 0.20
+            poly(draw, cell, [(x - 0.05, 0.16 + bob), (x + 0.05, 0.16 + bob), (x, 0.01 + bob)],
+                 fill=accent, outline=Outline, width=1)
 
 
 def _sovereign(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:

@@ -1309,7 +1309,7 @@ export function modSummary(mods: Record<string, unknown>, scale = 1): string {
     const rounded = Math.abs(value) >= 1 ? Math.round(value) : Math.round(value * 10) / 10;
     const text =
       key === 'dashRecharge'
-        ? `${Math.abs(value).toFixed(1)}s faster`
+        ? `${Math.abs(value).toFixed(1)}s ${value < 0 ? 'faster' : 'slower'}`
         : MOD_PERCENT.has(key)
           ? `${value > 0 ? '+' : ''}${Math.round(value * 100)}%`
           : `${value > 0 ? '+' : ''}${rounded}`;

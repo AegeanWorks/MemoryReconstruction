@@ -173,7 +173,7 @@ export class Effects {
         }
         case 'weaponSwitch': {
           const color =
-            e.weapon === 'spear' ? 0x6fe7ff : e.weapon === 'greatsword' ? 0xffa040 : 0xffd98a;
+            e.weapon === 'spear' ? 0xa8f6ff : e.weapon === 'greatsword' ? 0xffb04a : 0x6fe7ff;
           this.ring(playerX, playerY, 52, color, 0.35);
           this.star(playerX, playerY, color, 40, 0.3);
           this.burst(playerX, playerY, color, 8, 80, 0.28, 4);

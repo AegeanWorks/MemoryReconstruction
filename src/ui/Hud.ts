@@ -81,7 +81,11 @@ export class Hud {
   private readonly mapKey = h('div', { class: 'hud-map-key hidden' });
   private readonly shards = h('span');
   private readonly prompt = h('div', { class: 'prompt hidden' });
-  private readonly toasts = h('div', { class: 'toasts' });
+  private readonly toasts = h('div', {
+    class: 'toasts',
+    role: 'status',
+    'aria-live': 'polite',
+  });
   /** Rage stance badge, hidden while calm. */
   private readonly rage = h('span', { class: 'chip rage hidden' });
   /** Elemental status badge, hidden while clear. */

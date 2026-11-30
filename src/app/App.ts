@@ -1660,8 +1660,8 @@ export class App {
             this.sound.click();
             if (world.rerollChoices()) render();
             else if (world.player.shards < world.rerollCost())
-              this.hud.toast(`Reroll needs ${world.rerollCost()} shards`, true);
-            else this.hud.toast(`Reroll needs ${world.rerollCost()} shards`, true);
+              this.screens.notice(`Reroll needs ${world.rerollCost()} shards`);
+            else this.screens.notice('Every echo is already mastered.');
           },
         }
       );

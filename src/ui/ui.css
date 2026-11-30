@@ -4347,7 +4347,8 @@
 .doll-weapon {
   position: absolute;
   left: 63%;
-  top: 47%;
+  /* Unknown stance ids fall back to the sword pose, as weaponGlowLine does. */
+  top: 39%;
   width: 34px;
   height: 34px;
   transform: translate(-50%, -50%);

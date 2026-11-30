@@ -462,6 +462,8 @@ export function restoreRun(data: unknown): RunState | undefined {
   const knownMods = new Set(MODIFIER_DEFS.map((mod) => mod.id));
   if (typeof run.dailyMod !== 'string' || !knownMods.has(run.dailyMod)) run.dailyMod = undefined;
   if (typeof run.omen !== 'string' || !knownMods.has(run.omen)) run.omen = undefined;
+  if (typeof run.dailyKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(run.dailyKey))
+    run.dailyKey = undefined;
   // refreshStats reads the saved block for its delta, so a missing one would
   // throw before the vitals below could be repaired.
   // Upgrade stacks are whole, known counts; a fractional or string count from
@@ -516,6 +518,12 @@ export function restoreRun(data: unknown): RunState | undefined {
   const signed = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
   run.player.knockX = signed(run.player.knockX);
   run.player.knockY = signed(run.player.knockY);
+  run.player.radius =
+    typeof run.player.radius === 'number' &&
+    Number.isFinite(run.player.radius) &&
+    run.player.radius > 0
+      ? run.player.radius
+      : 11;
   run.player.dashDirX = signed(run.player.dashDirX);
   run.player.dashDirY = signed(run.player.dashDirY);
   run.player.dashTime = counter(run.player.dashTime);

@@ -12525,5 +12525,65 @@
     "surface": "app",
     "surface_digest": "c30d204d3234625dbb6dd792237ee672214b11c0c16bf437d274b28fbba1b19d",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave26-report-fixes.test.ts",
+        "reason": "failing-first guards from wave twenty six reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "c30d204d3234625dbb6dd792237ee672214b11c0c16bf437d274b28fbba1b19d",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/stormSovereign.png",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "src/app/App.ts",
+      "src/sim/run.ts",
+      "src/ui/Hud.ts",
+      "src/ui/Screens.ts",
+      "src/ui/ui.css",
+      "src/view/Effects.ts",
+      "tests/wave26-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796029403.54117,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796029403.52728,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "58c59fb8cebec6922f8c3c08ea1b1087aa0c80388e3fe4b83ef20a862a3cf2c1",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/stormSovereign.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/app/App.ts",
+        "src/sim/run.ts",
+        "src/ui/Hud.ts",
+        "src/ui/Screens.ts",
+        "src/ui/ui.css",
+        "src/view/Effects.ts",
+        "tests/wave26-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "6d57308118e4d7dad669906e26b294f4dbc8644378f9cd1d39583893d9f5b9cb",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796029270.68951,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "6d57308118e4d7dad669906e26b294f4dbc8644378f9cd1d39583893d9f5b9cb",
+    "visual_change": true
   }
 ]
