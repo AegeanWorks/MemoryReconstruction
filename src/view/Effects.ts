@@ -353,8 +353,8 @@ export class Effects {
         }
         case 'bossPhase': {
           if (!prefersReducedMotion()) {
-            const color = e.phase >= 2 ? 0xff6a3a : 0xffc84a;
-            this.ring(e.x, e.y, e.phase >= 2 ? 112 : 84, color, 0.55);
+            const color = e.phase >= 3 ? 0xff1830 : e.phase >= 2 ? 0xff6a3a : 0xffc84a;
+            this.ring(e.x, e.y, e.phase >= 3 ? 140 : e.phase >= 2 ? 112 : 84, color, 0.55);
             this.ring(e.x, e.y, 36, 0xffffff, 0.3);
             this.star(e.x, e.y, color, 64, 0.45);
             this.burst(e.x, e.y, color, 22, 180, 0.5, 5);

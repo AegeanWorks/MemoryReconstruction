@@ -2527,7 +2527,7 @@ def _hound(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
     if style.get("magma"):
         for i in range(4):
             line(draw, cell, [(cx - 0.22 + i * 0.12, 0.48 + bob), (cx - 0.16 + i * 0.12, 0.62 + bob)], accent, 2)
-        poly(draw, cell, [(cx + 0.44, 0.46 + bob), (cx + 0.60, 0.30 + bob), (cx + 0.52, 0.49 + bob)], fill=accent, outline=Outline, width=2)
+        poly(draw, cell, [(cx + 0.40, 0.46 + bob), (cx + 0.50, 0.30 + bob), (cx + 0.46, 0.49 + bob)], fill=accent, outline=Outline, width=2)
         poly(draw, cell, [(cx - 0.30, 0.30 + bob), (cx - 0.40, 0.12 + bob), (cx - 0.18, 0.26 + bob)], fill=accent, outline=Outline, width=2)
     if style.get("cinder"):
         # Ember spines and a ragged lower jaw: the ash hound must not share

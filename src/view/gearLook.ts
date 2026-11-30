@@ -126,6 +126,10 @@ const WEAPON_GLOW_LINES: Readonly<Record<string, readonly [number, number, numbe
   greatsword: [11, -19, 24, -36],
 };
 
+/** Canonical stance id for art URLs; a legacy or unknown id falls back to sword. */
+export function stanceArtId(id: string): string {
+  return id === 'spear' || id === 'greatsword' ? id : 'sword';
+}
 /** Blade glow endpoints (x1, y1, x2, y2) for a stance; unknown stances use the sword. */
 export function weaponGlowLine(stance: string): readonly [number, number, number, number] {
   return WEAPON_GLOW_LINES[stance] ?? WEAPON_GLOW_LINES.sword;

@@ -1610,7 +1610,10 @@ export class App {
       else this.resume();
     };
     let status =
-      'Pick a relic to see it. Drag it onto its slot or your wanderer to wear it; arrow keys move, Enter picks.';
+      'Pick a relic to see it. Drag it onto its slot or your wanderer to wear it; ' +
+      (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+        ? 'tap a relic to inspect it.'
+        : 'arrow keys move, Enter picks.');
     const render = (list?: Parameters<App['restoreListState']>[0]): void => {
       this.screens.show(
         inventoryScreen(

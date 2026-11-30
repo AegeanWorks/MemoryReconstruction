@@ -1,5 +1,5 @@
 /**
- * The paper doll and the bag grid at the top of the inventory: three worn-slot boxes around the
+ * The paper doll and the bag grid at the top of the inventory: five worn-slot boxes around the
  * player, and a box for every bag slot. Relics move by pointer drag (mouse and touch) or by a plain
  * click. The list rows below stay the keyboard and detail path, so nothing here takes a tab stop.
  */
@@ -12,7 +12,7 @@ import {
   type EquipmentSlot,
   type EquipmentSlots,
 } from '../sim/equipment';
-import { gearLooks } from '../view/gearLook';
+import { gearLooks, stanceArtId } from '../view/gearLook';
 import { recolorSheetUrl } from './dollArt';
 import { assetUrl, h, relicIconUrl } from './dom';
 import {
@@ -85,8 +85,14 @@ function wireKeys(
   }
   markSelected(root, selected);
   root.addEventListener('keydown', (event) => {
-    const at = boxes.findIndex((b) => b.box === document.activeElement);
-    if (at < 0) return;
+    let at = boxes.findIndex((b) => b.box === document.activeElement);
+    if (at < 0) {
+      const dir = ARROWS[event.key];
+      if (!dir) return;
+      event.preventDefault();
+      boxes[0].box.focus();
+      at = 0;
+    }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       actions.select(boxes[at].key);
@@ -296,7 +302,8 @@ export function inventoryGrid(
     return box;
   });
 
-  const idleSheet = player.weapon === 'sword' ? 'idle' : `idle_${player.weapon}`;
+  const stance = stanceArtId(player.weapon);
+  const idleSheet = stance === 'sword' ? 'idle' : `idle_${stance}`;
   const sheetUrl = assetUrl(`sprites/player/${idleSheet}.png`);
   const looks = gearLooks(player.equipment, player.weapon);
   const figure = h('div', { class: 'doll-figure' });

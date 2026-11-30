@@ -92,6 +92,7 @@ import { dailyModifier, type Meta, type Settings } from '../save/SaveStore';
 import { assetUrl, button, h, relicIconUrl } from './dom';
 import { drawMap, knownRooms, mapLegend } from './Minimap';
 import { inventoryGrid, markSelected } from './InventoryGrid';
+import { stanceArtId } from '../view/gearLook';
 import { reliquaryCaption } from './reliquary';
 
 /** Multiply a donor sheet by the species tint so codex art matches the live creature. */
@@ -2160,7 +2161,7 @@ export function inventoryScreen(
       { class: 'gear-row weapon-stance-row' },
       h('img', {
         class: 'gear-weapon-icon',
-        src: assetUrl(`sprites/ui/weapon_${p.weapon}.png`),
+        src: assetUrl(`sprites/ui/weapon_${stanceArtId(p.weapon)}.png`),
         alt: weaponDef(p.weapon).name,
       }),
       h(

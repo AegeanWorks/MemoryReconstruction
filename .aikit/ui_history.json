@@ -12779,5 +12779,63 @@
     "surface": "app",
     "surface_digest": "e716e32d98d7478c59de86e2d95a1634453495820d694cac08260a36e0b1faf9",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave31-report-fixes.test.ts",
+        "reason": "failing-first guards from wave thirty one reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "e716e32d98d7478c59de86e2d95a1634453495820d694cac08260a36e0b1faf9",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/magmaHound.png",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "src/app/App.ts",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Screens.ts",
+      "src/view/Effects.ts",
+      "src/view/gearLook.ts",
+      "tests/wave31-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796040554.46292,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796040554.45614,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "e99ca72b4893d0fa74253335d6c6e2df9e6fce9868cc7da120454abd016d1a41",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/magmaHound.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/app/App.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Screens.ts",
+        "src/view/Effects.ts",
+        "src/view/gearLook.ts",
+        "tests/wave31-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "e6ef213c7d2361b251cf2cd29e261fb23738cb37e5d09bd94fd2f46323583874",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796040482.68406,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "e6ef213c7d2361b251cf2cd29e261fb23738cb37e5d09bd94fd2f46323583874",
+    "visual_change": true
   }
 ]
