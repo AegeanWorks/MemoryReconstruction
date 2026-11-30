@@ -13,7 +13,7 @@ const generator = readFileSync(join(__dirname, '../scripts/generate_art_assets.p
 describe('wave fourteen report fixes', () => {
   it('rests the doll orb on its orbit when motion is disabled', () => {
     const blocks = [...css.matchAll(/\.doll-orb\s*\{([^}]*)\}/g)].map((m) => m[1]);
-    expect(blocks.some((block) => /transform:\s*translate\(38px,\s*9px\)/.test(block))).toBe(true);
+    expect(blocks.some((block) => /transform:\s*translate\(33px,\s*8px\)/.test(block))).toBe(true);
   });
 
   it('announces every revealed room in the map label', () => {

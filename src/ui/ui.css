@@ -4326,8 +4326,8 @@
   border-radius: 50%;
   background: radial-gradient(circle, #fff 0 18%, var(--orb) 45%, transparent 72%);
   box-shadow: 0 0 14px var(--orb);
-  /* With the animation off, the glow still rests at angle 0.6 of the 46x16 orbit. */
-  transform: translate(38px, 9px);
+  /* With the animation off, the glow still rests at angle 0.6 of the 40x14 orbit. */
+  transform: translate(33px, 8px);
   animation:
     doll-orb 2.8s linear infinite,
     doll-orb-pulse 1.26s ease-in-out infinite;
@@ -4476,31 +4476,31 @@
 
 @keyframes doll-orb {
   0% {
-    transform: translate(46px, 0px);
+    transform: translate(40px, 0px);
   }
   12.5% {
-    transform: translate(32.5px, 11.3px);
+    transform: translate(28.3px, 9.9px);
   }
   25% {
-    transform: translate(0px, 16px);
+    transform: translate(0px, 14px);
   }
   37.5% {
-    transform: translate(-32.5px, 11.3px);
+    transform: translate(-28.3px, 9.9px);
   }
   50% {
-    transform: translate(-46px, 0px);
+    transform: translate(-40px, 0px);
   }
   62.5% {
-    transform: translate(-32.5px, -11.3px);
+    transform: translate(-28.3px, -9.9px);
   }
   75% {
-    transform: translate(0px, -16px);
+    transform: translate(0px, -14px);
   }
   87.5% {
-    transform: translate(32.5px, -11.3px);
+    transform: translate(28.3px, -9.9px);
   }
   100% {
-    transform: translate(46px, 0px);
+    transform: translate(40px, 0px);
   }
 }
 .relic-icon {

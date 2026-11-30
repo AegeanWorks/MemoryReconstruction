@@ -1105,6 +1105,10 @@ export function reliquaryScreen(opts: {
       );
     });
 
+  const homeNote = homeStayNote(
+    [...vaultCarryPlan(opts.meta).values()].filter((state) => state === 'home').length
+  );
+
   return h(
     'div',
     { class: 'screen place-screen' },
@@ -1135,11 +1139,8 @@ export function reliquaryScreen(opts: {
                 'div',
                 { class: 'place-note' },
                 attuned
-                  ? `The attuned relic is equipped first; worn slots and bag fill first.${homeStayNote(
-                      [...vaultCarryPlan(opts.meta).values()].filter((state) => state === 'home')
-                        .length
-                    )}`
-                  : 'No relic is attuned. The first vault relic is equipped by default.'
+                  ? `The attuned relic is equipped first; worn slots and bag fill first.${homeNote}`
+                  : `No relic is attuned. The first vault relic is equipped by default.${homeNote}`
               )
             )
           : h(
@@ -1441,7 +1442,7 @@ const CARRY_LABELS: Readonly<Record<CarryState, string>> = {
 };
 
 /** Mirrors createExpedition: worn slots first, then bag space, then the rest. */
-function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
+export function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   const vault = meta.vault ?? [];
   const attuned = meta.attunedRelic;
   const ordered =
@@ -1452,7 +1453,7 @@ function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   for (const defId of ordered) {
     try {
       const def = equipmentDef(defId);
-      if (!worn.has(def.slot)) {
+      if (!worn.has(def.slot) && weaponAllows(def, meta.startingWeapon ?? 'sword')) {
         worn.add(def.slot);
         plan.set(defId, 'worn');
       } else if (bagged < INVENTORY_SLOTS) {

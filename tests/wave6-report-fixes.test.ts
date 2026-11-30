@@ -37,9 +37,9 @@ describe('wave six report fixes', () => {
 
   it('orbits the doll trinket in the same flat ellipse as the world', () => {
     const keyframes = css.slice(css.indexOf('@keyframes doll-orb'), css.indexOf('.relic-icon'));
-    expect(keyframes).not.toContain('translateX(46px)');
-    expect(keyframes).toMatch(/translate\(46px,\s*0px\)/);
-    expect(keyframes).toContain('translate(0px, 16px)');
+    expect(keyframes).not.toContain('translateX(40px)');
+    expect(keyframes).toMatch(/translate\(40px,\s*0px\)/);
+    expect(keyframes).toContain('translate(0px, 14px)');
   });
 
   it('confirms before the daily discards a saved expedition', () => {

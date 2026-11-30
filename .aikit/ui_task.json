@@ -1,0 +1,65 @@
+{
+  "allowed_cross": [
+    {
+      "path": ".aikit/codebase_map.md",
+      "reason": "wave thirty three fixes and regenerated art"
+    },
+    {
+      "path": "src/ui/Screens.ts",
+      "reason": "wave thirty three fixes and regenerated art"
+    },
+    {
+      "path": "src/ui/ui.css",
+      "reason": "wave thirty three fixes and regenerated art"
+    },
+    {
+      "path": "src/sim/quests.ts",
+      "reason": "wave thirty three fixes and regenerated art"
+    },
+    {
+      "path": "scripts/generate_art_assets.py",
+      "reason": "wave thirty three fixes and regenerated art"
+    },
+    {
+      "path": "assets/sprites/enemies/thunderBrute.png",
+      "reason": "wave thirty three fixes and regenerated art"
+    },
+    {
+      "path": "assets/sprites/enemies/cinderWarden.png",
+      "reason": "wave thirty three fixes and regenerated art"
+    },
+    {
+      "path": "assets/sprites/enemies/ruinWarlord.png",
+      "reason": "wave thirty three fixes and regenerated art"
+    },
+    {
+      "path": "docs/qa/art-pass-audit.json",
+      "reason": "wave thirty three fixes and regenerated art"
+    }
+  ],
+  "allowed_removals": [],
+  "allowed_tests": [
+    {
+      "path": "tests/wave33-report-fixes.test.ts",
+      "reason": "failing-first guards and updated world-matching orb expectations"
+    },
+    {
+      "path": "tests/wave6-report-fixes.test.ts",
+      "reason": "failing-first guards and updated world-matching orb expectations"
+    },
+    {
+      "path": "tests/wave14-report-fixes.test.ts",
+      "reason": "failing-first guards and updated world-matching orb expectations"
+    }
+  ],
+  "baseline_commit": "HEAD",
+  "baseline_digest": "4b5eb392644e9bd85326d7b7cd04bd92b04b5bfd04aadd5faa91c8e49289f52b",
+  "baseline_snapshot": [],
+  "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+  "mode": "visual",
+  "retroactive_since": "HEAD",
+  "schema": 1,
+  "started_at": 1796046190.12364,
+  "strikes": 2,
+  "surface": "app"
+}

@@ -1839,7 +1839,8 @@ def _beast(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
     light = style["light"]
     cloth = style["cloth"]
     accent = style["accent"]
-    cx = 0.50 + lunge
+    # The brute's forward horns and head already reach the cell edge at rest.
+    cx = min(0.50 + lunge, 0.50) if style.get("brute") else 0.50 + lunge
     step = math.sin(t * math.tau) * 0.03 if row == 1 else 0.0
     if style.get("mechanical"):  # cog hound: angular plated body with a gear
         poly(draw, cell, [(cx - 0.28, 0.50 + bob), (cx - 0.10, 0.42 + bob), (cx + 0.16, 0.44 + bob),
@@ -1898,16 +1899,18 @@ def _beast(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
              fill=light, outline=Outline, width=2)
     if style.get("brute"):
         # Heavy shoulder plates and forward horns broaden the brute's frame.
+        # Clamp the lunge and keep the horn tips inside the 96px cell.
+        hc = min(cx, 0.50)
         for side in (-1, 1):
             poly(draw, cell, [
-                (cx + side * 0.10, 0.34 + bob),
-                (cx + side * 0.34, 0.30 + bob),
-                (cx + side * 0.40, 0.58 + bob),
-                (cx + side * 0.12, 0.56 + bob),
+                (hc + side * 0.10, 0.34 + bob),
+                (hc + side * 0.34, 0.30 + bob),
+                (hc + side * 0.40, 0.58 + bob),
+                (hc + side * 0.12, 0.56 + bob),
             ], fill=light, outline=Outline, width=2)
-            line(draw, cell, [(cx + side * 0.26, 0.32 + bob),
-                              (cx + side * 0.38, 0.16 + bob),
-                              (cx + side * 0.50, 0.20 + bob)], accent, 4)
+            line(draw, cell, [(hc + side * 0.20, 0.32 + bob),
+                              (hc + side * 0.30, 0.16 + bob),
+                              (hc + side * 0.40, 0.20 + bob)], accent, 4)
     if not style.get("slug"):
         # Legs.
         for i, x in enumerate((-0.17, -0.02, 0.12)):
@@ -2018,7 +2021,8 @@ def _keeper(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
 def _warden(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: int, t: float) -> None:
     bob, lunge = _enemy_common(draw, cell, style, row, frame, t)
     body, light, cloth, accent = style["body"], style["light"], style["cloth"], style["accent"]
-    cx = 0.50 + lunge
+    # Clamp the lunge so the pauldron and heavy arm stay inside the 192px cell.
+    cx = min(0.50 + lunge, 0.52)
     # Colossal furnace torso with shoulder plates.
     rect(draw, cell, cx - 0.30, 0.34 + bob, cx + 0.30, 0.78, fill=body, outline=Outline, width=3, radius=0.06)
     poly(draw, cell, [(cx - 0.38, 0.42 + bob), (cx - 0.24, 0.30 + bob), (cx - 0.14, 0.44 + bob)], fill=cloth, outline=Outline, width=2)

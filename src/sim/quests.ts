@@ -927,7 +927,7 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     },
     {
       text: 'Bloom petals close at night and dream of the mire. Do not ask how I know.',
-      minDepth: 13,
+      minDepth: 14,
     },
     { text: 'Frost moss only roots where something brave stood still. Like you.', minDepth: 11 },
     {
@@ -955,7 +955,7 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     },
     {
       text: 'Past the Keeper there is no gate. That is what worries me. Come back through the one you left.',
-      minDepth: 24,
+      minDepth: 26,
     },
   ],
   lamplighter: [
