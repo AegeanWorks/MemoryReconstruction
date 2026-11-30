@@ -12940,5 +12940,57 @@
     "surface": "app",
     "surface_digest": "4b5eb392644e9bd85326d7b7cd04bd92b04b5bfd04aadd5faa91c8e49289f52b",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave34-report-fixes.test.ts",
+        "reason": "failing-first guards from wave thirty four reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "4b5eb392644e9bd85326d7b7cd04bd92b04b5bfd04aadd5faa91c8e49289f52b",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/choirHierophant.png",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "src/sim/quests.ts",
+      "src/ui/ui.css",
+      "tests/wave34-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796047950.67227,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796047950.66543,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "97021d3321b0958aab638a30bb9aa51f9adb4fb4d53c83511877923dda3bcfe4",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/choirHierophant.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/sim/quests.ts",
+        "src/ui/ui.css",
+        "tests/wave34-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "233f80804ed2834fbc27967fe11331c5601b59eade97595ec606cc57e3baccdc",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796047843.2292,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "233f80804ed2834fbc27967fe11331c5601b59eade97595ec606cc57e3baccdc",
+    "visual_change": true
   }
 ]

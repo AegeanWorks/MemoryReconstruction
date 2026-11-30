@@ -4284,10 +4284,14 @@
 }
 .relic-rank {
   position: absolute;
-  right: 3px;
-  bottom: 2px;
-  font-size: 10px;
+  top: 0;
+  right: 0;
+  padding: 0 2px;
+  line-height: 10px;
+  font-size: 9px;
   color: var(--gold);
+  background: rgba(8, 7, 16, 0.85);
+  border-radius: 3px;
 }
 .relic-ghost {
   position: fixed;
@@ -4349,8 +4353,8 @@
   left: 63%;
   /* Unknown stance ids fall back to the sword pose, as weaponGlowLine does. */
   top: 39%;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 1;
@@ -4504,8 +4508,8 @@
   }
 }
 .relic-icon {
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   image-rendering: pixelated;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));

@@ -894,7 +894,7 @@ export const NPC_STORIES: Record<string, readonly NpcStory[]> = {
     },
     {
       text: 'The first name is not in the index. It is the index. Bring it back carefully.',
-      minDepth: 25,
+      minDepth: 27,
     },
   ],
   smith: [

@@ -2584,11 +2584,11 @@ def _hierophant(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, fra
     for x in (-0.06, 0.06):
         ellipse(draw, cell, cx + x - 0.03, 0.29 + bob, cx + x + 0.03, 0.35 + bob, fill=style["eye"])
         ellipse(draw, cell, cx + x - 0.012, 0.315 + bob, cx + x + 0.012, 0.34 + bob, fill=Outline)
-    ellipse(draw, cell, cx - 0.28, 0.02 + bob, cx + 0.28, 0.22 + bob, outline=accent, width=3)
+    ellipse(draw, cell, cx - 0.28, 0.08 + bob, cx + 0.28, 0.22 + bob, outline=accent, width=3)
     for i in range(5):
         a = math.pi + i * math.pi / 4
         x = cx + math.cos(a) * 0.26
-        y = 0.12 + bob + math.sin(a) * 0.09
+        y = 0.16 + bob + math.sin(a) * 0.06
         ellipse(draw, cell, x - 0.028, y - 0.028, x + 0.028, y + 0.028, fill=accent, outline=Outline, width=1)
     # Four conducting arms.
     for sign in (-1, 1):
