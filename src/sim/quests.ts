@@ -159,7 +159,7 @@ export const QUESTS: readonly QuestDef[] = [
     kind: 'restored',
     target: 8,
     rewardEchoes: 220,
-    rewardItem: 'ember_drape',
+    rewardItem: 'rusted_edge',
   },
   {
     id: 'the_far_gate',
@@ -209,7 +209,7 @@ export const QUESTS: readonly QuestDef[] = [
     kind: 'elites',
     target: 30,
     rewardEchoes: 280,
-    rewardItem: 'ember_drape',
+    rewardItem: 'scout_hood',
   },
   {
     id: 'whole_garden',
@@ -219,7 +219,7 @@ export const QUESTS: readonly QuestDef[] = [
     kind: 'restored',
     target: 10,
     rewardEchoes: 300,
-    rewardItem: 'void_mantle',
+    rewardItem: 'tattered_cloak',
   },
   {
     id: 'keepers_gate',

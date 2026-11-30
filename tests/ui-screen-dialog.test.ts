@@ -20,7 +20,8 @@ describe('screens are named modal dialogs', () => {
     expect(announce).toContain("el.querySelector('.heading')");
     expect(announce).toContain("el.querySelector('.title')");
     expect(announce).toContain("el.setAttribute('aria-label', label)");
-    expect(announce).toContain("?? 'Memory Reconstruction'");
+    expect(announce).toContain('Memory Reconstruction');
+    expect(announce).toContain("el.getAttribute('aria-label')");
   });
 
   it('labels the title screen from its title text, since it has no heading', () => {

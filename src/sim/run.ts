@@ -514,6 +514,8 @@ export function restoreRun(data: unknown): RunState | undefined {
   const signed = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
   run.player.knockX = signed(run.player.knockX);
   run.player.knockY = signed(run.player.knockY);
+  run.player.dashDirX = signed(run.player.dashDirX);
+  run.player.dashDirY = signed(run.player.dashDirY);
   run.player.dashTime = counter(run.player.dashTime);
   run.player.invulnerable = counter(run.player.invulnerable);
   run.player.hurtFlash = counter(run.player.hurtFlash);

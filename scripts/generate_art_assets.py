@@ -1820,9 +1820,11 @@ def _wisp(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: in
         poly(draw, cell, [(cx - 0.025, 0.46), (cx + 0.03, 0.52), (cx - 0.01, 0.63), (cx - 0.045, 0.57)], fill=accent, outline=Outline, width=1)
     if style.get("solder"):
         # A molten tail streaming behind the core, not just a tiny crown spark.
-        poly(draw, cell, [(cx - 0.06, 0.48 + bob), (cx + 0.06, 0.48 + bob),
-                          (cx + 0.14 + sway, 0.84), (cx, 0.70 - sway),
-                          (cx - 0.14 + sway, 0.84)],
+        poly(draw, cell, [(cx - 0.08, 0.46 + bob), (cx + 0.08, 0.46 + bob),
+                          (cx + 0.24 + sway, 0.72), (cx + 0.30 + sway, 0.95),
+                          (cx + 0.12 + sway, 0.83), (cx, 0.99),
+                          (cx - 0.12 + sway, 0.83), (cx - 0.30 + sway, 0.95),
+                          (cx - 0.24 + sway, 0.72)],
              fill=accent, outline=Outline, width=2)
         for i in range(3):
             ellipse(draw, cell, cx - 0.10 + i * 0.10, 0.26 + bob - (i % 2) * 0.06,
@@ -2503,7 +2505,8 @@ def _hound(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: i
     if style.get("magma"):
         for i in range(4):
             line(draw, cell, [(cx - 0.22 + i * 0.12, 0.48 + bob), (cx - 0.16 + i * 0.12, 0.62 + bob)], accent, 2)
-        poly(draw, cell, [(cx + 0.44, 0.46 + bob), (cx + 0.52, 0.38 + bob), (cx + 0.49, 0.49 + bob)], fill=accent, outline=Outline, width=1)
+        poly(draw, cell, [(cx + 0.44, 0.46 + bob), (cx + 0.60, 0.30 + bob), (cx + 0.52, 0.49 + bob)], fill=accent, outline=Outline, width=2)
+        poly(draw, cell, [(cx - 0.30, 0.30 + bob), (cx - 0.40, 0.12 + bob), (cx - 0.18, 0.26 + bob)], fill=accent, outline=Outline, width=2)
     if style.get("cinder"):
         # Ember spines and a ragged lower jaw: the ash hound must not share
         # the magma hound's outline with a different palette.

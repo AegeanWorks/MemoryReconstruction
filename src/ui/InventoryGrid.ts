@@ -347,7 +347,7 @@ export function inventoryGrid(
   );
 
   const cells = bagCells(player.inventory, INVENTORY_SLOTS).map((item, index) => {
-    const box = relicBox(item, null, null, emptyBoxLabel(null, index));
+    const box = relicBox(item, null, null, emptyBoxLabel(null, index), player.weapon);
     if (item) {
       const slot = equipmentDef(item.defId).slot;
       const key = `bag:${item.uid}`;

@@ -309,9 +309,11 @@ export class Screens {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     const label =
+      el.getAttribute('aria-label') ??
       [el.querySelector('.heading'), el.querySelector('.title')]
         .map((node) => node?.textContent?.trim())
-        .find((text): text is string => !!text) ?? 'Memory Reconstruction';
+        .find((text): text is string => !!text) ??
+      'Memory Reconstruction';
     el.setAttribute('aria-label', label);
   }
 
@@ -2669,6 +2671,7 @@ export function noticeBoardScreen(
   return h(
     'div',
     { class: 'screen hub notice-board' },
+    h('div', { class: 'heading' }, 'The Notice Board'),
     h('div', { class: 'subtitle' }, 'The Notice Board'),
     h('div', { class: 'title small' }, 'Work for the willing'),
     h(
@@ -3152,6 +3155,7 @@ export function shopScreen(opts: {
   return h(
     'div',
     { class: 'screen hub' },
+    h('div', { class: 'heading' }, 'The Merchant'),
     h('div', { class: 'subtitle' }, 'A merchant at the edge of the maze'),
     h('div', { class: 'title small' }, 'Wares for shards'),
     h(

@@ -77,7 +77,7 @@ export function minimapMarkerHint(world: World): string | null {
   const hasRing = world.interactables.some((item) => {
     if (
       item.used ||
-      !['chest', 'shrine', 'archive', 'lever', 'merchant', 'fountain'].includes(item.kind)
+      !['chest', 'shrine', 'archive', 'lever', 'merchant', 'fountain', 'cache'].includes(item.kind)
     )
       return false;
     // Only advertise a ring the map can draw: the same room-visibility test
@@ -194,7 +194,8 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
             it.kind === 'archive' ||
             it.kind === 'lever' ||
             it.kind === 'fountain' ||
-            it.kind === 'merchant')
+            it.kind === 'merchant' ||
+            it.kind === 'cache')
       );
       ctx.strokeStyle = hasUnclaimed ? 'rgba(157, 243, 255, 0.85)' : 'rgba(255, 217, 138, 0.95)';
       ctx.lineWidth = 1.5;
@@ -276,7 +277,8 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
         item.kind !== 'archive' &&
         item.kind !== 'merchant' &&
         item.kind !== 'fountain' &&
-        item.kind !== 'lever')
+        item.kind !== 'lever' &&
+        item.kind !== 'cache')
     )
       continue;
     const room = world.floor.rooms.find(

@@ -12347,5 +12347,71 @@
     "surface": "app",
     "surface_digest": "a38073f381dae1ed19fd8963daa9c5baaf85dc500eda027e5ce48ba2275a9c3e",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave23-report-fixes.test.ts",
+        "reason": "failing-first guards from wave twenty three reports"
+      },
+      {
+        "path": "tests/ui-screen-dialog.test.ts",
+        "reason": "legacy guard updated for named dialog labels"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "a38073f381dae1ed19fd8963daa9c5baaf85dc500eda027e5ce48ba2275a9c3e",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/magmaHound.png",
+      "assets/sprites/enemies/solderWisp.png",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "src/sim/quests.ts",
+      "src/sim/run.ts",
+      "src/ui/InventoryGrid.ts",
+      "src/ui/Minimap.ts",
+      "src/ui/Screens.ts",
+      "tests/ui-screen-dialog.test.ts",
+      "tests/wave23-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796024145.7896,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796024145.78419,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "54d56ed83751fb3af11340b9a5cc7cee2dda7da25fb70bc00fe66f214a628ced",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/magmaHound.png",
+        "assets/sprites/enemies/solderWisp.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/sim/quests.ts",
+        "src/sim/run.ts",
+        "src/ui/InventoryGrid.ts",
+        "src/ui/Minimap.ts",
+        "src/ui/Screens.ts",
+        "tests/ui-screen-dialog.test.ts",
+        "tests/wave23-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "12326694c6618e481182202174404e31edbb115a078fb72a63850f7465d37f66",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796024044.58022,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "12326694c6618e481182202174404e31edbb115a078fb72a63850f7465d37f66",
+    "visual_change": true
   }
 ]
