@@ -936,7 +936,10 @@ export function settleDaily(
   score: number
 ): Meta['daily'] {
   if (!key) return daily;
-  const best = { ...daily.best, [key]: Math.max(daily.best[key] ?? 0, score) };
+  const dated = Object.fromEntries(
+    Object.entries(daily.best).filter(([day]) => /^\d{4}-\d{2}-\d{2}$/.test(day))
+  );
+  const best = { ...dated, [key]: Math.max(dated[key] ?? 0, score) };
   const recent = Object.fromEntries(Object.entries(best).sort().slice(-30));
   let streak = daily.streak;
   if (daily.lastKey === key) streak = Math.max(streak, 1);

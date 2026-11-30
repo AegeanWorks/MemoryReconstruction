@@ -531,6 +531,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.dashTime = counter(run.player.dashTime);
   run.player.invulnerable = counter(run.player.invulnerable);
   run.player.hurtFlash = counter(run.player.hurtFlash);
+  run.player.aim = signed(run.player.aim);
   run.player.dashGrazes = idList(run.player.dashGrazes);
   run.player.dashHits = idList(run.player.dashHits);
   if (run.difficulty !== 'story' && run.difficulty !== 'nightmare') run.difficulty = 'normal';

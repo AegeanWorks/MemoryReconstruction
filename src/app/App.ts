@@ -1621,7 +1621,8 @@ export class App {
             if (message) status = message;
             render(state);
           },
-          status
+          status,
+          typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
         )
       );
       if (list) this.restoreListState(list);

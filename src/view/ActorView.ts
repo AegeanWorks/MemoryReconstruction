@@ -468,23 +468,12 @@ export class ActorView {
     this.refreshGearTextures(p);
 
     // Dashing ghost afterimages
+    let ghostTexture: Texture | undefined;
     if (p.action === 'dash' && !prefersReducedMotion()) {
       this.dashGhostTimer -= dt;
       if (this.dashGhostTimer <= 0) {
         this.dashGhostTimer = 0.04;
-        // Copy what is on screen, so the afterimage wears the armor too.
-        const ghost = new Sprite((this.armorLayer.visible ? this.armorLayer : a.body).texture);
-        ghost.anchor.copyFrom(a.body.anchor);
-        ghost.position.set(pos.x, pos.y);
-        ghost.scale.copyFrom(a.body.scale);
-        const stanceGhost =
-          p.weapon === 'spear' ? 0xa8f6ff : p.weapon === 'greatsword' ? 0xffb04a : 0x6fe7ff;
-        ghost.tint = stanceGhost;
-        ghost.blendMode = 'add';
-        ghost.alpha = 0.55;
-        ghost.zIndex = pos.y - 1;
-        this.actors.addChild(ghost);
-        this.afterimages.push({ sprite: ghost, age: 0, life: 0.22 });
+        ghostTexture = (this.armorLayer.visible ? this.armorLayer : a.body).texture;
       }
     } else {
       this.dashGhostTimer = 0;
@@ -554,6 +543,21 @@ export class ActorView {
           : p.action === 'dash'
             ? 0.7
             : 1;
+    if (ghostTexture) {
+      const ghost = new Sprite(ghostTexture);
+      ghost.anchor.copyFrom(a.body.anchor);
+      ghost.position.set(pos.x, pos.y);
+      ghost.scale.copyFrom(a.body.scale);
+      ghost.rotation = a.body.rotation;
+      const stanceGhost =
+        p.weapon === 'spear' ? 0xa8f6ff : p.weapon === 'greatsword' ? 0xffb04a : 0x6fe7ff;
+      ghost.tint = stanceGhost;
+      ghost.blendMode = 'add';
+      ghost.alpha = 0.55;
+      ghost.zIndex = pos.y - 1;
+      this.actors.addChild(ghost);
+      this.afterimages.push({ sprite: ghost, age: 0, life: 0.22 });
+    }
     this.drawPlayerAura(p, pos.x, pos.y);
     this.drawAimReticle(p, pos.x, pos.y);
     this.syncGear(p);

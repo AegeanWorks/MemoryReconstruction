@@ -1581,10 +1581,11 @@ def _cave_crawler(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, f
             line(draw, cell, [(x, 0.88), (x - 0.03 + f * 0.06, 0.94)], light, 1)
     # Head with huge ears.
     ellipse(draw, cell, cx + 0.11, 0.40 + bob, cx + 0.37, 0.62 + bob, fill=light, outline=Outline, width=3)
-    poly(draw, cell, [(cx + 0.14, 0.44 + bob), (cx + 0.08, 0.26 + bob), (cx + 0.23, 0.40 + bob)],
-         fill=light, outline=Outline, width=2)
-    poly(draw, cell, [(cx + 0.28, 0.43 + bob), (cx + 0.38, 0.27 + bob), (cx + 0.37, 0.46 + bob)],
-         fill=light, outline=Outline, width=2)
+    if style.get("ears"):
+        poly(draw, cell, [(cx + 0.14, 0.44 + bob), (cx + 0.08, 0.26 + bob), (cx + 0.23, 0.40 + bob)],
+             fill=light, outline=Outline, width=2)
+        poly(draw, cell, [(cx + 0.28, 0.43 + bob), (cx + 0.38, 0.27 + bob), (cx + 0.37, 0.46 + bob)],
+             fill=light, outline=Outline, width=2)
     _enemy_eyes(draw, cell, cx + 0.24, 0.50 + bob, dict(style, eyes='single'), spread=0.0, r=0.022)
     if row == 2:
         line(draw, cell, [(cx + 0.35, 0.52), (cx + 0.48, 0.48)], accent, 2)

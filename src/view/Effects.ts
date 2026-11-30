@@ -8,7 +8,12 @@ import type { HazardKind } from '../sim/entities';
 import type { SimEvent } from '../sim/events';
 import { equipmentDef, equipmentExists } from '../sim/equipment';
 import { flowMilestone } from '../sim/feats';
-import { atmosphereFor, type AtmosphereLayer, type AtmosphereProfile } from './atmosphere';
+import {
+  atmosphereFor,
+  prefersReducedMotion,
+  type AtmosphereLayer,
+  type AtmosphereProfile,
+} from './atmosphere';
 import { fxTextures } from './fxArt';
 
 interface Particle {
@@ -337,19 +342,23 @@ export class Effects {
           break;
         }
         case 'bossIntro': {
-          this.ring(e.x, e.y, 190, 0xffd98a, 0.9);
-          this.ring(e.x, e.y, 360, 0xff6a3a, 0.65);
-          this.star(e.x, e.y, 0xffd98a, 84, 0.8);
-          this.burst(e.x, e.y, 0xffd98a, 30, 220, 0.7, 6);
-          this.addShake(6);
+          if (!prefersReducedMotion()) {
+            this.ring(e.x, e.y, 190, 0xffd98a, 0.9);
+            this.ring(e.x, e.y, 360, 0xff6a3a, 0.65);
+            this.star(e.x, e.y, 0xffd98a, 84, 0.8);
+            this.burst(e.x, e.y, 0xffd98a, 30, 220, 0.7, 6);
+            this.addShake(6);
+          }
           break;
         }
         case 'bossPhase': {
-          const color = e.phase >= 2 ? 0xff6a3a : 0xffc84a;
-          this.ring(e.x, e.y, e.phase >= 2 ? 112 : 84, color, 0.55);
-          this.ring(e.x, e.y, 36, 0xffffff, 0.3);
-          this.star(e.x, e.y, color, 64, 0.45);
-          this.burst(e.x, e.y, color, 22, 180, 0.5, 5);
+          if (!prefersReducedMotion()) {
+            const color = e.phase >= 2 ? 0xff6a3a : 0xffc84a;
+            this.ring(e.x, e.y, e.phase >= 2 ? 112 : 84, color, 0.55);
+            this.ring(e.x, e.y, 36, 0xffffff, 0.3);
+            this.star(e.x, e.y, color, 64, 0.45);
+            this.burst(e.x, e.y, color, 22, 180, 0.5, 5);
+          }
           break;
         }
         case 'lootSurge':
