@@ -19,6 +19,7 @@ import { normalizeStatus } from './status';
 import { ENGAGEMENT_TUNING } from './tuning';
 import { computeStats, UPGRADES, upgradeExists } from './upgrades';
 import { isWeaponId, weaponDef } from './weapons';
+import { isAspectId } from './aspects';
 
 export type ChoiceSource = 'level' | 'chest' | 'shrine' | 'wayfarer';
 
@@ -455,7 +456,8 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.equipment ??= emptyEquipment();
   run.player.inventory ??= [];
   run.player.nextEquipmentId ??= 1;
-  run.player.aspect ??= 'none';
+  if (typeof run.player.aspect !== 'string' || !isAspectId(run.player.aspect))
+    run.player.aspect = 'none';
   // A phantom twist id matches no world effect and hides the Set Out notice.
   const knownMods = new Set(MODIFIER_DEFS.map((mod) => mod.id));
   if (typeof run.dailyMod !== 'string' || !knownMods.has(run.dailyMod)) run.dailyMod = undefined;

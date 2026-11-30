@@ -257,7 +257,7 @@ export class Renderer {
     const p = scene.world.player;
     const hpRatio = p.health / Math.max(1, p.stats?.maxHealth ?? 100);
     if (hpRatio < 0.28) {
-      const beat = (Math.sin(this.time * 6) + 1) * 0.5;
+      const beat = prefersReducedMotion() ? 0.5 : (Math.sin(this.time * 6) + 1) * 0.5;
       const severity = (0.28 - hpRatio) / 0.28;
       const alpha = (0.04 + 0.08 * beat) * severity;
       const strokeW = Math.max(16, Math.min(w, h) * 0.05);

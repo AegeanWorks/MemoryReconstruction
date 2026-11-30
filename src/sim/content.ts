@@ -157,7 +157,8 @@ export function enemyDamageMultiplier(depth: number, roomsCleared: number, wave 
 /** The size of one wave: later waves of a room bring more enemies, up to the room cap. */
 export function waveEnemyCount(baseCount: number, cap: number, wave: number, restless = 0): number {
   const grown = baseCount + WAVE_EXTRA_ENEMIES * Math.max(0, wave - 1);
-  return Math.min(cap, Math.max(1, Math.round(grown * ENEMY_COUNT_SCALE) + restless));
+  // The omen's extra enemy is promised on top of the authored cap.
+  return Math.min(cap, Math.max(1, Math.round(grown * ENEMY_COUNT_SCALE))) + restless;
 }
 /** Floor bosses are their data record with this much more health. */
 const BOSS_HEALTH_SCALE = 3.2;

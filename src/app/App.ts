@@ -167,7 +167,13 @@ export class App {
     'div',
     { class: 'sanctuary-title hidden' },
     this.sanctuaryName,
-    h('div', { class: 'st-sub' }, 'E interact  ·  I relics  ·  Esc menu')
+    h(
+      'div',
+      { class: 'st-sub' },
+      typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+        ? 'Use · Relics · Menu on the touch bar'
+        : 'E interact  ·  I relics  ·  Esc menu'
+    )
   );
   private accumulator = 0;
   private lastTime = 0;
@@ -1403,9 +1409,9 @@ export class App {
     let label = '';
     if (target) {
       if (target.kind === 'npc') {
-        label = `${NPCS[target.npcId ?? '']?.name ?? 'Resident'}  ·  E`;
+        label = `${NPCS[target.npcId ?? '']?.name ?? 'Resident'}${this.input.touch ? '' : '  ·  E'}`;
       } else if (target.kind === 'door') {
-        label = 'Return to the Sanctuary  ·  E';
+        label = `Return to the Sanctuary${this.input.touch ? '' : '  ·  E'}`;
       }
     }
     this.prompt.textContent = label;

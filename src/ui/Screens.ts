@@ -1980,7 +1980,8 @@ export function inventoryScreen(
   world: World,
   onClose: () => void,
   onChanged: (message?: string) => void,
-  status = 'Pick a relic to see it. Drag it onto its slot or your wanderer to wear it; arrow keys move, Enter picks.'
+  status = 'Pick a relic to see it. Drag it onto its slot or your wanderer to wear it; arrow keys move, Enter picks.',
+  touch = false
 ): HTMLElement {
   const p = world.player;
   const s = p.stats;
@@ -2160,7 +2161,7 @@ export function inventoryScreen(
           h(
             'span',
             { class: 'gear-slot' },
-            `[${p.weapon === 'sword' ? '1' : p.weapon === 'spear' ? '2' : '3'}]`
+            touch ? '' : `[${p.weapon === 'sword' ? '1' : p.weapon === 'spear' ? '2' : '3'}]`
           )
         ),
         h('div', { class: 'gear-desc' }, weaponDef(p.weapon).blurb)
@@ -2180,10 +2181,10 @@ export function inventoryScreen(
     h(
       'div',
       { class: 'supplies-grid' },
-      supplyRow('Memory Flasks', `${p.potions}/${s.maxPotions}`, 'Q — drink'),
-      supplyRow('Mana Flasks', `${p.manaPotions}/${s.maxManaFlask}`, 'R — drink'),
-      supplyRow('Bombs', `${p.bombs}/${s.maxBombs}`, 'G — throw'),
-      supplyRow('Traps', `${p.traps}/${s.maxTraps}`, 'T — place')
+      supplyRow('Memory Flasks', `${p.potions}/${s.maxPotions}`, touch ? '' : 'Q — drink'),
+      supplyRow('Mana Flasks', `${p.manaPotions}/${s.maxManaFlask}`, touch ? '' : 'R — drink'),
+      supplyRow('Bombs', `${p.bombs}/${s.maxBombs}`, touch ? '' : 'G — throw'),
+      supplyRow('Traps', `${p.traps}/${s.maxTraps}`, touch ? '' : 'T — place')
     )
   );
   return h(
