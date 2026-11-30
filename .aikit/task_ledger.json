@@ -184,12 +184,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1796002599.14066,
+    "lease_until": 1796004382.135,
     "owner": "opencode:hy4-flash-free",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795995399.14066,
+    "updated_at": 1795997182.135,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,62 +326,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave ten fixes: save upgrade/timer coercion, visible menu notices, minimap motion, blink telegraph, Void Walker silhouette.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Save trust boundaries are complete, menu payouts are visible and announced, reduced motion reaches the HUD and boss telegraphs, and the rift threat reads distinctly.",
-        "mitigation": "Six failing-first guards, full gates, UI contract verified.",
-        "risks": "contract: Screens gains notice(); dependency: none; concurrency: none; state: regenerated Void Walker sheet.",
-        "why": "Wave ten found unearned stat stacks from crafted saves, menu rewards announced into a hidden HUD, a pulsing minimap, a spinning boss blink tell and a Void Walker silhouette indistinguishable from the Shadow."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "e1aa4ed2b46683817d7d3b845d93a0a938f7de6824240ca9dfcc286e6b6674c7",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795986049.92845,
-      "timestamp_str": "2026-11-30 00:00:49",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[260/260] Wave ten subagent fixes, zero defects: restoreRun rebuilds upgrade stacks from real ids and coerces art/bolt cooldowns; menu rewards appear in a live screen-level notice instead of the hidden HUD; minimap pulses and boss blink ticks freeze under reduced motion; the Void Walker has jagged tear flares and an IoU below 0.9 against the Shadow in every non-empty frame. Added tests/wave10-report-fixes.test.ts (6/6), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "assets/sprites/enemies/voidWalker.png",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "src/app/App.ts",
-        "src/sim/run.ts",
-        "src/ui/Minimap.ts",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "src/view/ActorView.ts",
-        "tests/wave10-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795986051.94559,
-      "timestamp_str": "2026-11-30 00:00:51",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -711,6 +655,60 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795995399.14066,
       "timestamp_str": "2026-11-30 02:36:39",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave seventeen fixes: save/plural copy, death cadence, borrower sizes, cape highlights, hood protection.",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Copy reads correctly, all four death frames play, borrowers have distinct silhouettes, and gear recolouring respects its own boundaries.",
+        "mitigation": "Six failing-first guards, full gates, UI contract verified.",
+        "risks": "contract: recolorBand gains optional saturation floor; dependency: none; concurrency: none; state: regenerated atlas.",
+        "why": "Wave seventeen found singular-agnostic copy, death strips longer than the linger, tinted palette-swap borrowers, undyed cape highlights and armor tinting the hood rim."
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "ec9b1db6419beb15ba15a2e1a7e69d5d211639f92f3b4552cff2365fe7cc7561",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795997181.58402,
+      "timestamp_str": "2026-11-30 03:06:21",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:hy4-flash-free",
+      "checklists": "passed",
+      "description": "[267/267] Wave seventeen subagent fixes, zero defects: save headlines and junk-sale status pluralise; death strips run at 8 fps so all four frames fit the 0.5s linger; two tinted borrowers get distinct display scales; pale cape highlights dye with the cloak; armor stops at row 30 so the hood rim stays the walker's own. Added tests/wave17-report-fixes.test.ts (6/6), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
+      "files_affected": [
+        ".aikit/codebase_map.md",
+        ".aikit/task_ledger.json",
+        ".aikit/ui_history.json",
+        "assets/data/sprite_atlas.json",
+        "scripts/generate_art_assets.py",
+        "src/data/sprite_atlas.json",
+        "src/sim/content.ts",
+        "src/ui/SavesScreen.ts",
+        "src/ui/Screens.ts",
+        "src/view/gearLook.ts",
+        "tests/wave17-report-fixes.test.ts"
+      ],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1795997182.135,
+      "timestamp_str": "2026-11-30 03:06:22",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

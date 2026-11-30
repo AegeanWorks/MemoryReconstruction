@@ -4115,7 +4115,7 @@ def build() -> None:
                 "idle": {"row": 0, "frames": 4, "fps": 5, "loop": True},
                 "walk": {"row": 1, "frames": 4, "fps": walk_fps, "loop": True},
                 "attack": {"row": 2, "frames": 4, "fps": attack_fps, "loop": False},
-                "death": {"row": 3, "frames": 4, "fps": 6, "loop": False},
+                "death": {"row": 3, "frames": 4, "fps": 8, "loop": False},
             },
         }
         print(f"enemies/{kind}.png")

@@ -200,7 +200,7 @@ const ROBE_MIN_VAL = 0.14;
  * robe starts at row 26. Armor re-colours cloth, never the head, so the robe
  * pass begins below the hood; headwear is drawn as its own layer on top.
  */
-const HOOD_BOTTOM = 26 / 64;
+const HOOD_BOTTOM = 30 / 64;
 /** The cloak's upper edge starts above the hood cut; only the eye rows stay protected. */
 const CAPE_TOP = 23 / 64;
 /** How much of the robe's own hue variation survives, so shading keeps a little colour shift. */
@@ -232,7 +232,8 @@ function recolorBand(
   hueCentre: number,
   width = Math.max(1, data.length / 4),
   minRow = 0,
-  source: Uint8ClampedArray = data
+  source: Uint8ClampedArray = data,
+  minSat = ROBE_MIN_SAT
 ): void {
   for (let i = 0; i + 3 < data.length; i += 4) {
     if (data[i + 3] === 0) continue;
@@ -244,7 +245,7 @@ function recolorBand(
     const b = source[i + 2] / 255;
     const max = Math.max(r, g, b);
     const d = max - Math.min(r, g, b);
-    if (d === 0 || max < ROBE_MIN_VAL || d / max < ROBE_MIN_SAT) continue;
+    if (d === 0 || max < ROBE_MIN_VAL || d / max < minSat) continue;
     const sector = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
     const hue = (sector * 60 + 360) % 360;
     if (hue < hueMin || hue > hueMax) continue;
@@ -286,7 +287,8 @@ export function recolorCapePixels(
   // upper cloth is dyed too, while the eye rows above stay untouched.
   const height = data.length / 4 / width;
   const minRow = height > 1 ? Math.round(height * CAPE_TOP) : 0;
-  recolorBand(data, look, CAPE_HUE_MIN, CAPE_HUE_MAX, CAPE_HUE_CENTRE, width, minRow, source);
+  // Cape highlights are paler than robe cloth; keep them in the cloak band.
+  recolorBand(data, look, CAPE_HUE_MIN, CAPE_HUE_MAX, CAPE_HUE_CENTRE, width, minRow, source, 0.12);
 }
 
 /**

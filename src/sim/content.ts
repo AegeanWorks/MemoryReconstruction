@@ -403,6 +403,9 @@ const ENEMY_SCALE_OVERRIDES: Record<string, number> = {
   // Same display height as the Keeper: the 1.15 scale clipped the halo and
   // crowded the boss bar against the top of the screen.
   first_memory: 1.0,
+  // Tinted borrowers of these sheets need their own display height.
+  quake_colossus: 1.12,
+  brine_charger: 1.15,
   abyssal_revenant: 1.15,
   ember_squire: 1.05,
   rubble_slinger: 0.9,

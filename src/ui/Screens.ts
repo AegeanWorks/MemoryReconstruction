@@ -1461,6 +1461,12 @@ function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
 }
 
 /** Explains how many vault relics stay at home, omitting the clause when none do. */
+/** Status line after selling spare common relics; the count decides the noun. */
+export function commonSaleNote(sold: number, gained: number): string {
+  return sold > 0
+    ? `Sold ${sold} common relic${sold === 1 ? '' : 's'} for ${gained} shards.`
+    : 'Nothing left to sell.';
+}
 export function homeStayNote(count: number): string {
   if (count <= 0) return '';
   return count === 1 ? ` ${count} stays home.` : ` ${count} stay home.`;
@@ -2083,11 +2089,7 @@ export function inventoryScreen(
                 }
               }
               selectedRelic = null;
-              onChanged(
-                sold > 0
-                  ? `Sold ${sold} common relics for ${gained} shards.`
-                  : 'Nothing left to sell.'
-              );
+              onChanged(commonSaleNote(sold, gained));
             }
           );
           btn.title = 'Sell every common relic in the bag at once';

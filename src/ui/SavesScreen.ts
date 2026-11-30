@@ -31,7 +31,12 @@ export function slotHeadline(slot: SlotSummary): string {
   // can exist before the first run. Neither may be described as empty, and
   // the section number is 1-based everywhere else in the game.
   if (slot.empty && !slot.hasRun) return 'Empty slot';
-  const career = `${slot.echoes} echoes · ${slot.restorations} restorations · ${slot.runs} expeditions`;
+  const noun = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+  const career = `${noun(slot.echoes, 'echo', 'echoes')} · ${noun(
+    slot.restorations,
+    'restoration',
+    'restorations'
+  )} · ${noun(slot.runs, 'expedition', 'expeditions')}`;
   const section = Math.max(1, slot.bestDepth);
   if (slot.hasRun && slot.empty) return 'Expedition in progress · no career saved in this slot';
   return `${career} · section ${section}${slot.hasRun ? ' · expedition in progress' : ''}`;
