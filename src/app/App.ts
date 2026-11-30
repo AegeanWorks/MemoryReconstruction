@@ -332,10 +332,13 @@ export class App {
           // The shared guardian theme takes over from the room's own track.
           this.sound.playMusic(world.plan.biome, 'battle', true);
           break;
-        case 'bossPhase':
-          // Phase two gets its own driving theme, matching the visual enrage tell.
-          if (e.phase === 2) this.sound.playMusic(world.plan.biome, 'battle', true, true);
+        case 'bossPhase': {
+          // Match the HUD's enrage rule so audio and the red bar agree.
+          const authored = !!enemyDef(world.plan.boss).phases?.length;
+          if (authored ? e.phase >= 1 : e.phase >= 2)
+            this.sound.playMusic(world.plan.biome, 'battle', true, true);
           break;
+        }
         case 'roomLocked': {
           // A sealed room is a fight: the biome's battle track drives it.
           const room = world.floor.rooms[e.roomId];

@@ -1150,7 +1150,11 @@ def player_frame(state: str, frame: int, frames: int, weapon: str = "sword") -> 
             "spear": (0.52, 0.44),
             "greatsword": (0.63, 0.59),
         }[weapon]
-        hand = dash_hand if dashing else (0.65, 0.54)
+        # The greatsword's wide swing starts further left so its tip and arc
+        # stay inside the 64px cell.
+        hand = dash_hand if dashing else (
+          (0.46, 0.54) if attacking and weapon == "greatsword" else (0.65, 0.54)
+        )
         dx, dy = math.cos(angle), math.sin(angle)
         if weapon == "spear":
             length = 0.52 if attacking else 0.48
@@ -1262,7 +1266,7 @@ def player_frame(state: str, frame: int, frames: int, weapon: str = "sword") -> 
             if attacking and t > 0.18:
                 size = cell * SS
                 if heavy:
-                    box = [int(0.24 * size), int(0.08 * size), int(1.02 * size), int(0.90 * size)]
+                    box = [int(0.24 * size), int(0.08 * size), int(0.94 * size), int(0.90 * size)]
                     draw.arc(box, start=-122 + t * 86, end=22 + t * 60, fill=pal["gold"],
                              width=max(2, 4 * SS))
                     draw.arc(box, start=-118 + t * 86, end=18 + t * 60, fill=pal["blade_core"],
@@ -2055,10 +2059,10 @@ def _warden(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
         # Forked lightning horns and a crest: the storm warden must not read
         # as a furnace warden wearing a blue palette.
         for side in (-1, 1):
-            line(draw, cell, [(cx + side * 0.28, 0.10 + bob), (cx + side * 0.42, 0.02 + bob),
-                              (cx + side * 0.38, 0.16 + bob)], accent, 3)
-            poly(draw, cell, [(cx + side * 0.42, 0.02 + bob), (cx + side * 0.50, 0.10 + bob),
-                              (cx + side * 0.36, 0.16 + bob)], fill=accent)
+            line(draw, cell, [(cx + side * 0.28, 0.12 + bob), (cx + side * 0.42, 0.06 + bob),
+                              (cx + side * 0.38, 0.18 + bob)], accent, 3)
+            poly(draw, cell, [(cx + side * 0.42, 0.06 + bob), (cx + side * 0.50, 0.12 + bob),
+                              (cx + side * 0.36, 0.18 + bob)], fill=accent)
         for i in range(3):
             x = cx - 0.22 + i * 0.22
             poly(draw, cell, [(x - 0.05, 0.18 + bob), (x + 0.05, 0.18 + bob), (x, 0.04 + bob)],
@@ -2128,7 +2132,7 @@ def _regent(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: 
     for i in range(10):
         a = i * math.tau / 10 + t * math.tau
         x = cx + math.cos(a) * 0.30
-        y = 0.28 + bob + math.sin(a) * 0.30
+        y = 0.32 + bob + math.sin(a) * 0.26
         rect(draw, cell, x - 0.025, y - 0.025, x + 0.025, y + 0.025, fill=accent)
     ellipse(draw, cell, cx - 0.24, 0.04 + bob, cx + 0.24, 0.52 + bob, outline=accent, width=2)
     # Robed clockwork torso.

@@ -940,7 +940,14 @@ export function settleDaily(
     Object.entries(daily.best).filter(([day]) => /^\d{4}-\d{2}-\d{2}$/.test(day))
   );
   const best = { ...dated, [key]: Math.max(dated[key] ?? 0, score) };
-  const recent = Object.fromEntries(Object.entries(best).sort().slice(-30));
+  // Pin the just-settled day: it must not be trimmed away by 30 later keys,
+  // or the streak would advance on a day with no recorded best.
+  const kept = Object.entries(best)
+    .filter(([day]) => day !== key)
+    .sort()
+    .slice(-29);
+  kept.push([key, best[key]]);
+  const recent = Object.fromEntries(kept.sort());
   let streak = daily.streak;
   if (daily.lastKey === key) streak = Math.max(streak, 1);
   else if (daily.lastKey && isNextDay(daily.lastKey, key)) streak += 1;

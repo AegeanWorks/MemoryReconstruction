@@ -61,7 +61,11 @@ function makeButton(
   onDown: () => void,
   onUp?: () => void
 ): HTMLElement {
-  const button = h('div', { class: cls, role: 'button', 'aria-label': label }, label);
+  const button = h(
+    'div',
+    { class: cls, role: 'button', 'aria-label': label, tabindex: '0' },
+    label
+  );
   let finger: number | undefined;
   button.addEventListener('pointerdown', (e) => {
     if (finger !== undefined) return;
@@ -133,5 +137,5 @@ export function createTouchControls(
     makeButton('touch-btn bomb', 'Bomb', tap('bomb')),
     makeButton('touch-btn trap', 'Trap', tap('trap'))
   );
-  return h('div', { class: 'touch-controls', 'aria-hidden': 'true' }, utility, move, aim, buttons);
+  return h('div', { class: 'touch-controls' }, utility, move, aim, buttons);
 }

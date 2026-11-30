@@ -586,5 +586,14 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.bankedRelics = Array.isArray(run.bankedRelics)
     ? run.bankedRelics.filter((id): id is string => typeof id === 'string' && equipmentExists(id))
     : [];
+  // The death recap prints these raw; a hand-edited snapshot must not render
+  // "Section NaN" or a numeric room label.
+  run.deathRoom =
+    typeof run.deathRoom === 'string' && run.deathRoom.length > 0 ? run.deathRoom : undefined;
+  const section = run.deathSection;
+  run.deathSection =
+    typeof section === 'number' && Number.isFinite(section) && section >= 1
+      ? Math.floor(section)
+      : undefined;
   return run;
 }
