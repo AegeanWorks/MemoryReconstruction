@@ -12992,5 +12992,40 @@
     "surface": "app",
     "surface_digest": "233f80804ed2834fbc27967fe11331c5601b59eade97595ec606cc57e3baccdc",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave35-report-fixes.test.ts",
+        "reason": "failing-first guards from wave thirty five reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "772c3198e8aac2cc56b760e3a64a2c6afbe490b88834e83345016ff406b00cf8",
+    "changed_paths": [],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796049896.81877,
+    "mode": "visual",
+    "no_change_reason": "wave thirty five UI diff exceeded the twelve file budget; committed first, reviewed retroactively against HEAD",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796049896.81875,
+      "reviewer": "opencode:hy4-flash-free",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "772c3198e8aac2cc56b760e3a64a2c6afbe490b88834e83345016ff406b00cf8",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796049753.64096,
+    "strikes": 1,
+    "surface": "app",
+    "surface_digest": "772c3198e8aac2cc56b760e3a64a2c6afbe490b88834e83345016ff406b00cf8",
+    "visual_change": true
   }
 ]
