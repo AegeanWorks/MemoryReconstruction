@@ -1679,11 +1679,16 @@ export function expeditionScreen(opts: {
   );
 }
 
-function supplyRow(name: string, count: string, hint: string): HTMLElement {
+function supplyRow(
+  name: string,
+  count: string,
+  hint: string,
+  itemId: 'health' | 'mana' | 'bomb' | 'trap'
+): HTMLElement {
   return h(
     'div',
     { class: 'gear-row' },
-    h('span', { class: 'gear-slot' }, 'item'),
+    h('img', { class: 'gear-icon', src: shopIconUrl(itemId), alt: '' }),
     h(
       'div',
       { class: 'gear-copy' },
@@ -1940,6 +1945,7 @@ const STAT_LABEL: Partial<Record<keyof PlayerStats, string>> = {
 const DELTA_FORMAT: Partial<Record<keyof PlayerStats, 'flat' | 'pp' | 'rel'>> = {
   damageReduction: 'pp',
   critChance: 'pp',
+  critMultiplier: 'pp',
   lifesteal: 'pp',
   moveSpeed: 'flat',
   attackSpeed: 'rel',
@@ -2187,10 +2193,20 @@ export function inventoryScreen(
     h(
       'div',
       { class: 'supplies-grid' },
-      supplyRow('Memory Flasks', `${p.potions}/${s.maxPotions}`, touch ? '' : 'Q — drink'),
-      supplyRow('Mana Flasks', `${p.manaPotions}/${s.maxManaFlask}`, touch ? '' : 'R — drink'),
-      supplyRow('Bombs', `${p.bombs}/${s.maxBombs}`, touch ? '' : 'G — throw'),
-      supplyRow('Traps', `${p.traps}/${s.maxTraps}`, touch ? '' : 'T — place')
+      supplyRow(
+        'Memory Flasks',
+        `${p.potions}/${s.maxPotions}`,
+        touch ? '' : 'Q — drink',
+        'health'
+      ),
+      supplyRow(
+        'Mana Flasks',
+        `${p.manaPotions}/${s.maxManaFlask}`,
+        touch ? '' : 'R — drink',
+        'mana'
+      ),
+      supplyRow('Bombs', `${p.bombs}/${s.maxBombs}`, touch ? '' : 'G — throw', 'bomb'),
+      supplyRow('Traps', `${p.traps}/${s.maxTraps}`, touch ? '' : 'T — place', 'trap')
     )
   );
   return h(
@@ -2541,7 +2557,9 @@ export function meditationScreen(
     buy.dataset.action = `boon:${option.id}`;
     buy.setAttribute(
       'aria-label',
-      rowActionLabel('Meditate', option.name, `${MEDITATION_COST} echoes`)
+      active
+        ? rowActionLabel('Meditating', option.name)
+        : rowActionLabel('Meditate', option.name, `${MEDITATION_COST} echoes`)
     );
     return h(
       'div',

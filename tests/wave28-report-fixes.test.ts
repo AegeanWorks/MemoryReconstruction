@@ -34,7 +34,7 @@ describe('wave twenty eight report fixes', () => {
   it('synchronizes gear before copying an afterimage', () => {
     const actor = read('src/view/ActorView.ts');
     const start = actor.indexOf("if (p.action === 'dash'");
-    expect(actor.indexOf('this.syncGear(p);')).toBeLessThan(start);
+    expect(actor.indexOf('this.refreshGearTextures(p);')).toBeLessThan(start);
   });
 
   it('dims gear overlays during the hurt flash', () => {

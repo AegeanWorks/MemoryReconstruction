@@ -422,7 +422,7 @@ export class Effects {
             x: e.x,
             y: e.y,
             angle: e.angle ?? 0,
-            combo: e.weapon === 'greatsword' ? 1 : 2,
+            combo: e.weapon === 'greatsword' || e.weapon === 'spear' ? 1 : 2,
             weapon: e.weapon,
             age: 0,
           });

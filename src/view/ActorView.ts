@@ -463,8 +463,9 @@ export class ActorView {
     if (p.action === 'attack' && a.current === attackAnim && p.swingTime < 0.02)
       a.current = undefined;
     play(a, anim);
-    // Refresh the dyed gear layer before the afterimage samples its texture.
-    this.syncGear(p);
+    // Refresh the dyed gear textures before the afterimage samples them; the
+    // transform mirror runs after the body pose is final (see below).
+    this.refreshGearTextures(p);
 
     // Dashing ghost afterimages
     if (p.action === 'dash' && !prefersReducedMotion()) {
@@ -555,8 +556,27 @@ export class ActorView {
             : 1;
     this.drawPlayerAura(p, pos.x, pos.y);
     this.drawAimReticle(p, pos.x, pos.y);
+    this.syncGear(p);
   }
 
+  /** Repaint the armor/cape texture so a dash afterimage copies the current gear. */
+  private refreshGearTextures(p: Player): void {
+    if (!this.player) return;
+    const looks = gearLooks(p.equipment, p.weapon);
+    const body = this.player.body;
+    const layer = this.armorLayer;
+    layer.visible = (looks.armor !== null && looks.armorId !== null) || looks.cape !== null;
+    body.visible = !layer.visible;
+    if (layer.visible) {
+      const key = `${looks.armorId ?? '-'}|${looks.capeId ?? '-'}`;
+      const frames = recolorFrames(body.textures as Texture[], key, looks.armor, looks.cape);
+      if (frames !== this.armorFrames) {
+        this.armorFrames = frames;
+        layer.textures = frames;
+      }
+      layer.currentFrame = body.currentFrame;
+    }
+  }
   /** Shows the worn armor's robe colours and cape's cloak colour, plus the trinket glow. */
   private syncGear(p: Player): void {
     const looks = gearLooks(p.equipment, p.weapon);

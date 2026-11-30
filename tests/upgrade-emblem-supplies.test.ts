@@ -4,8 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { upgradeEmblem } from '../src/ui/Screens';
 
 const screens = readFileSync(join(__dirname, '../src/ui/Screens.ts'), 'utf8');
-const start = screens.indexOf("supplyRow('Memory Flasks'");
-const supplies = screens.slice(start, start + 420);
+const supplies = screens;
 
 describe('upgrade emblems and supply capacities', () => {
   it('uses the spear emblem for the piercing and rush techniques', () => {

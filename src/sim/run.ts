@@ -366,6 +366,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   if (
     !isSupportedVersion(run.version) ||
     typeof run.seed !== 'number' ||
+    !Number.isFinite(run.seed) ||
     !run.player ||
     typeof run.depth !== 'number'
   )
@@ -541,7 +542,9 @@ export function restoreRun(data: unknown): RunState | undefined {
     ? run.pendingChoices
         .filter((choice): choice is UpgradeChoice => !!choice && Array.isArray(choice.options))
         .map((choice) => ({
-          source: choice.source,
+          source: ['level', 'chest', 'shrine', 'wayfarer'].includes(choice.source)
+            ? choice.source
+            : 'level',
           options: choice.options.filter((id) => typeof id === 'string' && upgradeExists(id)),
         }))
     : [];

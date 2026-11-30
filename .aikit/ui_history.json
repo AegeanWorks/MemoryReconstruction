@@ -12663,5 +12663,67 @@
     "surface": "app",
     "surface_digest": "9df6c971d84aa1fc621a0039bd810c4bbc211678dd91a525d754a7f368812cea",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave29-report-fixes.test.ts",
+        "reason": "failing-first guards from wave twenty nine reports"
+      },
+      {
+        "path": "tests/upgrade-emblem-supplies.test.ts",
+        "reason": "legacy guard updated for wrapped supply rows"
+      },
+      {
+        "path": "tests/wave28-report-fixes.test.ts",
+        "reason": "legacy guard updated for split gear refresh"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "9df6c971d84aa1fc621a0039bd810c4bbc211678dd91a525d754a7f368812cea",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "src/sim/run.ts",
+      "src/ui/Screens.ts",
+      "src/view/ActorView.ts",
+      "src/view/Effects.ts",
+      "tests/upgrade-emblem-supplies.test.ts",
+      "tests/wave28-report-fixes.test.ts",
+      "tests/wave29-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796035763.62883,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796035763.62642,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "c71c6db2f74cc86334f257ca028374ee96b2b2fcb4dd3194493cae3fce2f8d68",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "src/sim/run.ts",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "tests/upgrade-emblem-supplies.test.ts",
+        "tests/wave28-report-fixes.test.ts",
+        "tests/wave29-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "b6280c84998626bbe382f5547df18b06410d769ea2d01f457decdde0b195f0b2",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796035718.14611,
+    "strikes": 2,
+    "surface": "app",
+    "surface_digest": "b6280c84998626bbe382f5547df18b06410d769ea2d01f457decdde0b195f0b2",
+    "visual_change": true
   }
 ]
