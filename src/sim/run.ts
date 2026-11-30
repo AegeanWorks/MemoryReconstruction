@@ -18,7 +18,7 @@ import { normalizeRage } from './rage';
 import { normalizeStatus } from './status';
 import { ENGAGEMENT_TUNING } from './tuning';
 import { computeStats, UPGRADES, upgradeExists } from './upgrades';
-import { isWeaponId } from './weapons';
+import { isWeaponId, weaponDef } from './weapons';
 
 export type ChoiceSource = 'level' | 'chest' | 'shrine' | 'wayfarer';
 
@@ -500,6 +500,23 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.boltBuffer = counter(run.player.boltBuffer);
   run.player.dashBuffer = counter(run.player.dashBuffer);
   run.player.stagger = counter(run.player.stagger);
+  // Combo state indexes weapon.steps on the first swing; a fractional or
+  // string index from a hand-edited save would throw on that attack.
+  const steps = weaponDef(run.player.weapon).steps.length;
+  const combo = Math.floor(counter(run.player.combo));
+  run.player.combo = Math.min(combo, Math.max(0, steps - 1));
+  run.player.comboWindow = counter(run.player.comboWindow);
+  run.player.swingTime = counter(run.player.swingTime);
+  run.player.swingDuration = counter(run.player.swingDuration);
+  run.player.swingHitDone = run.player.swingHitDone === true;
+  // A corrupt knockback would make moveAndCollide step NaN times and freeze
+  // the walker in place; the remaining timers gate dashes and i-frames.
+  const signed = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+  run.player.knockX = signed(run.player.knockX);
+  run.player.knockY = signed(run.player.knockY);
+  run.player.dashTime = counter(run.player.dashTime);
+  run.player.invulnerable = counter(run.player.invulnerable);
+  run.player.hurtFlash = counter(run.player.hurtFlash);
   run.player.dashGrazes = idList(run.player.dashGrazes);
   run.player.dashHits = idList(run.player.dashHits);
   if (run.difficulty !== 'story' && run.difficulty !== 'nightmare') run.difficulty = 'normal';

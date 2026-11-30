@@ -731,6 +731,7 @@ GUARDIAN_SIGNATURES = {
     "crystalGuardian": 11,
     "drownedBlademaster": 12,
     "dreadChampion": 13,
+    "forgotten": 14,
 }
 
 BIOME_ART = {

@@ -12291,5 +12291,61 @@
     "surface": "app",
     "surface_digest": "a17968f6dd3074c7bfb16acc8ff7e2bd0a379404a04d0c0658b43f6ecda001e3",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave22-report-fixes.test.ts",
+        "reason": "failing-first guards from wave twenty two reports"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "a17968f6dd3074c7bfb16acc8ff7e2bd0a379404a04d0c0658b43f6ecda001e3",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "assets/sprites/enemies/forgotten.png",
+      "docs/qa/art-pass-audit.json",
+      "scripts/generate_art_assets.py",
+      "src/sim/hub.ts",
+      "src/sim/run.ts",
+      "src/ui/ui.css",
+      "src/view/Effects.ts",
+      "tests/wave22-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796020471.79291,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796020471.78716,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "1af866d9bcb8f1abdaa0c583d791747ddd10396ff2f8d98259ffdeef3514ea76",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "assets/sprites/enemies/forgotten.png",
+        "docs/qa/art-pass-audit.json",
+        "scripts/generate_art_assets.py",
+        "src/sim/hub.ts",
+        "src/sim/run.ts",
+        "src/ui/ui.css",
+        "src/view/Effects.ts",
+        "tests/wave22-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "a38073f381dae1ed19fd8963daa9c5baaf85dc500eda027e5ce48ba2275a9c3e",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796020429.41995,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "a38073f381dae1ed19fd8963daa9c5baaf85dc500eda027e5ce48ba2275a9c3e",
+    "visual_change": true
   }
 ]

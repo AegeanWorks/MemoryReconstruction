@@ -282,8 +282,10 @@ export class Effects {
                   : e.kind === 'bomb'
                     ? 0xffa040
                     : e.kind === 'trap'
-                      ? 0xffd060
-                      : rarityColor;
+                      ? 0xffe08a
+                      : e.kind === 'health' || e.kind === 'potion'
+                        ? 0xff5a6a
+                        : rarityColor;
           this.burst(e.x, e.y, color, 5, 60, 0.3, 3);
           break;
         }
@@ -366,16 +368,19 @@ export class Effects {
           this.ring(playerX, playerY, 200, 0xffd98a, 0.8);
           this.number(playerX, playerY - 46, `FLOOR RESTORED +${e.shards}`, 0xffd98a, 18);
           break;
-        case 'equipment':
-          this.ring(playerX, playerY, 90, 0xffd98a, 0.5);
+        case 'equipment': {
+          const rarityColor =
+            e.rarity === 'epic' ? 0xd86cff : e.rarity === 'rare' ? 0x45caff : 0xffd060;
+          this.ring(playerX, playerY, 90, rarityColor, 0.5);
           this.number(
             playerX,
             playerY - 40,
             `${e.rarity.toUpperCase()} ${e.slot}`,
-            0xffd98a,
+            rarityColor,
             e.rarity === 'epic' ? 18 : 14
           );
           break;
+        }
         case 'hazardBurst': {
           const burst = HAZARD_BURST[e.kind];
           this.ring(e.x, e.y, e.radius, burst.color, 0.35);

@@ -492,9 +492,11 @@ export function createExpedition(
   for (const defId of ordered) {
     try {
       const def = equipmentDef(defId);
-      if (p.equipment[def.slot] && p.inventory.length >= INVENTORY_SLOTS) continue;
+      const canWear = !p.equipment[def.slot] && weaponAllows(def, p.weapon);
+      // A relic that cannot be worn still needs a free bag cell, or it stays home.
+      if (!canWear && p.inventory.length >= INVENTORY_SLOTS) continue;
       const item = { uid: p.nextEquipmentId++, defId, rank: relicRank(progress, defId) };
-      if (!p.equipment[def.slot] && weaponAllows(def, p.weapon)) p.equipment[def.slot] = item;
+      if (canWear) p.equipment[def.slot] = item;
       else p.inventory.push(item);
     } catch {
       // Unknown id in an old save: ignore rather than break the expedition.

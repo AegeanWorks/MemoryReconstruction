@@ -403,6 +403,7 @@
 }
 .boss-bar.hidden {
   opacity: 0;
+  visibility: hidden;
 }
 .boss-lore {
   margin: 3px auto 5px;
@@ -564,6 +565,7 @@
 }
 .prompt.hidden {
   opacity: 0;
+  visibility: hidden;
 }
 /* Narrow and short viewports give the vitals a full-width plate reaching about
    190px up; the old 18% bottom sat the prompt right on top of it. */
