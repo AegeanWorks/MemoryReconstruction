@@ -149,7 +149,7 @@ function slotCard(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement {
       : h(
           'div',
           { class: 'save-slot-meta' },
-          `${slot.fragments} memories · ${slot.hasRun ? 'expedition in progress' : 'no expedition in progress'} · ${savedAtText(slot.savedAt)}`
+          `${slot.fragments} memor${slot.fragments === 1 ? 'y' : 'ies'} · ${slot.hasRun ? 'expedition in progress' : 'no expedition in progress'} · ${savedAtText(slot.savedAt)}`
         ),
     h('div', { class: 'save-slot-actions' }, play, exportBtn, importButton(slot, opts), remove)
   );

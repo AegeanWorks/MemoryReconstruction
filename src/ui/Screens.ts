@@ -2673,7 +2673,10 @@ export function noticeBoardScreen(
     h(
       'div',
       { class: 'meta-line' },
-      `${available.length} open notice${available.length === 1 ? '' : 's'} · ${active.length} in progress · ${claimedChapterCount(meta.quests.claimed)} chapters kept`
+      `${available.length} open notice${available.length === 1 ? '' : 's'} · ${active.length} in progress · ${(() => {
+        const kept = claimedChapterCount(meta.quests.claimed);
+        return `${kept} chapter${kept === 1 ? '' : 's'} kept`;
+      })()}`
     ),
     active.length > 0
       ? h(
