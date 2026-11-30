@@ -12175,5 +12175,61 @@
     "surface": "app",
     "surface_digest": "c2165763cfb8b635eabfa03a7f42a4a89a1bcf638c4a5ebafb41ab438668519b",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave19-report-fixes.test.ts",
+        "reason": "failing-first guards from wave nineteen reports"
+      },
+      {
+        "path": "tests/wave14-report-fixes.test.ts",
+        "reason": "legacy guard updated for refactored known set"
+      }
+    ],
+    "baseline_commit": "HEAD",
+    "baseline_digest": "c2165763cfb8b635eabfa03a7f42a4a89a1bcf638c4a5ebafb41ab438668519b",
+    "changed_paths": [
+      ".aikit/codebase_map.md",
+      "README.md",
+      "src/ui/Screens.ts",
+      "src/view/ActorView.ts",
+      "src/view/gearLook.ts",
+      "tests/wave14-report-fixes.test.ts",
+      "tests/wave19-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796016824.4298,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796016824.42589,
+      "reviewer": "opencode:hy4-flash-free",
+      "scoped_digest": "b590c865ec52aee496f74d8379b35cb06e937d94e9cfc3ba85392a2efea2bb45",
+      "scoped_paths": [
+        ".aikit/codebase_map.md",
+        "README.md",
+        "src/ui/Screens.ts",
+        "src/view/ActorView.ts",
+        "src/view/gearLook.ts",
+        "tests/wave14-report-fixes.test.ts",
+        "tests/wave19-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "dd127a6f00df716a238d4e2de7dccafd4b9624c636dc97b2b46ef2b49b099d74",
+      "visual": true
+    },
+    "reviewer": "opencode:hy4-flash-free",
+    "schema": 1,
+    "started_at": 1796016749.89714,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "dd127a6f00df716a238d4e2de7dccafd4b9624c636dc97b2b46ef2b49b099d74",
+    "visual_change": true
   }
 ]

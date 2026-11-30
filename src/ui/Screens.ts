@@ -243,6 +243,8 @@ export function confirmButton(
     () => {
       if (!armed) {
         armed = true;
+        // Capture here: callers may set aria-label after the button is built.
+        const originalLabel = el.getAttribute('aria-label');
         el.textContent = confirmLabel;
         el.setAttribute('aria-label', confirmLabel);
         el.classList.add('danger');
@@ -260,7 +262,6 @@ export function confirmButton(
     },
     cls
   );
-  const originalLabel = el.getAttribute('aria-label');
   return el;
 }
 
@@ -4028,9 +4029,10 @@ export function controlsScreen(onBack: () => void): HTMLElement {
 }
 
 export function mapScreen(world: World, onClose: () => void): HTMLElement {
-  const knownCount = knownRooms(world).size;
+  const known = knownRooms(world);
+  const knownCount = known.size;
   const clearedCount = world.floor.rooms.filter(
-    (r) => world.rooms[r.id]?.phase === 'cleared'
+    (r) => known.has(r.id) && world.rooms[r.id]?.phase === 'cleared'
   ).length;
   const canvas = h('canvas', {
     class: 'big-map',

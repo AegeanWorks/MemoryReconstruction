@@ -119,11 +119,11 @@ export const WEAPON_LOOKS: Readonly<Record<string, WeaponLook>> = {
  * shape the stance sheet actually draws instead of always tracing a sword.
  */
 const WEAPON_GLOW_LINES: Readonly<Record<string, readonly [number, number, number, number]>> = {
-  sword: [9, -21, 17, -39],
-  // The spear's haft thrusts long and near-vertical from the same hand.
-  spear: [11, -18, 13, -48],
-  // The greatsword's wide diagonal catches a broader, shorter highlight.
-  greatsword: [6, -18, 21, -42],
+  sword: [11, -19, 20, -33],
+  // The spear's glaive angles up-right, matching its authored ~-1.05 rad pose.
+  spear: [11, -19, 21, -42],
+  // The greatsword's wide diagonal follows its authored ~-0.78 rad blade.
+  greatsword: [11, -19, 24, -36],
 };
 
 /** Blade glow endpoints (x1, y1, x2, y2) for a stance; unknown stances use the sword. */

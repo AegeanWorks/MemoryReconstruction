@@ -1109,14 +1109,19 @@ export class ActorView {
   private drawGateWarnings(): void {
     const g = this.telegraphs;
     const t = this.time;
+    const still = prefersReducedMotion();
     for (const room of this.world.floor.rooms) {
       if (!room.gates || room.gates.length === 0) continue;
       const state = this.world.rooms[room.id];
       if (!state || state.phase !== 'active' || state.wavesLeft <= 0) continue;
       const isFinalUpcoming = state.wavesLeft === 1 && (state.totalWaves ?? 1) > 1;
-      const pulse = isFinalUpcoming
-        ? 0.5 + 0.45 * Math.sin(t * 9 + room.id)
-        : 0.3 + 0.28 * Math.sin(t * 5.5 + room.id);
+      const pulse = still
+        ? isFinalUpcoming
+          ? 0.72
+          : 0.44
+        : isFinalUpcoming
+          ? 0.5 + 0.45 * Math.sin(t * 9 + room.id)
+          : 0.3 + 0.28 * Math.sin(t * 5.5 + room.id);
       const color = isFinalUpcoming ? 0xff2020 : 0xff5a3a;
       for (const gate of room.gates)
         for (const tile of gate.tiles) {
@@ -2041,6 +2046,7 @@ export class ActorView {
   }
 
   private syncInteractables(): void {
+    const still = prefersReducedMotion();
     const props = this.sprites.props;
     this.sync(
       this.interactables,
@@ -2101,11 +2107,11 @@ export class ActorView {
         root.position.set(it.x, it.y);
         root.zIndex = it.y;
         if (it.kind === 'portal') {
-          root.children[1].rotation = this.time * 0.8;
-          root.children[0].alpha = 0.55 + 0.2 * Math.sin(this.time * 3);
+          root.children[1].rotation = still ? 0 : this.time * 0.8;
+          root.children[0].alpha = still ? 0.55 : 0.55 + 0.2 * Math.sin(this.time * 3);
           if (root.children[2]) {
-            root.children[2].rotation = -this.time * 0.45;
-            root.children[2].alpha = 0.3 + 0.15 * Math.sin(this.time * 2.2);
+            root.children[2].rotation = still ? 0 : -this.time * 0.45;
+            root.children[2].alpha = still ? 0.3 : 0.3 + 0.15 * Math.sin(this.time * 2.2);
           }
         } else {
           if (it.kind === 'lever') {

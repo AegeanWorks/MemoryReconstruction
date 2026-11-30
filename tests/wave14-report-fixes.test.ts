@@ -21,7 +21,7 @@ describe('wave fourteen report fixes', () => {
       screens.indexOf('export function mapScreen('),
       screens.indexOf('export function mapScreen(') + 700
     );
-    expect(block).toContain('knownRooms(world).size');
+    expect(block).toContain('knownRooms(world)');
     expect(block).toContain("knownCount === 1 ? 'room' : 'rooms'");
   });
 
