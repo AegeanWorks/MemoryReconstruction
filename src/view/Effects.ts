@@ -179,10 +179,13 @@ export class Effects {
           this.burst(playerX, playerY, color, 8, 80, 0.28, 4);
           break;
         }
-        case 'dash':
-          this.burst(e.x, e.y, 0x6fe7ff, 10, 60, 0.35, 5);
-          this.star(e.x, e.y, 0x6fe7ff, 28, 0.22);
+        case 'dash': {
+          const color =
+            e.weapon === 'spear' ? 0xa8f6ff : e.weapon === 'greatsword' ? 0xffb04a : 0x6fe7ff;
+          this.burst(e.x, e.y, color, 10, 60, 0.35, 5);
+          this.star(e.x, e.y, color, 28, 0.22);
           break;
+        }
         case 'bolt':
           this.burst(
             e.x + Math.cos(e.angle) * 16,

@@ -387,6 +387,10 @@ export function equipNote(
  * bank once. Every count the player reads has to say "kind" or a walker holding
  * two copies is told one relic is at risk while two would be lost.
  */
+/** Counts echoes in captions, singular only when exactly one is held. */
+export function echoCount(n: number): string {
+  return `${n} echo${n === 1 ? '' : 'es'}`;
+}
 export function relicKinds(count: number): string {
   return `${count} relic kind${count === 1 ? '' : 's'}`;
 }
@@ -1395,7 +1399,7 @@ export function reforgeScreen(opts: {
         'div',
         { class: 'place-art' },
         h('img', { src: assetUrl('sprites/props/station_armory.png'), alt: '' }),
-        h('div', { class: 'place-art-caption' }, `${opts.meta.echoes} echoes to spend`)
+        h('div', { class: 'place-art-caption' }, `${echoCount(opts.meta.echoes)} to spend`)
       ),
       h(
         'div',
@@ -2571,7 +2575,7 @@ export function meditationScreen(
         h(
           'div',
           { class: 'panel place-panel' },
-          h('div', { class: 'cairn-total' }, `${meta.echoes} echoes`),
+          h('div', { class: 'cairn-total' }, echoCount(meta.echoes)),
           h('div', { class: 'meditation-list' }, ...rows),
           h('div', { class: 'place-note' }, note)
         ),
@@ -3995,7 +3999,7 @@ export function controlsScreen(onBack: () => void): HTMLElement {
     ['Q', 'Drink a potion (X)'],
     ['R', 'Drink a mana flask (touch: Mana)'],
     ['E / F', 'Interact: chests, wells, levers, fountains, NPCs, merchants, the gate (Y)'],
-    ['1 / 2 / 3', 'Switch weapon: sword, spear, greatsword (D-pad)'],
+    ['1 / 2 / 3', `Switch weapon: ${WEAPONS.map((w) => w.name.toLowerCase()).join(', ')} (D-pad)`],
     ['I', 'Relics and supplies: equip, swap, discard'],
     ['G / T', 'Throw a bomb / place a trap (L3 / R3, hurts everyone)'],
     ['V', 'Stance weapon art (LB, 7s cooldown)'],

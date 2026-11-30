@@ -658,8 +658,8 @@ function recoverMeta(raw: unknown): Meta {
         e.score < 0
       )
         return null;
-      const depth = whole(e.depth);
-      const score = whole(e.score);
+      const depth = Math.floor(whole(e.depth));
+      const score = Math.floor(whole(e.score));
       const seed =
         typeof e.seed === 'number' && Number.isFinite(e.seed) && e.seed >= 0
           ? Math.floor(e.seed)
@@ -673,8 +673,8 @@ function recoverMeta(raw: unknown): Meta {
       : null;
   out.lastRun = lastRaw
     ? {
-        depth: whole(typeof lastRaw.depth === 'number' ? lastRaw.depth : 0),
-        score: whole(typeof lastRaw.score === 'number' ? lastRaw.score : 0),
+        depth: Math.floor(whole(typeof lastRaw.depth === 'number' ? lastRaw.depth : 0)),
+        score: Math.floor(whole(typeof lastRaw.score === 'number' ? lastRaw.score : 0)),
         won: lastRaw.won === true,
         feats: stringList(lastRaw.feats),
       }

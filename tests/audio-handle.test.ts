@@ -68,7 +68,7 @@ const SAMPLES: Samples = {
   enemySlash: { type: 'enemySlash', x: 0, y: 0, angle: 0, combo: 1, weapon: 'greatsword' },
   bombThrown: { type: 'bombThrown', x: 0, y: 0, owner: 'enemy' },
   weaponArt: { type: 'weaponArt', weapon: 'sword', x: 0, y: 0, radius: 40 },
-  dash: { type: 'dash', x: 0, y: 0 },
+  dash: { type: 'dash', x: 0, y: 0, weapon: 'sword' },
   bolt: { type: 'bolt', x: 0, y: 0, angle: 0 },
   hit: { type: 'hit', x: 0, y: 0, amount: 5, crit: true, target: 'enemy' },
   shockwave: { type: 'shockwave', x: 0, y: 0, radius: 60 },

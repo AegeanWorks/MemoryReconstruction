@@ -19,7 +19,7 @@ describe('the Meditation Stone matches the other place screens', () => {
     expect(meditation).toContain("class: 'place-body'");
   });
   it('shows the echo balance', () => {
-    expect(meditation).toContain('${meta.echoes} echoes');
+    expect(meditation).toContain('echoCount(meta.echoes)');
   });
   it('says why a boon cannot be bought', () => {
     expect(meditation).toContain('meditationNote(meta.echoes, meta.boon)');

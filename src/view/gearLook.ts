@@ -200,7 +200,7 @@ const ROBE_MIN_VAL = 0.14;
  * robe starts at row 26. Armor re-colours cloth, never the head, so the robe
  * pass begins below the hood; headwear is drawn as its own layer on top.
  */
-const HOOD_BOTTOM = 30 / 64;
+const HOOD_BOTTOM = 26 / 64;
 /** The cloak's upper edge starts above the hood cut; only the eye rows stay protected. */
 const CAPE_TOP = 23 / 64;
 /** How much of the robe's own hue variation survives, so shading keeps a little colour shift. */

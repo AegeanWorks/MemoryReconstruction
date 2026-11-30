@@ -47,7 +47,7 @@ describe('Sanctuary place screens from the agent audit', () => {
     expect(reforge).toContain('place-body');
     expect(reforge).toContain('place-art');
     expect(reforge).toContain('station_armory.png');
-    expect(reforge).toContain('echoes to spend');
+    expect(reforge).toContain('echoCount(opts.meta.echoes)} to spend');
   });
 
   it('does not offer a dead Continue Expedition action', () => {

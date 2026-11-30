@@ -269,7 +269,7 @@ function startDash(arena: Arena, dirX: number, dirY: number): void {
   p.swingTime = -1;
   p.comboWindow = Math.max(p.comboWindow, COMBO_GRACE);
   p.action = 'dash';
-  arena.emit({ type: 'dash', x: p.x, y: p.y });
+  arena.emit({ type: 'dash', x: p.x, y: p.y, weapon: p.weapon });
 }
 
 function updateDash(arena: Arena, dt: number): void {

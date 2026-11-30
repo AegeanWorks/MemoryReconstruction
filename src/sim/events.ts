@@ -34,7 +34,7 @@ export type SimEvent =
       angle?: number;
       length?: number;
     }
-  | { type: 'dash'; x: number; y: number }
+  | { type: 'dash'; x: number; y: number; weapon: string }
   | { type: 'bolt'; x: number; y: number; angle: number }
   | { type: 'hit'; x: number; y: number; amount: number; crit: boolean; target: 'enemy' | 'player' }
   | { type: 'shockwave'; x: number; y: number; radius: number }

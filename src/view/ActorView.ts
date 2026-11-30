@@ -1137,7 +1137,8 @@ export class ActorView {
   /** Traps, poison pools and breakables, under the actors. */
   private drawHazards(view?: { x: number; y: number; w: number; h: number }): void {
     const g = this.hazardsG;
-    const t = this.time;
+    const still = prefersReducedMotion();
+    const t = still ? 0 : this.time;
     const margin = 96;
     for (const h of this.world.hazards) {
       if (

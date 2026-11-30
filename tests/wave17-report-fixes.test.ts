@@ -56,15 +56,19 @@ describe('wave seventeen report fixes', () => {
     ]);
   });
 
-  it('leaves the lower hood rim untouched by armor', () => {
+  it('leaves the hood untouched but dyes robe pixels below it', () => {
     for (const look of Object.values(ARMOR_LOOKS)) {
       const data = new Uint8ClampedArray(64 * 64 * 4);
+      for (let row = 7; row <= 17; row++) data.set([52, 62, 108, 255], (row * 64 + 30) * 4);
       for (let row = 26; row <= 29; row++) data.set([52, 62, 108, 255], (row * 64 + 30) * 4);
       recolorPixels(data, look, 64);
-      for (let row = 26; row <= 29; row++)
-        expect([...data.slice((row * 64 + 30) * 4, (row * 64 + 30) * 4 + 3)], `row ${row}`).toEqual([
+      for (let row = 7; row <= 17; row++)
+        expect([...data.slice((row * 64 + 30) * 4, (row * 64 + 30) * 4 + 3)], `hood row ${row}`).toEqual([
           52, 62, 108,
         ]);
+      expect([...data.slice((28 * 64 + 30) * 4, (28 * 64 + 30) * 4 + 3)]).not.toEqual([
+        52, 62, 108,
+      ]);
     }
   });
 });
