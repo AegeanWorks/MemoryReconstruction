@@ -8,7 +8,7 @@
  * are permanent starting bonuses.
  */
 import { FLOOR_PLANS } from './content';
-import { equipmentDef, INVENTORY_SLOTS, type EquipmentDef } from './equipment';
+import { equipmentDef, INVENTORY_SLOTS, weaponAllows, type EquipmentDef } from './equipment';
 import { refreshStats } from './player';
 import { Rng } from './rng';
 import { createRun, rollOmen, type Difficulty, type RunState } from './run';
@@ -484,6 +484,9 @@ export function createExpedition(
   // rest so its slot is reserved. Overflow relics wait at home in the vault.
   const vault = progress.vault ?? [];
   const attuned = progress.attunedRelic;
+  // The starting stance must be in place before the kit is filled, so a
+  // stance-locked relic cannot occupy a slot it would be dark in.
+  if (progress.startingWeapon) p.weapon = progress.startingWeapon;
   const ordered =
     attuned && vault.includes(attuned) ? [attuned, ...vault.filter((id) => id !== attuned)] : vault;
   for (const defId of ordered) {
@@ -491,14 +494,13 @@ export function createExpedition(
       const def = equipmentDef(defId);
       if (p.equipment[def.slot] && p.inventory.length >= INVENTORY_SLOTS) continue;
       const item = { uid: p.nextEquipmentId++, defId, rank: relicRank(progress, defId) };
-      if (!p.equipment[def.slot]) p.equipment[def.slot] = item;
+      if (!p.equipment[def.slot] && weaponAllows(def, p.weapon)) p.equipment[def.slot] = item;
       else p.inventory.push(item);
     } catch {
       // Unknown id in an old save: ignore rather than break the expedition.
     }
   }
 
-  if (progress.startingWeapon) p.weapon = progress.startingWeapon;
   if (progress.boon === 'vitality') p.upgrades.vitality = (p.upgrades.vitality ?? 0) + 1;
   if (progress.boon === 'edge') p.upgrades.edge = (p.upgrades.edge ?? 0) + 1;
   if (progress.boon === 'flow') p.upgrades.flow = (p.upgrades.flow ?? 0) + 1;

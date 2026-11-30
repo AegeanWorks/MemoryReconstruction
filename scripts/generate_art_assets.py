@@ -1301,7 +1301,9 @@ def _enemy_common(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, f
     if row == 1:
         bob = abs(cycle) * 0.028
     else:
-        bob = cycle * 0.016
+        # A quarter-phase shift keeps all four idle frames distinct; an
+        # unshifted sine repeats frames 0 and 2 and stutters the breathing loop.
+        bob = math.sin(t * math.tau + frame * 0.4) * 0.022
     if row == 3:
         bob += (frame + 1) / 4 * 0.16
     # Attack: windup crouch on frame 0, then a committed lunge that grows
@@ -1732,11 +1734,13 @@ def _wisp(draw: ImageDraw.ImageDraw, cell: int, style: dict, row: int, frame: in
                       (cx - 0.15, 0.74), (cx - 0.23, 0.79)], fill=cloth, outline=Outline, width=3)
     eyes = style.get("eyes", "normal")
     if style.get("shards"):  # prism entity: faceted gem body
-        for dx, dy in ((-0.06, -0.04), (0.07, -0.02), (0.0, 0.06)):
-            poly(draw, cell, [(cx + dx, 0.22 + bob + dy), (cx + dx + 0.10, 0.32 + bob + dy),
-                              (cx + dx + 0.04, 0.46 + bob + dy), (cx + dx - 0.06, 0.34 + bob + dy)],
+        # Wide, asymmetric facets reach past the shared cloak silhouette so the
+        # caster stays readable from the plain Echo during its lunge.
+        for dx, dy in ((-0.20, -0.06), (0.19, -0.03), (0.0, 0.07)):
+            poly(draw, cell, [(cx + dx, 0.18 + bob + dy), (cx + dx + 0.16, 0.30 + bob + dy),
+                              (cx + dx + 0.06, 0.50 + bob + dy), (cx + dx - 0.10, 0.34 + bob + dy)],
                  fill=body, outline=Outline, width=2)
-        ellipse(draw, cell, cx - 0.06, 0.28 + bob, cx + 0.07, 0.42 + bob, fill=light)
+        ellipse(draw, cell, cx - 0.09, 0.24 + bob, cx + 0.10, 0.43 + bob, fill=light)
     elif style.get("rift"):  # void walker: elongated vertical tear
         poly(draw, cell, [(cx - 0.09, 0.18 + bob), (cx + 0.09, 0.18 + bob), (cx + 0.13, 0.52 + bob),
                           (cx + 0.05, 0.70 + bob + sway * 0.5), (cx - 0.05, 0.70 + bob - sway * 0.5),

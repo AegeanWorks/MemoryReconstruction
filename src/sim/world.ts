@@ -2763,7 +2763,7 @@ export class World implements Arena {
         const slot = def.slot;
         let auto = false;
         let sold: number | undefined;
-        if (!p.equipment[slot]) {
+        if (!p.equipment[slot] && weaponAllows(def, p.weapon)) {
           p.equipment[slot] = relic;
           refreshStats(p);
           auto = true;

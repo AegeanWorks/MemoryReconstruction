@@ -298,8 +298,8 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
             : item.kind === 'lever'
               ? `rgba(255, 176, 74, ${pulse})`
               : item.kind === 'merchant'
-                ? 'rgba(255, 208, 96, 0.9)'
-                : 'rgba(143, 215, 255, 0.75)';
+                ? `rgba(255, 208, 96, ${pulse})`
+                : `rgba(143, 215, 255, ${pulse})`;
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
