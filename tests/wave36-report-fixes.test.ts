@@ -188,13 +188,18 @@ describe('wave36: reforging strengthens stats and adds growing sparkle', () => {
 });
 
 describe('wave36: feats are a readable section; past expeditions stay trimmed', () => {
-  it('prints each feat\'s own text in the hub section, not only as a tooltip', () => {
+  it('keeps the hub strip compact and puts each feat\'s words in its own menu', () => {
+    // Wave 38 split the section: the hub shows names + progress only, and
+    // the dedicated Feats menu prints each feat's text and permanent bonus.
     const start = screens.indexOf('export function sanctuaryScreen');
-    const slice = screens.slice(start, screens.indexOf('export function reliquaryScreen', start));
-    expect(slice).toContain('feat-text');
-    expect(slice).toContain('feat.text');
-    expect(slice).toContain('slice(-5)');
-    expect(slice).toContain('last five');
+    const hubSlice = screens.slice(start, screens.indexOf('export function featsScreen', start));
+    expect(hubSlice).not.toContain('feat-text');
+    expect(hubSlice).toContain('slice(-5)');
+    expect(hubSlice).toContain('last five');
+    const menuStart = screens.indexOf('export function featsScreen');
+    const menu = screens.slice(menuStart, screens.indexOf('export function reliquaryScreen', menuStart));
+    expect(menu).toContain('feat-card-text');
+    expect(menu).toContain('feat.text');
   });
 });
 

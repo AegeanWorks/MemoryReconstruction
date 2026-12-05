@@ -144,6 +144,8 @@ export interface SanctuaryProgress {
   quests?: { claimed: readonly string[] };
   /** Hearts of trust per resident; three full hearts pay a permanent bonus. */
   trust?: Readonly<Record<string, number>>;
+  /** Earned feats; each pays a small permanent bonus on every expedition. */
+  feats?: readonly string[];
 }
 
 /** Sets the aspect; unknown ids are refused rather than silently stored. */
@@ -481,7 +483,7 @@ export function createExpedition(
   // legacy dashReach tiers no longer apply here.
   // Resident chapters and full trust pay permanent starting stacks (bonuses.ts).
   for (const [upgrade, stacks] of Object.entries(
-    permanentBonusStacks(progress.quests?.claimed ?? [], progress.trust)
+    permanentBonusStacks(progress.quests?.claimed ?? [], progress.trust, progress.feats ?? [])
   )) {
     p.upgrades[upgrade] = (p.upgrades[upgrade] ?? 0) + stacks;
   }

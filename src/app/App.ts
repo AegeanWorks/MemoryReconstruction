@@ -83,6 +83,7 @@ import {
   deathScreen,
   dialogueScreen,
   expeditionScreen,
+  featsScreen,
   floorBanner,
   hubScreen,
   prologueScreen,
@@ -596,6 +597,7 @@ export class App {
             if (run) this.startRun(run);
           }),
         onMemories: () => this.click(() => this.openCodex(() => this.showHub())),
+        onFeats: () => this.click(() => this.showFeats()),
         onSettings: () => this.click(() => this.showSettings(() => this.showHub())),
         onControls: () => this.click(() => this.screens.show(controlsScreen(() => this.showHub()))),
         onTitle: () => this.click(() => this.showTitle()),
@@ -1346,6 +1348,18 @@ export class App {
           this.store.saveMeta(this.meta);
           reopen();
         },
+        onBack: () => this.click(() => this.showHub()),
+      })
+    );
+  }
+
+  /** The Feats menu: the whole mastery ladder and what each feat pays forever. */
+  private showFeats(): void {
+    this.state = 'hub';
+    this.input.releaseAll();
+    this.screens.show(
+      featsScreen({
+        meta: this.meta,
         onBack: () => this.click(() => this.showHub()),
       })
     );

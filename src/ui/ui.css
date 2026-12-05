@@ -5568,3 +5568,89 @@
     animation: none;
   }
 }
+
+/* Wave 38: the Feats menu — the whole ladder, one card per feat. */
+.feats-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  width: min(980px, 94vw);
+}
+.feat-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  opacity: 0.82;
+}
+.feat-card.earned {
+  border: 1px solid rgba(255, 217, 138, 0.5);
+  background: rgba(255, 217, 138, 0.07);
+  box-shadow: 0 0 14px rgba(255, 217, 138, 0.1);
+  opacity: 1;
+}
+.feat-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.feat-card-name {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.feat-earned {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.feat-locked-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.feat-card-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #ddd6ee;
+}
+.feat-card-progress {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.feat-card-progress-fill {
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+}
+.feat-card-progress-count {
+  position: absolute;
+  right: 0;
+  top: 10px;
+  font-size: 11px;
+  color: var(--cyan);
+}
+.feat-card-progress {
+  margin-bottom: 14px;
+}
+.feat-card-bonus {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gold);
+}

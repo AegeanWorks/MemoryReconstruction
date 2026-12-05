@@ -19,7 +19,7 @@ import {
 } from '../sim/content';
 import { applyAspect } from '../sim/aspects';
 import { FEATS, earnedFeatCount, featProgress, type FeatDef } from '../sim/feats';
-import { heartMaxBonus, questPermanentBonus } from '../sim/bonuses';
+import { featPermanentBonus, heartMaxBonus, questPermanentBonus } from '../sim/bonuses';
 import {
   EQUIPMENT_SLOTS,
   INVENTORY_SLOTS,
@@ -740,6 +740,8 @@ export function sanctuaryScreen(opts: {
   onControls: () => void;
   onTitle: () => void;
   onReplay: (seed: number) => void;
+  /** Opens the dedicated Feats menu; omitted by older callers/tests. */
+  onFeats?: () => void;
 }): HTMLElement {
   const { meta } = opts;
   const progress = hubProgress(meta);
@@ -963,17 +965,19 @@ export function sanctuaryScreen(opts: {
               bestDepth: meta.bestDepth,
               bestResonance: meta.bestResonance,
               victories: meta.victories,
+              vaultSize: new Set(meta.vault).size,
+              fragments: memoriesProgress(meta.fragments).fragments,
             });
-        // The feat's own words are printed, not hidden in a hover tooltip:
-        // players on touch screens (and at a glance) must see what to earn.
+        // The hub strip stays compact (names + progress); the words and the
+        // permanent bonus live in the Feats menu (featsScreen below).
         return h(
           'span',
           { class: unlocked ? 'feat unlocked' : 'feat locked', title: feat.text },
-          h('b', {}, feat.name),
-          h('span', { class: 'feat-text' }, feat.text),
-          progress
-            ? h('span', { class: 'feat-progress' }, `${progress.current}/${progress.target}`)
-            : null
+          unlocked
+            ? feat.name
+            : progress
+              ? `${feat.name} · ${progress.current}/${progress.target}`
+              : feat.name
         );
       })
     ),
@@ -1066,10 +1070,74 @@ export function sanctuaryScreen(opts: {
       'div',
       { class: 'hub-footer' },
       button('Memories', opts.onMemories, 'btn small'),
+      opts.onFeats ? button('Feats menu', opts.onFeats, 'btn small') : null,
       button('Settings', opts.onSettings, 'btn small'),
       button('Controls', opts.onControls, 'btn small'),
       button('Title Screen', opts.onTitle, 'btn small')
     )
+  );
+}
+
+/** The Feats menu: the whole mastery ladder, each feat's words, progress and permanent bonus. */
+export function featsScreen(opts: { meta: Meta; onBack: () => void }): HTMLElement {
+  const { meta } = opts;
+  const earned = new Set(meta.feats);
+  const cards = FEATS.map((feat) => {
+    const done = earned.has(feat.id);
+    const progress = done
+      ? undefined
+      : featProgress(feat.id, {
+          kills: meta.kills,
+          bestDepth: meta.bestDepth,
+          bestResonance: meta.bestResonance,
+          victories: meta.victories,
+          vaultSize: new Set(meta.vault).size,
+          fragments: memoriesProgress(meta.fragments).fragments,
+        });
+    const bonus = featPermanentBonus(feat.id);
+    return h(
+      'div',
+      { class: `feat-card${done ? ' earned' : ''}` },
+      h(
+        'div',
+        { class: 'feat-card-head' },
+        h('span', { class: 'feat-card-name' }, feat.name),
+        h(
+          'span',
+          { class: done ? 'feat-earned' : 'feat-locked-label' },
+          done ? '◆ Earned' : 'Locked'
+        )
+      ),
+      h('p', { class: 'feat-card-text' }, feat.text),
+      progress
+        ? h(
+            'div',
+            { class: 'feat-card-progress' },
+            h('div', {
+              class: 'feat-card-progress-fill',
+              style: `width:${Math.round((progress.current / progress.target) * 100)}%`,
+            }),
+            h(
+              'span',
+              { class: 'feat-card-progress-count' },
+              `${progress.current}/${progress.target}`
+            )
+          )
+        : null,
+      bonus ? h('div', { class: 'feat-card-bonus' }, `Permanent: ${bonus.text}`) : null
+    );
+  });
+  return h(
+    'div',
+    { class: 'screen hub feats-screen' },
+    h('div', { class: 'heading' }, 'Feats'),
+    h(
+      'div',
+      { class: 'subtitle' },
+      `${earnedFeatCount(meta.feats)} of ${FEATS.length} earned · every feat pays a permanent bonus`
+    ),
+    h('div', { class: 'feats-menu-grid' }, ...cards),
+    h('div', { class: 'menu' }, button('Back', opts.onBack, 'btn primary'))
   );
 }
 

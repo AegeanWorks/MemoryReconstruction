@@ -138,6 +138,7 @@ const screenEvidence: Record<string, string> = {
   aspectScreen: 'aspect',
   reforgeScreen: 'reforge',
   trainingScreen: 'training',
+  featsScreen: 'feats',
   meditationScreen: 'meditation',
   noticeBoardScreen: 'notice',
   questLogScreen: 'quest-log',
@@ -160,7 +161,7 @@ describe('every Sanctuary screen has visual evidence', () => {
     const source = readFileSync(join(root, 'src/ui/Screens.ts'), 'utf8')
       + readFileSync(join(root, 'src/ui/SavesScreen.ts'), 'utf8');
     const names = [...source.matchAll(/export function (\w+Screen)\(/g)].map((m) => m[1]);
-    expect(names.length).toBe(27);
+    expect(names.length).toBe(28);
     for (const name of names) {
       expect(screenEvidence[name], name + ' has no evidence mapping').toBeDefined();
       const file = join(root, 'docs/qa/cycle309-' + screenEvidence[name] + '.png');

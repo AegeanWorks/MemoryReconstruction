@@ -28,6 +28,22 @@ export const FEATS: readonly FeatDef[] = [
   { id: 'surge_rider', name: 'Surge Rider', text: 'Ride 3 loot surges in one expedition.' },
   { id: 'comeback', name: 'Comeback', text: 'Land 3 clutch kills while near death.' },
   { id: 'victor', name: 'Victor', text: 'Finish the expedition. The world remembers.' },
+  { id: 'deeper', name: 'Deeper', text: 'Reach Section 5.' },
+  { id: 'threshold', name: 'Threshold', text: 'Reach Section 22.' },
+  { id: 'blooded', name: 'Blooded', text: 'Put down 100 memories across all runs.' },
+  { id: 'reaper', name: 'Reaper', text: 'Put down 2000 memories across all runs.' },
+  { id: 'seasoned', name: 'Seasoned', text: 'Win 5 expeditions.' },
+  { id: 'collector', name: 'Collector', text: 'Keep 5 relics in the vault at once.' },
+  { id: 'vaultkeeper', name: 'Vaultkeeper', text: 'Keep 11 relics in the vault at once.' },
+  { id: 'remembered', name: 'Remembered', text: 'Recover 10 memory fragments across all runs.' },
+  { id: 'guardianbane', name: 'Guardianbane', text: 'Defeat 8 guardians in one expedition.' },
+  { id: 'untouchable', name: 'Untouchable', text: 'Graze 75 attacks in one expedition.' },
+  { id: 'elite_hunter', name: 'Elite Hunter', text: 'Defeat 10 elites in one expedition.' },
+  {
+    id: 'phoenix',
+    name: 'Phoenix',
+    text: 'Land 8 clutch kills while near death in one expedition.',
+  },
 ];
 
 export interface FeatContext {
@@ -54,6 +70,18 @@ export function evaluateFeats(context: FeatContext, run: RunState, won: boolean)
   if (s.surges >= 3) earned.push('surge_rider');
   if (s.clutchKills >= 3) earned.push('comeback');
   if (won) earned.push('victor');
+  if (section >= 5) earned.push('deeper');
+  if (section >= 22) earned.push('threshold');
+  if (context.kills >= 100) earned.push('blooded');
+  if (context.kills >= 2000) earned.push('reaper');
+  if (context.victories >= 5) earned.push('seasoned');
+  if (context.vaultSize >= 5) earned.push('collector');
+  if (context.vaultSize >= 11) earned.push('vaultkeeper');
+  if (context.fragments >= 10) earned.push('remembered');
+  if (s.bossKills >= 8) earned.push('guardianbane');
+  if (s.grazes >= 75) earned.push('untouchable');
+  if (s.eliteKills >= 10) earned.push('elite_hunter');
+  if (s.clutchKills >= 8) earned.push('phoenix');
   return earned;
 }
 
@@ -62,6 +90,10 @@ export interface FeatProgressContext {
   bestDepth: number;
   bestResonance: number;
   victories: number;
+  /** Relics currently kept in the vault; defaults to none for older callers. */
+  vaultSize?: number;
+  /** Memory fragments recovered across all runs; defaults to none. */
+  fragments?: number;
 }
 
 /**
@@ -86,6 +118,22 @@ export function featProgress(
       return { current: Math.min(context.bestResonance, 10), target: 10 };
     case 'victor':
       return { current: Math.min(context.victories, 1), target: 1 };
+    case 'deeper':
+      return { current: Math.min(context.bestDepth, 5), target: 5 };
+    case 'threshold':
+      return { current: Math.min(context.bestDepth, 22), target: 22 };
+    case 'blooded':
+      return { current: Math.min(context.kills, 100), target: 100 };
+    case 'reaper':
+      return { current: Math.min(context.kills, 2000), target: 2000 };
+    case 'seasoned':
+      return { current: Math.min(context.victories, 5), target: 5 };
+    case 'collector':
+      return { current: Math.min(context.vaultSize ?? 0, 5), target: 5 };
+    case 'vaultkeeper':
+      return { current: Math.min(context.vaultSize ?? 0, 11), target: 11 };
+    case 'remembered':
+      return { current: Math.min(context.fragments ?? 0, 10), target: 10 };
     default:
       return undefined;
   }
