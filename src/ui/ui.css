@@ -2140,17 +2140,33 @@
 .sanctuary-prompt.hidden {
   display: none;
 }
+/* NPC talk menu (wave 37): one conversation card. Body copy is sentence-case
+   sans — the display serif (Cinzel) has no true lowercase, which made every
+   line of dialogue read as shouting caps. */
+.dialogue-screen {
+  gap: 10px;
+}
+.dialogue-card {
+  width: min(620px, 94vw);
+  display: grid;
+  gap: 14px;
+  padding: 22px 24px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(26, 21, 46, 0.97), rgba(12, 10, 24, 0.98));
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 217, 138, 0.12);
+}
 .dialogue-header {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 16px;
-  margin-bottom: 8px;
 }
 .dialogue-avatar {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   border: 2px solid var(--gold);
   background: radial-gradient(circle, rgba(56, 44, 82, 0.95), rgba(16, 12, 28, 0.98));
@@ -2164,8 +2180,8 @@
   flex-shrink: 0;
 }
 .dialogue-portrait {
-  width: 58px;
-  height: 58px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
   image-rendering: pixelated;
   transform: translateY(3px);
@@ -2174,47 +2190,187 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 3px;
   text-align: left;
+  min-width: 0;
 }
-.dialogue-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 4px;
+.dialogue-role {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cyan);
 }
-.dialogue-titles .subtitle {
+.dialogue-name {
+  font-family: var(--serif);
+  font-size: clamp(24px, 4vw, 32px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.dialogue-speech {
+  background: rgba(255, 255, 255, 0.045);
+  border-left: 3px solid var(--gold);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.dialogue-line {
   margin: 0;
-  text-align: left;
+  font-family: var(--sans);
+  font-size: 15.5px;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--ink);
+  letter-spacing: 0;
+  text-transform: none;
 }
-.dialogue-titles .title {
-  margin: 2px 0 0 0;
-  text-align: left;
+.dialogue-section-label {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
 }
-.dialogue-panel {
-  width: min(560px, 92vw);
+.dialogue-epilogue .dialogue-line {
+  font-style: italic;
+  color: #d9d2ea;
+}
+.dialogue-quest,
+.dialogue-request,
+.dialogue-stories {
   display: grid;
   gap: 8px;
-  padding: 18px 24px;
-  border-left: 3px solid var(--gold);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(24, 20, 42, 0.94), rgba(12, 10, 24, 0.96));
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.75),
-    inset 0 0 1px rgba(255, 217, 138, 0.25);
-  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+}
+.dialogue-quest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dialogue-quest-head .gear-name {
+  font-size: 17px;
+}
+.quest-state.new {
+  color: var(--cyan);
+  border-color: rgba(111, 231, 255, 0.4);
+}
+.dialogue-quest-text {
+  color: #ddd6ee;
+}
+.dialogue-progress {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: visible;
+}
+.dialogue-progress-fill {
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+  transition: width 0.3s ease;
+}
+.dialogue-progress-bonus {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--cyan);
+  box-shadow: 0 0 6px rgba(111, 231, 255, 0.8);
+}
+.dialogue-reward,
+.dialogue-quest .cp-note {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.dialogue-rush {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffb35c;
+}
+.dialogue-quest-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dialogue-claim {
+  min-width: 190px;
+}
+.dialogue-remaining {
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+.dialogue-tribute {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: rgba(255, 158, 207, 0.06);
+  border: 1px solid rgba(255, 158, 207, 0.22);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.dialogue-tribute-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ff9ecf;
+}
+.dialogue-tribute-note {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+  margin-top: 2px;
+}
+.dialogue-story {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #cfc8e2;
+  border-left: 2px dashed rgba(255, 217, 138, 0.25);
+  padding-left: 12px;
+}
+.dialogue-hint {
+  border: 1px dashed rgba(111, 231, 255, 0.35);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: rgba(111, 231, 255, 0.05);
 }
 .dialogue-hint.hidden {
   display: none;
 }
-.dialogue-line {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.6;
-  color: #f0ecfa;
-  letter-spacing: 0.02em;
+.dialogue-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 14px;
+}
+@media (max-width: 600px) {
+  .dialogue-card {
+    padding: 16px;
+  }
+  .dialogue-claim {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .dialogue-avatar {
+    width: 56px;
+    height: 56px;
+  }
+  .dialogue-portrait {
+    width: 50px;
+    height: 50px;
+  }
 }
 .pending-run {
   width: min(620px, 92vw);

@@ -39,10 +39,16 @@ describe('a resident’s page offers more than a task', () => {
     expect(titles).toMatch(/display:\s*flex/);
     expect(titles).toMatch(/flex-direction:\s*column/);
     expect(titles).toMatch(/gap:\s*\d+px/);
-    const actionsStart = css.indexOf('.dialogue-actions {');
-    const actions = css.slice(actionsStart, actionsStart + 300);
-    expect(actions).toMatch(/display:\s*flex/);
-    expect(actions).toMatch(/flex-direction:\s*column/);
+    // Wave 37: tribute left the cramped header stack for its own row inside
+    // the conversation card, copy on the left and the gift button on the right.
+    const tributeStart = css.indexOf('.dialogue-tribute {');
+    const tribute = css.slice(tributeStart, tributeStart + 300);
+    expect(tribute).toMatch(/display:\s*flex/);
+    expect(tribute).toMatch(/justify-content:\s*space-between/);
+    const screens = read('../src/ui/Screens.ts');
+    const dialogue = screens.slice(screens.indexOf('export function dialogueScreen('));
+    expect(dialogue).toContain('dialogue-tribute');
+    expect(dialogue).not.toContain('dialogue-actions');
   });
 
   it('wires a relic request and a road hint into the dialogue', () => {

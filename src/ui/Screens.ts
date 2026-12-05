@@ -1807,7 +1807,11 @@ export function dialogueScreen(opts: {
   const quest = opts.quest;
   const ready = quest ? opts.progress >= quest.target : false;
   const portraitUrl = assetUrl(`sprites/props/${portraitForNpc(opts.npcId)}.png`);
-  const hintPanel = h('div', { class: 'panel dialogue-panel dialogue-hint hidden' }, opts.hint);
+  const hintPanel = h(
+    'div',
+    { class: 'dialogue-hint hidden' },
+    h('p', { class: 'dialogue-line' }, opts.hint)
+  );
   const hintButton = button('Ask about the road', () => {
     const open = hintPanel.classList.toggle('hidden') === false;
     hintButton.setAttribute('aria-expanded', String(open));
@@ -1815,137 +1819,228 @@ export function dialogueScreen(opts: {
   hintPanel.id = 'road-hint';
   hintButton.setAttribute('aria-controls', 'road-hint');
   hintButton.setAttribute('aria-expanded', 'false');
-  return h(
+
+  const header = h(
     'div',
-    { class: 'screen hub' },
+    { class: 'dialogue-header' },
     h(
       'div',
-      { class: 'dialogue-header' },
+      { class: 'dialogue-avatar' },
+      h('img', {
+        src: portraitUrl,
+        alt: npc.name,
+        class: 'dialogue-portrait',
+        draggable: 'false',
+      })
+    ),
+    h(
+      'div',
+      { class: 'dialogue-titles' },
+      h('div', { class: 'dialogue-role' }, npc.role),
+      h('div', { class: 'dialogue-name' }, npc.name),
       h(
         'div',
-        { class: 'dialogue-avatar' },
-        h('img', {
-          src: portraitUrl,
-          alt: npc.name,
-          class: 'dialogue-portrait',
-          draggable: 'false',
+        { class: 'trust-line', 'aria-label': `Trust ${opts.trust} of 3 hearts` },
+        `Trust ${'♥'.repeat(opts.trust)}${'♡'.repeat(3 - opts.trust)}`,
+        opts.trustBonus > 0
+          ? h('span', {}, ` · +${opts.trustBonus} echo friends' share on claims`)
+          : null,
+        heartMaxBonus(opts.npcId, opts.trust)
+          ? h(
+              'span',
+              { class: 'heart-bonus' },
+              ` · ${heartMaxBonus(opts.npcId, opts.trust)!.text} for good`
+            )
+          : null
+      )
+    )
+  );
+
+  const speech = h(
+    'div',
+    { class: 'dialogue-speech' },
+    h('p', { class: 'dialogue-line' }, npc.greeting)
+  );
+
+  const epilogue = opts.epilogue
+    ? h(
+        'div',
+        { class: 'dialogue-epilogue' },
+        h('div', { class: 'dialogue-section-label' }, 'After the task'),
+        h('p', { class: 'dialogue-line' }, `“${opts.epilogue}”`)
+      )
+    : null;
+
+  const bonus = quest ? questBonus(quest) : undefined;
+  const shown = quest ? Math.min(Math.max(0, opts.progress), quest.target) : 0;
+  const pct = quest && quest.target > 0 ? Math.round((shown / quest.target) * 100) : 0;
+  const remaining = quest ? Math.max(0, quest.target - opts.progress) : 0;
+  const stateLabel = !quest
+    ? ''
+    : opts.claimed
+      ? 'Completed'
+      : ready
+        ? 'Ready to claim'
+        : opts.accepted
+          ? 'In progress'
+          : 'New task';
+  const stateClass = opts.claimed ? 'done' : ready ? 'ready' : opts.accepted ? 'active' : 'new';
+  const rushActive =
+    quest &&
+    opts.accepted &&
+    !opts.claimed &&
+    opts.rushMinutes !== undefined &&
+    opts.rushMinutes > 0;
+  const claimButton =
+    opts.accepted && !opts.claimed && quest
+      ? Object.assign(button('Claim the reward', opts.onClaim, 'btn primary dialogue-claim'), {
+          disabled: !ready,
+          title: ready
+            ? 'Turn the task in and collect the reward'
+            : `Claim at ${quest.target} — ${remaining} to go`,
         })
-      ),
-      h(
-        'div',
-        { class: 'dialogue-titles' },
-        h('div', { class: 'subtitle' }, npc.role),
-        h('div', { class: 'title small' }, npc.name),
+      : null;
+  const questSection = quest
+    ? h(
+        'section',
+        { class: 'dialogue-quest', 'aria-label': quest.name },
         h(
           'div',
-          { class: 'trust-line' },
-          `Trust ${'♥'.repeat(opts.trust)}${'♡'.repeat(3 - opts.trust)}`,
-          opts.trustBonus > 0
-            ? h('span', {}, ` · +${opts.trustBonus} echo friends' share on claims`)
-            : null,
-          heartMaxBonus(opts.npcId, opts.trust)
-            ? h(
-                'span',
-                { class: 'heart-bonus' },
-                ` · ${heartMaxBonus(opts.npcId, opts.trust)!.text} for good`
-              )
+          { class: 'dialogue-quest-head' },
+          h('div', { class: 'gear-name' }, quest.name),
+          h('span', { class: `quest-state ${stateClass}` }, stateLabel)
+        ),
+        h('p', { class: 'dialogue-line dialogue-quest-text' }, quest.text),
+        h(
+          'div',
+          {
+            class: 'dialogue-progress',
+            role: 'progressbar',
+            'aria-valuemin': '0',
+            'aria-valuemax': String(quest.target),
+            'aria-valuenow': String(shown),
+            'aria-label': `${shown} of ${quest.target}`,
+          },
+          h('div', { class: 'dialogue-progress-fill', style: `width:${pct}%` }),
+          bonus && bonus.target > quest.target
+            ? h('span', {
+                class: 'dialogue-progress-bonus',
+                style: `left:${Math.min(100, Math.round((bonus.target / quest.target) * 100))}%`,
+                title: `Bonus at ${bonus.target}`,
+              })
             : null
         ),
         h(
           'div',
-          { class: 'dialogue-actions' },
-          opts.tributeCost !== undefined
-            ? (() => {
-                const tribute = button(
-                  `Offer tribute · ${opts.tributeCost} echoes`,
-                  opts.onTribute,
-                  'btn small'
-                );
-                tribute.title = 'A gift of echoes deepens trust. Full trust earns a parting gift.';
-                return tribute;
-              })()
-            : null
+          { class: 'cp-note' },
+          `${shown} / ${quest.target} · reward ${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${questBonusNote(quest, opts.progress) ?? ''}${questPermanentBonus(quest.id) ? ` · permanent: ${questPermanentBonus(quest.id)!.text}` : ''}`
+        ),
+        rushActive
+          ? h('div', { class: 'dialogue-rush' }, `Rush: claim within ${opts.rushMinutes}m for +50%`)
+          : null,
+        h(
+          'div',
+          { class: 'dialogue-quest-actions' },
+          !opts.accepted
+            ? button('Accept the task', opts.onAccept, 'btn primary dialogue-claim')
+            : null,
+          claimButton,
+          opts.accepted && !opts.claimed && !ready
+            ? h('span', { class: 'dialogue-remaining' }, `${remaining} to go`)
+            : null,
+          opts.claimed ? h('span', { class: 'echo-chip' }, 'Completed') : null
         )
       )
-    ),
-    h('div', { class: 'panel dialogue-panel' }, h('p', { class: 'dialogue-line' }, npc.greeting)),
-    quest
+    : null;
+
+  const tributeRow =
+    opts.tributeCost !== undefined
       ? h(
           'div',
-          { class: 'panel dialogue-panel' },
-          h('div', { class: 'gear-name' }, quest.name),
-          h('p', { class: 'dialogue-line' }, quest.text),
+          { class: 'dialogue-tribute' },
           h(
             'div',
-            { class: 'cp-note' },
-            `${Math.min(opts.progress, quest.target)} / ${quest.target} · reward ${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${quest ? (questBonusNote(quest, opts.progress) ?? '') : ''}${questPermanentBonus(quest.id) ? ` · permanent: ${questPermanentBonus(quest.id)!.text}` : ''}${
-              opts.accepted &&
-              !opts.claimed &&
-              opts.rushMinutes !== undefined &&
-              opts.rushMinutes > 0
-                ? ` · rush: claim within ${opts.rushMinutes}m for +50%`
-                : ''
-            }`
+            { class: 'dialogue-tribute-copy' },
+            h('div', { class: 'dialogue-tribute-title' }, 'Offer tribute'),
+            h(
+              'div',
+              { class: 'dialogue-tribute-note' },
+              `A gift of ${opts.tributeCost} echoes earns a heart. Full trust earns a parting gift.`
+            )
           ),
-          h(
-            'div',
-            { class: 'gear-actions' },
-            !opts.accepted ? button('Accept the task', opts.onAccept, 'btn small primary') : null,
-            opts.accepted && !opts.claimed
-              ? Object.assign(button('Claim the reward', opts.onClaim, 'btn small primary'), {
-                  disabled: !ready,
-                })
-              : null,
-            opts.claimed ? h('span', { class: 'echo-chip' }, 'Completed') : null
-          )
+          (() => {
+            const tribute = button(
+              `Offer tribute · ${opts.tributeCost} echoes`,
+              opts.onTribute,
+              'btn small'
+            );
+            tribute.title = 'A gift of echoes deepens trust. Full trust earns a parting gift.';
+            return tribute;
+          })()
         )
-      : null,
+      : null;
+
+  const requestSection = opts.wantedRelic
+    ? h(
+        'section',
+        { class: 'dialogue-request', 'aria-label': `Wanted: ${opts.wantedRelic.name}` },
+        h('div', { class: 'gear-name' }, `Wanted: ${opts.wantedRelic.name}`),
+        h('p', { class: 'dialogue-line' }, `“${opts.wantedRelic.line}”`),
+        h(
+          'div',
+          { class: 'cp-note' },
+          opts.wantedRelic.done
+            ? 'Delivered. The Sanctuary remembers.'
+            : `Reward ${opts.wantedRelic.echoes} echoes · ${opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'}${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
+        ),
+        opts.wantedRelic.done || !opts.wantedRelic.owned
+          ? null
+          : confirmButton(
+              `Give ${opts.wantedRelic.name}`,
+              'Give it for good?',
+              opts.onGiveRelic,
+              'btn small primary'
+            )
+      )
+    : null;
+
+  const storiesSection =
     opts.stories.length > 0
       ? h(
-          'div',
-          { class: 'panel dialogue-panel' },
-          h('div', { class: 'gear-name' }, 'Stories & remarks'),
-          ...opts.stories.map((line) => h('p', { class: 'dialogue-line' }, `“${line}”`))
+          'section',
+          { class: 'dialogue-stories', 'aria-label': 'Stories and remarks' },
+          h('div', { class: 'dialogue-section-label' }, 'Stories & remarks'),
+          ...opts.stories.map((line) =>
+            h('p', { class: 'dialogue-line dialogue-story' }, `“${line}”`)
+          )
         )
-      : null,
-    opts.epilogue
-      ? h(
-          'div',
-          { class: 'panel dialogue-panel epilogue' },
-          h('div', { class: 'gear-name' }, 'After the task'),
-          h('p', { class: 'dialogue-line' }, `“${opts.epilogue}”`)
-        )
-      : null,
-    opts.wantedRelic
-      ? h(
-          'div',
-          { class: 'panel dialogue-panel relic-request' },
-          h('div', { class: 'gear-name' }, `Wanted: ${opts.wantedRelic.name}`),
-          h('p', { class: 'dialogue-line' }, `“${opts.wantedRelic.line}”`),
-          h(
-            'div',
-            { class: 'cp-note' },
-            opts.wantedRelic.done
-              ? 'Delivered. The Sanctuary remembers.'
-              : `Reward ${opts.wantedRelic.echoes} echoes · ${
-                  opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'
-                }${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
-          ),
-          opts.wantedRelic.done || !opts.wantedRelic.owned
-            ? null
-            : confirmButton(
-                `Give ${opts.wantedRelic.name}`,
-                'Give it for good?',
-                opts.onGiveRelic,
-                'btn small primary'
-              )
-        )
-      : null,
-    hintPanel,
-    h('div', { class: 'menu' }, hintButton, button('Step away', opts.onClose, 'btn primary'))
+      : null;
+
+  const footer = h(
+    'div',
+    { class: 'dialogue-footer' },
+    hintButton,
+    button('Step away', opts.onClose, 'btn primary')
+  );
+
+  return h(
+    'div',
+    { class: 'screen hub dialogue-screen' },
+    h(
+      'div',
+      { class: 'dialogue-card' },
+      header,
+      speech,
+      epilogue,
+      questSection,
+      tributeRow,
+      requestSection,
+      storiesSection,
+      hintPanel,
+      footer
+    )
   );
 }
-
 /** Esc menu inside the walkable Sanctuary. */
 export function sanctuaryMenuScreen(opts: {
   buildingName: string;
