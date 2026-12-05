@@ -956,7 +956,12 @@ export function sanctuaryScreen(opts: {
         role: 'region',
         'aria-label': 'Feats',
       },
-      ...FEATS.map((feat) => {
+      // At one hundred feats the hub strip lists only what is earned; the
+      // Feats menu carries the whole ladder.
+      ...(meta.feats.length === 0
+        ? [h('span', { class: 'feat locked' }, 'No feats yet — open the Feats menu')]
+        : []),
+      ...FEATS.filter((feat) => meta.feats.includes(feat.id)).map((feat) => {
         const unlocked = meta.feats.includes(feat.id);
         const progress = unlocked
           ? null
@@ -967,6 +972,8 @@ export function sanctuaryScreen(opts: {
               victories: meta.victories,
               vaultSize: new Set(meta.vault).size,
               fragments: memoriesProgress(meta.fragments).fragments,
+              bossKills: meta.bossKills,
+              eliteKills: meta.eliteKills,
             });
         // The hub strip stays compact (names + progress); the words and the
         // permanent bonus live in the Feats menu (featsScreen below).

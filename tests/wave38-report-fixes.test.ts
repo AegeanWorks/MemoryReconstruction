@@ -100,18 +100,20 @@ describe('wave38: every feat pays a permanent small bonus', () => {
     }
     const stacks = permanentBonusStacks([], {}, FEATS.map((f) => f.id));
     expect(Object.values(stacks).reduce((a, b) => a + b, 0)).toBe(FEATS.length);
-    expect(Math.max(...Object.values(stacks))).toBeLessThanOrEqual(3);
+    // Wave 39: bonuses shrank to micro increments rotating over six feat-only
+    // upgrades, so no single micro pool exceeds ceil(feats/6) stacks.
+    expect(Math.max(...Object.values(stacks))).toBeLessThanOrEqual(Math.ceil(FEATS.length / 6));
   });
 
   it('applies earned feat bonuses to every expedition, and only earned ones', () => {
     const withFeats = createExpedition(7, [], 0, progress({ feats: FEATS.map((f) => f.id) }));
-    expect(withFeats.player.upgrades.swift ?? 0).toBeGreaterThanOrEqual(1);
-    expect(withFeats.player.upgrades.edge ?? 0).toBeGreaterThanOrEqual(1);
+    expect(withFeats.player.upgrades.feat_vigor ?? 0).toBeGreaterThanOrEqual(1);
     const bare = createExpedition(7, [], 0, progress());
+    expect(bare.player.upgrades.feat_vigor ?? 0).toBe(0);
     expect(bare.player.upgrades.swift ?? 0).toBe(0);
     const one = createExpedition(7, [], 0, progress({ feats: ['first_steps'] }));
-    expect(one.player.upgrades.swift ?? 0).toBe(1);
-    expect(one.player.upgrades.edge ?? 0).toBe(0);
+    expect(one.player.upgrades.feat_vigor ?? 0).toBe(1);
+    expect(one.player.upgrades.feat_flow ?? 0).toBe(0);
   });
 });
 

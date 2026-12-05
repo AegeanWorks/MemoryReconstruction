@@ -848,6 +848,8 @@ export function recordRun(meta: Meta, run: RunState, won: boolean): Meta {
       kills: next.kills,
       victories: next.victories,
       vaultSize: next.vault.length,
+      bossKills: next.bossKills,
+      eliteKills: next.eliteKills,
     },
     run,
     won

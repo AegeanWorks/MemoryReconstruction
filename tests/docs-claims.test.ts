@@ -105,7 +105,9 @@ describe('README counts match the data', () => {
   });
 
   it('states the upgrade, fragment and core-memory counts', () => {
-    expect(readme).toContain(`**${UPGRADES.length} upgrades**`);
+    // Feat-only micro bonuses are not offered as cards, so the claim counts
+    // only the upgrades a level-up can actually deal.
+    expect(readme).toContain(`**${UPGRADES.filter((u) => !u.featOnly).length} upgrades**`);
     expect(readme).toContain(
       `${capitalise(words(MEMORY_FRAGMENTS.length))} memory fragments and ` +
         `${words(CORE_MEMORIES.length)} core memories`

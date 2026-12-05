@@ -81,6 +81,12 @@ export interface UpgradeDef {
   rarity: Rarity;
   /** Times it can be taken; offers skip maxed upgrades. */
   maxStacks: number;
+  /**
+   * Feat-only micro bonuses: applied by computeStats like any upgrade, but
+   * never offered as level-up cards (rollChoices skips them). Each earned
+   * feat grants one stack of one micro upgrade — deliberately tiny.
+   */
+  featOnly?: boolean;
   apply(stats: PlayerStats): void;
 }
 
@@ -329,6 +335,63 @@ export const UPGRADES: readonly UpgradeDef[] = [
       s.manaOnKill += 4;
     },
   },
+  // Feat micro bonuses (wave 39): one stack per earned feat, rotating over
+  // these six. Even all 100 feats total only +34 health, +17 mana, about
+  // +9% melee and move speed, +3.2% crit and +3.2% damage reduction.
+  {
+    id: 'feat_vigor',
+    name: 'Deep Vigor',
+    description: '+2 max health (feat bonus)',
+    rarity: 'common',
+    maxStacks: 999,
+    featOnly: true,
+    apply: (s) => void (s.maxHealth += 2),
+  },
+  {
+    id: 'feat_flow',
+    name: 'Deep Flow',
+    description: '+1 max mana (feat bonus)',
+    rarity: 'common',
+    maxStacks: 999,
+    featOnly: true,
+    apply: (s) => void (s.maxMana += 1),
+  },
+  {
+    id: 'feat_edge',
+    name: 'Deep Edge',
+    description: '+0.5% melee damage (feat bonus)',
+    rarity: 'common',
+    maxStacks: 999,
+    featOnly: true,
+    apply: (s) => void (s.meleeDamage *= 1.005),
+  },
+  {
+    id: 'feat_swift',
+    name: 'Deep Fleet',
+    description: '+0.5% move speed (feat bonus)',
+    rarity: 'common',
+    maxStacks: 999,
+    featOnly: true,
+    apply: (s) => void (s.moveSpeed *= 1.005),
+  },
+  {
+    id: 'feat_precise',
+    name: 'Deep Eye',
+    description: '+0.2% critical chance (feat bonus)',
+    rarity: 'common',
+    maxStacks: 999,
+    featOnly: true,
+    apply: (s) => void (s.critChance += 0.002),
+  },
+  {
+    id: 'feat_guard',
+    name: 'Deep Guard',
+    description: '+0.2% damage reduction (feat bonus)',
+    rarity: 'common',
+    maxStacks: 999,
+    featOnly: true,
+    apply: (s) => void (s.damageReduction = Math.min(0.6, s.damageReduction + 0.002)),
+  },
 ];
 
 const BY_ID = new Map(UPGRADES.map((u) => [u.id, u]));
@@ -365,7 +428,7 @@ export function rollChoices(
   count = 3,
   luck: 'normal' | 'generous' = 'normal'
 ): string[] {
-  const pool = UPGRADES.filter((u) => (taken[u.id] ?? 0) < u.maxStacks);
+  const pool = UPGRADES.filter((u) => !u.featOnly && (taken[u.id] ?? 0) < u.maxStacks);
   const weights = RARITY_WEIGHTS[luck];
   const picked: string[] = [];
   while (picked.length < count && pool.length > 0) {

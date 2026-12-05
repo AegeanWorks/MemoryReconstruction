@@ -15,6 +15,88 @@ export interface FeatDef {
   text: string;
 }
 
+/** Ladder tiers added in wave 39, shared by the catalog, evaluation and progress. */
+const NEW_SECTION_TIERS = [
+  3, 4, 6, 7, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27,
+] as const;
+const LIFETIME_KILL_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [250, 'kills_250', 'Relentless'],
+  [750, 'kills_750', 'Brawler'],
+  [1000, 'kills_1000', 'Thousandfold'],
+  [1500, 'kills_1500', 'Butcher'],
+  [3000, 'kills_3000', 'Reaver'],
+  [5000, 'kills_5000', 'Scourge'],
+  [7500, 'kills_7500', 'Annihilator'],
+  [10000, 'kills_10000', 'Memory Reaper'],
+];
+const LIFETIME_WIN_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [2, 'wins_2', 'Double Crown'],
+  [3, 'wins_3', 'Triple Crown'],
+  [10, 'wins_10', 'Tenfold Victor'],
+  [15, 'wins_15', 'Dynasty'],
+  [25, 'wins_25', 'Eternal Champion'],
+];
+const LIFETIME_FRAGMENT_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [1, 'frag_1', 'First Fragment'],
+  [5, 'frag_5', 'Shards'],
+  [20, 'frag_20', 'Well Remembered'],
+  [25, 'frag_25', 'Quarter Index'],
+  [30, 'frag_30', 'Deep Index'],
+  [40, 'frag_40', 'Complete Memory'],
+];
+const VAULT_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [1, 'vault_1', 'First Keepsake'],
+  [3, 'vault_3', 'Trinity'],
+  [8, 'vault_8', 'Armed'],
+  [15, 'vault_15', 'Hoarder'],
+  [20, 'vault_20', 'Vault Lord'],
+  [28, 'vault_28', 'Complete Vault'],
+];
+const LIFETIME_BOSS_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [1, 'bosslife_1', 'First Guardian'],
+  [10, 'bosslife_10', 'Guardian Slayer'],
+  [25, 'bosslife_25', 'Giant Hunter'],
+  [50, 'bosslife_50', 'Giantbane'],
+  [75, 'bosslife_75', 'Doom of Giants'],
+  [100, 'bosslife_100', "Guardian's End"],
+];
+const LIFETIME_ELITE_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [10, 'elitelife_10', 'Tested'],
+  [50, 'elitelife_50', 'Elite Slayer'],
+  [100, 'elitelife_100', 'Apex Predator'],
+  [250, 'elitelife_250', 'Nemesis'],
+];
+const RUN_KILL_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [100, 'runkills_100', 'Rampage'],
+  [250, 'runkills_250', 'Massacre'],
+  [500, 'runkills_500', 'Hecatomb'],
+  [750, 'runkills_750', 'Extermination'],
+];
+const DAMAGE_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [5000, 'dmg_5000', 'Heavy Hitter'],
+  [15000, 'dmg_15000', 'Devastator'],
+  [30000, 'dmg_30000', 'Ruination'],
+];
+const ROOM_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [15, 'rooms_15', 'Room Sweeper'],
+  [30, 'rooms_30', 'Housekeeper'],
+  [50, 'rooms_50', 'Purifier'],
+];
+const GRAZE_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [50, 'grazes_50', 'Brush With Death'],
+  [100, 'grazes_100', "Hair's Breadth"],
+  [150, 'grazes_150', 'Phantom Step'],
+];
+const FLOOR_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [2, 'floors_2', 'Twice Restored'],
+  [4, 'floors_4', 'House Builder'],
+  [6, 'floors_6', 'Rebuilder'],
+];
+const RUN_ELITE_TIERS: ReadonlyArray<readonly [number, string, string]> = [
+  [5, 'elites_5', 'Ambush Survivor'],
+  [20, 'elites_20', 'Apex Hunter'],
+];
+
 export const FEATS: readonly FeatDef[] = [
   { id: 'first_steps', name: 'First Steps', text: 'Reach Section 2.' },
   { id: 'delver', name: 'Delver', text: 'Reach Section 8.' },
@@ -44,6 +126,73 @@ export const FEATS: readonly FeatDef[] = [
     name: 'Phoenix',
     text: 'Land 8 clutch kills while near death in one expedition.',
   },
+  ...NEW_SECTION_TIERS.map((n) => ({
+    id: `sec_${n}`,
+    name: `Section ${n}`,
+    text: `Reach Section ${n}.`,
+  })),
+  ...LIFETIME_KILL_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Put down ${n} memories across all runs.`,
+  })),
+  ...LIFETIME_WIN_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Win ${n} expeditions across all runs.`,
+  })),
+  ...LIFETIME_FRAGMENT_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Recover ${n} memory fragments across all runs.`,
+  })),
+  ...VAULT_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Keep ${n} relics in the vault at once.`,
+  })),
+  ...LIFETIME_BOSS_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Defeat ${n} guardians across all runs.`,
+  })),
+  ...LIFETIME_ELITE_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Defeat ${n} elites across all runs.`,
+  })),
+  ...RUN_KILL_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Put down ${n} memories in one expedition.`,
+  })),
+  ...DAMAGE_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Deal ${n} damage in one expedition.`,
+  })),
+  ...ROOM_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Clear ${n} rooms in one expedition.`,
+  })),
+  ...GRAZE_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Graze ${n} attacks in one expedition.`,
+  })),
+  ...FLOOR_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Restore ${n} floors in one expedition.`,
+  })),
+  ...RUN_ELITE_TIERS.map(([n, id, name]) => ({
+    id,
+    name,
+    text: `Defeat ${n} elites in one expedition.`,
+  })),
+  { id: 'first_bolt', name: 'First Bolt', text: 'Fire a bolt.' },
+  { id: 'first_relic', name: 'First Relic', text: 'Equip a relic.' },
 ];
 
 export interface FeatContext {
@@ -51,6 +200,10 @@ export interface FeatContext {
   kills: number;
   victories: number;
   vaultSize: number;
+  /** Lifetime guardians defeated; falls back to this run's count when absent. */
+  bossKills?: number;
+  /** Lifetime elites defeated; falls back to this run's count when absent. */
+  eliteKills?: number;
 }
 
 /** Pure predicate pass: returns every feat id earned by this settlement. */
@@ -82,6 +235,23 @@ export function evaluateFeats(context: FeatContext, run: RunState, won: boolean)
   if (s.grazes >= 75) earned.push('untouchable');
   if (s.eliteKills >= 10) earned.push('elite_hunter');
   if (s.clutchKills >= 8) earned.push('phoenix');
+  for (const n of NEW_SECTION_TIERS) if (section >= n) earned.push(`sec_${n}`);
+  for (const [n, id] of LIFETIME_KILL_TIERS) if (context.kills >= n) earned.push(id);
+  for (const [n, id] of LIFETIME_WIN_TIERS) if (context.victories >= n) earned.push(id);
+  for (const [n, id] of LIFETIME_FRAGMENT_TIERS) if (context.fragments >= n) earned.push(id);
+  for (const [n, id] of VAULT_TIERS) if (context.vaultSize >= n) earned.push(id);
+  const lifetimeBosses = context.bossKills ?? s.bossKills;
+  for (const [n, id] of LIFETIME_BOSS_TIERS) if (lifetimeBosses >= n) earned.push(id);
+  const lifetimeElites = context.eliteKills ?? s.eliteKills;
+  for (const [n, id] of LIFETIME_ELITE_TIERS) if (lifetimeElites >= n) earned.push(id);
+  for (const [n, id] of RUN_KILL_TIERS) if (s.kills >= n) earned.push(id);
+  for (const [n, id] of DAMAGE_TIERS) if (s.damageDealt >= n) earned.push(id);
+  for (const [n, id] of ROOM_TIERS) if (s.roomsCleared >= n) earned.push(id);
+  for (const [n, id] of GRAZE_TIERS) if (s.grazes >= n) earned.push(id);
+  for (const [n, id] of FLOOR_TIERS) if (s.floorsRestored >= n) earned.push(id);
+  for (const [n, id] of RUN_ELITE_TIERS) if (s.eliteKills >= n) earned.push(id);
+  if ((s.onboarding & 2) !== 0) earned.push('first_bolt');
+  if ((s.onboarding & 16) !== 0) earned.push('first_relic');
   return earned;
 }
 
@@ -94,6 +264,10 @@ export interface FeatProgressContext {
   vaultSize?: number;
   /** Memory fragments recovered across all runs; defaults to none. */
   fragments?: number;
+  /** Lifetime guardians defeated; defaults to none. */
+  bossKills?: number;
+  /** Lifetime elites defeated; defaults to none. */
+  eliteKills?: number;
 }
 
 /**
@@ -105,6 +279,25 @@ export function featProgress(
   id: string,
   context: FeatProgressContext
 ): { current: number; target: number } | undefined {
+  // Wave-39 ladders encode their target in the id (sec_13, kills_1000, ...).
+  const ladder = (
+    prefix: string,
+    value: number
+  ): { current: number; target: number } | undefined => {
+    if (!id.startsWith(prefix)) return undefined;
+    const target = Number(id.slice(prefix.length));
+    if (!Number.isFinite(target) || target <= 0) return undefined;
+    return { current: Math.min(value, target), target };
+  };
+  const tier =
+    ladder('sec_', context.bestDepth) ??
+    ladder('kills_', context.kills) ??
+    ladder('wins_', context.victories) ??
+    ladder('frag_', context.fragments ?? 0) ??
+    ladder('vault_', context.vaultSize ?? 0) ??
+    ladder('bosslife_', context.bossKills ?? 0) ??
+    ladder('elitelife_', context.eliteKills ?? 0);
+  if (tier) return tier;
   switch (id) {
     case 'first_steps':
       return { current: Math.min(context.bestDepth, 2), target: 2 };
