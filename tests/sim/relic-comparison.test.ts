@@ -47,22 +47,25 @@ describe('relic comparison', () => {
     expect(isStrictUpgrade(before, before)).toBe(false);
   });
 
-  it('withholds Upgrade from a higher-rarity relic that loses every stat', () => {
-    // The retired score ranked the plate 60 and the reforged mail 52, so it
-    // called this swap an Upgrade even though the sheet showed three red
-    // deltas: HP -1, Move -2.1, Armor -2.9pp.
+  it('withholds Upgrade when the reforged mail trades move speed for bulk', () => {
+    // Wave 36 reforge math (+25% a rank): the rank-3 mail now beats the plate
+    // on health (153 vs 140) and armour but its scaled move penalty (-8.75%)
+    // falls a step below the plate's (-8%), so neither swap is a strict
+    // upgrade. The old numbers (HP -1, Move -2.1, Armor -2.9pp against the
+    // mail) no longer hold at the stronger step.
     const reforgedMail = wearing('armor', 'crystal_mail', 3);
     const plate = wearing('armor', 'colossus_plate');
     expect(isStrictUpgrade(reforgedMail, plate)).toBe(false);
-    expect(isStrictUpgrade(plate, reforgedMail)).toBe(true);
+    expect(isStrictUpgrade(plate, reforgedMail)).toBe(false);
   });
 
-  it('calls the Ember Ward an upgrade over a twice-reforged Soul Anchor', () => {
-    // Both round to 112 max health, but the ward adds armour on top, so the
-    // ward is the upgrade even though the old score ranked the anchor higher.
+  it('calls neither the ward nor the anchor a strict upgrade at rank two', () => {
+    // At the wave-36 step the twice-reforged anchor's +10 health scales to
+    // +15 (115 total), past the ward's 112, while the ward still adds armour
+    // the anchor lacks: a genuine health-for-armour trade, strict neither way.
     const anchor = wearing('trinket', 'soul_anchor', 2);
     const ward = wearing('trinket', 'ember_ward');
-    expect(isStrictUpgrade(anchor, ward)).toBe(true);
+    expect(isStrictUpgrade(anchor, ward)).toBe(false);
     expect(isStrictUpgrade(ward, anchor)).toBe(false);
   });
 

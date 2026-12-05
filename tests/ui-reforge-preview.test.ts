@@ -8,6 +8,7 @@ import {
   emptyEquipment,
   equipmentDef,
   reforgeScale,
+  scaledModValue,
   type EquipmentSlots,
 } from '../src/sim/equipment';
 import { computeStats } from '../src/sim/upgrades';
@@ -27,8 +28,9 @@ describe('the reforge preview multiplier', () => {
     const base = computeStats({}).maxHealth;
     const raw = (equipmentDef('crystal_mail')!.mods as Record<string, number>).maxHealth;
     for (let rank = 0; rank <= REFORGE_MAX; rank++) {
-      // maxHealth is an integer stat: the sim rounds the scaled mod, so allow half a point.
-      expect(worn(rank).maxHealth - base).toBeCloseTo(raw * reforgeScale(rank), 0);
+      // One rule for preview and sim (wave 36): integer mods grow by at least
+      // one per rank, so the applied delta is scaledModValue, not raw*scale.
+      expect(worn(rank).maxHealth - base).toBe(scaledModValue('maxHealth', raw, reforgeScale(rank)));
     }
   });
 
@@ -41,6 +43,7 @@ describe('the reforge preview multiplier', () => {
     const screens = read('../src/ui/Screens.ts');
     expect(screens).toContain('reforgeScale(rank)');
     expect(screens).not.toContain('1 + 0.12 * rank');
+    expect(screens).not.toContain('1 + 0.25 * rank');
     expect(screens).toContain('Math.round(REFORGE_STEP * 100)');
   });
 });

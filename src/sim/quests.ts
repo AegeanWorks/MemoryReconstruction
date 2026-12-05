@@ -838,9 +838,11 @@ export function npcStories(
   npcId: string,
   snapshot: QuestSnapshot,
   victories: number,
-  questState: QuestState
+  questState: QuestState,
+  trust = 0
 ): string[] {
-  return (NPC_STORIES[npcId] ?? [])
+  const heart = heartDialogue(npcId, trust);
+  const authored = (NPC_STORIES[npcId] ?? [])
     .filter(
       (story) =>
         (story.minDepth === undefined || snapshot.depth >= story.minDepth) &&
@@ -849,6 +851,56 @@ export function npcStories(
         (story.questState === undefined || story.questState === questState)
     )
     .map((story) => story.text);
+  // The newest heart speaks first: earning a heart must audibly change the
+  // conversation, not just add a line to the bottom of it.
+  return heart ? [heart, ...authored] : authored;
+}
+
+/**
+ * What a resident says once the walker has earned that many hearts with
+ * them: one new line per heart level, so trust always sounds different
+ * after it grows. Index 1 is the first heart, 3 the full three.
+ */
+export const HEART_DIALOGUES: Record<string, Readonly<Record<number, string>>> = {
+  archivist: {
+    1: 'One name filed under yours. The index is learning to spell Walker.',
+    2: 'Two hearts in, and I have started a second shelf. It is all you, whichever way the pages fall.',
+    3: 'Three hearts. You are not a borrower of names any more; you are family in the index, and family stays filed.',
+  },
+  smith: {
+    1: 'You come back less broken than you left. That is worth a hammer-blow of respect.',
+    2: 'I have your rhythm memorised now. My anvil rings different when you are the one who will swing next.',
+    3: 'Three hearts, Walker. Anything on my rack is yours to borrow — and I do not lend the good edges lightly.',
+  },
+  gardener: {
+    1: 'A cutting from the first bed, for your bag. Green things know a friend when one returns.',
+    2: 'The bed you looked at twice has sprouted. Coincidence, the seeds insist. I know better.',
+    3: 'Three hearts and every bed in the garden answers to your name now. Stay for the shade; you have earned it.',
+  },
+  warden: {
+    1: 'One heart logged. The gate log has started underlining your visits — once.',
+    2: 'Two hearts. I have moved your name above the line where the notices stop being warnings.',
+    3: 'Three hearts, Walker. The gate holds open a breath longer for you than for anyone on record. Come back through it.',
+  },
+  lamplighter: {
+    1: 'Your road-lamp burns a little steadier since you started coming back. I notice these things.',
+    2: 'Two hearts in, and I trim one lamp with your name chalked on the glass. It has not gone out since.',
+    3: 'Three hearts. Every lamp on my round knows your step now — they brighten before you reach them.',
+  },
+  hearthkeeper: {
+    1: 'One heart, and I have saved you the chair that does not wobble. Mostly it does not wobble.',
+    2: 'Two hearts. Your bowl is washed and waiting by the pot, and the pot knows it.',
+    3: 'Three hearts at this table, love. Sit. Whatever the road did to you, it stops at this door.',
+  },
+};
+
+/** The line a resident has newly earned at exactly this many hearts of trust. */
+export function heartDialogue(npcId: string, trust: number): string | undefined {
+  const level =
+    typeof trust === 'number' && Number.isFinite(trust)
+      ? Math.max(0, Math.min(MAX_TRUST, Math.floor(trust)))
+      : 0;
+  return level > 0 ? HEART_DIALOGUES[npcId]?.[level] : undefined;
 }
 
 /** Short lines residents call out while the walker lingers nearby. */

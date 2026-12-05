@@ -155,6 +155,8 @@ describe('gearLooks', () => {
       cape: null,
       headId: null,
       head: null,
+      maxRank: 0,
+      sparkle: { stars: 0, size: 6 },
     });
   });
   it('gives every weapon relic a look and reports the worn one', () => {

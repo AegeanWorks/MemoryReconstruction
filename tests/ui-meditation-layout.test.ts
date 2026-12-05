@@ -14,8 +14,12 @@ const meditation = body('export function meditationScreen(', 'export function qu
 describe('the Meditation Stone matches the other place screens', () => {
   it('uses the place-screen layout with the station art', () => {
     expect(meditation).toContain("class: 'screen place-screen'");
-    expect(meditation).toContain("class: 'place-art'");
-    expect(meditation).toContain('sprites/props/station_meditation.png');
+    // Wave 36: the stone's art changes with the boon (MEDITATION_ART), so the
+    // bare stone is the no-boon entry and meditating swaps the image.
+    expect(meditation).toContain('place-art');
+    expect(meditation).toContain('meditating');
+    expect(meditation).toContain('MEDITATION_ART[meta.boon');
+    expect(screens).toContain('sprites/props/station_meditation.png');
     expect(meditation).toContain("class: 'place-body'");
   });
   it('shows the echo balance', () => {

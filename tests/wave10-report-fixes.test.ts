@@ -35,9 +35,11 @@ describe('wave ten report fixes', () => {
   });
 
   it('announces menu rewards on the visible screen instead of the hidden HUD', () => {
+    // showTraining is absent: wave 36 removed its dash-training purchase
+    // (and with it the notice that used to fire there); quest and NPC
+    // settlements still announce on the visible screen.
     for (const [start, end] of [
       ['private showQuestLog(', 'private showQuestOverlay('],
-      ['private showTraining(', 'private showMeditation('],
       ['private showNpc(', 'private showSanctuaryMenu('],
     ]) {
       const slice = app.slice(app.indexOf(start), app.indexOf(end));

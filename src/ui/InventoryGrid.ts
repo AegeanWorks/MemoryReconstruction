@@ -307,6 +307,8 @@ export function inventoryGrid(
   const sheetUrl = assetUrl(`sprites/player/${idleSheet}.png`);
   const looks = gearLooks(player.equipment, player.weapon);
   const figure = h('div', { class: 'doll-figure' });
+  // Reforge sparkle on the doll grows with the best rank worn, as in the world.
+  figure.dataset.sparkle = String(looks.maxRank);
   figure.style.backgroundImage = `url('${sheetUrl}')`;
   if (looks.armor !== null || looks.cape !== null) {
     // Plain sheet first, the recoloured one as soon as it is painted, so the

@@ -19,6 +19,7 @@ import {
 } from '../sim/content';
 import { applyAspect } from '../sim/aspects';
 import { FEATS, earnedFeatCount, featProgress, type FeatDef } from '../sim/feats';
+import { heartMaxBonus, questPermanentBonus } from '../sim/bonuses';
 import {
   EQUIPMENT_SLOTS,
   INVENTORY_SLOTS,
@@ -70,7 +71,6 @@ import {
   cairnOfferings,
   checkpointDepths,
   dashTrainingCost,
-  dashTrainingTier,
   echoRuleNote,
   nextRestorationCost,
   reforgeCost,
@@ -84,7 +84,12 @@ import {
 } from '../sim/hub';
 import { bankSummary, resonanceMultiplier, type RunState, type UpgradeChoice } from '../sim/run';
 import { choiceArmed, deliberateClick } from './choiceGuard';
-import { SANCTUARY_BUILDINGS, SANCTUARY_STATIONS, portraitForNpc } from '../sim/sanctuary';
+import {
+  BUILDING_RESTORATIONS,
+  SANCTUARY_BUILDINGS,
+  SANCTUARY_STATIONS,
+  portraitForNpc,
+} from '../sim/sanctuary';
 import { computeStats, upgradeDef, type PlayerStats } from '../sim/upgrades';
 import { WEAPONS, weaponDef } from '../sim/weapons';
 import type { FloorObjectives, ShopItem, ShopItemId, World } from '../sim/world';
@@ -631,6 +636,19 @@ export function hubScreen(opts: {
         h('span', { class: 'rest-level' }, `${level}/${def.maxLevel}`)
       ),
       h('p', { class: 'rest-desc' }, def.description),
+      h(
+        'p',
+        { class: 'rest-desc rest-room' },
+        `Repairs ${
+          Object.entries(BUILDING_RESTORATIONS)
+            .filter(([, ids]) => ids.includes(def.id))
+            .map(
+              ([buildingId]) =>
+                SANCTUARY_BUILDINGS.find((b) => b.id === buildingId)?.name ?? buildingId
+            )
+            .join(' and ') || 'the Sanctuary rooms'
+        } inside: broken walls come down and its furniture returns.`
+      ),
       h('p', { class: 'rest-lore' }, def.lore),
       rebuild
     );
@@ -937,18 +955,25 @@ export function sanctuaryScreen(opts: {
         'aria-label': 'Feats',
       },
       ...FEATS.map((feat) => {
-        if (meta.feats.includes(feat.id))
-          return h('span', { class: 'feat unlocked', title: feat.text }, feat.name);
-        const progress = featProgress(feat.id, {
-          kills: meta.kills,
-          bestDepth: meta.bestDepth,
-          bestResonance: meta.bestResonance,
-          victories: meta.victories,
-        });
+        const unlocked = meta.feats.includes(feat.id);
+        const progress = unlocked
+          ? null
+          : featProgress(feat.id, {
+              kills: meta.kills,
+              bestDepth: meta.bestDepth,
+              bestResonance: meta.bestResonance,
+              victories: meta.victories,
+            });
+        // The feat's own words are printed, not hidden in a hover tooltip:
+        // players on touch screens (and at a glance) must see what to earn.
         return h(
           'span',
-          { class: 'feat locked', title: feat.text },
-          progress ? `${feat.name} · ${progress.current}/${progress.target}` : '···'
+          { class: unlocked ? 'feat unlocked' : 'feat locked', title: feat.text },
+          h('b', {}, feat.name),
+          h('span', { class: 'feat-text' }, feat.text),
+          progress
+            ? h('span', { class: 'feat-progress' }, `${progress.current}/${progress.target}`)
+            : null
         );
       })
     ),
@@ -970,9 +995,9 @@ export function sanctuaryScreen(opts: {
             role: 'region',
             'aria-label': 'Past expeditions',
           },
-          h('div', { class: 'gear-name' }, 'Past expeditions'),
+          h('div', { class: 'gear-name' }, 'Past expeditions · last five kept'),
           ...[...meta.runHistory]
-            .slice(-8)
+            .slice(-5)
             .reverse()
             .map((entry) =>
               h(
@@ -1123,8 +1148,23 @@ export function reliquaryScreen(opts: {
       { class: 'place-body' },
       h(
         'div',
-        { class: 'place-art' },
-        h('img', { src: assetUrl('sprites/props/furn_weapon_rack.png'), alt: '' }),
+        { class: 'place-art reliquary-art', 'data-attuned': attuned ?? '' },
+        // Attuning swaps the empty rack for the vault shrine with the chosen
+        // relic itself resting on it, so the choice is visible at a glance.
+        h('img', {
+          src: assetUrl(
+            attuned ? 'sprites/props/station_vault.png' : 'sprites/props/furn_weapon_rack.png'
+          ),
+          alt: '',
+        }),
+        attuned
+          ? h('img', {
+              class: 'reliquary-attuned-icon',
+              src: relicIconUrl(attuned),
+              alt: equipmentDef(attuned).name,
+              draggable: 'false',
+            })
+          : null,
         h('div', { class: 'place-art-caption' }, reliquaryCaption(attuned, rows.length))
       ),
       h(
@@ -1192,9 +1232,24 @@ export function cairnScreen(opts: {
       { class: 'place-body' },
       h(
         'div',
-        { class: 'place-art cairn-art' },
+        { class: 'place-art cairn-art', 'data-offerings': String(banked) },
         h('img', { src: assetUrl('sprites/props/cairn_stack.png'), alt: '' }),
-        h('div', { class: 'place-art-caption' }, 'Offerings rest here until the road calls.')
+        // Each banked offering visibly raises the stack, stone on stone.
+        ...Array.from({ length: banked }, () =>
+          h('img', {
+            class: 'cairn-stone',
+            src: assetUrl('sprites/props/cairn_stack.png'),
+            alt: '',
+            draggable: 'false',
+          })
+        ),
+        h(
+          'div',
+          { class: 'place-art-caption' },
+          banked > 0
+            ? `${banked} offering${banked === 1 ? '' : 's'} stacked here, ${banked * CAIRN_SHARDS} shards strong.`
+            : 'Offerings rest here until the road calls.'
+        )
       ),
       h(
         'div',
@@ -1367,7 +1422,10 @@ export function reforgeScreen(opts: {
             })();
       return h(
         'div',
-        { class: `gear-row ${def.rarity}${rank > 0 ? ' attuned' : ''}` },
+        {
+          class: `gear-row ${def.rarity}${rank > 0 ? ' attuned' : ''}${rank > 0 ? ` sparkle-${rank}` : ''}`,
+          'data-sparkle': String(rank),
+        },
         h('span', { class: 'gear-slot' }, relicIcon(defId), def.slot),
         h(
           'div',
@@ -1784,6 +1842,13 @@ export function dialogueScreen(opts: {
           `Trust ${'♥'.repeat(opts.trust)}${'♡'.repeat(3 - opts.trust)}`,
           opts.trustBonus > 0
             ? h('span', {}, ` · +${opts.trustBonus} echo friends' share on claims`)
+            : null,
+          heartMaxBonus(opts.npcId, opts.trust)
+            ? h(
+                'span',
+                { class: 'heart-bonus' },
+                ` · ${heartMaxBonus(opts.npcId, opts.trust)!.text} for good`
+              )
             : null
         ),
         h(
@@ -1813,7 +1878,7 @@ export function dialogueScreen(opts: {
           h(
             'div',
             { class: 'cp-note' },
-            `${Math.min(opts.progress, quest.target)} / ${quest.target} · reward ${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${quest ? (questBonusNote(quest, opts.progress) ?? '') : ''}${
+            `${Math.min(opts.progress, quest.target)} / ${quest.target} · reward ${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${quest ? (questBonusNote(quest, opts.progress) ?? '') : ''}${questPermanentBonus(quest.id) ? ` · permanent: ${questPermanentBonus(quest.id)!.text}` : ''}${
               opts.accepted &&
               !opts.claimed &&
               opts.rushMinutes !== undefined &&
@@ -2125,14 +2190,14 @@ export function inventoryScreen(
     h(
       'div',
       { class: 'gear-stats' },
-      statChip('Melee', `${s.meleeDamage}`),
-      statChip('Bolt', `${s.boltDamage}`),
+      statChip('Melee', `${Math.round(s.meleeDamage)}`),
+      statChip('Bolt', `${Math.round(s.boltDamage)}`),
       statChip('Armor', `${Math.round(s.damageReduction * 100)}%`),
       statChip('Crit', `${Math.round(s.critChance * 100)}%`),
       statChip('Lifesteal', `${Math.round(s.lifesteal * 100)}%`),
       statChip('Move', `${Math.round(s.moveSpeed)}`),
       statChip('AtkSpd', `${s.attackSpeed.toFixed(2)}x`),
-      statChip('Mana', `${s.maxMana}`)
+      statChip('Mana', `${Math.round(s.maxMana)}`)
     ),
     grid,
     detail,
@@ -2428,28 +2493,13 @@ function detailCard(
 export function trainingScreen(
   meta: Meta,
   onPick: (id: 'sword' | 'spear' | 'greatsword') => void,
-  onTrainDash: () => void,
   onBack: () => void
 ): HTMLElement {
-  const dashCost = dashTrainingCost(meta);
-  const dashTier = dashTrainingTier(meta);
-  const dashNote = dashTrainingNote(meta);
-  const dashButton = button(
-    dashCost === undefined ? 'Learned' : `${dashCost} echoes`,
-    onTrainDash,
-    'btn small'
-  );
-  dashButton.disabled = dashCost === undefined || meta.echoes < dashCost;
-  dashButton.dataset.action = 'dash-training';
-  dashButton.setAttribute(
-    'aria-label',
-    dashCost === undefined
-      ? rowActionLabel('Dash reach', `x${dashTier + 1}`)
-      : rowActionLabel('Train dash reach', `x${dashTier + 1}`, `${dashCost} echoes`)
-  );
-  const dashRow = h(
+  // Dash reach is no longer sold here: it is earned inside an expedition as
+  // the Long Stride skill card on level-up (up to three times the base dash).
+  const dashNoteRow = h(
     'div',
-    { class: 'panel dash-training' },
+    { class: 'panel' },
     h(
       'div',
       { class: 'gear-row' },
@@ -2457,14 +2507,13 @@ export function trainingScreen(
       h(
         'div',
         { class: 'gear-copy' },
-        h('div', { class: 'gear-name' }, `Dash reach · x${dashTier + 1}`),
+        h('div', { class: 'gear-name' }, 'Dash reach · Long Stride skill card'),
         h(
           'div',
           { class: 'gear-desc' },
-          'Training widens the dash in the maze and in every Sanctuary room, up to three times the base reach.'
+          'Widen your dash in the maze by taking Long Stride when the walker levels up; two cards take it to three times the base reach. The Training Yard no longer sells dash training.'
         )
-      ),
-      dashButton
+      )
     )
   );
   const cards = WEAPONS.map((weapon) => {
@@ -2522,17 +2571,27 @@ export function trainingScreen(
     h(
       'div',
       { class: 'subtitle' },
-      'Choose the stance every expedition begins with, and train the dash reach that carries into every room. Switch stance mid-run with 1 / 2 / 3.'
+      'Choose the stance every expedition begins with. Dash reach comes from Long Stride skill cards in the maze. Switch stance mid-run with 1 / 2 / 3.'
     ),
     h('div', { class: 'hub-grid' }, ...cards),
-    dashRow,
-    dashNote ? h('div', { class: 'meta-line dash-training-note' }, dashNote) : null,
+    dashNoteRow,
     h('div', { class: 'menu' }, button('Back', onBack, 'btn primary'))
   );
 }
 
 /** Echoes one meditation costs; the purchase in App checks the same number. */
 export const MEDITATION_COST = 20;
+
+/**
+ * The stone's image per state: silent rock with no boon, then the shrine of
+ * the boon resting in the walker. Meditating visibly changes the stone.
+ */
+export const MEDITATION_ART: Readonly<Record<string, string>> = {
+  none: 'sprites/props/station_meditation.png',
+  vitality: 'sprites/props/station_hearth.png',
+  edge: 'sprites/props/station_armory.png',
+  flow: 'sprites/props/station_wellspring.png',
+};
 
 export function meditationScreen(
   meta: Meta,
@@ -2583,8 +2642,8 @@ export function meditationScreen(
       { class: 'place-body' },
       h(
         'div',
-        { class: 'place-art' },
-        h('img', { src: assetUrl('sprites/props/station_meditation.png'), alt: '' }),
+        { class: `place-art${chosen ? ' meditating' : ''}`, 'data-boon': meta.boon ?? '' },
+        h('img', { src: assetUrl(MEDITATION_ART[meta.boon ?? 'none']), alt: '' }),
         h(
           'div',
           { class: 'place-art-caption' },

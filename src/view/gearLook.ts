@@ -5,7 +5,20 @@
  */
 import equipmentData from '@data/equipment.json';
 import relicColors from '@data/relic_colors.json';
-import { equipmentExists, liveEquipment, type EquipmentSlots } from '../sim/equipment';
+import {
+  equipmentExists,
+  liveEquipment,
+  reforgeSparkle,
+  type EquipmentSlots,
+  type SparkleLookData,
+} from '../sim/equipment';
+
+export type { SparkleLookData };
+
+/** Sparkle a worn reforge rank earns the wanderer: grows with the highest rank worn. */
+export function sparkleForRank(rank: number): SparkleLookData {
+  return reforgeSparkle(rank);
+}
 
 export interface ArmorLook {
   /** Target hue of the robe, in degrees. */
@@ -323,6 +336,10 @@ export interface GearLooks {
   cape: ArmorLook | null;
   headId: string | null;
   head: HeadLook | null;
+  /** Highest reforge rank among live worn relics. */
+  maxRank: number;
+  /** Sparkle that rank earns on the wanderer and the doll. */
+  sparkle: SparkleLookData;
 }
 
 /** The looks for what is worn; an id with no look is treated as nothing worn, never an error. */
@@ -345,6 +362,7 @@ export function gearLooks(equipment: EquipmentSlots, stance = ''): GearLooks {
   const cape = capeId !== null ? (CAPE_LOOKS[capeId] ?? null) : null;
   const headId = live.head?.defId ?? null;
   const head = headId !== null ? (HEAD_LOOKS[headId] ?? null) : null;
+  const maxRank = Math.max(0, ...Object.values(live).map((item) => item?.rank ?? 0));
   return {
     weaponId: weapon ? weaponId : null,
     weapon,
@@ -356,5 +374,7 @@ export function gearLooks(equipment: EquipmentSlots, stance = ''): GearLooks {
     cape,
     headId: head ? headId : null,
     head,
+    maxRank,
+    sparkle: sparkleForRank(maxRank),
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRun, restoreRun } from '../src/sim/run';
-import { reforgeScale } from '../src/sim/equipment';
+import { REFORGE_STEP, reforgeScale } from '../src/sim/equipment';
 
 function withRelic(place: 'worn' | 'bag', rank: unknown) {
   const run = createRun(1, []) as unknown as Record<string, any>;
@@ -38,7 +38,7 @@ describe('restoreRun keeps every relic reforge rank usable', () => {
     const max = withRelic('worn', 3);
     expect(over.player.equipment.trinket?.rank).toBe(3);
     expect(over.player.stats).toEqual(max.player.stats);
-    expect(reforgeScale(over.player.equipment.trinket?.rank ?? 0)).toBeCloseTo(1.36, 10);
+    expect(reforgeScale(over.player.equipment.trinket?.rank ?? 0)).toBeCloseTo(1 + REFORGE_STEP * 3, 10);
   });
 
   it('floors a negative or fractional rank into the legal range', () => {

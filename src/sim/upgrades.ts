@@ -50,7 +50,7 @@ export const BASE_STATS: Readonly<PlayerStats> = {
   maxHealth: 100,
   maxMana: 60,
   manaRegen: 5,
-  moveSpeed: 175,
+  moveSpeed: 190,
   meleeDamage: 16,
   attackSpeed: 1,
   critChance: 0.05,

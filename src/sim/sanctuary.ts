@@ -394,6 +394,60 @@ export function buildingById(id: string): SanctuaryBuilding | undefined {
   return SANCTUARY_BUILDINGS.find((b) => b.id === id);
 }
 
+/**
+ * Which Sanctuary restorations rebuild each resident's room. Restoring a
+ * structure repairs its room: broken plan walls come down and the missing
+ * furniture goes back (see buildBuildingFloor and restorationDecor). The
+ * gardener's beds drink from both the Wellspring and the Infirmary herbs.
+ */
+export const BUILDING_RESTORATIONS: Readonly<Record<string, readonly string[]>> = {
+  archivist: ['watchtower'],
+  smith: ['armory'],
+  gardener: ['wellspring', 'infirmary'],
+  warden: ['bulwark'],
+  lamplighter: ['vault'],
+  hearthkeeper: ['hearth'],
+};
+
+/** Restoration stage of one room (0..2): its restorations' levels, summed and capped. */
+export function buildingRestorationLevel(
+  buildingId: string,
+  restorations: Readonly<Record<string, number>>
+): number {
+  const ids = BUILDING_RESTORATIONS[buildingId] ?? [];
+  const sum = ids.reduce((total, id) => total + Math.max(0, Math.floor(restorations[id] ?? 0)), 0);
+  return Math.max(0, Math.min(2, sum));
+}
+
+/**
+ * Furniture a restoration puts back, on top of the room's authored decor:
+ * lanterns and a banner at the first level, a great rug and candles at the
+ * second. Spots sit in the room's spare corners and centre lane, clear of
+ * the spawn mat, the door and the resident's post.
+ */
+export function restorationDecor(
+  building: SanctuaryBuilding,
+  restorationLevel: number
+): SanctuaryDecorSpot[] {
+  const level = Math.max(0, Math.min(2, Math.floor(restorationLevel)));
+  if (level === 0) return [];
+  const extras: SanctuaryDecorSpot[] = [
+    { prop: 'furn_lantern', tx: 3, ty: 3, size: 54 },
+    { prop: 'furn_banner', tx: 21, ty: 3, size: 58 },
+  ];
+  if (level >= 2) {
+    extras.push(
+      { prop: 'furn_rug', tx: 12, ty: 9, size: 84, layer: 'ground' },
+      { prop: 'furn_candle', tx: 3, ty: 13, size: 42 },
+      { prop: 'furn_candle', tx: 21, ty: 13, size: 42 }
+    );
+  }
+  return extras.filter(
+    (spot) =>
+      !building.decor.some((d) => d.prop === spot.prop && d.tx === spot.tx && d.ty === spot.ty)
+  );
+}
+
 /** Portrait sprite for an NPC id, following the same authored art as their room body. */
 export function portraitForNpc(id: string): string {
   return buildingById(id)?.residentSprite ?? `npc_${id}`;
@@ -515,12 +569,30 @@ function carveRoom(grid: TileGrid, decoAt: (tx: number, ty: number) => Deco | un
  * A single sealed room: walls all round, a lit ward ring, and a clear mat at
  * the entrance so the walker never spawns inside furniture.
  */
-export function buildBuildingFloor(building: SanctuaryBuilding): FloorMap {
+export function buildBuildingFloor(building: SanctuaryBuilding, restorationLevel = 0): FloorMap {
   const grid = new TileGrid(GRID_W, GRID_H);
   carveRoom(grid, (tx, ty) => interiorDeco(building, tx, ty));
+  // Restoring the room takes its broken walls down: four plan walls per
+  // level come back as floor (never the spawn, door or resident tiles, and
+  // never the sealed outer ring carveRoom adds around the room).
+  const repairs = Math.max(0, Math.min(2, Math.floor(restorationLevel))) * 4;
+  let repaired = 0;
   building.plan.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++)
-      if (row[x] === '#') grid.set(ROOM_X + x, ROOM_Y + y, Tile.Wall);
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] !== '#') continue;
+      const tx = ROOM_X + x;
+      const ty = ROOM_Y + y;
+      const kept =
+        (tx === INTERIOR_SPAWN.tx && ty === INTERIOR_SPAWN.ty) ||
+        (tx === INTERIOR_EXIT.tx && ty === INTERIOR_EXIT.ty) ||
+        (tx === INTERIOR_RESIDENT.tx && ty === INTERIOR_RESIDENT.ty);
+      if (!kept && repaired < repairs) {
+        grid.set(tx, ty, Tile.Floor);
+        repaired++;
+      } else {
+        grid.set(tx, ty, Tile.Wall);
+      }
+    }
   });
   // Keep the door approach and the spot in front of the resident plain.
   for (let tx = INTERIOR_EXIT.tx - 2; tx <= INTERIOR_EXIT.tx + 2; tx++) {

@@ -10,10 +10,8 @@ import { NO_INPUT } from '../sim/entities';
 import type { SimEvent } from '../sim/events';
 import {
   attuneRelic,
-  buyDashTraining,
   checkpointForDepth,
   chooseAspect,
-  dashTrainingTier,
   reforgeRelic,
   createExpedition,
   echoBreakdown,
@@ -619,7 +617,11 @@ export class App {
     this.hud.setVisible(false);
     this.input.releaseAll();
     this.deathTimer = -1;
-    this.world = new World(run, { sanctuary: true, building: id });
+    this.world = new World(run, {
+      sanctuary: true,
+      building: id,
+      restorations: this.meta.restorations,
+    });
     this.renderer.showFloor(this.world);
     // The menu and the Sanctuary keep their hand-tuned procedural ambience.
     this.sound.playAmbience('sanctuary');
@@ -985,7 +987,7 @@ export class App {
     render();
   }
 
-  /** Pick the weapon every expedition starts with and train the dash reach. */
+  /** Pick the weapon every expedition starts with. Dash reach is earned in-run. */
   private showTraining(): void {
     this.state = 'hub';
     this.input.releaseAll();
@@ -999,17 +1001,6 @@ export class App {
             this.meta = { ...this.meta, startingWeapon: id };
             if (this.world) this.world.player.weapon = id;
             this.store.saveMeta(this.meta);
-            render();
-            this.restoreListState(list);
-          },
-          () => {
-            const next = buyDashTraining(this.meta);
-            if (!next) return;
-            const list = this.captureListState();
-            this.sound.click();
-            this.meta = next;
-            this.store.saveMeta(this.meta);
-            this.screens.notice(`Dash reach trained · x${dashTrainingTier(this.meta) + 1}`);
             render();
             this.restoreListState(list);
           },
@@ -1058,8 +1049,8 @@ export class App {
         // must keep climbing past the base target so the stretch goal is visible where it is claimed.
         const progress = quest ? questRawProgress(quest, snapshot) : 0;
         const state = questStateFor(quest, accepted, claimed, progress);
-        const stories = npcStories(npcId, snapshot, this.meta.victories, state);
         const trust = trustLevel(this.meta, npcId);
+        const stories = npcStories(npcId, snapshot, this.meta.victories, state, trust);
         const request = requestForNpc(npcId);
         const wantedRelic = request
           ? {

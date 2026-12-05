@@ -215,6 +215,8 @@ export class ActorView {
   private readonly headwearG = new Graphics();
   /** Lit blade overlay for a worn weapon relic. */
   private readonly weaponG = new Graphics();
+  /** Twinkling sparkle earned by worn reforge ranks. */
+  private readonly sparkleG = new Graphics();
   private readonly playerLight: Sprite;
   private readonly enemies = new Map<number, ActorSprite>();
   private readonly projectiles = new Map<number, Tracked>();
@@ -261,6 +263,7 @@ export class ActorView {
     this.headwearG.position.set(0, -33.5);
     this.headwearG.scale.set(0.82);
     this.player.root.addChild(this.headwearG);
+    this.player.root.addChild(this.sparkleG);
     this.actors.addChild(this.player.root);
     this.addDecor();
     this.playerLight = this.glow(PLAYER_COLOR, 260, 0.16);
@@ -603,6 +606,7 @@ export class ActorView {
     }
     this.drawHeadwear(p.action === 'dead' ? null : looks.head);
     this.drawWeaponRelic(p.action === 'dead' ? null : looks.weapon, p.weapon);
+    this.drawSparkle(p.action === 'dead' ? null : looks.sparkle, body, p);
     if (looks.weapon !== null && p.action !== 'dead') {
       // Mirror the body's lean, squash and swing offset so the glow stays on
       // the blade through attacks and dashes, like the hat stays on the hood.
@@ -652,6 +656,43 @@ export class ActorView {
     const [x1, y1, x2, y2] = weaponGlowLine(stance);
     g.moveTo(x1, y1).lineTo(x2, y2).stroke({ width: 7, color: weapon.glow, alpha: 0.22 });
     g.moveTo(x1, y1).lineTo(x2, y2).stroke({ width: 2.5, color: weapon.color, alpha: 0.95 });
+  }
+
+  /**
+   * Reforge sparkle: star glints orbiting the wanderer, count and size
+   * growing with the best rank worn (gearLook.sparkleForRank). Twinkle is
+   * still under reduced motion, like the trinket orb.
+   */
+  private drawSparkle(
+    sparkle: { stars: number; size: number } | null,
+    body: { x: number; y: number; alpha: number; scale: { x: number; y: number } },
+    p: Player
+  ): void {
+    const g = this.sparkleG;
+    g.clear();
+    const stars = sparkle?.stars ?? 0;
+    g.visible = stars > 0;
+    if (!sparkle || stars === 0) return;
+    const sx = body.scale.x / this.player.baseScale;
+    const sy = body.scale.y / this.player.baseScale;
+    const still = prefersReducedMotion();
+    const alpha = 0.85 * body.alpha * (p.hurtFlash > 0 ? 0.45 : 1);
+    for (let i = 0; i < stars; i++) {
+      const angle = still ? i * 1.7 : this.time * 1.4 + (i * 2 * Math.PI) / stars;
+      const radius = 20 + (i % 3) * 4;
+      const cx = body.x + Math.cos(angle) * radius * sx;
+      const cy = body.y - 20 + Math.sin(angle) * radius * 0.55 * sy;
+      const twinkle = still ? 1 : 0.6 + 0.4 * Math.sin(this.time * 5 + i * 1.3);
+      const r = (sparkle.size / 2) * twinkle;
+      // A four-point glint: two tapered arms through the star's centre.
+      g.moveTo(cx - r, cy)
+        .lineTo(cx + r, cy)
+        .stroke({ width: 1.1, color: 0xffe9a8, alpha });
+      g.moveTo(cx, cy - r)
+        .lineTo(cx, cy + r)
+        .stroke({ width: 1.1, color: 0xffe9a8, alpha });
+      g.circle(cx, cy, Math.max(0.8, r * 0.32)).fill({ color: 0xfff6d8, alpha });
+    }
   }
 
   /** Worn headwear: each relic gets its own silhouette and colours. */

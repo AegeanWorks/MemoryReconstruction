@@ -3979,7 +3979,9 @@
   .screen.hub.set-out > * {
     flex-shrink: 0;
   }
-  .screen.hub.set-out .panel {
+  /* The vault list keeps its own scroll region even on short screens;
+     without this exclusion it ran the whole Set Out page past the fold. */
+  .screen.hub.set-out .panel:not(.vault-sell) {
     max-height: none;
     overflow: visible;
   }
@@ -4033,6 +4035,13 @@
   .screen.hub.set-out > .daily-panel {
     width: 100%;
     justify-self: stretch;
+    flex-wrap: wrap;
+  }
+  /* The copy takes its own line before the button wraps under it, instead of
+     the button riding over the daily text in a half-width column. */
+  .screen.hub.set-out > .daily-panel .daily-copy {
+    flex: 1 1 150px;
+    min-width: 0;
   }
   /* Halved, the daily panel squeezed the daily button into three stacked lines. */
   .screen.hub.set-out > .daily-panel .btn {
@@ -4391,8 +4400,12 @@
   z-index: 1;
 }
 .doll-headwear[data-shape="hood"] {
+  /* A cowl over the crown only: the face below stays the wanderer's own,
+     matching the in-world hood that stops at the brow. */
+  height: 15px;
+  top: 23%;
   background: var(--hat);
-  clip-path: polygon(50% 0, 82% 16%, 100% 52%, 100% 100%, 0 100%, 0 52%, 18% 16%);
+  clip-path: polygon(50% 0, 85% 28%, 100% 70%, 94% 100%, 6% 100%, 0 70%, 15% 28%);
 }
 .doll-headwear[data-shape="hood"]::after {
   content: '';
@@ -4404,6 +4417,8 @@
   background: var(--hat-trim);
 }
 .doll-headwear[data-shape="helm"] {
+  height: 16px;
+  top: 23%;
   background: var(--hat);
   border-radius: 50% 50% 22% 22% / 65% 65% 22% 22%;
 }
@@ -4450,6 +4465,8 @@
   background: var(--hat-trim);
 }
 .doll-headwear[data-shape="visor"] {
+  height: 15px;
+  top: 24%;
   background: var(--hat);
   border-radius: 42% 42% 18% 18% / 55% 55% 18% 18%;
 }
@@ -5161,6 +5178,143 @@
 .building-art img.building-badge {
   animation: hub-breathe 5.6s ease-in-out infinite reverse;
 }
+/* Wave 36: station art reacts, reforge sparkle grows, feats read as a section. */
+.place-art.cairn-art,
+.place-art.reliquary-art {
+  position: relative;
+}
+.cairn-art .cairn-stone {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  width: 118px;
+  height: 118px;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+.cairn-art[data-offerings='2'] .cairn-stone:nth-of-type(3),
+.cairn-art[data-offerings='3'] .cairn-stone:nth-of-type(3) {
+  bottom: 122px;
+}
+.cairn-art[data-offerings='3'] .cairn-stone:nth-of-type(4) {
+  bottom: 152px;
+}
+.reliquary-art img.reliquary-attuned-icon {
+  /* Anchored from the panel's bottom (where the shrine art rests) so the
+     relic sits on the shrine lid at any panel height, not floating. */
+  position: absolute;
+  left: 50%;
+  bottom: 168px;
+  width: 66px;
+  height: 66px;
+  transform: translateX(-50%);
+  z-index: 1;
+  filter: drop-shadow(0 0 14px rgba(255, 217, 138, 0.85));
+}
+.place-art.meditating img {
+  animation: meditation-glow 2.4s ease-in-out infinite;
+}
+@keyframes meditation-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6)) brightness(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(255, 217, 138, 0.55)) brightness(1.18);
+  }
+}
+.feat {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 238px;
+  border-radius: 10px;
+  text-align: left;
+}
+.feat .feat-text {
+  font-size: 10.5px;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+.feat .feat-progress {
+  font-size: 10px;
+  color: var(--cyan);
+}
+.heart-bonus {
+  color: var(--gold);
+}
+.gear-row.sparkle-1 .gear-name {
+  text-shadow: 0 0 6px rgba(255, 217, 138, 0.55);
+}
+.gear-row.sparkle-2 .gear-name {
+  text-shadow: 0 0 9px rgba(255, 217, 138, 0.75);
+}
+.gear-row.sparkle-2 .gear-name::after {
+  content: ' ✦';
+  color: var(--gold);
+}
+.gear-row.sparkle-3 .gear-name {
+  text-shadow: 0 0 12px rgba(255, 217, 138, 0.95);
+}
+.gear-row.sparkle-3 .gear-name::after {
+  content: ' ✦✦✦';
+  color: var(--gold);
+}
+.doll-figure[data-sparkle='1']::before,
+.doll-figure[data-sparkle='2']::before,
+.doll-figure[data-sparkle='3']::before {
+  content: '✦';
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  z-index: 2;
+  color: #ffe9a8;
+  font-size: 13px;
+  text-shadow: 0 0 8px rgba(255, 217, 138, 0.9);
+  animation: doll-sparkle-twinkle 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.doll-figure[data-sparkle='2']::after,
+.doll-figure[data-sparkle='3']::after {
+  content: '✦✦';
+  position: absolute;
+  right: 14%;
+  bottom: 18%;
+  z-index: 2;
+  color: #ffe9a8;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 9px rgba(255, 217, 138, 0.9);
+  animation: doll-sparkle-twinkle 2.1s ease-in-out infinite 0.5s;
+  pointer-events: none;
+}
+.doll-figure[data-sparkle='3']::before {
+  font-size: 17px;
+  text-shadow: 0 0 14px rgba(255, 217, 138, 1);
+}
+@keyframes doll-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .place-art.meditating img,
+  .doll-figure[data-sparkle='1']::before,
+  .doll-figure[data-sparkle='2']::before,
+  .doll-figure[data-sparkle='3']::before,
+  .doll-figure[data-sparkle='2']::after,
+  .doll-figure[data-sparkle='3']::after {
+    animation: none;
+  }
+}
+
 
 /* Sanctuary hub: the place warms as it is restored. `--restored` (0 to 1) is the share of restoration
    levels bought; a hearth glow rises from the floor with it, so a bare sanctuary is cold and a rebuilt

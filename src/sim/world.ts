@@ -19,7 +19,9 @@ import { doorHangings } from './decor';
 import { generateFloor, roomAt, roomCentrePx, type FloorMap, type Room } from './dungeon';
 import {
   buildingById,
+  buildingRestorationLevel,
   buildBuildingFloor,
+  restorationDecor,
   INTERIOR_EXIT,
   INTERIOR_RESIDENT,
   INTERIOR_SPAWN,
@@ -255,7 +257,12 @@ export class World implements Arena {
 
   constructor(
     readonly run: RunState,
-    options: { sanctuary?: boolean; building?: string } = {}
+    options: {
+      sanctuary?: boolean;
+      building?: string;
+      /** Sanctuary restoration levels; the resident's room is built repaired. */
+      restorations?: Readonly<Record<string, number>>;
+    } = {}
   ) {
     if (options.sanctuary) {
       const building = buildingById(options.building ?? '');
@@ -271,7 +278,8 @@ export class World implements Arena {
         finale: false,
         layout: 'branch',
       };
-      this.floor = buildBuildingFloor(building);
+      const restorationLevel = buildingRestorationLevel(building.id, options.restorations ?? {});
+      this.floor = buildBuildingFloor(building, restorationLevel);
       this.rng = new Rng(0x5a17c0de);
       this.rooms = [{ phase: 'cleared', wavesLeft: 0, spawnDelay: 0 }];
       this.visited = [true];
@@ -283,7 +291,7 @@ export class World implements Arena {
       run.player.action = 'idle';
       run.player.knockX = 0;
       run.player.knockY = 0;
-      this.placeBuilding(building);
+      this.placeBuilding(building, restorationLevel);
       return;
     }
     this.mode = 'dungeon';
@@ -1046,8 +1054,8 @@ export class World implements Arena {
   }
 
   /** Places the resident and the doorway back to the hub in this one room. */
-  private placeBuilding(building: SanctuaryBuilding): void {
-    for (const item of building.decor) {
+  private placeBuilding(building: SanctuaryBuilding, restorationLevel = 0): void {
+    for (const item of [...building.decor, ...restorationDecor(building, restorationLevel)]) {
       const p = spotToPixels(item);
       this.decor.push({
         x: p.x,

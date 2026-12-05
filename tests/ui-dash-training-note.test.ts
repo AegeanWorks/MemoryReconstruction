@@ -40,8 +40,13 @@ describe('the Training Yard dash note', () => {
     expect(note).not.toContain(`${DASH_TRAINING_COSTS[1] + 1} more`);
   });
 
-  it('is rendered by the Training Yard', () => {
-    expect(screens).toContain('dashTrainingNote(');
-    expect(screens).toContain('dash-training-note');
+  it('is superseded: the Training Yard sells no dash training any more', () => {
+    // Wave 36: dash reach moved to the Long Stride skill card inside a run,
+    // so the Training Yard must not render the old purchase note at all.
+    const start = screens.indexOf('export function trainingScreen');
+    const slice = screens.slice(start, screens.indexOf('MEDITATION_ART', start));
+    expect(slice).not.toContain('dashTrainingNote(');
+    expect(slice).not.toContain('dash-training');
+    expect(slice).toContain('Long Stride');
   });
 });

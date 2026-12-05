@@ -40,8 +40,20 @@ export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = [
 /** Carried (unequipped) relics the bag holds before pickups start selling. */
 export const INVENTORY_SLOTS = 20;
 /** Each reforge rank multiplies a relic's numeric mods by this fraction. */
-export const REFORGE_STEP = 0.12;
+export const REFORGE_STEP = 0.25;
 export const REFORGE_MAX = 3;
+
+/** How much sparkle a reforge rank puts on a relic: more stars, larger, per rank. */
+export interface SparkleLookData {
+  stars: number;
+  size: number;
+}
+
+/** Sparkle for a reforge rank (0..3): no sparkle unranked, then ever brighter. */
+export function reforgeSparkle(rank: number): SparkleLookData {
+  const level = Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank)));
+  return { stars: level * 2, size: 6 + level * 2 };
+}
 
 /** The multiplier a relic's numeric mods get at a rank, clamped to the ranks the sim can hold. */
 export function reforgeScale(rank: number): number {
@@ -234,16 +246,26 @@ export function setMods(equipped: EquipmentSlots | undefined): Partial<PlayerSta
   return out as Partial<PlayerStats>;
 }
 
-/** One scaling rule for reforge display and the sim that actually applies it. */
+/**
+ * One scaling rule for reforge display and the sim that actually applies it.
+ * Integer mods must visibly move at every rank: +12% of +4 rounds back to
+ * +4 on the sheet, so a paid rank looked like a no-op. A forged integer mod
+ * therefore always grows by at least one per rank (and by the full scaled
+ * amount whenever that is more), in the mod's own direction.
+ */
 export function scaledModValue(key: string, raw: number, scale: number): number {
-  return INTEGER.has(key as keyof PlayerStats) && raw === 1 && scale > 1 ? 2 : raw * scale;
+  if (!INTEGER.has(key as keyof PlayerStats) || scale <= 1 || raw === 0) return raw * scale;
+  const steps = Math.max(0, Math.min(REFORGE_MAX, Math.round((scale - 1) / REFORGE_STEP)));
+  return raw > 0
+    ? Math.max(raw + steps, Math.round(raw * scale))
+    : Math.min(raw - steps, Math.round(raw * scale));
 }
 
 function applyMods(out: PlayerStats, mods: Partial<PlayerStats>, scale: number): void {
   for (const [key, raw] of Object.entries(mods)) {
     if (typeof raw !== 'number') continue;
-    // Reforge must move every mod it promises: a +1 integer mod rounded back to +1 left ranks
-    // 1-3 with no benefit on that line. Only that case rounds up, leaving larger mods untouched.
+    // Reforge must move every mod it promises, so scaledModValue grows integer
+    // mods by at least one per rank instead of rounding the gain away.
     const value = scaledModValue(key, raw, scale);
     const stat = key as keyof PlayerStats;
     const current = out[stat];

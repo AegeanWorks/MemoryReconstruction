@@ -54,17 +54,19 @@ describe('permanent dash training', () => {
     expect(dashTrainingTier(banked(0, 9))).toBe(2);
   });
 
-  it('gives every expedition the trained reach, including Sanctuary rooms', () => {
+  it('no longer applies stored legacy tiers: dash reach is a Long Stride card', () => {
+    // Wave 36 moved dash reach off the Training Yard and into the in-run
+    // skill cards (the dash_reach upgrade). An old save's stored tiers still
+    // parse (see the round-trip test below) but grant nothing at the gate.
     const trained = banked(0, 2);
     const run = createExpedition(5, [], 0, trained);
-    expect(run.player.stats.dashDistance).toBe(3);
-    // A sanctuary room is built at depth 0, so only permanent training can
-    // reach it: this is the "outside the fight" case the player asked for.
+    expect(run.player.stats.dashDistance).toBe(BASE_STATS.dashDistance);
+    expect(run.player.upgrades.dash_reach ?? 0).toBe(0);
     const room = new World(createExpedition(5, [], 0, trained), {
       sanctuary: true,
       building: 'archivist',
     });
-    expect(room.player.stats.dashDistance).toBe(3);
+    expect(room.player.stats.dashDistance).toBe(BASE_STATS.dashDistance);
     expect(room.mode).toBe('sanctuary');
   });
 

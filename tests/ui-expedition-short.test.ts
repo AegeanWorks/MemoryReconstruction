@@ -33,8 +33,11 @@ describe('short-screen Set Out screen', () => {
 
   it('stops the flex column from shrinking panels into strips', () => {
     expect(short).toMatch(/\.screen\.hub\.set-out > \* \{[^}]*flex-shrink: 0/s);
-    expect(short).toMatch(/\.screen\.hub\.set-out \.panel \{[^}]*max-height: none/s);
-    expect(short).toMatch(/\.screen\.hub\.set-out \.panel \{[^}]*overflow: visible/s);
+    // Wave 36: the vault relic list keeps its scroll region on short screens,
+    // so the un-pinning applies to every panel except .vault-sell.
+    expect(short).toMatch(/\.screen\.hub\.set-out \.panel:not\(\.vault-sell\) \{[^}]*max-height: none/s);
+    expect(short).toMatch(/\.screen\.hub\.set-out \.panel:not\(\.vault-sell\) \{[^}]*overflow: visible/s);
+    expect(short).not.toMatch(/\.vault-sell \{[^}]*max-height: none/s);
   });
 
   it('keeps each checkpoint name and its Start button on one compact row', () => {

@@ -13,6 +13,7 @@ import { refreshStats } from './player';
 import { Rng } from './rng';
 import { createRun, rollOmen, type Difficulty, type RunState } from './run';
 import { isAspectId, type AspectId } from './aspects';
+import { permanentBonusStacks } from './bonuses';
 import { rollChoices } from './upgrades';
 
 export {
@@ -24,7 +25,12 @@ export {
   type AspectId,
 } from './aspects';
 
-/** A structure the player can rebuild; each level grants starting upgrades. */
+/**
+ * A structure the player can rebuild; each level grants starting upgrades.
+ * Prices are deliberately steep (hundreds of echoes a level): a rebuilt
+ * Sanctuary is a long-term home project, not a first-evening purchase, and
+ * every level also repairs its resident's room (see sanctuary.ts).
+ */
 export interface RestorationDef {
   id: string;
   name: string;
@@ -41,7 +47,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'hearth',
     name: 'The Hearth',
-    cost: 20,
+    cost: 200,
     maxLevel: 2,
     description: '+20 max health per level',
     lore: 'Stones that remembered warmth. The first thing rebuilt is the fire.',
@@ -51,7 +57,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'armory',
     name: 'The Armory',
-    cost: 25,
+    cost: 250,
     maxLevel: 2,
     description: '+18% melee damage per level',
     lore: 'Racks for the blades walkers carried home and never spoke about.',
@@ -61,7 +67,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'infirmary',
     name: 'The Infirmary',
-    cost: 20,
+    cost: 200,
     maxLevel: 2,
     description: '+1 potion capacity per level',
     lore: 'Where the wounds of remembering are dressed and sent back out.',
@@ -71,7 +77,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'wellspring',
     name: 'The Wellspring',
-    cost: 20,
+    cost: 200,
     maxLevel: 2,
     description: '+15 max mana and faster regeneration per level',
     lore: 'The old water still holds the shape of a sky nobody remembers.',
@@ -81,7 +87,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'watchtower',
     name: 'The Watchtower',
-    cost: 30,
+    cost: 300,
     maxLevel: 1,
     description: '+8% critical chance',
     lore: 'From the top, walkers can see which memory is missing before it is gone.',
@@ -91,7 +97,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'bulwark',
     name: 'The Bulwark',
-    cost: 35,
+    cost: 350,
     maxLevel: 2,
     description: 'Take 10% less damage per level',
     lore: 'The wall that keeps the void out while the sanctuary sleeps.',
@@ -101,7 +107,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'vault',
     name: 'The Vault',
-    cost: 25,
+    cost: 250,
     maxLevel: 1,
     description: '+60% pickup radius, dashes recharge 15% faster',
     lore: 'What the walkers bring back is kept here until the sanctuary can use it.',
@@ -126,7 +132,7 @@ export interface SanctuaryProgress {
   offerings?: number;
   /** Weapon chosen at the Training Yard. */
   startingWeapon?: 'sword' | 'spear' | 'greatsword';
-  /** Permanent dash-reach training bought at the Training Yard (0..2). */
+  /** Legacy dash tiers from the old Training Yard; stored only so old saves parse. */
   dashReach?: number;
   /** One-shot meditation boon bought before an expedition. */
   boon?: 'vitality' | 'edge' | 'flow' | null;
@@ -134,6 +140,10 @@ export interface SanctuaryProgress {
   aspect?: AspectId;
   /** Permanent reforge ranks per vault relic id, 0..3. */
   relicRanks?: Readonly<Record<string, number>>;
+  /** Claimed resident chapters; each pays a permanent starting bonus. */
+  quests?: { claimed: readonly string[] };
+  /** Hearts of trust per resident; three full hearts pay a permanent bonus. */
+  trust?: Readonly<Record<string, number>>;
 }
 
 /** Sets the aspect; unknown ids are refused rather than silently stored. */
@@ -466,10 +476,15 @@ export function createExpedition(
     if (level > 0) p.upgrades[def.upgrade] = (p.upgrades[def.upgrade] ?? 0) + level * def.perLevel;
   }
 
-  // Permanent dash training reaches every world, including the Sanctuary's
-  // rooms, which begin at depth 0 and so get no vestige upgrades of their own.
-  const trainedReach = dashTrainingTier(progress);
-  if (trainedReach > 0) p.upgrades.dash_reach = trainedReach;
+  // Dash reach is earned inside the expedition now: the Long Stride skill
+  // card (the dash_reach upgrade) is the only way to widen a dash, so stored
+  // legacy dashReach tiers no longer apply here.
+  // Resident chapters and full trust pay permanent starting stacks (bonuses.ts).
+  for (const [upgrade, stacks] of Object.entries(
+    permanentBonusStacks(progress.quests?.claimed ?? [], progress.trust)
+  )) {
+    p.upgrades[upgrade] = (p.upgrades[upgrade] ?? 0) + stacks;
+  }
 
   const vestige = run.depth * 2;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
