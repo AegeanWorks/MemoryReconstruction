@@ -71,9 +71,33 @@ export function mapLegend(): string {
 /** The short HUD caption, shown only while a marker it explains is actually visible. */
 export function minimapMarkerHint(world: World): string | null {
   const known = knownRooms(world);
-  const hasTick = world.floor.rooms.some(
-    (room, id) => room.kind === 'combat' && world.rooms[id]?.phase === 'cleared' && known.has(id)
-  );
+  const tickKinds = ['chest', 'shrine', 'archive', 'lever', 'fountain', 'merchant', 'cache'];
+  const hasGoldTick = world.floor.rooms.some((room, id) => {
+    if (room.kind !== 'combat' || world.rooms[id]?.phase !== 'cleared' || !known.has(id))
+      return false;
+    return !world.interactables.some(
+      (it) =>
+        !it.used &&
+        tickKinds.includes(it.kind) &&
+        it.x >= room.x * TILE_SIZE &&
+        it.x <= (room.x + room.w) * TILE_SIZE &&
+        it.y >= room.y * TILE_SIZE &&
+        it.y <= (room.y + room.h) * TILE_SIZE
+    );
+  });
+  const hasCyanTick = world.floor.rooms.some((room, id) => {
+    if (room.kind !== 'combat' || world.rooms[id]?.phase !== 'cleared' || !known.has(id))
+      return false;
+    return world.interactables.some(
+      (it) =>
+        !it.used &&
+        tickKinds.includes(it.kind) &&
+        it.x >= room.x * TILE_SIZE &&
+        it.x <= (room.x + room.w) * TILE_SIZE &&
+        it.y >= room.y * TILE_SIZE &&
+        it.y <= (room.y + room.h) * TILE_SIZE
+    );
+  });
   const hasRing = world.interactables.some((item) => {
     if (
       item.used ||
@@ -91,8 +115,12 @@ export function minimapMarkerHint(world: World): string | null {
     );
     return !room || known.has(room.id);
   });
-  if (!hasTick && !hasRing) return null;
-  return 'Gold tick: cleared · cyan tick: secrets left · pulsing ring: unclaimed stop';
+  if (!hasGoldTick && !hasCyanTick && !hasRing) return null;
+  const parts: string[] = [];
+  if (hasGoldTick) parts.push('Gold tick: cleared');
+  if (hasCyanTick) parts.push('cyan tick: secrets left');
+  if (hasRing) parts.push('pulsing ring: unclaimed stop');
+  return parts.join(' · ');
 }
 
 /** Rooms worth showing: visited ones and their direct neighbours. */
@@ -309,23 +337,24 @@ export function drawMap(canvas: HTMLCanvasElement, world: World, time: number): 
     ctx.arc(ix, iy, Math.max(4, scale * 2) + pulse * 2, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Inner icon symbol for lore archives, levers and shops
+    // Inner icon symbol for lore archives, levers and shops (scaled with the map)
     ctx.fillStyle = color;
+    const glyph = Math.max(2.5, scale * 0.9);
     if (item.kind === 'archive') {
       ctx.beginPath();
-      ctx.moveTo(ix, iy - 2.5);
-      ctx.lineTo(ix + 2.5, iy);
-      ctx.lineTo(ix, iy + 2.5);
-      ctx.lineTo(ix - 2.5, iy);
+      ctx.moveTo(ix, iy - glyph);
+      ctx.lineTo(ix + glyph, iy);
+      ctx.lineTo(ix, iy + glyph);
+      ctx.lineTo(ix - glyph, iy);
       ctx.fill();
     } else if (item.kind === 'lever') {
       ctx.beginPath();
-      ctx.moveTo(ix - 2, iy + 2);
-      ctx.lineTo(ix + 2, iy - 2);
+      ctx.moveTo(ix - glyph * 0.8, iy + glyph * 0.8);
+      ctx.lineTo(ix + glyph * 0.8, iy - glyph * 0.8);
       ctx.stroke();
     } else if (item.kind === 'merchant') {
       ctx.beginPath();
-      ctx.arc(ix, iy, 2, 0, Math.PI * 2);
+      ctx.arc(ix, iy, glyph * 0.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }

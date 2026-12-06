@@ -6,12 +6,19 @@
 import type { BiomeId } from '../sim/content';
 
 /** The OS preference, consulted by continuous canvas motion (CSS handles the DOM side). */
+let cachedReducedMotion: boolean | undefined;
 export function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+  if (cachedReducedMotion !== undefined) return cachedReducedMotion;
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    cachedReducedMotion = false;
+    return cachedReducedMotion;
+  }
+  const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+  cachedReducedMotion = query.matches;
+  query.addEventListener?.('change', (event) => {
+    cachedReducedMotion = event.matches;
+  });
+  return cachedReducedMotion;
 }
 
 export type AtmosphereTexture = 'spark' | 'flake' | 'petal' | 'smoke' | 'bubble';

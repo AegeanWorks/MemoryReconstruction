@@ -37,8 +37,10 @@ describe('touch merged into the input frame', () => {
     const input = harness();
     const frame = input.frame(100, 100, (x, y) => ({ x: x + 7, y: y + 9 }));
     expect(frame.attack).toBe(false);
-    expect(frame.aimX).toBe(7);
-    expect(frame.aimY).toBe(9);
+    // No mouse movement has ever been seen: aim falls back to facing (wave 40 F9)
+    // instead of the old (0,0) screen corner.
+    expect(frame.aimX).toBe(200);
+    expect(frame.aimY).toBe(100);
   });
 
   it('delivers touch one-shots exactly once', () => {

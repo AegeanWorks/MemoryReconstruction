@@ -9,7 +9,7 @@ function snapshot(overrides: Record<string, unknown> = {}): unknown {
 }
 
 describe('restoreRun (a corrupt snapshot degrades, never crashes)', () => {
-  it('rejects a snapshot with no stats instead of throwing', () => {
+  it('salvages a snapshot with no stats instead of rejecting the expedition', () => {
     const raw = snapshot() as Record<string, unknown>;
     delete raw['stats'];
     let result: unknown = 'threw';
@@ -18,7 +18,8 @@ describe('restoreRun (a corrupt snapshot degrades, never crashes)', () => {
     } catch {
       result = 'threw';
     }
-    expect(result).toBeUndefined();
+    expect(result).toBeDefined();
+    expect((result as ReturnType<typeof restoreRun>)!.stats.kills).toBe(0);
   });
 
   it('defaults missing counters and fragment lists to zeros and empty', () => {

@@ -3,7 +3,7 @@
  */
 import { angleBetween, inArc, rollDamage, type Arena } from './combat';
 import type { InputFrame, Player } from './entities';
-import { moveAndCollide } from './physics';
+import { hasLineOfSight, moveAndCollide } from './physics';
 import { NO_STATUS, moveScale } from './status';
 import { cycleRage, normalizeRage } from './rage';
 import { applyAspect } from './aspects';
@@ -117,7 +117,8 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   // Hold the buffer while a swing resolves. The greatsword's arcs last
   // 0.42-0.54s, so a tap early in the swing must survive longer than the
   // 0.18s window instead of being dropped before the swing ends.
-  if (p.swingTime < 0) p.attackBuffer = Math.max(0, p.attackBuffer - dt);
+  if (p.swingTime < 0 && p.dashTime <= 0) p.attackBuffer = Math.max(0, p.attackBuffer - dt);
+  p.boltDeniedCd = Math.max(0, (p.boltDeniedCd ?? 0) - dt);
   // A bolt pressed during a dash waits for the dash to finish, just like a
   // strike; hold the buffer for the committed move instead of dropping it.
   if (p.dashTime <= 0) {
@@ -132,7 +133,7 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   p.aim = angleBetween(p.x, p.y, input.aimX, input.aimY);
   // One key walks none -> frenzy -> berserker -> none. Announce the new stance so the view and
   // audio can mark a commitment that is easy to miss in the middle of a fight.
-  if (input.rage) {
+  if (input.rage && p.stagger <= 0) {
     p.rage = cycleRage(normalizeRage(p.rage));
     arena.emit({ type: 'rage', mode: p.rage, x: p.x, y: p.y });
   }
@@ -153,8 +154,8 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (input.bomb && !staggered) throwBomb(arena);
   if (input.trap && !staggered) placeTrap(arena);
   if (input.art && !staggered) useWeaponArt(arena);
-  if (input.potion) drinkPotion(arena);
-  if (input.manaPotion) drinkManaPotion(arena);
+  if (input.potion && !staggered) drinkPotion(arena);
+  if (input.manaPotion && !staggered) drinkManaPotion(arena);
   if (input.dash && !staggered) {
     if (p.dashTime > 0) {
       if (p.dashCharges >= 1) p.dashBuffer = DASH_BUFFER;
@@ -189,7 +190,11 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   }
 
   if ((input.bolt || p.boltBuffer > 0) && !staggered) {
-    if (!fireBolt(arena) && input.bolt) arena.emit({ type: 'actionDenied', action: 'bolt' });
+    const boltTapped = input.bolt || p.boltBuffer > 0;
+    if (!fireBolt(arena) && boltTapped && (p.boltDeniedCd ?? 0) <= 0) {
+      p.boltDeniedCd = 0.25;
+      arena.emit({ type: 'actionDenied', action: 'bolt' });
+    }
     p.boltBuffer = 0;
   }
   if (input.attack && !staggered) {
@@ -279,13 +284,17 @@ function updateDash(arena: Arena, dt: number): void {
   // The Long Stride upgrade widens the same short dash instead of lengthening
   // its i-frames: the walker covers more ground in the same committed time.
   const speed = DASH_SPEED * p.stats.dashDistance;
+  const fromX = p.x;
+  const fromY = p.y;
   moveAndCollide(arena.grid, p, p.dashDirX * speed * dt, p.dashDirY * speed * dt);
   arena.hitHazards(p.x, p.y, p.radius + 10, p.stats.meleeDamage * 0.35);
   for (const enemy of arena.enemies) {
     if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
-    const dist = Math.hypot(enemy.x - p.x, enemy.y - p.y);
     const touch = enemy.radius + p.radius;
-    if (p.stats.dashStrike && !p.dashHits.includes(enemy.id) && dist <= touch + 6) {
+    // Test the whole travelled segment, not just the frame endpoint: at
+    // Long Stride speeds an enemy can pass through the lane mid-frame.
+    const laneDist = segmentDistance(enemy.x, enemy.y, fromX, fromY, p.x, p.y);
+    if (p.stats.dashStrike && !p.dashHits.includes(enemy.id) && laneDist <= touch + 6) {
       p.dashHits.push(enemy.id);
       const hit = rollDamage(
         arena.rng,
@@ -297,7 +306,12 @@ function updateDash(arena: Arena, dt: number): void {
       continue;
     }
     // Slipping past a body without striking it is a near miss worth rewarding.
-    if (dist > touch + GRAZE_REACH || p.dashGrazes.includes(enemy.id)) continue;
+    if (
+      laneDist > touch + GRAZE_REACH ||
+      p.dashGrazes.includes(enemy.id) ||
+      p.dashHits.includes(enemy.id)
+    )
+      continue;
     p.dashGrazes.push(enemy.id);
     arena.graze(enemy.x, enemy.y);
   }
@@ -337,6 +351,7 @@ function switchWeapon(arena: Arena, index: number): void {
   if (next === p.weapon) return;
   p.weapon = next;
   p.swingTime = -1;
+  p.attackBuffer = 0;
   p.combo = 0;
   p.comboWindow = 0;
   // A stance switch can light up or darken a weapon-locked relic.
@@ -381,13 +396,14 @@ const ART_COOLDOWN = 7;
 
 function useWeaponArt(arena: Arena): void {
   const p = arena.player;
-  if (p.artCooldown > 0 || p.action === 'dead') {
+  if (p.artCooldown > 0) {
     arena.emit({ type: 'actionDenied', action: 'art' });
     return;
   }
   const weapon = weaponDef(p.weapon);
   p.artCooldown = ART_COOLDOWN;
   p.swingTime = -1;
+  p.attackBuffer = 0;
   p.combo = 0;
   p.comboWindow = 0;
 
@@ -399,8 +415,9 @@ function useWeaponArt(arena: Arena): void {
     const ex = ox + dx * 150;
     const ey = oy + dy * 150;
     for (const enemy of arena.enemies) {
-      if (enemy.state === 'dying') continue;
+      if (enemy.state === 'dying' || enemy.state === 'spawning') continue;
       if (segmentDistance(enemy.x, enemy.y, ox, oy, ex, ey) > enemy.radius + 26) continue;
+      if (!hasLineOfSight(arena.grid, ox, oy, enemy.x, enemy.y)) continue;
       const hit = rollDamage(
         arena.rng,
         p.stats.meleeDamage * 1.85,
@@ -425,8 +442,9 @@ function useWeaponArt(arena: Arena): void {
     const radius = heavy ? 165 : 120;
     const power = heavy ? 1.75 : 1.35;
     for (const enemy of arena.enemies) {
-      if (enemy.state === 'dying') continue;
+      if (enemy.state === 'dying' || enemy.state === 'spawning') continue;
       if (Math.hypot(enemy.x - p.x, enemy.y - p.y) > radius + enemy.radius) continue;
+      if (!hasLineOfSight(arena.grid, p.x, p.y, enemy.x, enemy.y)) continue;
       const hit = rollDamage(
         arena.rng,
         p.stats.meleeDamage * power,
@@ -499,6 +517,7 @@ function resolveSwing(arena: Arena): void {
   for (const enemy of arena.enemies) {
     if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
     if (!inArc(p.x, p.y, p.aim, step.reach, step.halfArc, enemy.x, enemy.y, enemy.radius)) continue;
+    if (!hasLineOfSight(arena.grid, p.x, p.y, enemy.x, enemy.y)) continue;
     const dist = Math.hypot(enemy.x - p.x, enemy.y - p.y);
     // The spear rewards spacing: its tip bites harder than its haft.
     const reachBonus = weapon.id === 'spear' && dist > step.reach * 0.6 ? 1.2 : 1;
@@ -517,11 +536,14 @@ function resolveSwing(arena: Arena): void {
   if (finisher && (p.stats.shockwave || weapon.finisherShockwave)) {
     const cx = p.x + Math.cos(p.aim) * 30;
     const cy = p.y + Math.sin(p.aim) * 30;
-    arena.emit({ type: 'shockwave', x: cx, y: cy, radius: SHOCKWAVE_RADIUS });
-    for (const enemy of arena.enemies) {
-      if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
-      if (Math.hypot(enemy.x - cx, enemy.y - cy) > SHOCKWAVE_RADIUS + enemy.radius) continue;
-      arena.damageEnemy(enemy, Math.round(p.stats.meleeDamage * 0.7), 'shockwave', false, 220);
+    if (landed > 0) {
+      arena.emit({ type: 'shockwave', x: cx, y: cy, radius: SHOCKWAVE_RADIUS });
+      for (const enemy of arena.enemies) {
+        if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
+        if (Math.hypot(enemy.x - cx, enemy.y - cy) > SHOCKWAVE_RADIUS + enemy.radius) continue;
+        if (!hasLineOfSight(arena.grid, cx, cy, enemy.x, enemy.y)) continue;
+        arena.damageEnemy(enemy, Math.round(p.stats.meleeDamage * 0.7), 'shockwave', false, 220);
+      }
     }
   }
   if (landed > 0) {

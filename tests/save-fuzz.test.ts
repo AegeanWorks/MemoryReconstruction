@@ -104,11 +104,11 @@ describe('depth is kept to a real section', () => {
     expect(withDepth(FINAL_DEPTH)!.depth).toBe(FINAL_DEPTH);
   });
 
-  it('rejects a snapshot whose depth is not a number at all', () => {
-    // The version guard has always treated a non-numeric depth as unusable data.
-    expect(withDepth(null)).toBeUndefined();
-    expect(withDepth('7')).toBeUndefined();
-    expect(withDepth({})).toBeUndefined();
+  it('salvages a snapshot whose depth is not a number to section 0', () => {
+    // Wave 40 F8: a non-numeric depth clamps to 0 instead of discarding the run.
+    expect(withDepth(null)?.depth).toBe(0);
+    expect(withDepth('7')?.depth).toBe(0);
+    expect(withDepth({})?.depth).toBe(0);
   });
 });
 

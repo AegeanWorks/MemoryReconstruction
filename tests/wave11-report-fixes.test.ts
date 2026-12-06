@@ -67,8 +67,8 @@ describe('wave eleven report fixes', () => {
   });
 
   it('maps authored boss-phase abilities into attack kinds', () => {
-    expect(phaseAbilities(enemyDef('keeper'), 1)).toEqual(expect.arrayContaining(['blink']));
-    expect(phaseAbilities(enemyDef('keeper'), 2)).toEqual(expect.arrayContaining(['beam']));
-    expect(phaseAbilities(enemyDef('forgotten'), 1)).toEqual(expect.arrayContaining(['summon']));
+    expect(phaseAbilities(enemyDef('keeper'), 1)).toEqual(expect.arrayContaining(['spiral']));
+    expect(phaseAbilities(enemyDef('keeper'), 2)).toEqual(expect.arrayContaining(['volley']));
+    expect(phaseAbilities(enemyDef('forgotten'), 1)).toEqual(expect.arrayContaining(['swarm']));
   });
 });

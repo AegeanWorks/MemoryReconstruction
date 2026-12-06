@@ -9,6 +9,7 @@ import {
   EQUIPMENT_SLOTS,
   REFORGE_MAX,
   emptyEquipment,
+  equipmentDef,
   equipmentExists,
   type EquipmentItem,
 } from './equipment';
@@ -172,7 +173,11 @@ export interface RunState {
    * death; relics found after the last checkpoint are lost with the run.
    */
   bankedRelics: string[];
+  /** Unique per-expedition identity; settlement keys on it so a snapshot can never settle twice. */
+  runId: string;
 }
+
+let runSerial = 0;
 
 export function createRun(
   seed: number,
@@ -204,6 +209,7 @@ export function createRun(
     knownFragments: [...knownFragments],
     pendingChoices: [],
     bankedRelics: [],
+    runId: `${(seed >>> 0).toString(36)}.${Date.now().toString(36)}.${runSerial++}`,
   };
 }
 
@@ -256,11 +262,27 @@ export function grantXp(run: RunState, amount: number, rollOptions: () => string
   const p = run.player;
   p.xp += amount;
   let gained = 0;
+  // Later rolls in the same grant must count picks already queued by this
+  // batch, or a second level-up can offer an upgrade the first queued pick
+  // is about to max out (and then be consumed for nothing).
+  const queuedCounts: Record<string, number> = {};
   while (p.xp >= xpForLevel(p.level)) {
     p.xp -= xpForLevel(p.level);
     p.level++;
     gained++;
-    run.pendingChoices.push({ source: 'level', options: rollOptions() });
+    const bumped: string[] = [];
+    for (const [id, count] of Object.entries(queuedCounts)) {
+      p.upgrades[id] = (p.upgrades[id] ?? 0) + count;
+      bumped.push(id);
+    }
+    const options = rollOptions();
+    for (const id of bumped) {
+      const left = (p.upgrades[id] ?? 0) - (queuedCounts[id] ?? 0);
+      if (left > 0) p.upgrades[id] = left;
+      else delete p.upgrades[id];
+    }
+    for (const id of options) queuedCounts[id] = (queuedCounts[id] ?? 0) + 1;
+    run.pendingChoices.push({ source: 'level', options });
   }
   return gained;
 }
@@ -368,10 +390,19 @@ export function restoreRun(data: unknown): RunState | undefined {
     typeof run.seed !== 'number' ||
     !Number.isFinite(run.seed) ||
     !run.player ||
-    typeof run.depth !== 'number'
+    typeof run.player !== 'object'
   )
     return undefined;
-  if (!run.player.upgrades || typeof run.player.health !== 'number') return undefined;
+  // Salvage what other fields can carry: missing upgrades/health default
+  // instead of discarding a whole expedition over one absent block.
+  if (
+    !run.player.upgrades ||
+    typeof run.player.upgrades !== 'object' ||
+    Array.isArray(run.player.upgrades)
+  )
+    run.player.upgrades = {};
+  if (typeof run.player.health !== 'number' || !Number.isFinite(run.player.health))
+    run.player.health = 100;
   // Depth drives the floor plan, the section label and the score. A hand-edited or truncated
   // save can carry a fractional, negative or absurd number, and 1e300 loaded fine but rendered
   // "Section 1e+300" in the HUD, so keep it to a real section.
@@ -381,12 +412,14 @@ export function restoreRun(data: unknown): RunState | undefined {
   if (run.version === 1 && Number.isFinite(run.depth) && run.depth >= SANCTUARY_DEPTH_V1)
     run.depth += LATER_FLOORS_ADDED;
   run.version = RUN_VERSION;
+  if (typeof run.runId !== 'string' || !run.runId)
+    run.runId = 'legacy-' + (run.seed >>> 0).toString(36) + '-' + run.depth;
   run.depth = Number.isFinite(run.depth)
     ? Math.max(0, Math.min(Math.floor(run.depth), FINAL_DEPTH))
     : 0;
   // A snapshot without a stats block is unusable, not just old: the sim
   // increments counters on it every frame, so reject instead of crashing.
-  if (!run.stats || typeof run.stats !== 'object') return undefined;
+  if (!run.stats || typeof run.stats !== 'object') run.stats = createRun(0, []).stats;
   // Every counter here settles into the strict meta schema (kills, boss and
   // elite kills), feeds the echo and score formulas (grazes, restores, surges,
   // best resonance) or the HUD. saveMeta writes without validating, so a
@@ -409,7 +442,12 @@ export function restoreRun(data: unknown): RunState | undefined {
     if (worn && !equipmentExists(worn.defId)) run.player.equipment[slot] = null;
     // A save written before the head slot existed has no key for it.
     else if (!worn) run.player.equipment[slot] = null;
-    else run.player.equipment[slot] = cleanRelic(worn);
+    else if (equipmentDef(worn.defId).slot !== slot) {
+      // Stored under the wrong slot (hand-edited or a def that moved slots):
+      // keep the relic, but in the bag where equip logic expects it.
+      run.player.equipment[slot] = null;
+      run.player.inventory.push(cleanRelic(worn));
+    } else run.player.equipment[slot] = cleanRelic(worn);
   }
   // uid is the identity of a relic instance: equip, sell, discard and drag all
   // resolve by it, so a repeated or fractional uid made an action hit the wrong

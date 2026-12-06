@@ -56,6 +56,8 @@ export interface Player {
   swingHitDone: boolean;
   /** Seconds left in which the next swing continues the combo. */
   comboWindow: number;
+  /** Rate limit for bolt-denied feedback while bolt is held dry. */
+  boltDeniedCd?: number;
   /** Seconds left on a queued strike pressed during a swing or dash. */
   attackBuffer: number;
   /** Seconds left on a queued bolt pressed during a dash. */

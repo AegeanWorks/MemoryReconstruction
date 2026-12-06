@@ -27,10 +27,13 @@ import {
   wallGapIndex,
   WALL_BOLT_OFFSETS,
   windupDuration,
+  ENEMY_PROJECTILE_LIFE,
+  phaseTuning,
 } from '../sim/enemies';
 import { equipmentDef } from '../sim/equipment';
 import type { WeaponId } from '../sim/weapons';
 import { TILE_SIZE } from '../sim/tiles';
+import { CHILL_PERIOD, CHILL_RADIUS, SLOW_AURA_RADIUS } from '../sim/world';
 import type { World } from '../sim/world';
 import { bossAuraTier } from './bossAura';
 import { prefersReducedMotion } from './atmosphere';
@@ -529,7 +532,7 @@ export class ActorView {
     // The recoloured gear layer replaces the body while worn, so hurt feedback
     // must flash the dyed silhouette the player is actually looking at.
     const flashSource = this.armorLayer.visible ? this.armorLayer : a.body;
-    a.flash.textures = flashSource.textures;
+    if (a.flash.textures !== flashSource.textures) a.flash.textures = flashSource.textures;
     a.flash.currentFrame = flashSource.currentFrame;
     // Hurt flash, then a blink while invulnerable.
     a.flash.alpha = p.hurtFlash > 0 ? 0.8 : 0;
@@ -936,7 +939,12 @@ export class ActorView {
     // Windup plays slightly slow (telegraphed weight), walk follows sim speed.
     const rate = e.state === 'windup' ? 0.8 : moving ? walkRateFor(e.def.speed) : 1;
     play(a, anim, rate);
-    const facing = this.world.player.x < e.x ? -1 : 1;
+    const facing =
+      (e.state === 'windup' || e.state === 'attack') && Math.abs(e.dirX) > 0.2
+        ? Math.sign(e.dirX)
+        : this.world.player.x < e.x
+          ? -1
+          : 1;
     const bob =
       moving && !prefersReducedMotion() ? Math.abs(Math.sin(this.time * 9 + e.id)) * 0.06 : 0;
     // Windup: crouch and tremble; spawning: grow in; attack: lunging stretch.
@@ -1001,7 +1009,7 @@ export class ActorView {
     a.flash.scale.copyFrom(a.body.scale);
     a.flash.x = a.body.x;
     a.flash.y = a.body.y;
-    a.flash.textures = a.body.textures;
+    if (a.flash.textures !== a.body.textures) a.flash.textures = a.body.textures;
     a.flash.currentFrame = a.body.currentFrame;
     a.flash.tint = windup ? 0xff6a3a : staggered ? 0xffdf80 : 0xffffff;
     a.flash.alpha =
@@ -1041,6 +1049,12 @@ export class ActorView {
     }
 
     if (e.isBoss && e.state !== 'dying') this.drawBossAura(e, pos.x, pos.y);
+    if (
+      (e.def.behavior === 'chill_caster' || e.def.behavior === 'slow_aura') &&
+      e.state !== 'dying' &&
+      e.state !== 'spawning'
+    )
+      this.drawFieldAura(e, pos.x, pos.y);
     if (e.elite && e.state !== 'dying') {
       this.drawEliteCrown(e, pos.x, pos.y);
       this.drawEliteAura(e, pos.x, pos.y);
@@ -1050,6 +1064,23 @@ export class ActorView {
     else if (e.state === 'attack' && e.attack === 'sweep') this.drawSweepBeam(e, pos.x, pos.y);
     if (!e.isBoss && e.health < e.maxHealth && e.state !== 'dying')
       this.drawHealthBar(e, pos.x, pos.y);
+  }
+
+  /** Ground circles for field auras (chill pulse, slow field) so their radii are readable. */
+  private drawFieldAura(e: Enemy, x: number, y: number): void {
+    const g = this.bossAuras;
+    if (e.def.behavior === 'chill_caster') {
+      const chill = e.chill ?? CHILL_PERIOD;
+      g.circle(x, y, CHILL_RADIUS).stroke({ width: 2, color: 0x9df3ff, alpha: 0.3 });
+      if (chill <= 0.5)
+        g.circle(x, y, Math.max(6, CHILL_RADIUS * (chill / 0.5))).stroke({
+          width: 2,
+          color: 0x9df3ff,
+          alpha: 0.55,
+        });
+    } else {
+      g.circle(x, y, SLOW_AURA_RADIUS).stroke({ width: 2, color: 0x8fbf3a, alpha: 0.28 });
+    }
   }
 
   /** Rotating runic aura beneath bosses that intensifies across phase transitions into critical frenzy. */
@@ -1678,7 +1709,24 @@ export class ActorView {
         for (const o of offsets) {
           const dx = Math.cos(angle + o);
           const dy = Math.sin(angle + o);
-          const length = clipLaneToRoom(x, y, dx, dy, 260, this.world.currentRoom());
+          const laneSpeed =
+            e.attack === 'bolt'
+              ? 430
+              : e.attack === 'volley'
+                ? phaseTuning(e).speed + 40
+                : e.attack === 'spread'
+                  ? e.isBoss
+                    ? phaseTuning(e).speed + 20
+                    : 210
+                  : 230;
+          const length = clipLaneToRoom(
+            x,
+            y,
+            dx,
+            dy,
+            laneSpeed * ENEMY_PROJECTILE_LIFE,
+            this.world.currentRoom()
+          );
           g.moveTo(x, y)
             .lineTo(x + dx * length, y + dy * length)
             .stroke({
@@ -1865,10 +1913,12 @@ export class ActorView {
         break;
       }
       case 'fan': {
-        for (const o of [-0.5, -0.25, 0, 0.25, 0.5])
+        for (const o of [-0.5, -0.25, 0, 0.25, 0.5]) {
+          const fanLen = (e.isBoss ? phaseTuning(e).speed + 10 : 210) * ENEMY_PROJECTILE_LIFE;
           g.moveTo(x, y)
-            .lineTo(x + Math.cos(angle + o) * 280, y + Math.sin(angle + o) * 280)
+            .lineTo(x + Math.cos(angle + o) * fanLen, y + Math.sin(angle + o) * fanLen)
             .stroke({ width: 3, color: 0xff7a5a, alpha: urgency * 0.7 });
+        }
         break;
       }
       case 'wall': {
@@ -2199,6 +2249,8 @@ export class ActorView {
                 ? 0.3
                 : 0.3 + 0.12 * Math.sin(this.time * 2.5);
             root.children[2].alpha = it.used ? 0.55 : 1;
+            if (it.kind === 'cache')
+              (root.children[1] as { tint: number }).tint = it.armed ? 0xff3b3b : 0xff8a5a;
             if (
               it.kind === 'npc' ||
               it.kind === 'merchant' ||

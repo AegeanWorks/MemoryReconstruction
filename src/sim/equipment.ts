@@ -233,9 +233,12 @@ export function activeSets(
 }
 
 /** The aggregate bonus a set contributes at its current worn count. */
-export function setMods(equipped: EquipmentSlots | undefined): Partial<PlayerStats> {
+export function setMods(
+  equipped: EquipmentSlots | undefined,
+  weapon?: string
+): Partial<PlayerStats> {
   const out: Record<string, number> = {};
-  for (const { set, count } of activeSets(equipped)) {
+  for (const { set, count } of activeSets(equipped, weapon)) {
     const mods = count >= 3 ? [set.two, set.three] : [set.two];
     for (const block of mods) {
       for (const [key, raw] of Object.entries(block)) {
@@ -254,6 +257,10 @@ export function setMods(equipped: EquipmentSlots | undefined): Partial<PlayerSta
  * amount whenever that is more), in the mod's own direction.
  */
 export function scaledModValue(key: string, raw: number, scale: number): number {
+  // Penalties do not grow with rank: a forged relic must never pay for its
+  // speed penalty twice over. Beneficial-direction negatives (dashRecharge
+  // -0.22s) keep scaling as before.
+  if (raw < 0 && (key === 'moveSpeed' || key === 'attackSpeed')) return raw;
   if (!INTEGER.has(key as keyof PlayerStats) || scale <= 1 || raw === 0) return raw * scale;
   const steps = Math.max(0, Math.min(REFORGE_MAX, Math.round((scale - 1) / REFORGE_STEP)));
   return raw > 0
@@ -315,7 +322,12 @@ export function isStrictUpgrade(before: PlayerStats, after: PlayerStats): boolea
   return improved;
 }
 
-/** Shards a carried relic fetches when sold mid-expedition. */
-export function relicSellShards(def: EquipmentDef): number {
-  return def.rarity === 'epic' ? 24 : def.rarity === 'rare' ? 14 : 8;
+/**
+ * Shards a carried relic fetches when sold mid-expedition. Rank pays the
+ * same +5 per rank the vault seller grants in echoes, so forged work is
+ * never sold for a rank-0 price.
+ */
+export function relicSellShards(def: EquipmentDef, rank = 0): number {
+  const base = def.rarity === 'epic' ? 24 : def.rarity === 'rare' ? 14 : 8;
+  return base + Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank))) * 5;
 }

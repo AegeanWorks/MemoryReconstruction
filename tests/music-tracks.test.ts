@@ -43,11 +43,11 @@ describe('the soundtrack model', () => {
     expect(trackFor('storm', 'battle')?.mode).toBe('battle');
   });
 
-  it('offers ogg first, then mp3, then wav', () => {
+  it('offers wav first (the shipped encoding), then ogg, then mp3', () => {
     expect(musicUrls('ruins-ambient')).toEqual([
+      './music/ruins-ambient.wav',
       './music/ruins-ambient.ogg',
       './music/ruins-ambient.mp3',
-      './music/ruins-ambient.wav',
     ]);
   });
 

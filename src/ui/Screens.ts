@@ -276,6 +276,7 @@ export class Screens {
   private keyHandler: ((e: KeyboardEvent) => void) | undefined;
   private noticeNode: HTMLElement | undefined;
   private pendingNotice: string | undefined;
+  private noticeTimer: number | undefined;
 
   constructor(private readonly host: HTMLElement) {}
 
@@ -304,10 +305,16 @@ export class Screens {
     // Focus the first control so keyboard and gamepad-as-keyboard users can act at once. Inputs count:
     // Settings opens on the volume sliders, and Tab then runs through them in DOM order instead of
     // starting at the difficulty buttons and leaving the sliders behind.
-    const first = [...el.querySelectorAll<HTMLElement>('button, .card, input')].find(
+    const first = [...el.querySelectorAll<HTMLElement>('button, .card, input, [tabindex]')].find(
       (node) => !node.matches(':disabled')
     );
-    first?.focus({ preventScroll: true });
+    if (first) {
+      first.focus({ preventScroll: true });
+      const r = first.getBoundingClientRect();
+      const sr = el.getBoundingClientRect();
+      if (r.top < sr.top || r.bottom > sr.bottom || r.left < sr.left || r.right > sr.right)
+        first.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   /** Every screen replaces the canvas, so expose it as one named modal dialog. */
@@ -327,6 +334,14 @@ export class Screens {
   notice(text: string): void {
     this.pendingNotice = text;
     this.renderNotice();
+    // Notices expire: a permanent overlay ends up covering footers and
+    // leaking onto later screens.
+    if (this.noticeTimer !== undefined) window.clearTimeout(this.noticeTimer);
+    this.noticeTimer = window.setTimeout(() => {
+      this.pendingNotice = undefined;
+      this.noticeTimer = undefined;
+      if (this.noticeNode) this.noticeNode.textContent = '';
+    }, 2600);
   }
 
   private renderNotice(): void {
@@ -572,7 +587,7 @@ export function prologueScreen(
         'div',
         { class: 'gear-note' },
         touch
-          ? 'Move with the left stick · Strike RT · Bolt LT · Dash A · Potions on the touch bar · Interact with the on-screen button · Full list in Controls'
+          ? 'Move with the left stick · Strike with the right stick · Bolt, Dash, Flask and Use buttons on the rail · Full list in Controls'
           : 'Move WASD · Strike LMB · Bolt RMB · Dash Space · Potion Q · Mana flask R · Interact E · Weapons 1/2/3 · Relics I · Map Tab · Pause Esc · Full list in Controls'
       )
     ),
@@ -1100,6 +1115,8 @@ export function featsScreen(opts: { meta: Meta; onBack: () => void }): HTMLEleme
           victories: meta.victories,
           vaultSize: new Set(meta.vault).size,
           fragments: memoriesProgress(meta.fragments).fragments,
+          bossKills: meta.bossKills,
+          eliteKills: meta.eliteKills,
         });
     const bonus = featPermanentBonus(feat.id);
     return h(
@@ -1442,13 +1459,18 @@ export function modSummary(mods: Record<string, unknown>, scale = 1): string {
     const label = MOD_LABELS[key];
     if (!label) continue;
     const value = scaledModValue(key, raw, scale);
-    const rounded = Math.abs(value) >= 1 ? Math.round(value) : Math.round(value * 10) / 10;
+    // Trimmed decimals: whole percents read "+25%", fractional forged gains
+    // read "+2.5%" instead of rounding back to the rank below.
+    const fmt = (v: number, digits: number): string => {
+      const t = v.toFixed(digits).replace(/\.?0+$/, '');
+      return t === '-0' ? '0' : t;
+    };
     const text =
       key === 'dashRecharge'
-        ? `${Math.abs(value).toFixed(1)}s ${value < 0 ? 'faster' : 'slower'}`
+        ? `${fmt(Math.abs(value), 2)}s ${value < 0 ? 'faster' : 'slower'}`
         : MOD_PERCENT.has(key)
-          ? `${value > 0 ? '+' : ''}${Math.round(value * 100)}%`
-          : `${value > 0 ? '+' : ''}${rounded}`;
+          ? `${value > 0 ? '+' : ''}${fmt(value * 100, 1)}%`
+          : `${value > 0 ? '+' : ''}${Number.isInteger(value) ? value : fmt(value, 2)}`;
     parts.push(`${text} ${label}`);
   }
   return parts.join(' · ');
@@ -1547,7 +1569,7 @@ export function reforgeScreen(opts: {
               h(
                 'div',
                 { class: 'place-note' },
-                `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to three ranks.`
+                `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to three ranks; count mods (pierce, potion capacity, mana on kill) gain +1 per rank, and speed penalties stay flat.`
               )
             )
           : h(
@@ -1708,7 +1730,12 @@ export function expeditionScreen(opts: {
         h(
           'div',
           { class: 'gear-copy' },
-          h('div', { class: 'gear-name' }, def.name, rarityTag(def.rarity)),
+          h(
+            'div',
+            { class: 'gear-name' },
+            `${def.name}${relicRank(opts.meta, defId) > 0 ? ` +${relicRank(opts.meta, defId)}` : ''}`,
+            rarityTag(def.rarity)
+          ),
           h('div', { class: 'gear-desc' }, def.description)
         ),
         h(
@@ -1954,12 +1981,20 @@ export function dialogueScreen(opts: {
     ? ''
     : opts.claimed
       ? 'Completed'
-      : ready
+      : ready && opts.accepted
         ? 'Ready to claim'
         : opts.accepted
           ? 'In progress'
-          : 'New task';
-  const stateClass = opts.claimed ? 'done' : ready ? 'ready' : opts.accepted ? 'active' : 'new';
+          : ready
+            ? 'Ready — accept first'
+            : 'New task';
+  const stateClass = opts.claimed
+    ? 'done'
+    : ready && opts.accepted
+      ? 'ready'
+      : opts.accepted
+        ? 'active'
+        : 'new';
   const rushActive =
     quest &&
     opts.accepted &&
@@ -2323,7 +2358,9 @@ export function inventoryScreen(
     bagFull,
     EQUIPMENT_SLOTS.filter((slot) => !p.equipment[slot]).length
   );
-  const commons = p.inventory.filter((i) => equipmentDef(i.defId).rarity === 'common');
+  const commons = p.inventory.filter(
+    (i) => equipmentDef(i.defId).rarity === 'common' && (i.rank ?? 0) === 0 && !setForRelic(i.defId)
+  );
   const junkButton =
     commons.length > 0
       ? (() => {
@@ -2335,6 +2372,7 @@ export function inventoryScreen(
               let sold = 0;
               for (const item of [...p.inventory]) {
                 if (equipmentDef(item.defId).rarity !== 'common') continue;
+                if ((item.rank ?? 0) > 0 || setForRelic(item.defId)) continue;
                 const price = world.sellItem(item.uid);
                 if (price !== undefined) {
                   gained += price;
@@ -2345,7 +2383,7 @@ export function inventoryScreen(
               onChanged(commonSaleNote(sold, gained));
             }
           );
-          btn.title = 'Sell every common relic in the bag at once';
+          btn.title = 'Sell every plain common relic in the bag (forged and set pieces are kept)';
           return h('div', { class: 'gear-filters' }, btn);
         })()
       : null;
@@ -2517,10 +2555,12 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
   const worn = p.equipment[def.slot];
   const lockedTo = (def.restrictTo ?? []).map((id) => weaponName(id));
   const locked = lockedTo.length > 0 && !weaponAllows(def, p.weapon);
-  const hypo = applyAspect(
-    applyEquipment(computeStats(p.upgrades), { ...p.equipment, [def.slot]: item }, p.weapon),
-    p.aspect
-  );
+  const hypo = locked
+    ? p.stats
+    : applyAspect(
+        applyEquipment(computeStats(p.upgrades), { ...p.equipment, [def.slot]: item }, p.weapon),
+        p.aspect
+      );
   // Every stat the swap can move, including the worn relic's mods and set
   // bonuses, so a loss can never hide behind the candidate's own mod list.
   // An empty slot is compared too: the chips then show exactly what the relic
@@ -2540,7 +2580,7 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
     equipBtn.disabled = true;
     equipBtn.title = `${def.name} only works with the ${lockedTo.join(' or ')} stance`;
   }
-  const price = relicSellShards(def);
+  const price = relicSellShards(def, item.rank ?? 0);
   const sell = confirmButton(
     `Sell · ${price}`,
     'Confirm sale',
@@ -2653,6 +2693,13 @@ function detailCard(
       h('div', { class: 'gear-name' }, itemName(item), rarityTag(def.rarity)),
       h('div', { class: 'gear-slot' }, note),
       h('div', { class: 'gear-desc' }, def.description),
+      (item.rank ?? 0) > 0
+        ? h(
+            'div',
+            { class: 'gear-desc gear-ranked' },
+            `Forged +${item.rank}: ${modSummary(def.mods, reforgeScale(item.rank ?? 0))}`
+          )
+        : null,
       setLine,
       deltas.length > 0 ? h('div', { class: 'gear-deltas' }, ...deltas) : null
     ),
@@ -2779,12 +2826,13 @@ export function meditationScreen(
   ];
   const rows = options.map((option) => {
     const active = meta.boon === option.id;
+    const switching = !!meta.boon && !active;
     const buy = button(
-      active ? 'Meditating' : `Meditate · ${MEDITATION_COST} echoes`,
+      active ? 'Meditating' : switching ? 'Switch · free' : `Meditate · ${MEDITATION_COST} echoes`,
       () => onBuy(option.id),
       'btn small'
     );
-    buy.disabled = active || meta.echoes < MEDITATION_COST;
+    buy.disabled = active || (!switching && meta.echoes < MEDITATION_COST);
     buy.dataset.action = `boon:${option.id}`;
     buy.setAttribute(
       'aria-label',
@@ -3003,6 +3051,7 @@ export function questLogScreen(
     accepted: boolean;
     claimed: boolean;
     ready: boolean;
+    offered: boolean;
     progress: number;
   }
   const views: View[] = QUESTS.map((quest) => {
@@ -3014,13 +3063,16 @@ export function questLogScreen(
       accepted,
       claimed,
       ready: accepted && !claimed && progress >= quest.target,
+      // Only the resident's next chapter can be accepted; later chapters are locked.
+      offered: nextQuestForNpc(quest.npcId, meta.quests.claimed)?.id === quest.id,
       progress,
     };
   });
   const active = views.filter((view) => view.accepted && !view.claimed && !view.ready);
   const ready = views.filter((view) => view.ready);
   const done = views.filter((view) => view.claimed);
-  const available = views.filter((view) => !view.accepted && !view.claimed);
+  const available = views.filter((view) => view.offered && !view.accepted && !view.claimed);
+  const locked = views.filter((view) => !view.offered && !view.accepted && !view.claimed);
 
   const card = (view: View): HTMLElement => {
     const { quest } = view;
@@ -3031,7 +3083,9 @@ export function questLogScreen(
         ? { label: 'Ready to claim', tone: 'ready' }
         : view.accepted
           ? { label: 'In progress', tone: 'active' }
-          : { label: 'Available', tone: 'new' };
+          : view.offered
+            ? { label: 'Available', tone: 'new' }
+            : { label: 'Locked', tone: 'locked' };
     const pct = Math.min(
       100,
       Math.round((Math.min(view.progress, quest.target) / quest.target) * 100)
@@ -3093,7 +3147,7 @@ export function questLogScreen(
               )
             )
           : null,
-        view.claimed
+        view.claimed || (!view.offered && !view.accepted)
           ? null
           : h(
               'div',
@@ -3279,6 +3333,7 @@ export function questLogScreen(
     section('active', 'In progress', active),
     section('ready', 'Ready to claim', ready),
     section('available', 'Available from residents', available),
+    section('locked', 'Locked — finish earlier chapters', locked),
     section('done', 'Completed', done),
     h('div', { class: 'menu' }, button('Back', onBack, 'btn primary'))
   );
@@ -4255,7 +4310,10 @@ export function controlsScreen(onBack: () => void): HTMLElement {
     ['I', 'Relics and supplies: equip, swap, discard'],
     ['G / T', 'Throw a bomb / place a trap (L3 / R3, hurts everyone)'],
     ['V', 'Stance weapon art (LB, 7s cooldown)'],
-    ['X', 'Rage stance: frenzy hits hardest but breaks when struck; berserker holds (touch: Rage)'],
+    [
+      'X',
+      'Rage stance: frenzy hits hardest but breaks when struck; berserker holds but takes +15% damage (touch: Rage)',
+    ],
     ['Pause → Quests', 'Open the quest log (also the Notice Board)'],
     ['Tab / M', 'Map (Back)'],
     ['Esc / P', 'Pause (Start)'],

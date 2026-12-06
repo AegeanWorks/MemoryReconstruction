@@ -27,6 +27,7 @@ export function savedAtText(savedAt: string): string {
 }
 
 export function slotHeadline(slot: SlotSummary): string {
+  if (slot.newerVersion) return 'Written by a newer build — update the game to play this slot';
   // A slot can hold an expedition but no career record, and a career record
   // can exist before the first run. Neither may be described as empty, and
   // the section number is 1-based everywhere else in the game.
@@ -91,10 +92,11 @@ function importButton(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement 
 /** What the slot's primary action says and whether it is disabled. An active
  * slot is never an action, and an empty active slot must not claim to be
  * playing; the player starts it from the title screen's Set Out instead. */
-export function playSlotAction(slot: Pick<SlotSummary, 'active' | 'empty'>): {
+export function playSlotAction(slot: Pick<SlotSummary, 'active' | 'empty' | 'newerVersion'>): {
   label: string;
   disabled: boolean;
 } {
+  if (slot.newerVersion) return { label: 'Newer build', disabled: true };
   if (slot.active) {
     return { label: slot.empty ? 'Active slot' : 'Playing', disabled: true };
   }
@@ -124,7 +126,7 @@ function slotCard(slot: SlotSummary, opts: SavesScreenOptions): HTMLElement {
     },
     'btn small'
   );
-  exportBtn.disabled = slot.empty && !slot.hasRun;
+  exportBtn.disabled = (slot.empty && !slot.hasRun) || slot.newerVersion === true;
   const remove = confirmButton(
     'Delete',
     'Delete for good?',

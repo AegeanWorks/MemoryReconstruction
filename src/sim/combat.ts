@@ -39,7 +39,9 @@ export interface Arena {
     fromX: number,
     fromY: number,
     knockback: number,
-    grazeable?: boolean
+    grazeable?: boolean,
+    /** Follow-up combo steps: land even inside hurt i-frames. */
+    throughHurtIframes?: boolean
   ): void;
   spawnProjectile(projectile: Omit<Projectile, 'id' | 'hitIds'>): void;
   /**

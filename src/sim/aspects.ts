@@ -51,7 +51,7 @@ export const ASPECTS: readonly AspectDef[] = [
     description: '+25 max health, +5% damage reduction, -6% move speed.',
     apply: (s) => {
       s.maxHealth += 25;
-      s.damageReduction = Math.min(0.6, s.damageReduction + 0.05);
+      s.damageReduction += 0.05; // clamped to 0.65 by applyAspect below
       s.moveSpeed *= 0.94;
     },
   },

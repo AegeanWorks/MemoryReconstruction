@@ -22,6 +22,7 @@ import {
   sectionNumber,
   sellRelic,
   spendStarters,
+  removeRelicFromRun,
 } from '../sim/hub';
 import {
   NPCS,
@@ -154,6 +155,17 @@ export class App {
     tabindex: '-1',
   });
   private balloonNpc = '';
+  private readonly touchControlsEl: HTMLElement;
+  private touchControlsVisible = false;
+  private balloonKey = '';
+  private balloonW = 0;
+  private balloonH = 0;
+  private readonly coarsePointer =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  /** Back action for screens opened over pause/title (Settings, Controls). */
+  private screenBack: (() => void) | undefined;
   private balloonLine = 0;
   private balloonTimer = 0;
   /** First-expedition tutorial hints, each shown once per run. */
@@ -191,17 +203,18 @@ export class App {
     this.store.onWrite = createSaveIndicator(ui);
     this.input = new Input(renderer.canvas, (action) => this.onMenu(action));
     // On-screen sticks and buttons for touch devices; CSS shows them only on coarse pointers.
-    this.hud.root.append(
-      createTouchControls(
-        this.input.touch,
-        () =>
-          Math.max(
-            0,
-            WEAPONS.findIndex((weapon) => weapon.id === this.world?.player.weapon)
-          ),
-        (action) => this.onMenu(action)
-      )
+    // Mounted on the UI root, NOT the HUD: the HUD hides in Sanctuary rooms,
+    // which would strand touch players there with no move or Use button.
+    this.touchControlsEl = createTouchControls(
+      this.input.touch,
+      () =>
+        Math.max(
+          0,
+          WEAPONS.findIndex((weapon) => weapon.id === this.world?.player.weapon)
+        ),
+      (action) => this.onMenu(action)
     );
+    ui.append(this.touchControlsEl);
     // Audio needs a user gesture; any first input unlocks it.
     const unlock = (): void => {
       this.sound.unlock();
@@ -255,6 +268,7 @@ export class App {
           // quest cards.
           this.state === 'quests')
     );
+    this.updateTouchVisibility();
     // Sanctuary station labels must not bleed through full-screen menus.
     this.renderer.setLabelsVisible(
       this.state === 'sanctuary' ||
@@ -456,13 +470,21 @@ export class App {
         this.hud.toast('Doors seal — clear every wave, then take the gate down.');
       } else if (e.type === 'playerHurt' && !this.tipHurt) {
         this.tipHurt = true;
-        this.hud.toast('Struck! Dash (Space) through attacks — you cannot be hit mid-dash.');
+        this.hud.toast(
+          this.coarsePointer
+            ? 'Struck! Dash through attacks with the Dash button — you cannot be hit mid-dash.'
+            : 'Struck! Dash (Space) through attacks — you cannot be hit mid-dash.'
+        );
       }
     }
     const p = world.player;
     if (!this.tipFlask && p.health > 0 && p.health < p.stats.maxHealth * 0.3) {
       this.tipFlask = true;
-      this.hud.toast('Low health — press Q to drink a flask.');
+      this.hud.toast(
+        this.coarsePointer
+          ? 'Low health — tap the Flask button to drink.'
+          : 'Low health — press Q to drink a flask.'
+      );
     }
   }
 
@@ -499,8 +521,7 @@ export class App {
         onSaves: () => this.click(() => this.showSaves()),
         slot: this.store.activeSlot,
         onSettings: () => this.click(() => this.showSettings(() => this.showTitle())),
-        onControls: () =>
-          this.click(() => this.screens.show(controlsScreen(() => this.showTitle()))),
+        onControls: () => this.click(() => this.showControls(() => this.showTitle())),
       })
     );
   }
@@ -599,7 +620,7 @@ export class App {
         onMemories: () => this.click(() => this.openCodex(() => this.showHub())),
         onFeats: () => this.click(() => this.showFeats()),
         onSettings: () => this.click(() => this.showSettings(() => this.showHub())),
-        onControls: () => this.click(() => this.screens.show(controlsScreen(() => this.showHub()))),
+        onControls: () => this.click(() => this.showControls(() => this.showHub())),
         onTitle: () => this.click(() => this.showTitle()),
         onReplay: (seed: number) => this.click(() => this.startExpedition(0, seed)),
       })
@@ -623,6 +644,7 @@ export class App {
       sanctuary: true,
       building: id,
       restorations: this.meta.restorations,
+      relicRanks: this.meta.relicRanks,
     });
     this.renderer.showFloor(this.world);
     // The menu and the Sanctuary keep their hand-tuned procedural ambience.
@@ -662,7 +684,7 @@ export class App {
         onRebuild: (id) => this.buyRestoration(id),
         onMemories: () => this.click(() => this.openCodex(reopen)),
         onSettings: () => this.click(() => this.showSettings(() => reopen())),
-        onControls: () => this.click(() => this.screens.show(controlsScreen(() => reopen()))),
+        onControls: () => this.click(() => this.showControls(() => reopen())),
         onBack: () => this.click(() => this.closeHubPanel()),
       })
     );
@@ -824,7 +846,7 @@ export class App {
               this.meta = { ...this.meta, settings: { ...this.meta.settings, difficulty: next } };
               this.applySettings(this.meta.settings);
               this.store.saveMeta(this.meta);
-              render();
+              this.renderWithState(render);
             }),
           onSellRelic: (defId) => {
             const next = sellRelic(this.meta, defId);
@@ -839,6 +861,7 @@ export class App {
               attunedRelic: next.attunedRelic ?? null,
             };
             this.store.saveMeta(this.meta);
+            this.scrubPendingRun(defId);
             render();
             this.restoreListState(list);
           },
@@ -875,6 +898,8 @@ export class App {
     if (!id) return null;
     const quest = questDef(id);
     if (!quest || this.meta.quests.claimed.includes(id)) return null;
+    const isOffer = nextQuestForNpc(quest.npcId, this.meta.quests.claimed)?.id === id;
+    if (!this.meta.quests.accepted.includes(id) && !isOffer) return null;
     const progress = questProgress(quest, this.questSnapshotNow());
     return `Tracking · ${quest.name} · ${Math.min(progress, quest.target)}/${quest.target}`;
   }
@@ -903,8 +928,13 @@ export class App {
                 const settled = claimDailyBounty(this.meta, key);
                 if (!settled) return;
                 this.sound.click();
+                const prevMeta = this.meta;
                 this.meta = { ...this.meta, ...settled };
-                this.store.saveMeta(this.meta);
+                if (!this.store.saveMeta(this.meta)) {
+                  this.meta = prevMeta;
+                  this.screens.notice('The daily claim could not be saved — nothing was spent.');
+                  return;
+                }
                 this.screens.notice(`Daily mark claimed · +${settled.reward} echoes`);
                 render();
               },
@@ -915,8 +945,13 @@ export class App {
                   const settled = claimWeeklyBounty(this.meta, week);
                   if (!settled) return;
                   this.sound.click();
+                  const prevMeta = this.meta;
                   this.meta = { ...this.meta, ...settled };
-                  this.store.saveMeta(this.meta);
+                  if (!this.store.saveMeta(this.meta)) {
+                    this.meta = prevMeta;
+                    this.screens.notice('The weekly claim could not be saved — nothing was spent.');
+                    return;
+                  }
                   this.screens.notice(`Weekly contract claimed · +${settled.reward} echoes`);
                   render();
                 },
@@ -1022,10 +1057,12 @@ export class App {
         meditationScreen(
           this.meta,
           (boon) => {
-            if (this.meta.echoes < MEDITATION_COST) return;
+            // Switching an already-paid boon is free; only the first costs.
+            const cost = this.meta.boon ? 0 : MEDITATION_COST;
+            if (this.meta.echoes < cost) return;
             const list = this.captureListState();
             this.sound.click();
-            this.meta = { ...this.meta, echoes: this.meta.echoes - MEDITATION_COST, boon };
+            this.meta = { ...this.meta, echoes: this.meta.echoes - cost, boon };
             this.store.saveMeta(this.meta);
             render();
             this.restoreListState(list);
@@ -1088,6 +1125,7 @@ export class App {
               if (!settled || !request) return;
               this.sound.click();
               this.meta = { ...this.meta, ...settled };
+              this.scrubPendingRun(request.defId);
               const lines = [
                 `Relic delivered · +${request.echoes} echoes · trust ${'♥'.repeat(
                   trustLevel(this.meta, npcId)
@@ -1195,7 +1233,7 @@ export class App {
         onResume: () => this.click(() => this.resumeRoom()),
         onLeave: () => this.click(() => this.showHub()),
         onSettings: () => this.click(() => this.showSettings(() => reopen())),
-        onControls: () => this.click(() => this.screens.show(controlsScreen(() => reopen()))),
+        onControls: () => this.click(() => this.showControls(() => reopen())),
         onTitle: () => this.click(() => this.showTitle()),
       })
     );
@@ -1250,10 +1288,22 @@ export class App {
       this.meta.settings.difficulty
     );
     // The meditation boon and the Cairn's offerings are spent by this run.
+    // Spend + first snapshot are one transaction: snapshot first, then the
+    // spent meta; either failure rolls back instead of duping or eating them.
     const spent = spendStarters(this.meta);
+    if (!this.store.saveRun(run)) {
+      this.screens.notice('The new expedition could not be saved — nothing was spent.');
+      return;
+    }
     if (spent !== this.meta) {
+      const prevMeta = this.meta;
       this.meta = spent;
-      this.store.saveMeta(this.meta);
+      if (!this.store.saveMeta(this.meta)) {
+        this.meta = prevMeta;
+        this.store.clearRun();
+        this.screens.notice('The spend could not be saved — starters were not spent.');
+        return;
+      }
     }
     this.startRun(run);
   }
@@ -1417,9 +1467,9 @@ export class App {
     let label = '';
     if (target) {
       if (target.kind === 'npc') {
-        label = `${NPCS[target.npcId ?? '']?.name ?? 'Resident'}${this.input.touch ? '' : '  ·  E'}`;
+        label = `${NPCS[target.npcId ?? '']?.name ?? 'Resident'}${this.coarsePointer ? '' : '  ·  E'}`;
       } else if (target.kind === 'door') {
-        label = `Return to the Sanctuary${this.input.touch ? '' : '  ·  E'}`;
+        label = `Return to the Sanctuary${this.coarsePointer ? '' : '  ·  E'}`;
       }
     }
     this.prompt.textContent = label;
@@ -1484,27 +1534,33 @@ export class App {
       }
     }
     const text = lines[this.balloonLine % lines.length] ?? data.greeting;
-    this.balloon.innerHTML = '';
-    const name = document.createElement('span');
-    name.className = 'npc-balloon-name';
-    name.textContent = data.name;
-    // The whole line is shown; clipping it to a fixed length cut residents off mid-sentence.
-    const line = document.createElement('span');
-    line.textContent = text;
-    this.balloon.append(name, line);
+    const balloonKey = npcId + '|' + (this.balloonLine % lines.length) + '|' + text;
+    if (balloonKey !== this.balloonKey) {
+      this.balloonKey = balloonKey;
+      this.balloon.innerHTML = '';
+      const name = document.createElement('span');
+      name.className = 'npc-balloon-name';
+      name.textContent = data.name;
+      // The whole line is shown; clipping it to a fixed length cut residents off mid-sentence.
+      const line = document.createElement('span');
+      line.textContent = text;
+      this.balloon.append(name, line);
+      this.balloonW = this.balloon.offsetWidth || 240;
+      this.balloonH = this.balloon.offsetHeight || 64;
+    }
     // The message sits at the top of the screen, above the resident's
     // world-space name label rather than beneath their feet.
     this.balloon.classList.remove('hidden');
     const above = this.renderer.worldToScreen(npc.x, npc.y - 108);
     const below = this.renderer.worldToScreen(npc.x, npc.y + 54);
-    const height = this.balloon.offsetHeight || 64;
+    const height = this.balloonH || 64;
     const placement = placeBalloon(
       above.y,
       below.y,
       height,
       this.ui.clientHeight,
       above.x,
-      this.balloon.offsetWidth || 240,
+      this.balloonW || 240,
       this.ui.clientWidth
     );
     this.balloon.style.left = `${placement.left}px`;
@@ -1550,7 +1606,7 @@ export class App {
   /** Builds the world for the run's current depth and saves the run at its entrance. */
   private enterFloor(): void {
     const run = this.run!;
-    this.world = new World(run);
+    this.world = new World(run, { relicRanks: this.meta.relicRanks });
     this.renderer.showFloor(this.world);
     this.accumulator = 0;
     this.deathTimer = -1;
@@ -1697,9 +1753,19 @@ export class App {
     // A daily is an expedition too: the offering bank and the boon are spent
     // by it, or a daily could take them without ever paying for them.
     const spent = spendStarters(this.meta);
+    if (!this.store.saveRun(run)) {
+      this.screens.notice('The daily could not be saved — nothing was spent.');
+      return;
+    }
     if (spent !== this.meta) {
+      const prevMeta = this.meta;
       this.meta = spent;
-      this.store.saveMeta(this.meta);
+      if (!this.store.saveMeta(this.meta)) {
+        this.meta = prevMeta;
+        this.store.clearRun();
+        this.screens.notice('The spend could not be saved — starters were not spent.');
+        return;
+      }
     }
     this.startRun(run);
   }
@@ -1716,8 +1782,11 @@ export class App {
     const score = scoreRun(run, won);
     this.meta = recordRun(this.meta, run, won);
     const freshFeats = FEATS.filter((f) => this.meta.feats.includes(f.id) && !oldFeats.has(f.id));
-    this.store.saveMeta(this.meta);
-    this.store.clearRun();
+    if (this.store.saveMeta(this.meta)) this.store.clearRun();
+    else
+      this.screens.notice(
+        'This expedition could not be saved — it is still waiting to continue and settle again safely.'
+      );
     this.state = won ? 'victory' : 'dead';
     this.deathTimer = -1;
     this.hud.setVisible(false);
@@ -1760,37 +1829,39 @@ export class App {
     this.state = 'paused';
     this.sound.setSuspended(true);
     this.input.releaseAll();
-    const render = (): void => {
-      this.screens.show(
-        shopScreen({
-          stock: world.shopStock(targetId),
-          racks: {
-            shards: world.player.shards,
-            healthFlasks: world.player.potions,
-            maxHealthFlasks: world.player.stats.maxPotions,
-            manaFlasks: world.player.manaPotions,
-            maxManaFlasks: world.player.stats.maxManaFlask,
-            bombs: world.player.bombs,
-            maxBombs: world.player.stats.maxBombs,
-            traps: world.player.traps,
-            maxTraps: world.player.stats.maxTraps,
-            bagSlots: world.player.inventory.length,
-            maxBagSlots: INVENTORY_SLOTS,
-            wornSlots: EQUIPMENT_SLOTS.filter((slot) => !!world.player.equipment[slot]).length,
-            maxWornSlots: EQUIPMENT_SLOTS.length,
-          },
-          onBuy: (id) => {
-            if (world.buyFromShop(targetId, id)) this.sound.click();
-            render();
-          },
-          onClose: () => this.resume(),
-        })
-      );
-    };
+    const render = (): void =>
+      this.renderWithState(() => {
+        this.screens.show(
+          shopScreen({
+            stock: world.shopStock(targetId),
+            racks: {
+              shards: world.player.shards,
+              healthFlasks: world.player.potions,
+              maxHealthFlasks: world.player.stats.maxPotions,
+              manaFlasks: world.player.manaPotions,
+              maxManaFlasks: world.player.stats.maxManaFlask,
+              bombs: world.player.bombs,
+              maxBombs: world.player.stats.maxBombs,
+              traps: world.player.traps,
+              maxTraps: world.player.stats.maxTraps,
+              bagSlots: world.player.inventory.length,
+              maxBagSlots: INVENTORY_SLOTS,
+              wornSlots: EQUIPMENT_SLOTS.filter((slot) => !!world.player.equipment[slot]).length,
+              maxWornSlots: EQUIPMENT_SLOTS.length,
+            },
+            onBuy: (id) => {
+              if (world.buyFromShop(targetId, id)) this.sound.click();
+              render();
+            },
+            onClose: () => this.resume(),
+          })
+        );
+      });
     render();
   }
 
   private pause(): void {
+    this.screenBack = undefined;
     this.state = 'paused';
     this.sound.setSuspended(true);
     this.input.releaseAll();
@@ -1800,7 +1871,7 @@ export class App {
         onResume: () => this.click(() => this.resume()),
         onQuests: () => this.click(() => this.showQuestLog(() => this.pause())),
         onSettings: () => this.click(() => this.showSettings(() => this.pause())),
-        onControls: () => this.click(() => this.screens.show(controlsScreen(() => this.pause()))),
+        onControls: () => this.click(() => this.showControls(() => this.pause())),
         onAbandon: () =>
           this.click(() => {
             if (this.runSettled) {
@@ -1809,8 +1880,7 @@ export class App {
             }
             this.runSettled = true;
             this.meta = recordRun(this.meta, this.run!, false);
-            this.store.saveMeta(this.meta);
-            this.store.clearRun();
+            if (this.store.saveMeta(this.meta)) this.store.clearRun();
             this.showHub();
           }),
       })
@@ -1834,7 +1904,41 @@ export class App {
     this.state = this.world?.mode === 'sanctuary' ? 'sanctuary' : 'playing';
   }
 
+  /** Opens Controls remembering where Esc should return to. */
+  private showControls(back: () => void): void {
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      back();
+    };
+    this.screenBack = wrapped;
+    this.screens.show(controlsScreen(wrapped));
+  }
+
+  /** Removes a sold/given relic from the pending saved expedition, if any. */
+  private scrubPendingRun(defId: string): void {
+    const run = this.store.loadRun();
+    if (!run) return;
+    removeRelicFromRun(run, defId);
+    this.store.saveRun(run);
+  }
+
+  /** Touch controls live outside the HUD; show them only while actually playing. */
+  private updateTouchVisibility(): void {
+    const active =
+      (this.state === 'playing' || this.state === 'sanctuary') &&
+      !document.querySelector('.screen');
+    if (active !== this.touchControlsVisible) {
+      this.touchControlsVisible = active;
+      this.touchControlsEl.classList.toggle('hidden', !active);
+    }
+  }
+
   private showSettings(onBack: () => void): void {
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      onBack();
+    };
+    this.screenBack = wrapped;
     this.screens.show(
       settingsScreen(
         this.meta.settings,
@@ -1843,7 +1947,7 @@ export class App {
           this.applySettings(settings);
           this.store.saveMeta(this.meta);
         },
-        onBack
+        wrapped
       )
     );
   }
@@ -1863,7 +1967,18 @@ export class App {
       else this.resume();
     };
     if (action === 'pause') {
-      if (this.state === 'sanctuary') this.showSanctuaryMenu();
+      if (
+        this.screenBack &&
+        (this.state === 'title' ||
+          this.state === 'paused' ||
+          this.state === 'map' ||
+          this.state === 'inventory' ||
+          this.state === 'quests')
+      ) {
+        const back = this.screenBack;
+        this.screenBack = undefined;
+        back();
+      } else if (this.state === 'sanctuary') this.showSanctuaryMenu();
       else if (this.state === 'hub') {
         // A panel opened inside a resident's room returns to that room; the
         // hub root has nothing to close.
@@ -1884,7 +1999,10 @@ export class App {
         this.screens.show(mapScreen(this.world, () => this.resume()));
       } else if (this.state === 'map') this.resume();
     } else if (action === 'inventory') {
-      if ((this.state === 'playing' || this.state === 'sanctuary') && this.world)
+      if (
+        (this.state === 'playing' || this.state === 'sanctuary' || this.state === 'paused') &&
+        this.world
+      )
         this.showInventory();
       else if (this.state === 'inventory') closeOverlay();
     } else if (action === 'quests') {

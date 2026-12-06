@@ -32,7 +32,7 @@ describe('wave twenty six report fixes', () => {
 
   it('labels dash recharge by sign', () => {
     expect(modSummary({ dashRecharge: 0.3 })).toBe('0.3s slower dash recharge');
-    expect(modSummary({ dashRecharge: -0.22 })).toBe('0.2s faster dash recharge');
+    expect(modSummary({ dashRecharge: -0.22 })).toBe('0.22s faster dash recharge');
   });
 
   it('falls back to the sword pose for an unknown doll stance', () => {

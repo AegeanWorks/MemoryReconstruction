@@ -8,7 +8,7 @@ import { TILE_SIZE, type TileGrid } from './tiles';
 
 const UNREACHED = 0xffff;
 /** Search radius in tiles; rooms are smaller, so this always covers the fight. */
-const MAX_DISTANCE = 40;
+const MAX_DISTANCE = 64;
 
 const NEIGHBOURS = [
   [1, 0],

@@ -55,6 +55,11 @@ export class Input {
   private padAim: { x: number; y: number } | undefined;
   /** True after the last aim came from a gamepad stick rather than the mouse. */
   private usingPad = false;
+  /** True once the mouse has actually moved; before that, aim follows facing. */
+  private mouseSeen = false;
+  private lastMoveX = 1;
+  private lastMoveY = 0;
+  private padMenuAxisHeld = false;
 
   constructor(
     target: HTMLElement,
@@ -66,6 +71,7 @@ export class Input {
     target.addEventListener('mousemove', (e) => {
       this.mouseX = e.clientX;
       this.mouseY = e.clientY;
+      this.mouseSeen = true;
       this.usingPad = false;
     });
     // A touch tap is followed by compatibility mouse events; remember it so they are not read as clicks.
@@ -177,7 +183,32 @@ export class Input {
     if (edge(9)) this.onMenu('pause'); // Start
     if (edge(8)) this.onMenu('map'); // Back
     if (edge(1)) this.onMenu('confirm'); // B
-    if (!document.querySelector('.screen')) {
+    const openScreen = document.querySelector('.screen');
+    if (openScreen) {
+      // Menu navigation: D-pad / left stick moves focus, A activates, Y opens Relics.
+      const controls = [
+        ...(openScreen.querySelectorAll?.<HTMLElement>('button:not(:disabled), .card') ?? []),
+      ];
+      const moveFocus = (dir: number): void => {
+        if (controls.length === 0) return;
+        const idx = controls.indexOf(document.activeElement as HTMLElement);
+        const next = controls[(idx + dir + controls.length) % controls.length] ?? controls[0];
+        next?.focus();
+      };
+      if (edge(14) || edge(12)) moveFocus(-1); // D-pad left / up
+      if (edge(15) || edge(13)) moveFocus(1); // D-pad right / down
+      const axisY = pad.axes[1] ?? 0;
+      if (!this.padMenuAxisHeld && Math.abs(axisY) > 0.6) {
+        this.padMenuAxisHeld = true;
+        moveFocus(axisY < 0 ? -1 : 1);
+      } else if (Math.abs(axisY) < 0.3) this.padMenuAxisHeld = false;
+      if (edge(0)) {
+        const active = document.activeElement as HTMLElement | null;
+        if (active && typeof active.click === 'function') active.click();
+      }
+      if (edge(3)) this.onMenu('inventory'); // Y: Relics
+    }
+    if (!openScreen) {
       if (edge(0) || edge(5)) this.latched.dash = true; // A / RB
       if (edge(2)) this.latched.potion = true; // X
       if (edge(3)) this.latched.interact = true; // Y
@@ -218,7 +249,20 @@ export class Input {
       moveY = this.touch.move.y;
     }
 
+    if (Math.hypot(moveX, moveY) > 0.05) {
+      this.lastMoveX = moveX;
+      this.lastMoveY = moveY;
+    }
     let aim = toWorld(this.mouseX, this.mouseY);
+    if (!this.mouseSeen && !this.usingPad && !this.touch.aim) {
+      // No aim source has spoken yet (fresh touch/keyboard play): aim where
+      // the walker faces instead of the north-west screen corner (0,0).
+      const len = Math.hypot(this.lastMoveX, this.lastMoveY) || 1;
+      aim = {
+        x: playerX + (this.lastMoveX / len) * 100,
+        y: playerY + (this.lastMoveY / len) * 100,
+      };
+    }
     if (this.usingPad) {
       const dir =
         this.padAim ?? (Math.hypot(moveX, moveY) > 0 ? { x: moveX, y: moveY } : { x: 1, y: 0 });

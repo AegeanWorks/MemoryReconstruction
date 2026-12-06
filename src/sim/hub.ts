@@ -346,6 +346,21 @@ export function sellRelic(
   };
 }
 
+/**
+ * Removes every copy of a relic def from a run: worn slots, bag and the
+ * checkpoint bank. Used when the vault copy is sold or given away while an
+ * expedition from that vault is still pending, so settlement cannot
+ * re-bank a relic the player no longer owns.
+ */
+export function removeRelicFromRun(run: RunState, defId: string): void {
+  const p = run.player;
+  for (const slot of ['weapon', 'armor', 'trinket', 'head', 'cape'] as const) {
+    if (p.equipment[slot]?.defId === defId) p.equipment[slot] = null;
+  }
+  p.inventory = p.inventory.filter((item) => item.defId !== defId);
+  run.bankedRelics = run.bankedRelics.filter((id) => id !== defId);
+}
+
 /** Sections that can be started directly: every third one, plus the last. */
 export function checkpointDepths(): number[] {
   const last = FLOOR_PLANS.length - 1;
@@ -488,6 +503,12 @@ export function createExpedition(
     p.upgrades[upgrade] = (p.upgrades[upgrade] ?? 0) + stacks;
   }
 
+  // The meditation boon lands before vestige rolls so the rolls see (and
+  // respect) the stacks it grants instead of spending the last cap slot.
+  if (progress.boon === 'vitality') p.upgrades.vitality = (p.upgrades.vitality ?? 0) + 1;
+  if (progress.boon === 'edge') p.upgrades.edge = (p.upgrades.edge ?? 0) + 1;
+  if (progress.boon === 'flow') p.upgrades.flow = (p.upgrades.flow ?? 0) + 1;
+
   const vestige = run.depth * 2;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
   for (let i = 0; i < vestige; i++) {
@@ -520,9 +541,8 @@ export function createExpedition(
     }
   }
 
-  if (progress.boon === 'vitality') p.upgrades.vitality = (p.upgrades.vitality ?? 0) + 1;
-  if (progress.boon === 'edge') p.upgrades.edge = (p.upgrades.edge ?? 0) + 1;
-  if (progress.boon === 'flow') p.upgrades.flow = (p.upgrades.flow ?? 0) + 1;
+  // Starting kit counts as equipping a relic for the field manual.
+  if (Object.values(p.equipment).some(Boolean)) run.stats.onboarding |= 16;
 
   p.level = 1 + run.depth * 2;
   p.xp = 0;

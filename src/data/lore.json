@@ -193,17 +193,17 @@
   "memoryFragments": {
    "fragment_001": {
     "text": "The taste of rain on hot stone.",
-    "location": "ruins",
+    "location": "ash",
     "value": 1
    },
    "fragment_002": {
     "text": "A lullaby hummed off-key.",
-    "location": "ruins",
+    "location": "abyss",
     "value": 1
    },
    "fragment_003": {
     "text": "The weight of a sword you never lifted.",
-    "location": "ruins",
+    "location": "frost",
     "value": 2
    },
    "fragment_005": {

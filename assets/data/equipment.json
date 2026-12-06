@@ -179,7 +179,7 @@
    "name": "Soul Anchor",
    "slot": "trinket",
    "rarity": "rare",
-   "description": "+10 max health. Shatters instead of you once per run, refusing death.",
+   "description": "+10 max health. Shatters to refuse death once.",
    "mods": {
     "maxHealth": 10
    }

@@ -517,7 +517,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'rime_chanter',
     ],
     boss: 'crystal_guardian',
-    roomCount: 9,
+    roomCount: 13,
     finale: false,
     layout: 'clover',
   },
@@ -577,7 +577,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'brine_charger',
     ],
     boss: 'drowned_blademaster',
-    roomCount: 10,
+    roomCount: 13,
     finale: false,
     layout: 'atoll',
     trialName: 'The Sunken Tideways',
@@ -621,7 +621,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'pale_blademaster',
     ],
     boss: 'frost_warden',
-    roomCount: 11,
+    roomCount: 14,
     finale: false,
     layout: 'terrace',
   },
@@ -674,7 +674,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'spire_marksman',
     ],
     boss: 'storm_warlord',
-    roomCount: 12,
+    roomCount: 10,
     finale: false,
     layout: 'spire',
     trialName: 'The Howling Spire',
@@ -684,7 +684,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
     biome: 'hive',
     roster: ['hive_drone', 'hive_guard', 'hive_oracle', 'hive_slinger', 'wax_crawler'],
     boss: 'hive_queen',
-    roomCount: 12,
+    roomCount: 13,
     finale: false,
     layout: 'diamond',
   },
@@ -700,7 +700,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'bone_picker',
     ],
     boss: 'bone_tyrant',
-    roomCount: 13,
+    roomCount: 12,
     finale: false,
     layout: 'cross',
   },
@@ -720,7 +720,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
     biome: 'ruins',
     roster: ['bone_knight', 'phase_stalker', 'scavenger', 'void_stalker'],
     boss: 'dread_champion',
-    roomCount: 12,
+    roomCount: 13,
     finale: false,
     layout: 'diamond',
     trialName: 'Echo Arena: The Sunken Colosseum',
@@ -730,7 +730,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
     biome: 'ash',
     roster: ['cinder_hound', 'magma_hound', 'phase_stalker', 'ash_herald', 'obsidian_reaver'],
     boss: 'ruin_warlord',
-    roomCount: 13,
+    roomCount: 14,
     finale: false,
     layout: 'terrace',
     trialName: 'The Obsidian Ramparts',
@@ -760,7 +760,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'prism_lancer',
     ],
     boss: 'reliquary_warden',
-    roomCount: 13,
+    roomCount: 14,
     finale: false,
     layout: 'terrace',
     trialName: 'The Gilded Reliquary',
@@ -816,7 +816,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'rime_chanter',
     ],
     boss: 'storm_sovereign',
-    roomCount: 13,
+    roomCount: 10,
     finale: false,
     layout: 'spire',
     trialName: 'The Thunder Vault',
@@ -843,7 +843,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
     biome: 'void',
     roster: ['first_echo', 'obsidian_reaver', 'void_walker', 'memory_echo'],
     boss: 'first_memory',
-    roomCount: 6,
+    roomCount: 5,
     finale: true,
     layout: 'ring',
     trialName: 'The First Remembering',
@@ -1060,9 +1060,23 @@ export function bestiaryDetail(id: string, seen: boolean, kills = 0): BestiaryDe
     habitats: enemyHabitats(id),
   };
   if (seen) {
+    // Quote the spawned numbers at the species' home depth, not the base
+    // record: depth health scaling, the boss-only trial multiplier, and the
+    // capped room damage growth all move the real fight by multiples.
+    const homeDepth = Math.max(
+      0,
+      GUARDIAN_IDS.has(id)
+        ? FLOOR_PLANS.findIndex((p) => p.boss === id)
+        : FLOOR_PLANS.findIndex((p) => p.roster.includes(id))
+    );
+    const homePlan = FLOOR_PLANS[homeDepth];
+    const trialScale = GUARDIAN_IDS.has(id) && homePlan?.bossOnly ? 1.5 : 1;
     entry.stats = {
-      health: Math.max(0, Math.round(def.maxHealth)),
-      damage: Math.max(0, Math.round(def.damage)),
+      health: Math.max(0, Math.round(def.maxHealth * (1 + 0.22 * homeDepth) * trialScale)),
+      damage: Math.max(
+        0,
+        Math.round(def.damage * enemyDamageMultiplier(homeDepth, ROOM_DAMAGE_CAP))
+      ),
       xp: Math.max(0, Math.round(def.xp * ENEMY_XP_SCALE)),
     };
   }
@@ -1095,7 +1109,8 @@ export function arenaBossFor(depth: number): string {
       plan.boss !== 'keeper' &&
       plan.boss !== 'mirror_self' &&
       plan.boss !== 'first_memory' &&
-      index !== depth
+      index !== depth &&
+      index <= depth + 2
   );
   return pool[(depth * 5 + 3) % pool.length].boss;
 }

@@ -138,6 +138,8 @@ const MetaSchema = z.object({
   weeklyBounty: BountySchema.default({ key: '', kills: 0, claimed: false }),
   /** Settlement-evaluated mastery ladder; idempotent set union per run. */
   feats: z.array(z.string()).default([]),
+  /** Run id of the last settled expedition; re-settling the same snapshot is a no-op. */
+  lastSettledRunId: z.string().nullable().default(null),
   /** Best transparent run score across all settlements. */
   bestScore: z.number().int().min(0).default(0),
   /** Best flow streak ever held (career combo, cyberpulse ADR-012). */
@@ -195,6 +197,7 @@ export function defaultMeta(): Meta {
     aspect: 'none',
     seenTutorial: false,
     feats: [],
+    lastSettledRunId: null,
     bestScore: 0,
     bestResonance: 0,
     lastRun: null,
@@ -264,6 +267,8 @@ export interface SlotSummary {
   restorations: number;
   fragments: number;
   hasRun: boolean;
+  /** Written by a newer build: play/export are refused for this slot. */
+  newerVersion?: boolean;
 }
 
 export type ImportResult = { ok: true } | { ok: false; reason: string };
@@ -336,15 +341,36 @@ export class SaveStore {
   private openIndex(): SlotIndex {
     const parsed = IndexSchema.safeParse(this.read(INDEX_KEY));
     if (parsed.success) return parsed.data;
+    // Salvage individually-valid fields instead of silently switching slots.
     const index: SlotIndex = { version: 1, active: 1, savedAt: {} };
-    const legacyMeta = this.readRaw(META_KEY);
-    if (legacyMeta !== undefined && this.readRaw(slotMetaKey(1)) === undefined) {
-      this.writeRaw(slotMetaKey(1), legacyMeta);
-      const legacyRun = this.readRaw(RUN_KEY);
-      if (legacyRun !== undefined) this.writeRaw(slotRunKey(1), legacyRun);
-      index.savedAt['1'] = '';
+    try {
+      const rawObj = JSON.parse(this.readRaw(INDEX_KEY) ?? 'null') as Record<
+        string,
+        unknown
+      > | null;
+      if (rawObj && typeof rawObj === 'object') {
+        if (isSlot(rawObj.active as number)) index.active = rawObj.active as number;
+        const savedAt = rawObj.savedAt;
+        if (savedAt && typeof savedAt === 'object' && !Array.isArray(savedAt)) {
+          for (const [slot, when] of Object.entries(savedAt as Record<string, unknown>)) {
+            if (isSlot(Number(slot)) && typeof when === 'string') index.savedAt[slot] = when;
+          }
+        }
+      }
+    } catch {
+      /* unreadable index: defaults above stand */
     }
-    this.writeRaw(INDEX_KEY, JSON.stringify(index));
+    // Copy each legacy half independently; the index is written only after
+    // every needed copy succeeded, so a crash cannot strand half a career.
+    let copiesOk = true;
+    const legacyMeta = this.readRaw(META_KEY);
+    if (legacyMeta !== undefined && this.readRaw(slotMetaKey(1)) === undefined)
+      copiesOk = this.writeRaw(slotMetaKey(1), legacyMeta) && copiesOk;
+    const legacyRun = this.readRaw(RUN_KEY);
+    if (legacyRun !== undefined && this.readRaw(slotRunKey(1)) === undefined)
+      copiesOk = this.writeRaw(slotRunKey(1), legacyRun) && copiesOk;
+    if (legacyMeta !== undefined || legacyRun !== undefined) index.savedAt['1'] = '';
+    if (copiesOk) this.writeRaw(INDEX_KEY, JSON.stringify(index));
     return index;
   }
 
@@ -423,7 +449,21 @@ export class SaveStore {
 
   saveRun(run: RunState): boolean {
     const slot = this.activeSlot;
+    if (this.isNewerSlot(slot)) return false;
     return this.stamp(slot, this.writeRaw(slotRunKey(slot), JSON.stringify(run)));
+  }
+
+  /** True when the slot's stored meta was written by a newer build. */
+  isNewerSlot(slot: number): boolean {
+    if (this.newerMetaSlots.has(slot)) return true;
+    const raw = this.readRaw(slotMetaKey(slot));
+    if (raw === undefined) return false;
+    try {
+      const version = (JSON.parse(raw) as { version?: unknown }).version;
+      return typeof version === 'number' && version > META_VERSION;
+    } catch {
+      return false;
+    }
   }
 
   clearRun(): void {
@@ -433,6 +473,7 @@ export class SaveStore {
   /** Makes `slot` the one every load and save uses; out-of-range numbers are ignored. */
   selectSlot(slot: number): void {
     if (!isSlot(slot)) return;
+    if (this.isNewerSlot(slot)) return;
     this.index.active = slot;
     this.writeRaw(INDEX_KEY, JSON.stringify(this.index));
   }
@@ -456,6 +497,7 @@ export class SaveStore {
         // career is gone: an orphaned expedition is still playable from the
         // title screen and must not be described as an empty slot.
         hasRun: this.hasRun(slot),
+        newerVersion: this.isNewerSlot(slot),
       };
     });
   }
@@ -472,6 +514,12 @@ export class SaveStore {
   /** The slot as a save file, or undefined for an empty slot. */
   exportSlot(slot: number): string | undefined {
     if (!isSlot(slot)) return undefined;
+    // Never fabricate a fresh v1 career over a newer build's slot.
+    if (this.isNewerSlot(slot)) return undefined;
+    // A run key that fails to restore must refuse the export, not silently
+    // omit the expedition from the backup.
+    if (this.readRaw(slotRunKey(slot)) !== undefined && this.loadRun(slot) === undefined)
+      return undefined;
     // A slot whose career vanished can still hold a playable expedition;
     // that run must be exportable instead of being trapped in this browser.
     if (
@@ -531,8 +579,18 @@ export class SaveStore {
         // An unreadable target is repaired by the normal migration path below.
       }
     }
-    if (typeof head.version !== 'number' || head.version > SAVE_FILE_VERSION) {
-      return { ok: false, reason: 'This save comes from a newer version of the game.' };
+    if (
+      typeof head.version !== 'number' ||
+      !Number.isInteger(head.version) ||
+      head.version !== SAVE_FILE_VERSION
+    ) {
+      return {
+        ok: false,
+        reason:
+          typeof head.version === 'number' && head.version > SAVE_FILE_VERSION
+            ? 'This save comes from a newer version of the game.'
+            : 'This save is damaged (version).',
+      };
     }
     const meta = MetaSchema.safeParse(head.meta);
     if (!meta.success) {
@@ -608,6 +666,34 @@ function recoverMeta(raw: unknown): Meta {
     const parsed = schema.safeParse(obj[key]);
     if (parsed.success) out[key] = parsed.data;
   }
+  // Scalars the schema rejects as a unit (fractional/out-of-range) are
+  // floored and clamped instead of zeroed: one damaged number must not
+  // erase the currency or checkpoint beside it.
+  const repairCount = (
+    value: unknown,
+    fallback: number,
+    min: number,
+    max = Number.MAX_SAFE_INTEGER
+  ): number =>
+    typeof value === 'number' && Number.isFinite(value)
+      ? Math.max(min, Math.min(max, Math.floor(value)))
+      : fallback;
+  for (const key of [
+    'echoes',
+    'runs',
+    'victories',
+    'bestDepth',
+    'kills',
+    'bossKills',
+    'eliteKills',
+    'bestScore',
+    'bestResonance',
+  ] as const) {
+    out[key] = repairCount(obj[key], base[key], 0);
+  }
+  out.checkpoint = repairCount(obj.checkpoint, base.checkpoint, 0, 26);
+  out.offerings = repairCount(obj.offerings, base.offerings, 0, CAIRN_MAX);
+  out.dashReach = repairCount(obj.dashReach, base.dashReach, 0, DASH_TRAINING_COSTS.length);
   out.settings = recoverFields(obj.settings, SettingsSchema.shape, base.settings);
   out.quests = recoverFields(obj.quests, QuestSchema.shape, base.quests);
   out.dailyBounty = recoverFields(obj.dailyBounty, BountySchema.shape, base.dailyBounty);
@@ -684,6 +770,22 @@ function recoverMeta(raw: unknown): Meta {
     ...(out.daily as Meta['daily']),
     best: repairRecord(dailyRaw.best, () => true, whole),
   };
+  const bountyFix = (b: Meta['dailyBounty']): Meta['dailyBounty'] => ({
+    ...b,
+    kills: repairCount(b.kills, 0, 0),
+  });
+  out.dailyBounty = bountyFix(out.dailyBounty as Meta['dailyBounty']);
+  out.weeklyBounty = bountyFix(out.weeklyBounty as Meta['weeklyBounty']);
+  out.daily = {
+    ...(out.daily as Meta['daily']),
+    streak: repairCount((out.daily as Meta['daily']).streak, 0, 0),
+    bestStreak: repairCount((out.daily as Meta['daily']).bestStreak, 0, 0),
+  };
+  const settingsFix = out.settings as Record<string, unknown>;
+  for (const key of ['volume', 'musicVolume', 'sfxVolume']) {
+    const v = settingsFix[key];
+    if (typeof v === 'number' && Number.isFinite(v)) settingsFix[key] = Math.max(0, Math.min(1, v));
+  }
   return dropPhantomRelics(out as Meta);
 }
 
@@ -804,14 +906,22 @@ export function dropPhantomRelics(meta: Meta): Meta {
         ? Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank)))
         : 0;
   }
-  if (
+  const unchanged =
     vault.length === meta.vault.length &&
     attunedRelic === meta.attunedRelic &&
     Object.keys(relicRanks).length === Object.keys(meta.relicRanks).length &&
-    Object.entries(relicRanks).every(([id, rank]) => meta.relicRanks[id] === rank)
-  )
-    return meta;
-  return { ...meta, vault, attunedRelic, relicRanks };
+    Object.entries(relicRanks).every(([id, rank]) => meta.relicRanks[id] === rank);
+  const base = unchanged ? meta : { ...meta, vault, attunedRelic, relicRanks };
+  // Legacy fixups, applied on every load (idempotent because the tier/
+  // checkpoint they read are zeroed/raised in the returned object):
+  // paid dash tiers from the old Training Yard are refunded, and a v1
+  // finale checkpoint (24) migrates to the current finale depth (26) for
+  // veterans who already reached section 25.
+  const tier = Math.max(0, Math.min(DASH_TRAINING_COSTS.length, Math.floor(base.dashReach ?? 0)));
+  const refund = DASH_TRAINING_COSTS.slice(0, tier).reduce((sum, cost) => sum + cost, 0);
+  const checkpoint = base.checkpoint === 24 && base.bestDepth >= 25 ? 26 : base.checkpoint;
+  if (tier === 0 && checkpoint === base.checkpoint) return base;
+  return { ...base, echoes: base.echoes + refund, dashReach: 0, checkpoint };
 }
 
 /**
@@ -820,6 +930,7 @@ export function dropPhantomRelics(meta: Meta): Meta {
  * real trade against what the Sanctuary keeps.
  */
 export function recordRun(meta: Meta, run: RunState, won: boolean): Meta {
+  if (run.runId && meta.lastSettledRunId === run.runId) return meta;
   const fragments = fragmentList([...meta.fragments, ...run.fragmentsFound]);
   // Checkpoints bank the carried relics; a victor brings home everything still
   // carried, while a death keeps only what the last checkpoint stored.
@@ -839,6 +950,7 @@ export function recordRun(meta: Meta, run: RunState, won: boolean): Meta {
     bossKills: meta.bossKills + run.stats.bossKills,
     eliteKills: meta.eliteKills + run.stats.eliteKills,
     vault,
+    lastSettledRunId: run.runId ?? meta.lastSettledRunId,
   };
   // Feats evaluate after counters update, as a set union: re-settling the
   // same run can never farm unlocks (cyberpulse ADR-028).
@@ -950,6 +1062,15 @@ export function settleDaily(
     .slice(-29);
   kept.push([key, best[key]]);
   const recent = Object.fromEntries(kept.sort());
+  // A settlement dated before the streak's last day (clock moved back, or
+  // an imported run) records its score but must not rewind the streak.
+  if (daily.lastKey && key < daily.lastKey)
+    return {
+      best: recent,
+      streak: daily.streak,
+      bestStreak: daily.bestStreak,
+      lastKey: daily.lastKey,
+    };
   let streak = daily.streak;
   if (daily.lastKey === key) streak = Math.max(streak, 1);
   else if (daily.lastKey && isNextDay(daily.lastKey, key)) streak += 1;

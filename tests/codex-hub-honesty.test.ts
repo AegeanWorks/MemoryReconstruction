@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bestiaryDetail, enemyDef } from '../src/sim/content';
+import { FLOOR_PLANS, bestiaryDetail, enemyDef } from '../src/sim/content';
 
 const read = (path: string): string => readFileSync(join(__dirname, path), 'utf8');
 const screens = read('../src/ui/Screens.ts');
@@ -10,7 +10,11 @@ const app = read('../src/app/App.ts');
 describe('codex and hub honesty from the swarm audit', () => {
   it('shows a guardian its real boss health', () => {
     const detail = bestiaryDetail('reliquary_warden', true);
-    expect(detail?.stats?.health).toBe(enemyDef('reliquary_warden', true).maxHealth);
+    // Spawned numbers at the boss's home depth (wave 40 F12), not the base record.
+    const depth = FLOOR_PLANS.findIndex((p) => p.boss === 'reliquary_warden');
+    expect(detail?.stats?.health).toBe(
+      Math.round(enemyDef('reliquary_warden', true).maxHealth * (1 + 0.22 * depth))
+    );
   });
 
   it('gives the mirror guardians a picture instead of an empty card', () => {

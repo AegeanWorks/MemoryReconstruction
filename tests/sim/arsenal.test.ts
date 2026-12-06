@@ -70,6 +70,12 @@ describe('weapons', () => {
     const p = w.player;
     p.weapon = 'greatsword';
     p.aim = 0;
+    // The finisher must land a swing first (wave 40: shockwave damage is
+    // gated on a landed hit, not fired on whiffs).
+    const dummy = w.spawnEnemy('scavenger', p.x + 68, p.y, -1);
+    dummy.state = 'stagger';
+    dummy.stateTime = 99;
+    dummy.cooldown = 99;
     let events = w.step(frame(w, { attack: true }), DT);
     events = events.concat(step(w, 30));
     events = events.concat(w.step(frame(w, { attack: true }), DT));

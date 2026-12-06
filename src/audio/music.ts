@@ -35,7 +35,7 @@ export interface MusicTrack {
 export const MUSIC_TRACKS: readonly MusicTrack[] = (musicJson as { tracks: MusicTrack[] }).tracks;
 
 /** File extensions the loader accepts, in preference order. */
-export const MUSIC_EXTENSIONS = ['ogg', 'mp3', 'wav'] as const;
+export const MUSIC_EXTENSIONS = ['wav', 'ogg', 'mp3'] as const;
 
 /**
  * Candidate URLs for a track id. Vite serves `publicDir` (the `assets` folder)

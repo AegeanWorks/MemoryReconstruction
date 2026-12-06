@@ -106,7 +106,7 @@ export class LevelView {
   private readonly biome: BiomeId;
   private time = 0;
   /** Under reduced motion the room lights hold a steady glow, never pulse. */
-  private readonly still = prefersReducedMotion();
+  private still = prefersReducedMotion();
 
   constructor(
     private readonly floor: FloorMap,
@@ -132,10 +132,8 @@ export class LevelView {
   private addDressing(biome: BiomeId): void {
     const biomeKinds = ROOM_DRESSING[biome] ?? ROOM_DRESSING.ruins;
     const grid = this.floor.grid;
-    const layer = new Container();
-    // Depth-sort dressing by feet so wall-base clutter occludes correctly
-    // against actors and props instead of always rendering behind them.
-    layer.sortableChildren = true;
+    // Dressing joins the depth-sorted props the renderer parents into the
+    // actor layer, so wall-base clutter occludes against actors correctly.
     for (const room of this.floor.rooms) {
       const seed = room.x * 7919 + room.y * 104729 + room.w * 31;
       const kinds = ROOM_KIND_DRESSING[room.kind] ?? biomeKinds;
@@ -172,10 +170,9 @@ export class LevelView {
         sprite.zIndex = pick[1] * T + T;
         sprite.scale.set(DRESSING_SCALE[kinds[(seed + i * 37) % kinds.length]] ?? 0.34);
         sprite.alpha = 0.92;
-        layer.addChild(sprite);
+        this.props.push(sprite);
       }
     }
-    this.root.addChild(layer);
   }
 
   /**
@@ -328,6 +325,7 @@ export class LevelView {
 
   /** Shows only chunks overlapping the view rectangle (world pixels) and animates doors. */
   update(dt: number, viewX: number, viewY: number, viewW: number, viewH: number): void {
+    this.still = prefersReducedMotion();
     this.time += dt;
     const span = CHUNK * T;
     // 96px margin so fast pans don't reveal a one-frame hole at chunk edges.
@@ -342,7 +340,7 @@ export class LevelView {
     for (let i = 0; i < this.glyphs.length; i++) {
       this.glyphs[i].alpha = this.still ? 0.24 : 0.18 + 0.12 * Math.sin(this.time * 1.7 + i * 1.3);
     }
-    this.drawDoors();
+    this.drawDoors(viewX, viewY, viewW, viewH);
     this.drawTorches(viewX, viewY, viewW, viewH);
   }
 
@@ -428,8 +426,8 @@ export class LevelView {
         alpha: 0.95 * flicker,
       });
 
-      // 6. Subtle drifting ember sparks floating upwards
-      for (let i = 0; i < 2; i++) {
+      // 6. Subtle drifting ember sparks floating upwards (still under reduced motion)
+      for (let i = 0; i < (this.still ? 0 : 2); i++) {
         const prog = (t * 1.5 + i * 0.5 + torch.seed * 0.17) % 1;
         const ey = py - flameH - prog * 16;
         const ex = px + Math.sin(t * 3.5 + i * 2.1 + torch.seed) * 2.8;
@@ -442,17 +440,24 @@ export class LevelView {
     for (let i = lit; i < this.torchPool.length; i++) this.torchPool[i].visible = false;
   }
 
-  private drawDoors(): void {
+  private drawDoors(viewX: number, viewY: number, viewW: number, viewH: number): void {
     const g = this.doors;
     g.clear();
     const grid = this.floor.grid;
-    const pulse = 0.55 + 0.25 * Math.sin(this.time * 6);
+    const pulse = this.still ? 0.7 : 0.55 + 0.25 * Math.sin(this.time * 6);
+    const doorMargin = 48;
+    const inView = (px: number, py: number): boolean =>
+      px >= viewX - doorMargin &&
+      px <= viewX + viewW + doorMargin &&
+      py >= viewY - doorMargin &&
+      py <= viewY + viewH + doorMargin;
     for (const room of this.floor.rooms) {
       for (const door of room.doors) {
         const first = door.tiles[0];
         if (!grid.isDoorLocked(first.x, first.y)) continue;
         const vertical = door.direction === 'east' || door.direction === 'west';
         for (const t of door.tiles) {
+          if (!inView(t.x * T, t.y * T)) continue;
           g.rect(t.x * T, t.y * T, T, T).fill({ color: 0x000000, alpha: 0.35 });
           // Energy bars across the opening.
           for (let i = 0; i < 4; i++) {
@@ -473,6 +478,7 @@ export class LevelView {
           for (const t of gate.tiles) {
             const px = t.x * T;
             const py = t.y * T;
+            if (!inView(px, py)) continue;
             // 1. Dark recessed alcove backing
             g.rect(px, py, T, T).fill({ color: 0x05040a, alpha: 0.96 });
             // 2. Iron portcullis vertical bars (with shadow and specular highlight)
@@ -514,7 +520,9 @@ export class LevelView {
               }
             }
             // 5. Ominous void threshold ember glow
-            const glow = 0.28 + 0.14 * Math.sin(this.time * 3 + t.x * 2.1 + t.y);
+            const glow = this.still
+              ? 0.35
+              : 0.28 + 0.14 * Math.sin(this.time * 3 + t.x * 2.1 + t.y);
             g.rect(px, py, T, T).stroke({
               width: 1.5,
               color: 0xff5a3a,

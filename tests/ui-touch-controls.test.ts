@@ -43,9 +43,13 @@ describe('touch controls overlay', () => {
     expect(overlay).toContain('pointerId');
   });
 
-  it('is mounted in the HUD, so it hides with it on menus and the title', () => {
-    expect(app).toContain('createTouchControls(');
-    expect(app).toContain('this.hud.root.append(');
+  it('is mounted on the UI root (not the hidden HUD) and toggled by play state', () => {
+    // Wave 40 F1: inside hud.root the controls vanished in Sanctuary rooms,
+    // stranding touch players there. They now mount on the UI root and are
+    // shown only while playing with no screen open.
+    expect(app).toContain('this.touchControlsEl');
+    expect(app).toContain('ui.append(this.touchControlsEl)');
+    expect(app).toContain('updateTouchVisibility');
   });
 
   it('is hidden everywhere except coarse-pointer (touch) screens', () => {

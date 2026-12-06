@@ -68,7 +68,7 @@ describe('the controls screen documents the keys it omits from the game', () => 
   const rows = screens.slice(screens.indexOf('export function controlsScreen'));
 
   it('lists the rage stance on X', () => {
-    expect(rows).toMatch(/\['X',[^\]]*Rage stance/);
+    expect(rows).toMatch(/\[\s*'X',[^\]]*Rage stance/);
   });
 
   it('points at the pause menu for the quest log', () => {

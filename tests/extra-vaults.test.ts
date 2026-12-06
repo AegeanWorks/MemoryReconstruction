@@ -31,7 +31,8 @@ describe('two new vaults before the Sanctuary', () => {
       expect(guardianIds()).toContain(plan.boss);
       expect(plan.finale).toBe(false);
       expect(plan.bossOnly).toBeUndefined();
-      expect(plan.roomCount).toBeGreaterThan(10);
+      // Authored counts now match what the fixed spire layout generates (wave 40 F2).
+      expect(plan.roomCount).toBeGreaterThanOrEqual(10);
     }
   });
 

@@ -49,7 +49,7 @@ describe('Saves screen text', () => {
 describe('Saves wiring', () => {
   it('lets an orphaned expedition be exported like any occupied slot', () => {
     expect(read('../src/ui/SavesScreen.ts')).toContain(
-      'exportBtn.disabled = slot.empty && !slot.hasRun'
+      'exportBtn.disabled = (slot.empty && !slot.hasRun) || slot.newerVersion === true'
     );
   });
   const app = read('../src/app/App.ts');

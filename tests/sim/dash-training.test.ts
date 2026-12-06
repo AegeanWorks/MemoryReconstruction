@@ -92,7 +92,9 @@ describe('permanent dash training', () => {
     const saved = make();
     const store = new SaveStore(saved.storage);
     store.saveMeta({ ...fresh, dashReach: 2 });
-    expect(store.loadMeta().dashReach).toBe(2);
+    // Wave 40 F10a: stored legacy tiers refund on load and zero out.
+    expect(store.loadMeta().dashReach).toBe(0);
+    expect(store.loadMeta().echoes).toBe(150 + 300);
     // An older save has no dashReach field at all; the schema supplies the default.
     const legacy = { ...defaultMeta() } as Record<string, unknown>;
     delete legacy.dashReach;

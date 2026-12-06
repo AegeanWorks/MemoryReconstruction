@@ -165,9 +165,16 @@ export function generateFloor(seed: number, depth: number, options: FloorOptions
         r.kind !== 'arena' &&
         r.kind !== 'colosseum'
     );
+    const treasureEnds = deadEnds.filter((r) => r.kind === 'treasure');
+    // Only ever seal a dead end: sealing a through-room would strand every
+    // room beyond it. The floor's only treasure room is never converted
+    // (the sealed cache lives there); a shrine dead end may become the
+    // vault instead, and floors with no spare dead end simply have none.
     const vault =
       deadEnds.find((r) => r.kind === 'combat') ??
-      deadEnds.find((r) => r.kind === 'treasure' || r.kind === 'library');
+      deadEnds.find((r) => r.kind === 'library') ??
+      deadEnds.find((r) => r.kind === 'shrine') ??
+      (treasureEnds.length > 1 ? treasureEnds[0] : undefined);
     if (vault) {
       vault.kind = 'vault';
       // A vault has no enemy gates: its interior is hidden, so the gate art
@@ -384,7 +391,12 @@ function linkCells(rng: Rng, cells: Cell[], allowLoops: boolean): Array<[number,
     for (const i of remaining)
       for (const j of connected) options.push({ i, j, d: manhattan(i, j) });
     const nearest = Math.min(...options.map((o) => o.d));
-    const pick = rng.pick(options.filter((o) => o.d === nearest));
+    // Prefer orthogonal links: carveCorridor cannot carve a diagonal pair
+    // (wave 40 F8). Fall back to nearest when the set is disconnected.
+    const orthogonal = options.filter((o) => o.d === 1);
+    const pick = rng.pick(
+      orthogonal.length > 0 ? orthogonal : options.filter((o) => o.d === nearest)
+    );
     links.push([pick.j, pick.i]);
     linked.add(key(pick.i, pick.j));
     connected.add(pick.i);
@@ -645,6 +657,21 @@ function doorway(
 ): Doorway {
   const tiles = [-1, 0, 1].map((d) => (vertical ? { x, y: y + d } : { x: x + d, y }));
   for (const t of tiles) grid.set(t.x, t.y, Tile.Door);
+  // The tile just inside each doorway must stay open: shape pruning can
+  // leave it wall, narrowing the doorway to two tiles (wave 40 F7).
+  const inside: Record<Direction, [number, number]> = {
+    east: [-1, 0],
+    west: [1, 0],
+    south: [0, -1],
+    north: [0, 1],
+  };
+  const [dx, dy] = inside[direction];
+  for (const t of tiles) {
+    const ix = t.x + dx;
+    const iy = t.y + dy;
+    const cur = grid.get(ix, iy);
+    if (cur === Tile.Wall || cur === Tile.Void) grid.set(ix, iy, Tile.Floor);
+  }
   return { tiles, direction, leadsTo };
 }
 

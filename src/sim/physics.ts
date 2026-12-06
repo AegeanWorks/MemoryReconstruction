@@ -142,13 +142,14 @@ export function hasLineOfSight(
   x0: number,
   y0: number,
   x1: number,
-  y1: number
+  y1: number,
+  forEntity: 'player' | 'enemy' = 'player'
 ): boolean {
   const dist = Math.hypot(x1 - x0, y1 - y0);
   const steps = Math.ceil(dist / MAX_STEP);
   for (let i = 1; i < steps; i++) {
     const t = i / steps;
-    if (grid.isSolidAtPixel(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false;
+    if (grid.isSolidAtPixel(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, forEntity)) return false;
   }
   return true;
 }

@@ -65,13 +65,13 @@ export class Hud {
   private readonly bossName = h('div', { class: 'boss-name' });
   private readonly bossLore = h('div', { class: 'boss-lore' });
   private readonly boss = bar('boss', true, true);
+  private readonly phaseTick = h('div', { class: 'phase-tick' });
   private readonly bossBar = h(
     'div',
     { class: 'boss-bar hidden' },
     this.bossName,
     this.bossLore,
-    this.boss.root,
-    h('div', { class: 'phase-tick' })
+    this.boss.root
   );
   /** True while a guardian is on screen, so the quest tracker yields the top band. */
   private bossActive = false;
@@ -140,6 +140,8 @@ export class Hud {
   constructor() {
     // The bar's phase ticks are CSS pseudo-elements; feed them the sim's thresholds so a
     // fight retune moves the marks and the announcer together.
+    this.boss.root.append(this.phaseTick);
+    this.phaseTick.style.display = 'none';
     this.bossBar.style.setProperty('--phase-1', `${BOSS_PHASE_THRESHOLDS.phase1 * 100}%`);
     this.bossBar.style.setProperty('--phase-2', `${BOSS_PHASE_THRESHOLDS.phase2 * 100}%`);
     const shardIcon = h('img', { src: assetUrl('sprites/ui/fragment_shard.png'), alt: '' });
@@ -356,6 +358,7 @@ export class Hud {
         '--phase-3',
         `${((beats?.[2]?.healthThreshold ?? 0.15) * 100).toFixed(1)}%`
       );
+      this.phaseTick.style.display = beats?.[2] ? '' : 'none';
       this.bossLore.classList.toggle('hidden', boss.def.description.length === 0);
       const ratio = boss.health / boss.maxHealth;
       this.setWidth(this.boss.fill, ratio);
@@ -371,7 +374,11 @@ export class Hud {
     this.stalked.classList.toggle('hidden', !world.isStalked);
     const rage = rageLabel(normalizeRage(p.rage));
     this.rage.classList.toggle('hidden', rage === undefined);
-    if (rage) this.setText(this.rage, `${rage} · x${rageDamageScale(p.rage ?? 'none').toFixed(2)}`);
+    if (rage)
+      this.setText(
+        this.rage,
+        `${rage} · x${rageDamageScale(p.rage ?? 'none').toFixed(2)}${p.rage === 'berserker' ? ' · +15% taken' : ''}`
+      );
     this.rageTint.classList.toggle('hidden', rage === undefined);
     this.rageTint.classList.toggle('berserker', p.rage === 'berserker');
     const effects = statusLabel(p.status ?? NO_STATUS);

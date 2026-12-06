@@ -247,7 +247,8 @@ describe('SaveStore', () => {
     expect(meta.fragments.sort()).toEqual(['fragment_001', 'fragment_002']);
     expect(meta.runs).toBe(1);
     expect(meta.bestDepth).toBe(3);
-    expect(recordRun(meta, run, true).victories).toBe(1);
+    // A distinct run (new runId) settles normally; the same snapshot cannot settle twice.
+    expect(recordRun(meta, { ...run, runId: run.runId + '-won' }, true).victories).toBe(1);
   });
 
   it('unlocks the three deep and lifetime feats the run-level test leaves out', () => {
@@ -303,15 +304,31 @@ describe('SaveStore', () => {
     expect(again.bestScore).toBe(first.bestScore);
 
     // Daily: first day starts the streak, same day is idempotent, next day grows it.
-    const day1 = recordRun(defaultMeta(), { ...run, dailyKey: '2026-11-02' }, false);
+    const day1 = recordRun(
+      defaultMeta(),
+      { ...run, runId: run.runId + '-d1', dailyKey: '2026-11-02' },
+      false
+    );
     expect(day1.daily.streak).toBe(1);
-    const same = recordRun({ ...day1, runs: 0 }, { ...run, dailyKey: '2026-11-02' }, false);
+    const same = recordRun(
+      { ...day1, runs: 0 },
+      { ...run, runId: run.runId + '-d1', dailyKey: '2026-11-02' },
+      false
+    );
     expect(same.daily.streak).toBe(1);
     expect(same.daily.best['2026-11-02']).toBe(day1.daily.best['2026-11-02']);
-    const day2 = recordRun({ ...same, runs: 0 }, { ...run, dailyKey: '2026-11-03' }, false);
+    const day2 = recordRun(
+      { ...same, runs: 0 },
+      { ...run, runId: run.runId + '-d2', dailyKey: '2026-11-03' },
+      false
+    );
     expect(day2.daily.streak).toBe(2);
     expect(day2.daily.bestStreak).toBe(2);
-    const gap = recordRun({ ...day2, runs: 0 }, { ...run, dailyKey: '2026-11-10' }, false);
+    const gap = recordRun(
+      { ...day2, runs: 0 },
+      { ...run, runId: run.runId + '-d3', dailyKey: '2026-11-10' },
+      false
+    );
     expect(gap.daily.streak).toBe(1);
   });
 });

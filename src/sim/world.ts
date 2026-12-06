@@ -81,13 +81,13 @@ const MUD_LIFE = 7;
 /**
  * Reach of a slow-field keeper's aura, in pixels.
  */
-const SLOW_AURA_RADIUS = 190;
+export const SLOW_AURA_RADIUS = 190;
 /** How long an ice patch holds the ground, in seconds. */
 const ICE_LIFE = 9;
 /** Reach of a frost caster's chilling verse, in pixels. */
-const CHILL_RADIUS = 210;
+export const CHILL_RADIUS = 210;
 /** Seconds between a frost caster's chilling pulses. */
-const CHILL_PERIOD = 3.2;
+export const CHILL_PERIOD = 3.2;
 /** Seconds of freeze one chilling pulse applies. */
 const CHILL_HOLD = 1.4;
 import {
@@ -233,6 +233,10 @@ export class World implements Arena {
   private decorRng = new Rng(0);
   private nextId = 1;
   private freeze = 0;
+  /** One-shot inputs tapped during hitstop, merged into the next live frame. */
+  private pendingTap: Partial<InputFrame> = {};
+  /** Permanent reforge ranks by relic def; mid-run drops are stamped with them. */
+  readonly relicRanks?: Readonly<Record<string, number>>;
   private events: SimEvent[] = [];
   /** Purchases already taken from each maze merchant, keyed `${interactableId}:${itemId}`. */
   private readonly shopSold = new Set<string>();
@@ -262,8 +266,11 @@ export class World implements Arena {
       building?: string;
       /** Sanctuary restoration levels; the resident's room is built repaired. */
       restorations?: Readonly<Record<string, number>>;
+      /** Permanent reforge ranks; drops found mid-run carry them too. */
+      relicRanks?: Readonly<Record<string, number>>;
     } = {}
   ) {
+    this.relicRanks = options.relicRanks;
     if (options.sanctuary) {
       const building = buildingById(options.building ?? '');
       if (!building) throw new Error(`Unknown Sanctuary building: ${options.building ?? ''}`);
@@ -400,11 +407,37 @@ export class World implements Arena {
     if (this.exited || this.awaitingChoice) return;
     if (this.freeze > 0) {
       this.freeze -= dt;
+      // Buffer one-shot taps made inside hitstop instead of discarding them:
+      // the input layer already consumed their latches for this frame.
+      if (input.dash) this.pendingTap.dash = true;
+      if (input.bomb) this.pendingTap.bomb = true;
+      if (input.trap) this.pendingTap.trap = true;
+      if (input.art) this.pendingTap.art = true;
+      if (input.rage) this.pendingTap.rage = true;
+      if (input.potion) this.pendingTap.potion = true;
+      if (input.manaPotion) this.pendingTap.manaPotion = true;
       return;
+    }
+    if (Object.values(this.pendingTap).some(Boolean)) {
+      input = {
+        ...input,
+        dash: input.dash || this.pendingTap.dash === true,
+        bomb: input.bomb || this.pendingTap.bomb === true,
+        trap: input.trap || this.pendingTap.trap === true,
+        art: input.art || this.pendingTap.art === true,
+        rage: input.rage || this.pendingTap.rage === true,
+        potion: input.potion || this.pendingTap.potion === true,
+        manaPotion: input.manaPotion || this.pendingTap.manaPotion === true,
+      };
+      this.pendingTap = {};
     }
     this.time += dt;
     if (this.mode === 'sanctuary') {
-      updatePlayer(this, { ...input, bolt: false, bomb: false, trap: false, potion: false }, dt);
+      updatePlayer(
+        this,
+        { ...input, bolt: false, bomb: false, trap: false, potion: false, manaPotion: false },
+        dt
+      );
       this.updateResident(dt);
       if (input.interact) this.interact();
       return;
@@ -560,7 +593,7 @@ export class World implements Arena {
       // Peek at the roll on a clone: a refused purchase must not advance the
       // seeded loot stream, or the attempt becomes a free reroll.
       const preview = rollEquipment(new Rng(this.rng.getState()), this.run.depth);
-      if (p.equipment[preview.slot]) return false;
+      if (p.equipment[preview.slot] || !weaponAllows(preview, p.weapon)) return false;
     }
     p.shards -= item.cost;
     switch (itemId) {
@@ -590,23 +623,26 @@ export class World implements Arena {
     amount: number,
     source: DamageSource,
     crit: boolean,
-    knockback: number
+    knockback: number,
+    preScaled = false
   ): number {
     if (enemy.state === 'spawning' || enemy.state === 'dying') return 0;
     // A rage stance hits harder; its price is paid when the walker is struck.
-    if (source !== 'hazard')
+    if (source !== 'hazard' && !preScaled)
       amount = Math.round(amount * rageDamageScale(this.player.rage ?? 'none'));
     // A frozen enemy takes a shatter bonus; the hit breaks the ice.
     const frost = normalizeStatus(enemy.status);
-    if (shattersOnHit(frost)) {
+    if (source !== 'hazard' && shattersOnHit(frost)) {
       amount = Math.round(amount * damageScale(frost));
       enemy.status = { ...frost, freeze: 0 };
     }
     // Difficulty sets the walker's edge: story strikes 25% harder, nightmare
     // strikes 10% softer. The Keen Edge twist (daily or omen) sharpens every strike.
-    if (activeModifier(this.run) === 'keen_edge') amount = Math.round(amount * 1.15);
-    if (this.run.difficulty === 'story') amount = Math.round(amount * 1.25);
-    else if (this.run.difficulty === 'nightmare') amount = Math.round(amount * 0.9);
+    if (!preScaled) {
+      if (activeModifier(this.run) === 'keen_edge') amount = Math.round(amount * 1.15);
+      if (this.run.difficulty === 'story') amount = Math.round(amount * 1.25);
+      else if (this.run.difficulty === 'nightmare') amount = Math.round(amount * 0.9);
+    }
     // Finisher: a melee hit on a wounded enemy (below 30% health) deals +50%
     // damage and restores a sliver of mana, rewarding aggressive cleanup.
     if (source === 'melee' && enemy.health > 0 && enemy.health <= enemy.maxHealth * 0.3) {
@@ -662,7 +698,7 @@ export class World implements Arena {
                 nearest = other;
               }
             }
-            if (nearest) this.damageEnemy(nearest, spill, 'shockwave', false, 0);
+            if (nearest) this.damageEnemy(nearest, spill, 'shockwave', false, 0, true);
           }
         }
       }
@@ -689,10 +725,11 @@ export class World implements Arena {
     fromX: number,
     fromY: number,
     knockback: number,
-    grazeable = false
+    grazeable = false,
+    throughHurtIframes = false
   ): void {
     const p = this.player;
-    if (p.invulnerable > 0 || p.action === 'dead') {
+    if (!throughHurtIframes && (p.invulnerable > 0 || p.action === 'dead')) {
       // A dash that carries the walker through a real attack pays the near
       // miss; i-frames left over after the dash do not.
       if (grazeable && p.dashTime > 0) this.graze(fromX, fromY);
@@ -704,7 +741,12 @@ export class World implements Arena {
     if (activeModifier(this.run) === 'heavy_air') amount = Math.round(amount * 1.15);
     const incoming =
       this.run.difficulty === 'story' ? 0.7 : this.run.difficulty === 'nightmare' ? 1.35 : 1;
-    const taken = Math.max(1, Math.round(amount * incoming * (1 - p.stats.damageReduction)));
+    const taken = Math.max(
+      1,
+      Math.round(
+        amount * incoming * (1 - p.stats.damageReduction) * (p.rage === 'berserker' ? 1.15 : 1)
+      )
+    );
     p.health = Math.max(0, p.health - taken);
     p.invulnerable = HURT_IFRAMES;
     p.hurtFlash = 0.25;
@@ -823,7 +865,8 @@ export class World implements Arena {
     const elite =
       !asBoss &&
       (eliteOverride ??
-        (depth > 0 && this.rng.chance(0.06 + 0.03 * depth + (nightmare ? 0.08 : 0))));
+        (depth > 0 &&
+          this.rng.chance(Math.min(0.4, 0.06 + 0.03 * depth + (nightmare ? 0.08 : 0)))));
     const enemy = createEnemy(this.nextId++, enemyDef(defId, asBoss), x, y, roomId, scale, elite);
     // Keep the authored move cycle readable but start at a seeded offset: two runs of the
     // same boss should not open with the identical sequence. Every move stays reachable.
@@ -1927,7 +1970,7 @@ export class World implements Arena {
     const index = p.inventory.findIndex((item) => item.uid === uid);
     if (index < 0) return undefined;
     const [item] = p.inventory.splice(index, 1);
-    const price = relicSellShards(equipmentDef(item.defId));
+    const price = relicSellShards(equipmentDef(item.defId), item.rank ?? 0);
     p.shards += price;
     return price;
   }
@@ -1987,7 +2030,11 @@ export class World implements Arena {
     const at = this.safeDropPosition(x, y);
     const p = this.player;
     const def = rollEquipment(this.rng, this.run.depth);
-    const item: EquipmentItem = { uid: p.nextEquipmentId++, defId: def.id };
+    const rank = Math.max(0, Math.min(3, Math.floor(this.relicRanks?.[def.id] ?? 0)));
+    const item: EquipmentItem =
+      rank > 0
+        ? { uid: p.nextEquipmentId++, defId: def.id, rank }
+        : { uid: p.nextEquipmentId++, defId: def.id };
     this.pickups.push({
       id: this.nextId++,
       kind: 'equipment',
@@ -2108,6 +2155,7 @@ export class World implements Arena {
         enemy.burnCarry = carry - whole;
         if (whole > 0) this.damageEnemy(enemy, whole, 'hazard', false, 0);
       }
+      if (tick.status.burn <= 0) enemy.burnCarry = 0;
       if (!updateEnemy(this, enemy, dt)) this.enemies.splice(i, 1);
     }
   }
@@ -2778,7 +2826,7 @@ export class World implements Arena {
         } else if (p.inventory.length < INVENTORY_SLOTS) {
           p.inventory.push(relic);
         } else {
-          sold = relicSellShards(def);
+          sold = relicSellShards(def, relic.rank ?? 0);
           p.shards += sold;
         }
         this.emit({

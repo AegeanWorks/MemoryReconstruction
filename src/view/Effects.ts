@@ -580,6 +580,7 @@ export class Effects {
   ): void {
     if (this.particles.length >= MAX_PARTICLES) return;
     const sprite = this.free.pop() ?? new Sprite(fxTextures().spark);
+    sprite.texture = fxTextures().spark;
     sprite.anchor.set(0.5);
     sprite.blendMode = blend;
     sprite.tint = color;
@@ -933,7 +934,20 @@ export class Effects {
       mote.age = this.random() * mote.maxLife;
       this.motes.push(mote);
     }
+    const still = prefersReducedMotion();
     for (const m of this.motes) {
+      if (still) {
+        // Reduced motion: motes hold still at a static alpha instead of
+        // drifting, spinning and pulsing. Recycling below still applies.
+        const outsideStill =
+          m.sprite.x < view.x - MOTE_MARGIN ||
+          m.sprite.x > view.x + view.w + MOTE_MARGIN ||
+          m.sprite.y < view.y - MOTE_MARGIN ||
+          m.sprite.y > view.y + view.h + MOTE_MARGIN;
+        if (outsideStill) this.resetMote(m, view, false);
+        else m.sprite.alpha = m.baseAlpha * 0.7;
+        continue;
+      }
       m.age += dt;
       const swayX = Math.cos(m.age * m.swayRate + m.phase) * m.layer.sway;
       const swayY =

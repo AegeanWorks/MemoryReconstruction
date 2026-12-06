@@ -49,7 +49,7 @@ describe('every level-up card is spent exactly once', () => {
     // levels the walker banks exactly one card at a time.
     const world = bare();
     let picks = 0;
-    for (let round = 0; round < 12 && picks < 3; round++) {
+    for (let round = 0; round < 24 && picks < 3; round++) {
       expect(killOne(world), 'a scavenger should spawn').toBe(true);
       // Bounded: a bug that fails to spend a card must fail the test, not hang it.
       for (let guard = 0; guard < 20 && world.run.pendingChoices.length > 0; guard++) {

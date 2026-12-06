@@ -71,6 +71,9 @@ const ACTIVE: Record<AttackKind, number> = {
   bolt: 0.1,
 };
 
+/** Seconds an enemy projectile lives; shot lanes in the view use speed x this. */
+export const ENEMY_PROJECTILE_LIFE = 3.5;
+
 /** Closing speed of a dash strike; the view uses it to draw an honest lane. */
 export function dashStrikeSpeed(def: EnemyDef): number {
   return def.speed * 3.6 + 140;
@@ -156,7 +159,7 @@ const PHASES = [
 ] as const;
 
 /** Authored phases can outnumber the three tuning tiers; reuse the last one. */
-function phaseTuning(enemy: Enemy): (typeof PHASES)[number] {
+export function phaseTuning(enemy: Enemy): (typeof PHASES)[number] {
   return PHASES[Math.min(enemy.phase, PHASES.length - 1)];
 }
 
@@ -216,6 +219,8 @@ const BEHAVIOR_ATTACK: Record<string, AttackKind> = {
   // Cycle 109: a lane laser and a wide radial stomp.
   laser_warden: 'beam',
   stomper: 'slam',
+  splitter: 'spread',
+  mud_spitter: 'shot',
 };
 
 export function defaultAttack(def: EnemyDef): AttackKind {
@@ -322,7 +327,7 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
   const ny = dy / dist;
   const def = enemy.def;
   const reach = def.attackRange + p.radius;
-  const sight = hasLineOfSight(arena.grid, enemy.x, enemy.y, p.x, p.y);
+  const sight = hasLineOfSight(arena.grid, enemy.x, enemy.y, p.x, p.y, 'enemy');
   if (p.action === 'dead') return;
   // Straight in when the way is clear, otherwise around obstacles via the flow field.
   const toward = sight
@@ -443,14 +448,35 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
       if (enemy.cooldown <= 0) {
         const pattern = enemy.pattern ?? BOSS_PATTERNS[def.id] ?? BOSS_PATTERNS.keeper;
         const kind = pattern[enemy.patternIndex % pattern.length];
-        enemy.patternIndex++;
-        beginWindup(
-          arena,
-          enemy,
+        const chosen =
           (kind === 'summon' || kind === 'swarm') && summonCount(arena, enemy) >= MAX_SUMMONS
             ? 'ring'
-            : kind
-        );
+            : kind;
+        // Melee patterns must be in reach and aimed patterns need sight;
+        // otherwise the boss keeps chasing instead of swinging at air and
+        // burning pattern slots on whiffs.
+        const meleeReach =
+          chosen === 'slam'
+            ? slamRadius(enemy) + p.radius + 30
+            : chosen === 'combo' || chosen === 'strike'
+              ? def.attackRange + 48
+              : chosen === 'dashStrike'
+                ? dashStrikeRange(def) + 30
+                : chosen === 'charge'
+                  ? 340
+                  : undefined;
+        const needsSight =
+          chosen === 'beam' ||
+          chosen === 'spread' ||
+          chosen === 'volley' ||
+          chosen === 'shot' ||
+          chosen === 'fan' ||
+          chosen === 'bolt' ||
+          chosen === 'hook';
+        if ((meleeReach === undefined || dist <= meleeReach) && (!needsSight || sight)) {
+          enemy.patternIndex++;
+          beginWindup(arena, enemy, chosen);
+        }
       }
       break;
     }
@@ -520,7 +546,32 @@ export function windupDuration(enemy: Enemy): number {
   );
 }
 
+/**
+ * How far a lane attack (beam/sweep) travels before solid geometry stops
+ * it. Interior pillars are cover: the lane ends where the wall begins, for
+ * both the sim damage test and the telegraph the view draws from it.
+ */
+function laneLength(
+  grid: Arena['grid'],
+  x: number,
+  y: number,
+  angle: number,
+  maxLen: number
+): number {
+  const stepLen = 8;
+  let d = stepLen;
+  while (d < maxLen) {
+    if (grid.isSolidAtPixel(x + Math.cos(angle) * d, y + Math.sin(angle) * d, 'enemy'))
+      return Math.max(0, d - stepLen);
+    d += stepLen;
+  }
+  return maxLen;
+}
+
 function beginWindup(arena: Arena, enemy: Enemy, kind: AttackKind): void {
+  // Trash casters rotate their mine/spiral patterns per cast; bosses advance
+  // their pattern at the gate in chase() instead.
+  if (!enemy.isBoss) enemy.patternIndex++;
   const p = arena.player;
   const angle = angleBetween(enemy.x, enemy.y, p.x, p.y);
   enemy.state = 'windup';
@@ -645,7 +696,10 @@ function launch(arena: Arena, enemy: Enemy): void {
   const angle = Math.atan2(enemy.dirY, enemy.dirX);
   switch (enemy.attack) {
     case 'strike':
-      if (inArc(enemy.x, enemy.y, angle, def.attackRange + 14, 0.95, p.x, p.y, p.radius)) {
+      if (
+        inArc(enemy.x, enemy.y, angle, def.attackRange + 14, 0.95, p.x, p.y, p.radius) &&
+        hasLineOfSight(arena.grid, enemy.x, enemy.y, p.x, p.y, 'enemy')
+      ) {
         arena.damagePlayer(def.damage, enemy.x, enemy.y, 260, true);
         enemy.attackLanded = true;
       }
@@ -654,7 +708,10 @@ function launch(arena: Arena, enemy: Enemy): void {
       break;
     case 'slam': {
       const radius = slamRadius(enemy);
-      if (circlesTouch(enemy.x, enemy.y, radius, p.x, p.y, p.radius))
+      if (
+        circlesTouch(enemy.x, enemy.y, radius, p.x, p.y, p.radius) &&
+        hasLineOfSight(arena.grid, enemy.x, enemy.y, p.x, p.y, 'enemy')
+      )
         arena.damagePlayer(def.damage, enemy.x, enemy.y, 380, true);
       arena.emit({ type: 'shake', strength: enemy.isBoss ? 9 : 5 });
       break;
@@ -680,7 +737,7 @@ function launch(arena: Arena, enemy: Enemy): void {
       break;
     case 'beam': {
       // A long line attack: dodge out of the lane, not away from the caster.
-      const length = BEAM_LENGTH;
+      const length = laneLength(arena.grid, enemy.x, enemy.y, angle, BEAM_LENGTH);
       const width = enemy.isBoss ? 34 : 24;
       const ex = enemy.x + Math.cos(angle) * length;
       const ey = enemy.y + Math.sin(angle) * length;
@@ -760,7 +817,10 @@ function launch(arena: Arena, enemy: Enemy): void {
       break;
     }
     case 'hook':
-      if (Math.hypot(enemy.x - p.x, enemy.y - p.y) <= 330) {
+      if (
+        Math.hypot(enemy.x - p.x, enemy.y - p.y) <= 330 &&
+        hasLineOfSight(arena.grid, enemy.x, enemy.y, p.x, p.y, 'enemy')
+      ) {
         arena.damagePlayer(Math.round(def.damage * 0.6), enemy.x, enemy.y, 40, true);
         p.knockX += (enemy.x - p.x) * 3.4;
         p.knockY += (enemy.y - p.y) * 3.4;
@@ -867,7 +927,7 @@ function shoot(arena: Arena, enemy: Enemy, angle: number, speed: number, damage:
     vy: Math.sin(angle) * speed,
     radius: enemy.isBoss ? 8 : 7,
     damage,
-    life: 3.5,
+    life: ENEMY_PROJECTILE_LIFE,
     pierce: 0,
   });
 }
@@ -893,11 +953,11 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
   const def = enemy.def;
   if (enemy.attack === 'lunge' || enemy.attack === 'charge' || enemy.attack === 'dashStrike') {
     const speed =
-      enemy.attack === 'charge'
+      (enemy.attack === 'charge'
         ? 520
         : enemy.attack === 'dashStrike'
           ? dashStrikeSpeed(def)
-          : lungeSpeed(def);
+          : lungeSpeed(def)) * moveScale(enemy.status ?? NO_STATUS);
     const hitWall = moveAndCollide(
       arena.grid,
       enemy,
@@ -953,8 +1013,11 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
         enemy.def.id === 'mirror_self'
           ? mirrorComboStepDamage(def.damage, p.stats.maxHealth, step)
           : Math.round(def.damage * multiplier);
-      if (inArc(enemy.x, enemy.y, swing, reach, 1, p.x, p.y, p.radius))
-        arena.damagePlayer(amount, enemy.x, enemy.y, step === 2 ? 260 : 110, true);
+      if (
+        inArc(enemy.x, enemy.y, swing, reach, 1, p.x, p.y, p.radius) &&
+        hasLineOfSight(arena.grid, enemy.x, enemy.y, p.x, p.y, 'enemy')
+      )
+        arena.damagePlayer(amount, enemy.x, enemy.y, step === 2 ? 260 : 110, true, step > 0);
       moveAndCollide(arena.grid, enemy, Math.cos(swing) * 14, Math.sin(swing) * 14, 'enemy');
       arena.emit({
         type: 'enemySlash',
@@ -968,8 +1031,9 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
   } else if (enemy.attack === 'sweep') {
     // A rotating beam: one clean hit per sweep, telegraphed by the full arc.
     const angle = sweepBeamAngle(enemy);
-    const ex = enemy.x + Math.cos(angle) * SWEEP_RANGE;
-    const ey = enemy.y + Math.sin(angle) * SWEEP_RANGE;
+    const sweepLen = laneLength(arena.grid, enemy.x, enemy.y, angle, SWEEP_RANGE);
+    const ex = enemy.x + Math.cos(angle) * sweepLen;
+    const ey = enemy.y + Math.sin(angle) * sweepLen;
     const width = enemy.isBoss ? 30 : 22;
     if (
       !enemy.attackLanded &&
@@ -1031,11 +1095,11 @@ const phaseBases = new WeakMap<Enemy, { speed: number; damage: number }>();
 
 /** Authored phase abilities mapped to the telegraphed attack that delivers them. */
 const PHASE_ABILITY_ATTACKS: Record<string, AttackKind> = {
-  forgotten_army: 'summon',
-  void_domain: 'mines',
-  timeline_shift: 'blink',
-  reconstruction_beam: 'beam',
-  true_ending: 'quake',
+  forgotten_army: 'swarm',
+  void_domain: 'spiral',
+  timeline_shift: 'spiral',
+  reconstruction_beam: 'volley',
+  true_ending: 'sweep',
 };
 
 /** Attack kinds unlocked by the authored phases a boss has already crossed. */
@@ -1072,8 +1136,10 @@ export function updateBossPhase(enemy: Enemy): number[] {
     damageMult *= phases[i].damageMult ?? 1;
   }
   const granted = phaseAbilities(enemy.def, enemy.phase);
-  if (granted.length)
-    enemy.pattern = [...(BOSS_PATTERNS[enemy.def.id] ?? BOSS_PATTERNS.keeper), ...granted];
+  if (granted.length) {
+    const base = BOSS_PATTERNS[enemy.def.id] ?? BOSS_PATTERNS.keeper;
+    enemy.pattern = [...base, ...granted.filter((k) => !base.includes(k))];
+  }
   enemy.def = {
     ...enemy.def,
     speed: Math.round(base.speed * speedMult),

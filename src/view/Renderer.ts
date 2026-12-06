@@ -50,6 +50,8 @@ export class Renderer {
   private sprites!: SpriteLibrary;
   private scene: FloorScene | undefined;
   private camX = 0;
+  /** Shake offset from the last rendered frame, so aim transforms stay exact inverses. */
+  private lastShake = { x: 0, y: 0 };
   private camY = 0;
   private zoom = 1;
   private aimX = 0;
@@ -147,14 +149,20 @@ export class Renderer {
   screenToWorld(x: number, y: number): { x: number; y: number } {
     const w = this.app.screen.width;
     const h = this.app.screen.height;
-    return { x: (x - w / 2) / this.zoom + this.camX, y: (y - h / 2) / this.zoom + this.camY };
+    return {
+      x: (x - w / 2) / this.zoom + this.camX + this.lastShake.x,
+      y: (y - h / 2) / this.zoom + this.camY + this.lastShake.y,
+    };
   }
 
   /** Inverse of screenToWorld: used for DOM overlays like NPC speech balloons. */
   worldToScreen(x: number, y: number): { x: number; y: number } {
     const w = this.app.screen.width;
     const h = this.app.screen.height;
-    return { x: w / 2 + (x - this.camX) * this.zoom, y: h / 2 + (y - this.camY) * this.zoom };
+    return {
+      x: w / 2 + (x - this.camX - this.lastShake.x) * this.zoom,
+      y: h / 2 + (y - this.camY - this.lastShake.y) * this.zoom,
+    };
   }
 
   /** Toggled from settings: floating hit amounts on or off. */
@@ -219,6 +227,7 @@ export class Renderer {
       this.camY = clampToSpan(this.camY, 32, scene.world.floor.grid.height * 32 - 32, halfH);
     }
     const shake = scene.effects.shakeOffset();
+    this.lastShake = shake;
     this.camera.scale.set(this.zoom);
     this.camera.position.set(
       Math.round(w / 2 - (this.camX + shake.x) * this.zoom),

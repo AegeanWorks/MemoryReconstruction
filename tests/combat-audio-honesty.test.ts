@@ -18,7 +18,7 @@ describe('combat tells match what combat does', () => {
 
   it('shares one beam length between the sim and the warning lane', () => {
     expect(enemies).toContain('export const BEAM_LENGTH = 620;');
-    expect(enemies).toContain('const length = BEAM_LENGTH;');
+    expect(enemies).toContain('laneLength(arena.grid, enemy.x, enemy.y, angle, BEAM_LENGTH)');
     expect(view).toContain('BEAM_LENGTH');
   });
 

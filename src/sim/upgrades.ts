@@ -144,7 +144,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     name: 'Mana Flow',
     description: '+15 max mana, +40% mana regen',
     rarity: 'common',
-    maxStacks: 4,
+    maxStacks: 5,
     apply: (s) => {
       s.maxMana += 15;
       s.manaRegen *= 1.4;
@@ -179,7 +179,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     name: 'Stone Skin',
     description: 'Take 10% less damage',
     rarity: 'rare',
-    maxStacks: 4,
+    maxStacks: 5,
     apply: (s) => void (s.damageReduction = Math.min(0.6, s.damageReduction + 0.1)),
   },
   {
@@ -224,7 +224,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
     name: 'Deep Flask',
     description: '+1 potion capacity',
     rarity: 'common',
-    maxStacks: 3,
+    maxStacks: 5,
     apply: (s) => void (s.maxPotions += 1),
   },
   {
@@ -270,7 +270,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'shockwave',
     name: 'Echo Strike',
-    description: 'The third combo hit releases a shockwave',
+    description: 'The combo finisher releases a shockwave',
     rarity: 'epic',
     maxStacks: 1,
     apply: (s) => void (s.shockwave = true),

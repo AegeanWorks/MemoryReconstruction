@@ -401,11 +401,11 @@ export function buildingById(id: string): SanctuaryBuilding | undefined {
  * gardener's beds drink from both the Wellspring and the Infirmary herbs.
  */
 export const BUILDING_RESTORATIONS: Readonly<Record<string, readonly string[]>> = {
-  archivist: ['watchtower'],
+  archivist: ['watchtower', 'vault'],
   smith: ['armory'],
   gardener: ['wellspring', 'infirmary'],
   warden: ['bulwark'],
-  lamplighter: ['vault'],
+  lamplighter: ['vault', 'watchtower'],
   hearthkeeper: ['hearth'],
 };
 
@@ -417,6 +417,34 @@ export function buildingRestorationLevel(
   const ids = BUILDING_RESTORATIONS[buildingId] ?? [];
   const sum = ids.reduce((total, id) => total + Math.max(0, Math.floor(restorations[id] ?? 0)), 0);
   return Math.max(0, Math.min(2, sum));
+}
+
+/**
+ * Plan-wall tiles a restoration level repairs, row-major (four per level),
+ * never the spawn, door or resident tiles. Shared by the floor builder and
+ * the restoration furniture filter so a prop never lands inside a wall
+ * that is still standing.
+ */
+function repairedWallTiles(building: SanctuaryBuilding, level: number): Set<string> {
+  const repairs = Math.max(0, Math.min(2, Math.floor(level))) * 4;
+  const out = new Set<string>();
+  let repaired = 0;
+  building.plan.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] !== '#') continue;
+      const tx = ROOM_X + x;
+      const ty = ROOM_Y + y;
+      const kept =
+        (tx === INTERIOR_SPAWN.tx && ty === INTERIOR_SPAWN.ty) ||
+        (tx === INTERIOR_EXIT.tx && ty === INTERIOR_EXIT.ty) ||
+        (tx === INTERIOR_RESIDENT.tx && ty === INTERIOR_RESIDENT.ty);
+      if (!kept && repaired < repairs) {
+        out.add(tx + ',' + ty);
+        repaired++;
+      }
+    }
+  });
+  return out;
 }
 
 /**
@@ -442,10 +470,13 @@ export function restorationDecor(
       { prop: 'furn_candle', tx: 21, ty: 13, size: 42 }
     );
   }
-  return extras.filter(
-    (spot) =>
-      !building.decor.some((d) => d.prop === spot.prop && d.tx === spot.tx && d.ty === spot.ty)
-  );
+  const repaired = repairedWallTiles(building, level);
+  return extras.filter((spot) => {
+    if (building.decor.some((d) => d.prop === spot.prop && d.tx === spot.tx && d.ty === spot.ty))
+      return false;
+    const planChar = building.plan[spot.ty - ROOM_Y]?.[spot.tx - ROOM_X];
+    return planChar !== '#' || repaired.has(spot.tx + ',' + spot.ty);
+  });
 }
 
 /** Portrait sprite for an NPC id, following the same authored art as their room body. */
@@ -572,26 +603,14 @@ function carveRoom(grid: TileGrid, decoAt: (tx: number, ty: number) => Deco | un
 export function buildBuildingFloor(building: SanctuaryBuilding, restorationLevel = 0): FloorMap {
   const grid = new TileGrid(GRID_W, GRID_H);
   carveRoom(grid, (tx, ty) => interiorDeco(building, tx, ty));
-  // Restoring the room takes its broken walls down: four plan walls per
-  // level come back as floor (never the spawn, door or resident tiles, and
-  // never the sealed outer ring carveRoom adds around the room).
-  const repairs = Math.max(0, Math.min(2, Math.floor(restorationLevel))) * 4;
-  let repaired = 0;
+  // Restoring the room takes its broken walls down (repairedWallTiles).
+  const repaired = repairedWallTiles(building, restorationLevel);
   building.plan.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
       if (row[x] !== '#') continue;
       const tx = ROOM_X + x;
       const ty = ROOM_Y + y;
-      const kept =
-        (tx === INTERIOR_SPAWN.tx && ty === INTERIOR_SPAWN.ty) ||
-        (tx === INTERIOR_EXIT.tx && ty === INTERIOR_EXIT.ty) ||
-        (tx === INTERIOR_RESIDENT.tx && ty === INTERIOR_RESIDENT.ty);
-      if (!kept && repaired < repairs) {
-        grid.set(tx, ty, Tile.Floor);
-        repaired++;
-      } else {
-        grid.set(tx, ty, Tile.Wall);
-      }
+      grid.set(tx, ty, repaired.has(tx + ',' + ty) ? Tile.Floor : Tile.Wall);
     }
   });
   // Keep the door approach and the spot in front of the resident plain.

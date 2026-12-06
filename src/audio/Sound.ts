@@ -203,6 +203,7 @@ export class Sound {
   private ambienceKey = '';
   /** A request made before the first user gesture; replayed on unlock. */
   private pendingAmbience: { biome: BiomeId; tense: boolean } | undefined;
+  private pendingTrack: MusicTrack | undefined;
   /** A generated track currently looping, when one could be loaded. */
   private track: { id: string; stop(fadeOut: boolean): void } | undefined;
   /** Monotonic id for music requests, so a stale decode cannot replace a newer one. */
@@ -239,6 +240,13 @@ export class Sound {
     this.applyVolumes();
     if (this.suspended) void this.ctx.suspend();
     // The title requests its ambience before the first gesture; play it now.
+    const pendingTrack = this.pendingTrack;
+    if (pendingTrack) {
+      this.pendingTrack = undefined;
+      this.pendingAmbience = undefined;
+      this.playTrack(pendingTrack);
+      return;
+    }
     const pending = this.pendingAmbience;
     if (pending) {
       this.pendingAmbience = undefined;
@@ -800,8 +808,9 @@ export class Sound {
 
   private playTrack(track: MusicTrack): void {
     if (!this.ctx) {
-      // No gesture yet: the ambience path already remembers the request, and the
-      // first unlock replays `playAmbience`, so nothing is lost here.
+      // No gesture yet: remember the actual track (and ambience fallback) so
+      // the first unlock plays the rendered track, boss identity included.
+      this.pendingTrack = track;
       this.pendingAmbience = {
         biome: track.biome === 'boss' ? 'void' : track.biome,
         tense: track.mode === 'battle',
@@ -864,6 +873,13 @@ export class Sound {
         return;
       }
       this.trackBuffers.set(loaded.url, loaded.buffer);
+      // Cap retained decodes (each is a few MB of PCM): keep the current
+      // track plus the two most recently stored.
+      while (this.trackBuffers.size > 3) {
+        const oldest = this.trackBuffers.keys().next().value;
+        if (oldest === undefined || oldest === loaded.url) break;
+        this.trackBuffers.delete(oldest);
+      }
       play(loaded.buffer);
     });
   }

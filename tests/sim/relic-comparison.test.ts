@@ -47,7 +47,7 @@ describe('relic comparison', () => {
     expect(isStrictUpgrade(before, before)).toBe(false);
   });
 
-  it('withholds Upgrade when the reforged mail trades move speed for bulk', () => {
+  it('calls the reforged mail an upgrade over the plate now penalties stay flat', () => {
     // Wave 36 reforge math (+25% a rank): the rank-3 mail now beats the plate
     // on health (153 vs 140) and armour but its scaled move penalty (-8.75%)
     // falls a step below the plate's (-8%), so neither swap is a strict
@@ -56,7 +56,9 @@ describe('relic comparison', () => {
     const reforgedMail = wearing('armor', 'crystal_mail', 3);
     const plate = wearing('armor', 'colossus_plate');
     expect(isStrictUpgrade(reforgedMail, plate)).toBe(false);
-    expect(isStrictUpgrade(plate, reforgedMail)).toBe(false);
+    // Wave 40 F6: speed penalties no longer scale with rank, so the mail's
+    // -5% now strictly beats the plate's -8% alongside its HP/armour gains.
+    expect(isStrictUpgrade(plate, reforgedMail)).toBe(true);
   });
 
   it('calls neither the ward nor the anchor a strict upgrade at rank two', () => {

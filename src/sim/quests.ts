@@ -839,16 +839,26 @@ export function npcStories(
   snapshot: QuestSnapshot,
   victories: number,
   questState: QuestState,
-  trust = 0
+  trust = 0,
+  hasClaimedChapter = false
 ): string[] {
   const heart = heartDialogue(npcId, trust);
+  // Chapter-bound beats key off the chapter they describe, not the next
+  // offer's state: once any chapter is claimed the first chapter's "done"
+  // line shows and its "available" intro retires for good (wave 40 F3).
+  const statePasses = (story: NpcStory): boolean => {
+    if (story.questState === undefined) return true;
+    if (story.questState === 'done') return hasClaimedChapter || questState === 'done';
+    if (story.questState === 'available') return !hasClaimedChapter && questState === 'available';
+    return story.questState === questState;
+  };
   const authored = (NPC_STORIES[npcId] ?? [])
     .filter(
       (story) =>
         (story.minDepth === undefined || snapshot.depth >= story.minDepth) &&
         (story.minBosses === undefined || snapshot.bosses >= story.minBosses) &&
         (story.minVictories === undefined || victories >= story.minVictories) &&
-        (story.questState === undefined || story.questState === questState)
+        statePasses(story)
     )
     .map((story) => story.text);
   // The newest heart speaks first: earning a heart must audibly change the

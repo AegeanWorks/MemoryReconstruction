@@ -22,6 +22,6 @@ describe('boss patterns and recharge wording', () => {
 
   it('frames a dash-recharge reduction as a benefit, not a negative percent', () => {
     expect(modPercent).not.toContain("'dashRecharge'");
-    expect(modSummary({ dashRecharge: -0.22 })).toBe('0.2s faster dash recharge');
+    expect(modSummary({ dashRecharge: -0.22 })).toBe('0.22s faster dash recharge');
   });
 });

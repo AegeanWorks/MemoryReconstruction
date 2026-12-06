@@ -163,8 +163,12 @@ describe('wave36: reforging strengthens stats and adds growing sparkle', () => {
       for (const [key, raw] of Object.entries(def.mods)) {
         if (typeof raw !== 'number' || raw === 0) continue;
         const mags = [0, 1, 2, 3].map((rank) => Math.abs(scaledModValue(key, raw, 1 + REFORGE_STEP * rank)));
+        // Wave 40: negative move/attack-speed mods are penalties and stay flat
+        // with rank by design; every other mod must strictly grow.
+        const flatPenalty = raw < 0 && (key === 'moveSpeed' || key === 'attackSpeed');
         for (let i = 1; i < mags.length; i++) {
-          expect(mags[i], `${def.id} ${key} rank ${i}`).toBeGreaterThan(mags[i - 1]);
+          if (flatPenalty) expect(mags[i], `${def.id} ${key} rank ${i}`).toBe(mags[i - 1]);
+          else expect(mags[i], `${def.id} ${key} rank ${i}`).toBeGreaterThan(mags[i - 1]);
         }
       }
     }
