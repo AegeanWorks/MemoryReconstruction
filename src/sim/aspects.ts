@@ -28,31 +28,31 @@ export const ASPECTS: readonly AspectDef[] = [
   {
     id: 'ember',
     name: 'Aspect of Ember',
-    description: '+15% melee damage, +3% crit chance, -10 max health.',
+    description: '+8% melee damage, +3% crit chance, -10% max health. Finishers ignite.',
     apply: (s) => {
-      s.meleeDamage *= 1.15;
+      s.meleeDamage *= 1.08;
       s.critChance += 0.03;
-      s.maxHealth = Math.max(60, s.maxHealth - 10);
+      s.maxHealth = Math.max(60, Math.floor(s.maxHealth * 0.9));
     },
   },
   {
     id: 'tide',
     name: 'Aspect of Tide',
-    description: '+25 max mana, +25% bolt damage, -10 max health.',
+    description: '+25 max mana, +25% bolt damage, -10% max health.',
     apply: (s) => {
       s.maxMana += 25;
       s.boltDamage *= 1.25;
-      s.maxHealth = Math.max(60, s.maxHealth - 10);
+      s.maxHealth = Math.max(60, Math.floor(s.maxHealth * 0.9));
     },
   },
   {
     id: 'stone',
     name: 'Aspect of Stone',
-    description: '+25 max health, +5% damage reduction, -6% move speed.',
+    description: '+25 max health, +5% damage reduction, -10% move speed.',
     apply: (s) => {
       s.maxHealth += 25;
       s.damageReduction += 0.05; // clamped to 0.65 by applyAspect below
-      s.moveSpeed *= 0.94;
+      s.moveSpeed *= 0.9;
     },
   },
 ];

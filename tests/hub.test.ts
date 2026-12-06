@@ -215,11 +215,11 @@ describe('The Reforge', () => {
   it('only reforges owned relics, up to three ranks, and charges echoes', () => {
     expect(reforgeCost(progress(), 'echo_dagger')).toBeUndefined();
     const owned = progress({ vault: ['echo_dagger'], echoes: 500 });
-    expect(reforgeCost(owned, 'echo_dagger')).toBe(30);
+    expect(reforgeCost(owned, 'echo_dagger')).toBe(25);
     const rank1 = reforgeRelic(owned, 'echo_dagger')!;
     expect(relicRank(rank1, 'echo_dagger')).toBe(1);
-    expect(rank1.echoes).toBe(470);
-    expect(reforgeCost(rank1, 'echo_dagger')).toBe(60);
+    expect(rank1.echoes).toBe(475);
+    expect(reforgeCost(rank1, 'echo_dagger')).toBe(50);
     const rank2 = reforgeRelic(rank1, 'echo_dagger')!;
     const rank3 = reforgeRelic(rank2, 'echo_dagger')!;
     expect(relicRank(rank3, 'echo_dagger')).toBe(3);
@@ -311,16 +311,17 @@ describe('Relic selling and the bag limit', () => {
       relicRanks: { echo_dagger: 2 },
       echoes: 5,
     });
-    expect(relicSellEchoes(owner, 'echo_dagger')).toBe(20 + 2 * 5);
+    // Rare base 20 plus half the 25+50 reforge spend refunded.
+    expect(relicSellEchoes(owner, 'echo_dagger')).toBe(20 + Math.floor(75 / 2));
     const sold = sellRelic(owner, 'echo_dagger')!;
-    expect(sold.echoes).toBe(35);
+    expect(sold.echoes).toBe(62);
     expect(sold.vault).toEqual(['sun_core']);
     expect(sold.relicRanks).not.toHaveProperty('echo_dagger');
     expect(sold.attunedRelic).toBe('sun_core');
     const attunedSold = sellRelic(sold, 'sun_core')!;
     expect(attunedSold.attunedRelic).toBeNull();
     expect(attunedSold.vault).toEqual([]);
-    expect(attunedSold.echoes).toBe(35 + 35);
+    expect(attunedSold.echoes).toBe(62 + 35);
   });
 
   it('carries only what the bag holds, leaving the rest in the vault', () => {

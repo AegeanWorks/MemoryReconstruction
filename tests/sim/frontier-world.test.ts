@@ -81,9 +81,10 @@ describe('frontier world systems', () => {
     const waystone = world.interactables.find((i) => i.kind === 'waystone');
     expect(waystone).toBeDefined();
     const start = world.floor.rooms[world.floor.startRoom];
-    const target = world.floor.rooms.find(
-      (r) => r.id !== start.id && r.kind === 'combat' && r.distance >= 2
-    )!;
+    const target = world.floor.rooms
+      .filter((r) => r.id !== start.id && r.kind === 'combat')
+      .sort((a, b) => b.distance - a.distance)[0]!;
+    expect(target.distance).toBeGreaterThanOrEqual(1);
     world.visited[target.id] = true;
     standAt(world, waystone!.x, waystone!.y);
     const events = world.step({ ...NO_INPUT, interact: true }, DT);

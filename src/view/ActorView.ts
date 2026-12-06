@@ -1779,14 +1779,16 @@ export class ActorView {
         break;
       }
       case 'mortar': {
-        // Blasts land across the walker's position, not at the caster: ring
-        // the landing zone from the shared layout so the warning sits where
-        // the sim will strike. Reads the live walker like the mines warning.
+        // Blasts land across the locked aim point (frozen when tracking
+        // stops), not the live walker: the warning sits where the sim strikes.
         const p = this.world.player;
-        const aim = Math.atan2(p.y - y, p.x - x);
+        const ax = e.aimX ?? p.x;
+        const ay = e.aimY ?? p.y;
+        const aim = Math.atan2(ay - y, ax - x);
         const perp = aim + Math.PI / 2;
         const ring = mortarRadius(e.isBoss);
-        for (const point of mortarRingPoints(p.x, p.y, perp, ring, this.world.currentRoom())) {
+        for (const point of mortarRingPoints(ax, ay, perp, ring, this.world.currentRoom())) {
+          g.circle(point.x, point.y, ring).fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.12 });
           g.circle(point.x, point.y, ring).stroke({
             width: 2,
             color: TELEGRAPH_COLOR,
@@ -1796,13 +1798,23 @@ export class ActorView {
         break;
       }
       case 'mines': {
-        // Mines land around the player, so the warning shows the exact three
-        // landing points the sim will use.
+        // Mines land around the locked aim point, so the warning shows the
+        // exact three landing points the sim will use.
         const p = this.world.player;
+        const ax = e.aimX ?? p.x;
+        const ay = e.aimY ?? p.y;
         for (const a of mineOffsets(e)) {
           g.circle(
-            p.x + Math.cos(a) * MINE_DISTANCE,
-            p.y + Math.sin(a) * MINE_DISTANCE,
+            ax + Math.cos(a) * MINE_DISTANCE,
+            ay + Math.sin(a) * MINE_DISTANCE,
+            MINE_RADIUS
+          ).fill({
+            color: 0xffb060,
+            alpha: urgency * 0.1,
+          });
+          g.circle(
+            ax + Math.cos(a) * MINE_DISTANCE,
+            ay + Math.sin(a) * MINE_DISTANCE,
             MINE_RADIUS
           ).stroke({
             width: 2,
@@ -1874,9 +1886,21 @@ export class ActorView {
         }
         break;
       }
-      case 'bomb':
+      case 'bomb': {
+        const bombLen = clipLaneToRoom(
+          x,
+          y,
+          Math.cos(angle),
+          Math.sin(angle),
+          260 * 1.55,
+          this.world.currentRoom()
+        );
+        g.moveTo(x, y)
+          .lineTo(x + Math.cos(angle) * bombLen, y + Math.sin(angle) * bombLen)
+          .stroke({ width: 10, color: 0xffa060, alpha: urgency * 0.3 });
         g.circle(x, y, 26).stroke({ width: 2, color: 0xffa060, alpha: urgency });
         break;
+      }
       case 'swarm':
         g.circle(x, y, 80).stroke({ width: 2, color: 0xffc070, alpha: urgency });
         break;

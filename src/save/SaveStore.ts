@@ -107,6 +107,12 @@ const MetaSchema = z.object({
   /** Permanent dash-reach tiers bought at the Training Yard (0..2). */
   dashReach: z.number().int().min(0).max(DASH_TRAINING_COSTS.length).default(0),
   boon: z.enum(['vitality', 'edge', 'flow']).nullable().default(null),
+  /** Next-run contract stamps per quest id (settled runs at commitment). */
+  contractRuns: z.record(z.string(), z.number().int().min(0)).default({}),
+  /** Raw quest progress baseline per quest id at contract commitment. */
+  contractBaseline: z.record(z.string(), z.number().int().min(0)).default({}),
+  /** Resident whose favour is held for the next expedition, if any. */
+  favour: z.string().nullable().default(null),
   /** Playstyle aspect chosen at the Shrine. */
   aspect: z.enum(['none', 'ember', 'tide', 'stone']).default('none'),
   /** The prologue story has played; do not auto-show it again. */
@@ -194,6 +200,9 @@ export function defaultMeta(): Meta {
     startingWeapon: 'sword',
     dashReach: 0,
     boon: null,
+    contractRuns: {},
+    contractBaseline: {},
+    favour: null,
     aspect: 'none',
     seenTutorial: false,
     feats: [],

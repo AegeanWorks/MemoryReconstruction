@@ -58,6 +58,8 @@ export interface Player {
   comboWindow: number;
   /** Rate limit for bolt-denied feedback while bolt is held dry. */
   boltDeniedCd?: number;
+  /** Enemies landed on by the current swing (recovery-cancel input). */
+  swingLanded?: number;
   /** Seconds left on a queued strike pressed during a swing or dash. */
   attackBuffer: number;
   /** Seconds left on a queued bolt pressed during a dash. */
@@ -164,6 +166,9 @@ export interface Enemy {
   strafe: number;
   /** Blink landing point locked at windup, so the tell can show it. */
   blinkX?: number;
+  /** Locked mortar/mines aim point, frozen when tracking stops. */
+  aimX?: number;
+  aimY?: number;
   blinkY?: number;
   /** Burn, freeze and mud timers carried by this enemy. */
   status?: StatusTimers;

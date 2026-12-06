@@ -182,15 +182,15 @@ describe('wave40 combat: walls, buffers, stagger, dash-strikes', () => {
     p.rage = 'frenzy';
     const target = world.spawnEnemy('scavenger', p.x + 60, p.y, 0);
     target.state = 'chase';
-    target.health = 20; // above the 30% finisher line (max 50), below the frenzy-scaled hit (32)
+    target.health = 20; // above the 30% finisher line (max 50), below the frenzy-scaled hit (27)
     const bystander = world.spawnEnemy('scavenger', target.x + 40, target.y, 0);
     bystander.state = 'chase';
     bystander.health = 999;
     const before = bystander.health;
     world.damageEnemy(target, 20, 'melee', false, 0);
-    // Scaled once: 20 x frenzy 1.6 = 32, dealt 20, excess 12, spill is half = 6
-    // (the old double-scaled spill would have dealt 10).
-    expect(before - bystander.health).toBe(6);
+    // Scaled once: 20 x frenzy 1.35 = 27, dealt 20, excess 7, spill is half = 4
+    // (the old double-scaled spill would have dealt more).
+    expect(before - bystander.health).toBe(4);
   });
 
   it('keeps a kited boss chasing instead of swinging air from 400px', () => {

@@ -461,7 +461,8 @@ export const BOON_NAMES: Record<'vitality' | 'edge' | 'flow', string> = {
  */
 export function starterNote(
   offerings: number,
-  boon: 'vitality' | 'edge' | 'flow' | null | undefined
+  boon: 'vitality' | 'edge' | 'flow' | null | undefined,
+  favour?: string | null
 ): string | null {
   const parts: string[] = [];
   if (offerings > 0) {
@@ -471,9 +472,13 @@ export function starterNote(
     );
   }
   if (boon) parts.push(`the ${BOON_NAMES[boon]} boon`);
+  if (favour) parts.push(`${NPCS[favour]?.name ?? 'A resident'}'s favour (+2 stacks)`);
   if (parts.length === 0) return null;
-  const what = parts.join(' and ');
-  return `Setting out with ${what}; ${parts.length === 1 ? 'it is' : 'both are'} spent by this expedition.`;
+  const what =
+    parts.length <= 2
+      ? parts.join(' and ')
+      : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `Setting out with ${what}; ${parts.length === 1 ? 'it is' : parts.length === 2 ? 'both are' : 'they are'} spent by this expedition.`;
 }
 
 export function titleScreen(opts: {
@@ -1748,7 +1753,7 @@ export function expeditionScreen(opts: {
     });
   const dailyBest = opts.meta.daily.best[opts.dailyKey];
   const mod = dailyModifier(opts.dailyKey);
-  const starters = starterNote(opts.meta.offerings ?? 0, opts.meta.boon);
+  const starters = starterNote(opts.meta.offerings ?? 0, opts.meta.boon, opts.meta.favour);
   return h(
     'div',
     { class: 'screen hub set-out' },
@@ -1882,6 +1887,10 @@ export function dialogueScreen(opts: {
   trustBonus: number;
   tributeCost: number | undefined;
   rushMinutes: number | undefined;
+  /** A stamped tracked contract is open on this quest. */
+  contractActive?: boolean;
+  /** A favour is already held for the next expedition. */
+  favourHeld?: boolean;
   stories: readonly string[];
   /** The chapter currently on offer; undefined once every chapter is claimed. */
   quest?: QuestDef;
@@ -1902,6 +1911,7 @@ export function dialogueScreen(opts: {
   onAccept: () => void;
   onClaim: () => void;
   onTribute: () => void;
+  onFavour?: () => void;
   onGiveRelic: () => void;
   onClose: () => void;
 }): HTMLElement {
@@ -2045,9 +2055,19 @@ export function dialogueScreen(opts: {
           { class: 'cp-note' },
           `${shown} / ${quest.target} · reward ${quest.rewardEchoes} echoes${quest.rewardItem ? ' + a relic' : ''}${questBonusNote(quest, opts.progress) ?? ''}${questPermanentBonus(quest.id) ? ` · permanent: ${questPermanentBonus(quest.id)!.text}` : ''}`
         ),
-        rushActive
-          ? h('div', { class: 'dialogue-rush' }, `Rush: claim within ${opts.rushMinutes}m for +50%`)
-          : null,
+        opts.contractActive
+          ? h(
+              'div',
+              { class: 'dialogue-rush' },
+              'Next-run contract: +50% if this crosses its target within your next two expeditions'
+            )
+          : rushActive
+            ? h(
+                'div',
+                { class: 'dialogue-rush' },
+                `Rush: claim within ${opts.rushMinutes}m for +50%`
+              )
+            : null,
         h(
           'div',
           { class: 'dialogue-quest-actions' },
@@ -2087,6 +2107,25 @@ export function dialogueScreen(opts: {
             tribute.title = 'A gift of echoes deepens trust. Full trust earns a parting gift.';
             return tribute;
           })()
+        )
+      : null;
+
+  const favourRow =
+    opts.onFavour && opts.trust >= 3 && !opts.favourHeld
+      ? h(
+          'div',
+          { class: 'dialogue-tribute' },
+          h(
+            'div',
+            { class: 'dialogue-tribute-copy' },
+            h('div', { class: 'dialogue-tribute-title' }, 'Call in a favour'),
+            h(
+              'div',
+              { class: 'dialogue-tribute-note' },
+              "Spend a heart (3 to 2). Next expedition only: +2 stacks of this resident's full-trust upgrade. Your permanent full-trust stack pauses until the heart is re-earned."
+            )
+          ),
+          confirmButton('Call in a favour', 'Spend a heart?', opts.onFavour, 'btn small')
         )
       : null;
 
@@ -2144,6 +2183,7 @@ export function dialogueScreen(opts: {
       epilogue,
       questSection,
       tributeRow,
+      favourRow,
       requestSection,
       storiesSection,
       hintPanel,
@@ -2639,8 +2679,10 @@ export function relicSetLine(
   wornNow: number,
   withThis: number
 ): string {
-  if (withThis === wornNow) return `${name} · ${wornNow}/${total} worn`;
-  return `${name} · ${wornNow}/${total} worn now · ${withThis}/${total} with this`;
+  const shown = Math.min(wornNow, total);
+  const shownWith = Math.min(withThis, total);
+  if (shownWith === shown) return `${name} · ${shown}/${total} worn`;
+  return `${name} · ${shown}/${total} worn now · ${shownWith}/${total} with this`;
 }
 
 /** The same slots with one cleared, so the sheet can count the set without its own piece. */
@@ -2673,7 +2715,9 @@ function detailCard(
     ? h(
         'div',
         { class: 'gear-set' },
-        relicSetLine(set.name, set.pieces.length, setNow, setCount),
+        // Sets pay at 2 and 3 pieces; most now list a fourth alternate, so
+        // the denominator is the completion threshold, not the piece list.
+        relicSetLine(set.name, 3, setNow, setCount),
         h('div', { class: 'gear-set-bonus' }, `2 pieces: ${modSummary(set.two)}`),
         h('div', { class: 'gear-set-bonus' }, `3 pieces: ${modSummary(set.three)}`)
       )

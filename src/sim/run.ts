@@ -254,7 +254,10 @@ export function bankSummary(run: RunState): { kept: number; atRisk: number } {
 
 /** XP needed to go from `level` to `level + 1`; deliberately steep: 42, 67, 108, 172, 275, ... */
 export function xpForLevel(level: number): number {
-  return Math.round(42 * Math.pow(1.6, level - 1));
+  // Early curve unchanged; past level 8 the exponential would need ~1.7
+  // trillion XP by level 53 and level-up drafts would simply stop.
+  if (level <= 8) return Math.round(42 * Math.pow(1.6, level - 1));
+  return 1127 + (level - 8) * 160;
 }
 
 /** Adds XP, queues one level-up choice per level gained, and returns levels gained. */

@@ -4,13 +4,15 @@
 import { angleBetween, inArc, rollDamage, type Arena } from './combat';
 import type { InputFrame, Player } from './entities';
 import { hasLineOfSight, moveAndCollide } from './physics';
-import { NO_STATUS, moveScale } from './status';
-import { cycleRage, normalizeRage } from './rage';
+import { NO_STATUS, applyStatus, moveScale } from './status';
+import { cycleRage, normalizeRage, rageAttackScale } from './rage';
 import { applyAspect } from './aspects';
 import { applyEquipment, emptyEquipment, type EquipmentSlots } from './equipment';
 import { computeStats } from './upgrades';
 import { ENGAGEMENT_TUNING } from './tuning';
-import { WEAPON_ART_IMPACT, WEAPONS, weaponDef } from './weapons';
+import { WEAPON_ART_IMPACT, WEAPONS, weaponDef, swingImpact } from './weapons';
+
+export { swingImpact, weaponDef };
 
 /** Fraction of a swing at which its hit lands. */
 const SWING_ACTIVE_AT = 0.38;
@@ -483,16 +485,24 @@ function segmentDistance(
   return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 }
 
+/** Graded spear spacing reward: 0.85 at the haft rising to 1.2 at the tip. */
+export function spearTipScale(dist: number, reach: number): number {
+  return 0.85 + 0.35 * Math.min(1, Math.max(0, reach > 0 ? dist / reach : 0));
+}
+
 function startSwing(arena: Arena): void {
   const p = arena.player;
   const weapon = weaponDef(p.weapon);
   p.combo = p.comboWindow > 0 ? (p.combo + 1) % weapon.steps.length : 0;
-  p.swingDuration = weapon.steps[p.combo].duration / p.stats.attackSpeed;
+  p.swingDuration =
+    weapon.steps[p.combo].duration / (p.stats.attackSpeed * rageAttackScale(p.rage ?? 'none'));
   p.swingTime = 0;
   p.swingHitDone = false;
-  // A small forward step makes each swing feel committed.
-  p.knockX += Math.cos(p.aim) * 110;
-  p.knockY += Math.sin(p.aim) * 110;
+  p.swingLanded = 0;
+  // A forward step makes each swing feel committed; spears travel, greatswords plant.
+  const lunge = weapon.steps[p.combo].lunge;
+  p.knockX += Math.cos(p.aim) * lunge;
+  p.knockY += Math.sin(p.aim) * lunge;
   arena.emit({ type: 'swing', x: p.x, y: p.y, angle: p.aim, combo: p.combo, weapon: p.weapon });
 }
 
@@ -503,7 +513,14 @@ function updateSwing(arena: Arena, dt: number): void {
     p.swingHitDone = true;
     resolveSwing(arena);
   }
-  if (p.swingTime >= p.swingDuration) {
+  // A landed, buffered non-finisher chains early at 80%; whiffs and finishers
+  // always run full commitment.
+  const finisherStep = p.combo === weaponDef(p.weapon).steps.length - 1;
+  const endAt =
+    !finisherStep && (p.swingLanded ?? 0) > 0 && p.attackBuffer > 0
+      ? p.swingDuration * 0.8
+      : p.swingDuration;
+  if (p.swingTime >= endAt) {
     p.swingTime = -1;
     p.comboWindow = p.combo === weaponDef(p.weapon).steps.length - 1 ? 0 : COMBO_GRACE;
   }
@@ -519,15 +536,23 @@ function resolveSwing(arena: Arena): void {
     if (!inArc(p.x, p.y, p.aim, step.reach, step.halfArc, enemy.x, enemy.y, enemy.radius)) continue;
     if (!hasLineOfSight(arena.grid, p.x, p.y, enemy.x, enemy.y)) continue;
     const dist = Math.hypot(enemy.x - p.x, enemy.y - p.y);
-    // The spear rewards spacing: its tip bites harder than its haft.
-    const reachBonus = weapon.id === 'spear' && dist > step.reach * 0.6 ? 1.2 : 1;
+    // The spear rewards spacing: a graded ramp from haft to tip.
+    const reachBonus = weapon.id === 'spear' ? spearTipScale(dist, step.reach) : 1;
     const hit = rollDamage(
       arena.rng,
       p.stats.meleeDamage * step.damage * reachBonus,
       p.stats.critChance,
       p.stats.critMultiplier
     );
-    arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, step.knockback);
+    arena.damageEnemy(
+      enemy,
+      hit.amount,
+      'melee',
+      hit.crit,
+      step.knockback * (p.rage === 'berserker' ? 1.5 : 1)
+    );
+    if (p.aspect === 'ember' && p.combo === weapon.steps.length - 1 && enemy.health > 0)
+      enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
     landed++;
   }
   // Swings also break destructible props in the arc they carve, not behind the player.
@@ -546,8 +571,10 @@ function resolveSwing(arena: Arena): void {
       }
     }
   }
+  p.swingLanded = landed;
   if (landed > 0) {
-    arena.hitstop(finisher ? 0.07 : 0.035);
-    arena.emit({ type: 'shake', strength: finisher ? 5 : 2 });
+    const impact = swingImpact(weapon.id, finisher, landed);
+    arena.hitstop(impact.hitstop);
+    arena.emit({ type: 'shake', strength: impact.shake });
   }
 }

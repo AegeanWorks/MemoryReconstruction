@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  CONTRACT_RUN_WINDOW,
   RUSH_FRACTION,
-  RUSH_WINDOW_MS,
   TRUST_FRACTION_PER_HEART,
   questRewardNote,
   rushBonus,
@@ -13,9 +13,9 @@ import {
 const screens = readFileSync(join(__dirname, '../src/ui/Screens.ts'), 'utf8');
 
 describe('the journal states the real quest payout', () => {
-  it('names the rush window and the trust share', () => {
+  it('names the next-run contract and the trust share', () => {
     expect(questRewardNote(100)).toBe(
-      `100 echoes · +50% within ${RUSH_WINDOW_MS / 60000}m · +25% per trust heart`
+      `100 echoes · +50% rush if tracked and crossed within ${CONTRACT_RUN_WINDOW} expeditions · +25% per trust heart`
     );
   });
 

@@ -10,10 +10,7 @@
    "mods": {
     "meleeDamage": 4,
     "critChance": 0.02
-   },
-   "restrictTo": [
-    "sword"
-   ]
+   }
   },
   {
    "id": "echo_dagger",
@@ -144,11 +141,12 @@
    "name": "Clockwork Gear",
    "slot": "trinket",
    "rarity": "epic",
-   "description": "Dash recharges 0.3s faster, +6% move speed, +20 pickup radius",
+   "description": "Dash recharges 0.3s faster, +6% move speed, +25% dash distance, +20 pickup radius",
    "mods": {
     "dashRecharge": -0.27,
     "moveSpeed": 0.06,
-    "pickupRadius": 20
+    "pickupRadius": 20,
+    "dashDistance": 0.25
    }
   },
   {
@@ -156,11 +154,12 @@
    "name": "Sun Core",
    "slot": "trinket",
    "rarity": "epic",
-   "description": "+20 max health, +10 max mana, +5% critical chance",
+   "description": "+20 max health, +10 max mana, +1 mana flask capacity, +5% critical chance",
    "mods": {
     "maxHealth": 20,
     "maxMana": 10,
-    "critChance": 0.05
+    "critChance": 0.05,
+    "maxManaFlask": 1
    }
   },
   {
@@ -168,9 +167,9 @@
    "name": "Bog Crown",
    "slot": "trinket",
    "rarity": "rare",
-   "description": "+8 melee damage, +2 mana per kill",
+   "description": "+5 bolt damage, +2 mana per kill",
    "mods": {
-    "meleeDamage": 8,
+    "boltDamage": 5,
     "manaOnKill": 2
    }
   },
@@ -224,6 +223,7 @@
     "boltDamage": 8
    },
    "restrictTo": [
+    "sword",
     "greatsword"
    ]
   },
@@ -328,10 +328,11 @@
    "name": "Ember Drape",
    "slot": "cape",
    "rarity": "rare",
-   "description": "+5% damage reduction, -2% move speed.",
+   "description": "+5% damage reduction, dashes recharge 0.15s faster, -2% move speed.",
    "mods": {
     "damageReduction": 0.05,
-    "moveSpeed": -0.02
+    "moveSpeed": -0.02,
+    "dashRecharge": -0.15
    }
   },
   {

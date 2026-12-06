@@ -119,22 +119,22 @@ export const BOSS_PATTERNS: Record<string, AttackKind[]> = {
   thorn_matriarch: ['summon', 'volley', 'mines', 'ring'],
   clockwork_regent: ['mortar', 'beam', 'spiral', 'charge'],
   mire_sovereign: ['mines', 'spiral', 'summon', 'mortar'],
-  hive_queen: ['summon', 'swarm', 'bomb', 'spiral'],
+  hive_queen: ['summon', 'bomb', 'swarm', 'spiral'],
   bone_tyrant: ['quake', 'hook', 'bomb', 'charge'],
   choir_hierophant: ['beam', 'spiral', 'swarm', 'hook'],
   hollow_behemoth: ['quake', 'charge', 'mines', 'mortar'],
-  dread_champion: ['combo', 'dashStrike', 'slam', 'sweep', 'charge', 'combo'],
+  dread_champion: ['combo', 'dashStrike', 'slam', 'combo', 'sweep', 'charge'],
   ruin_warlord: ['sweep', 'charge', 'combo', 'slam', 'dashStrike', 'quake'],
   reliquary_warden: ['slam', 'beam', 'ring', 'charge', 'mortar'],
   salt_orchard_hydra: ['summon', 'volley', 'mines', 'spiral', 'ring'],
   keeper: ['ring', 'beam', 'bomb', 'quake', 'blink', 'summon'],
   mirror_self: ['combo', 'dashStrike', 'bolt', 'ring', 'combo', 'dashStrike'],
-  drowned_blademaster: ['combo', 'dashStrike', 'sweep', 'slam', 'dashStrike', 'combo'],
+  drowned_blademaster: ['combo', 'dashStrike', 'sweep', 'combo', 'slam', 'dashStrike'],
   storm_warlord: ['charge', 'sweep', 'slam', 'combo', 'charge', 'sweep'],
   abyssal_revenant: ['charge', 'ring', 'volley', 'mines', 'spiral'],
   // The two vault bosses must not inherit the Keeper's cycle through the
   // fallback: each has its own authored rhythm.
-  chitin_sovereign: ['summon', 'swarm', 'bomb', 'spiral', 'ring'],
+  chitin_sovereign: ['summon', 'bomb', 'swarm', 'spiral', 'ring'],
   storm_sovereign: ['charge', 'sweep', 'slam', 'bolt', 'ring'],
   first_memory: ['ring', 'beam', 'summon', 'quake', 'blink', 'spiral'],
 };
@@ -222,6 +222,18 @@ const BEHAVIOR_ATTACK: Record<string, AttackKind> = {
   splitter: 'spread',
   mud_spitter: 'shot',
 };
+
+/** Deterministic trash-caster rotation by depth tier (patternIndex drives it). */
+function casterRotation(def: EnemyDef, depth: number, patternIndex: number): AttackKind {
+  if (depth < 4) return defaultAttack(def);
+  const rotation: AttackKind[] =
+    depth >= 10
+      ? ['shot', 'mortar', 'beam', 'hook', 'mines']
+      : depth >= 8
+        ? ['shot', 'mortar', 'beam', 'mines']
+        : ['shot', 'mortar', 'shot', 'mines'];
+  return rotation[patternIndex % rotation.length];
+}
 
 export function defaultAttack(def: EnemyDef): AttackKind {
   const signature = BEHAVIOR_ATTACK[def.behavior];
@@ -351,19 +363,20 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
           dt
         );
       if (enemy.cooldown <= 0 && sight && dist < 380) {
+        const bomber =
+          def.id === 'bombardier' || def.id === 'hive_drone' || def.id === 'hive_slinger';
+        // From depth 4 the deterministic rotation replaces the signature
+        // attack for trash casters, so deep runs read as a pattern to learn.
+        if (!bomber && arena.depth >= 4) {
+          beginWindup(arena, enemy, casterRotation(def, arena.depth, enemy.patternIndex));
+          break;
+        }
         const signature = BEHAVIOR_ATTACK[def.behavior];
         if (signature) {
           beginWindup(arena, enemy, signature);
           break;
         }
-        const bomber =
-          def.id === 'bombardier' || def.id === 'hive_drone' || def.id === 'hive_slinger';
-        const late: AttackKind[] = ['shot', 'mortar', 'mines', 'spiral'];
-        // Deep casters unlock lane beams and pulls, so the caster answer is not
-        // always "strafe and shoot".
-        if (arena.depth >= 8) late.push('beam');
-        if (arena.depth >= 10) late.push('hook');
-        const kind = bomber ? 'bomb' : arena.depth >= 4 ? arena.rng.pick(late) : defaultAttack(def);
+        const kind = bomber ? 'bomb' : casterRotation(def, arena.depth, enemy.patternIndex);
         beginWindup(arena, enemy, kind);
       }
       break;
@@ -582,6 +595,12 @@ function beginWindup(arena: Arena, enemy: Enemy, kind: AttackKind): void {
   enemy.dirX = Math.cos(angle);
   enemy.dirY = Math.sin(angle);
   enemy.attackLanded = false;
+  enemy.aimX = undefined;
+  enemy.aimY = undefined;
+  if (kind === 'mines') {
+    enemy.aimX = p.x;
+    enemy.aimY = p.y;
+  }
   if (kind === 'blink') {
     // Lock the landing point now so the ground tell can mark the real strike
     // zone instead of a circle around the player that the landing can outgrow.
@@ -609,6 +628,10 @@ function windup(arena: Arena, enemy: Enemy): void {
     const angle = angleBetween(enemy.x, enemy.y, arena.player.x, arena.player.y);
     enemy.dirX = Math.cos(angle);
     enemy.dirY = Math.sin(angle);
+  }
+  if (enemy.attack === 'mortar' && enemy.stateTime <= 0.15 && enemy.aimX === undefined) {
+    enemy.aimX = arena.player.x;
+    enemy.aimY = arena.player.y;
   }
   if (enemy.stateTime > 0) return;
   enemy.state = 'attack';
@@ -747,26 +770,32 @@ function launch(arena: Arena, enemy: Enemy): void {
       arena.emit({ type: 'shake', strength: 6 });
       break;
     }
-    case 'mortar':
+    case 'mortar': {
+      const mx = enemy.aimX ?? p.x;
+      const my = enemy.aimY ?? p.y;
       for (const offset of MORTAR_OFFSETS) {
         const a = angle + Math.PI / 2;
         arena.spawnBlast(
-          p.x + Math.cos(a) * offset,
-          p.y + Math.sin(a) * offset,
+          mx + Math.cos(a) * offset,
+          my + Math.sin(a) * offset,
           mortarRadius(enemy.isBoss),
           0.62,
           def.damage
         );
       }
       break;
-    case 'mines':
+    }
+    case 'mines': {
+      const mx = enemy.aimX ?? p.x;
+      const my = enemy.aimY ?? p.y;
       for (const a of mineOffsets(enemy))
         arena.spawnMine(
-          p.x + Math.cos(a) * MINE_DISTANCE,
-          p.y + Math.sin(a) * MINE_DISTANCE,
+          mx + Math.cos(a) * MINE_DISTANCE,
+          my + Math.sin(a) * MINE_DISTANCE,
           Math.round(def.damage * 0.9)
         );
       break;
+    }
     case 'spiral': {
       for (const a of spiralAngles(enemy)) shoot(arena, enemy, a, phase.speed * 0.85, def.damage);
       break;
@@ -1056,7 +1085,7 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
       shoot(arena, enemy, angle, phaseTuning(enemy).speed + 40, def.damage);
     }
   }
-  if (enemy.stateTime <= 0) finishAttack(arena, enemy, enemy.isBoss ? 0.55 : 0.45);
+  if (enemy.stateTime <= 0) finishAttack(arena, enemy, recoverFor(enemy));
 }
 
 function finishAttack(arena: Arena, enemy: Enemy, recover: number): void {
@@ -1100,6 +1129,12 @@ const PHASE_ABILITY_ATTACKS: Record<string, AttackKind> = {
   timeline_shift: 'spiral',
   reconstruction_beam: 'volley',
   true_ending: 'sweep',
+  shock_ring: 'ring',
+  tidal_sweep: 'sweep',
+  mine_laying: 'mines',
+  pillar_eruption: 'pillars',
+  quake_stomp: 'quake',
+  shard_fan: 'fan',
 };
 
 /** Attack kinds unlocked by the authored phases a boss has already crossed. */
@@ -1113,6 +1148,42 @@ export function phaseAbilities(def: EnemyDef, phase: number): AttackKind[] {
     }
   return kinds;
 }
+/** Per-attack recovery: heavy attacks stay punishable longer than light casts. */
+const RECOVER: Partial<Record<AttackKind, { trash: number; boss: number }>> = {
+  slam: { trash: 0.7, boss: 0.85 },
+  quake: { trash: 0.7, boss: 0.85 },
+  sweep: { trash: 0.65, boss: 0.8 },
+  pillars: { trash: 0.65, boss: 0.8 },
+  beam: { trash: 0.6, boss: 0.75 },
+  combo: { trash: 0.55, boss: 0.7 },
+  summon: { trash: 0.55, boss: 0.65 },
+  swarm: { trash: 0.55, boss: 0.65 },
+  hook: { trash: 0.5, boss: 0.6 },
+  blink: { trash: 0.45, boss: 0.55 },
+  dashStrike: { trash: 0.45, boss: 0.55 },
+  charge: { trash: 0.45, boss: 0.55 },
+  strike: { trash: 0.4, boss: 0.5 },
+  lunge: { trash: 0.4, boss: 0.5 },
+  wall: { trash: 0.35, boss: 0.5 },
+  mortar: { trash: 0.35, boss: 0.5 },
+  mines: { trash: 0.35, boss: 0.5 },
+  bomb: { trash: 0.35, boss: 0.5 },
+  shot: { trash: 0.3, boss: 0.45 },
+  spread: { trash: 0.3, boss: 0.45 },
+  fan: { trash: 0.3, boss: 0.45 },
+  volley: { trash: 0.3, boss: 0.45 },
+  bolt: { trash: 0.3, boss: 0.45 },
+  ring: { trash: 0.3, boss: 0.45 },
+  spiral: { trash: 0.3, boss: 0.45 },
+};
+
+/** Recovery seconds after the enemy's current attack (shared with tests/view). */
+export function recoverFor(enemy: Enemy): number {
+  const r = RECOVER[enemy.attack];
+  if (!r) return enemy.isBoss ? 0.55 : 0.45;
+  return enemy.isBoss ? r.boss : r.trash;
+}
+
 /** Advances a boss to its health phase and returns each phase crossed. */
 export function updateBossPhase(enemy: Enemy): number[] {
   if (!enemy.isBoss) return [];
@@ -1138,7 +1209,11 @@ export function updateBossPhase(enemy: Enemy): number[] {
   const granted = phaseAbilities(enemy.def, enemy.phase);
   if (granted.length) {
     const base = BOSS_PATTERNS[enemy.def.id] ?? BOSS_PATTERNS.keeper;
-    enemy.pattern = [...base, ...granted.filter((k) => !base.includes(k))];
+    // Splice the unlock in as the NEXT attack so the player sees it land now,
+    // not a full cycle later.
+    const fresh = granted.filter((k) => !base.includes(k));
+    const at = Math.min(enemy.patternIndex % base.length, base.length);
+    enemy.pattern = [...base.slice(0, at), ...fresh, ...base.slice(at)];
   }
   enemy.def = {
     ...enemy.def,

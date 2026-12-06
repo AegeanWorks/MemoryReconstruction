@@ -4,6 +4,7 @@ import {
   cycleRage,
   normalizeRage,
   rageAfterHit,
+  rageAttackScale,
   rageDamageScale,
   rageEndsOnHit,
   rageLabel,
@@ -20,11 +21,13 @@ describe('rage stances', () => {
     expect(cycleRage('berserker')).toBe('none');
   });
 
-  it('makes frenzy hit hardest and berserker a softer, steadier boost', () => {
+  it('makes frenzy as hard-hitting as berserker but faster, breaking on a hit', () => {
     expect(rageDamageScale('none')).toBe(1);
     expect(rageDamageScale('frenzy')).toBe(RAGE_DAMAGE.frenzy);
     expect(rageDamageScale('berserker')).toBe(RAGE_DAMAGE.berserker);
-    expect(RAGE_DAMAGE.frenzy).toBeGreaterThan(RAGE_DAMAGE.berserker);
+    expect(RAGE_DAMAGE.frenzy).toBe(RAGE_DAMAGE.berserker);
+    expect(rageAttackScale('frenzy')).toBeGreaterThan(1);
+    expect(rageAttackScale('berserker')).toBe(1);
   });
 
   it('breaks frenzy on a landed blow but never berserker', () => {
@@ -63,7 +66,7 @@ describe('rage stances', () => {
     enemy.maxHealth = 1000;
     world.player.rage = 'frenzy';
     world.damageEnemy(enemy, 10, 'melee', false, 0);
-    expect(enemy.health).toBe(1000 - 16);
+    expect(enemy.health).toBe(1000 - 14);
 
     world.player.rage = 'frenzy';
     enemy.health = 1000;

@@ -77,10 +77,10 @@ describe('a set count never promises pieces the stance has darkened', () => {
     expect(underGreatsword).toEqual([{ set: reliquary, count: 3 }]);
   });
 
-  it('darkens the three sets that carry a greatsword relic', () => {
-    // Ashforged (ember_core), Voidwrought (void_cleaver) and Reliquary
-    // (colossus_plate) each include a greatsword-only piece, so under the other
-    // stances their three-piece count was overstated too.
+  it('darkens the sets that carry a greatsword-only relic', () => {
+    // Voidwrought (void_cleaver) and Reliquary (colossus_plate) each include a
+    // greatsword-only piece. Ashforged's ember_core now serves sword too, so
+    // its count stays live under the sword.
     const fixtures: Array<[string, EquipmentSlots]> = [
       [
         'ashforged',
@@ -105,7 +105,7 @@ describe('a set count never promises pieces the stance has darkened', () => {
     for (const [id, worn] of fixtures) {
       const set = RELIC_SETS.find((entry) => entry.id === id)!;
       expect(wornSetCount(set, worn, 'greatsword'), `${id} under greatsword`).toBe(3);
-      expect(wornSetCount(set, worn, 'sword'), `${id} under sword`).toBe(2);
+      expect(wornSetCount(set, worn, 'sword'), `${id} under sword`).toBe(id === 'ashforged' ? 3 : 2);
     }
   });
 });

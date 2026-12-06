@@ -68,13 +68,18 @@ describe('weapon relics are named for what they are', () => {
     expect(byId.get('ember_core')).toBe('Emberfang');
   });
 
-  it('locks every weapon relic to a stance it is named for', () => {
+  it('locks every weapon relic to a stance it is named for, except the universal starter', () => {
     const weapons = equipmentJson.items.filter((item) => item.slot === 'weapon') as Array<{
       id: string;
       restrictTo?: string[];
     }>;
     const allowed = new Set(['sword', 'spear', 'greatsword']);
     for (const weapon of weapons) {
+      // rusted_edge is the common starter weapon every stance can wield.
+      if (weapon.id === 'rusted_edge') {
+        expect(weapon.restrictTo, weapon.id).toBeUndefined();
+        continue;
+      }
       expect(weapon.restrictTo, weapon.id).toBeDefined();
       expect(weapon.restrictTo!.length, weapon.id).toBeGreaterThan(0);
       for (const stance of weapon.restrictTo!) expect(allowed.has(stance), weapon.id).toBe(true);

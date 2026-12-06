@@ -463,6 +463,8 @@ export function trustBonus(rewardEchoes: number, trust: number): number {
 export const RUSH_WINDOW_MS = 30 * 60 * 1000;
 /** The extra fraction paid when a task is claimed inside the rush window. */
 export const RUSH_FRACTION = 0.5;
+/** Settled expeditions a tracked-quest contract stays open after commitment. */
+export const CONTRACT_RUN_WINDOW = 2;
 
 export function rushBonus(
   rewardEchoes: number,
@@ -478,9 +480,7 @@ export function rushBonus(
 
 /** The payout terms a journal card shows, derived from the same constants the claim pays. */
 export function questRewardNote(rewardEchoes: number): string {
-  return `${rewardEchoes} echoes · +${Math.round(RUSH_FRACTION * 100)}% within ${
-    RUSH_WINDOW_MS / 60000
-  }m · +${Math.round(TRUST_FRACTION_PER_HEART * 100)}% per trust heart`;
+  return `${rewardEchoes} echoes · +${Math.round(RUSH_FRACTION * 100)}% rush if tracked and crossed within ${CONTRACT_RUN_WINDOW} expeditions · +${Math.round(TRUST_FRACTION_PER_HEART * 100)}% per trust heart`;
 }
 
 export function rushRemaining(acceptedAt: number | undefined, now = Date.now()): number {
@@ -492,6 +492,78 @@ export function rushRemaining(acceptedAt: number | undefined, now = Date.now()):
 /** Whole minutes left in the rush window, for quest-panel copy. */
 export function rushMinutesLeft(acceptedAt: number | undefined, now = Date.now()): number {
   return Math.ceil(rushRemaining(acceptedAt, now) / 60000);
+}
+
+/** Meta slice the next-run contract reads: run count, the tracked quest, and the stamps. */
+export interface ContractMeta {
+  runs: number;
+  trackedQuest?: string | null;
+  contractRuns?: Readonly<Record<string, number>>;
+  contractBaseline?: Readonly<Record<string, number>>;
+}
+
+/**
+ * Stamps a next-run contract for a quest: the settled-run count and the raw
+ * progress baseline at commitment. Pure; returns meta with both records
+ * updated. Callers stamp when a quest is accepted or tracked (whichever is
+ * later), so the crossing must happen after commitment to pay rush.
+ */
+export function stampContract<T extends ContractMeta>(
+  meta: T,
+  questId: string,
+  baseline: number
+): T & { contractRuns: Record<string, number>; contractBaseline: Record<string, number> } {
+  return {
+    ...meta,
+    contractRuns: { ...(meta.contractRuns ?? {}), [questId]: Math.max(0, Math.floor(meta.runs)) },
+    contractBaseline: {
+      ...(meta.contractBaseline ?? {}),
+      [questId]: Math.max(0, Math.floor(baseline)),
+    },
+  };
+}
+
+/**
+ * Rush echoes under a next-run contract: RUSH_FRACTION of base, paid only
+ * when the stamped quest is still tracked, the target is crossed after the
+ * baseline, and no more than CONTRACT_RUN_WINDOW settled runs have passed.
+ */
+export function contractRushEchoes(
+  quest: QuestDef,
+  meta: ContractMeta,
+  snapshot: QuestSnapshot
+): number {
+  if (meta.trackedQuest !== quest.id) return 0;
+  const stampedAt = meta.contractRuns?.[quest.id];
+  const baseline = meta.contractBaseline?.[quest.id];
+  if (stampedAt === undefined || baseline === undefined) return 0;
+  const elapsed = meta.runs - stampedAt;
+  if (elapsed < 0 || elapsed > CONTRACT_RUN_WINDOW) return 0;
+  if (baseline >= quest.target) return 0;
+  if (questRawProgress(quest, snapshot) < quest.target) return 0;
+  return Math.round(quest.rewardEchoes * RUSH_FRACTION);
+}
+
+/** Meta slice the trust favour reads: hearts per resident and any favour held. */
+export interface TrustMeta {
+  trust: Readonly<Record<string, number>>;
+  favour?: string | null;
+}
+
+/**
+ * Calls in a favour: spends one heart (3 -> 2) and holds that resident's
+ * favour for the next expedition. Refused below three hearts or while a
+ * favour is already held. Pure; the permanent full-trust stack pauses on
+ * its own because trust now reads below three.
+ */
+export function applyTrustFavour<T extends TrustMeta>(
+  meta: T,
+  npcId: string
+): (T & { trust: Record<string, number>; favour: string }) | undefined {
+  if (meta.favour) return undefined;
+  const hearts = trustLevel({ trust: { ...meta.trust } }, npcId);
+  if (hearts < MAX_TRUST) return undefined;
+  return { ...meta, trust: { ...meta.trust, [npcId]: hearts - 1 }, favour: npcId };
 }
 
 /**
@@ -603,6 +675,11 @@ export interface QuestClaimMeta {
   trust: Record<string, number>;
   quests: { accepted: string[]; claimed: string[]; acceptedAt: Record<string, number> };
   trustGifted: string[];
+  /** Settled-run count and tracked quest, for next-run contract rush. */
+  runs?: number;
+  trackedQuest?: string | null;
+  contractRuns?: Readonly<Record<string, number>>;
+  contractBaseline?: Readonly<Record<string, number>>;
 }
 
 /**
@@ -638,7 +715,8 @@ export function applyQuestClaim(
   npcId: string,
   quest: QuestDef,
   now = Date.now(),
-  bonusEchoes = 0
+  bonusEchoes = 0,
+  snapshot?: QuestSnapshot
 ): QuestClaimMeta & { gift?: string; rush: number; bonus: number } {
   if (meta.quests.claimed.includes(quest.id))
     throw new Error(`Quest '${quest.id}' has already been claimed`);
@@ -648,7 +726,21 @@ export function applyQuestClaim(
   const gifted = new Set(meta.trustGifted);
   const newTrust = Math.min(3, trust + 1);
   const gift = maybeTrustGift(vault, gifted, npcId, newTrust);
-  const rush = rushBonus(quest.rewardEchoes, meta.quests.acceptedAt[quest.id], now);
+  // A stamped next-run contract replaces the wall-clock rush when the
+  // caller supplies the claim snapshot; unstamped claims keep legacy rush.
+  const rush =
+    snapshot && meta.contractRuns?.[quest.id] !== undefined
+      ? contractRushEchoes(
+          quest,
+          {
+            runs: meta.runs ?? 0,
+            trackedQuest: meta.trackedQuest,
+            contractRuns: meta.contractRuns,
+            contractBaseline: meta.contractBaseline,
+          },
+          snapshot
+        )
+      : rushBonus(quest.rewardEchoes, meta.quests.acceptedAt[quest.id], now);
   return {
     echoes:
       meta.echoes + quest.rewardEchoes + trustBonus(quest.rewardEchoes, trust) + rush + bonusEchoes,

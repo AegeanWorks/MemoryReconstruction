@@ -18,8 +18,8 @@ describe('destructive actions need two presses', () => {
   it('routes abandon, the relic sells, discard and sell-commons through it', () => {
     expect(screens).toContain("confirmButton('Abandon Run', 'Confirm abandon', opts.onAbandon)");
     const calls = screens.match(/confirmButton\(/g) ?? [];
-    // One definition plus the eight call sites, including the daily start.
-    expect(calls.length).toBe(9);
+    // One definition plus the nine call sites, including the daily start and the favour spend.
+    expect(calls.length).toBe(10);
     expect(screens).toContain("'Confirm sale'");
     expect(screens).toContain("'Confirm abandon'");
   });

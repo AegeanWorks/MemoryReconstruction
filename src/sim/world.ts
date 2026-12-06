@@ -39,6 +39,7 @@ import {
   updateEnemy,
 } from './enemies';
 import {
+  EQUIPMENT_SLOTS,
   equipmentDef,
   INVENTORY_SLOTS,
   relicSellShards,
@@ -46,6 +47,8 @@ import {
   weaponAllows,
   type EquipmentItem,
   type EquipmentSlot,
+  type RollContext,
+  type RollSource,
 } from './equipment';
 import { FERRYMAN_LINES, NPCS, WAYFARER_LINES } from './quests';
 import { weaponDef } from './weapons';
@@ -93,6 +96,7 @@ const CHILL_HOLD = 1.4;
 import {
   activeModifier,
   applyChoice,
+  carriedRelicIds,
   grantXp,
   resonanceMultiplier,
   RESONANCE_MAX,
@@ -409,6 +413,8 @@ export class World implements Arena {
       this.freeze -= dt;
       // Buffer one-shot taps made inside hitstop instead of discarding them:
       // the input layer already consumed their latches for this frame.
+      if (input.attack) this.pendingTap.attack = true;
+      if (input.bolt) this.pendingTap.bolt = true;
       if (input.dash) this.pendingTap.dash = true;
       if (input.bomb) this.pendingTap.bomb = true;
       if (input.trap) this.pendingTap.trap = true;
@@ -421,6 +427,8 @@ export class World implements Arena {
     if (Object.values(this.pendingTap).some(Boolean)) {
       input = {
         ...input,
+        attack: input.attack || this.pendingTap.attack === true,
+        bolt: input.bolt || this.pendingTap.bolt === true,
         dash: input.dash || this.pendingTap.dash === true,
         bomb: input.bomb || this.pendingTap.bomb === true,
         trap: input.trap || this.pendingTap.trap === true,
@@ -592,7 +600,11 @@ export class World implements Arena {
     if (itemId === 'relic' && p.inventory.length >= INVENTORY_SLOTS) {
       // Peek at the roll on a clone: a refused purchase must not advance the
       // seeded loot stream, or the attempt becomes a free reroll.
-      const preview = rollEquipment(new Rng(this.rng.getState()), this.run.depth);
+      const preview = rollEquipment(
+        new Rng(this.rng.getState()),
+        this.run.depth,
+        this.rollContext('merchant')
+      );
       if (p.equipment[preview.slot] || !weaponAllows(preview, p.weapon)) return false;
     }
     p.shards -= item.cost;
@@ -610,7 +622,7 @@ export class World implements Arena {
         p.traps += 2;
         break;
       case 'relic':
-        this.dropEquipment(target.x, target.y + 16);
+        this.dropEquipment(target.x, target.y + 16, 'merchant');
         break;
     }
     this.shopSold.add(`${targetId}:${itemId}`);
@@ -630,9 +642,10 @@ export class World implements Arena {
     // A rage stance hits harder; its price is paid when the walker is struck.
     if (source !== 'hazard' && !preScaled)
       amount = Math.round(amount * rageDamageScale(this.player.rage ?? 'none'));
-    // A frozen enemy takes a shatter bonus; the hit breaks the ice.
+    // A frozen enemy takes a shatter bonus; melee spends the freeze, bolts
+    // and other sources leave it up (they deal unscaled damage instead).
     const frost = normalizeStatus(enemy.status);
-    if (source !== 'hazard' && shattersOnHit(frost)) {
+    if (source === 'melee' && shattersOnHit(frost)) {
       amount = Math.round(amount * damageScale(frost));
       enemy.status = { ...frost, freeze: 0 };
     }
@@ -958,8 +971,10 @@ export class World implements Arena {
         if (this.rng.chance(0.12)) chest.mimic = true;
         // Every vault keeps a sealed cache beside its chest: double loot for
         // whoever dares break it, so the gamble is always on the table.
-        const cache = this.clampToRoomInterior(room, c.x + 76, c.y - 20);
-        this.addInteractable('cache', cache.x, cache.y, 0, { roomId: room.id });
+        if (this.run.depth >= 2) {
+          const cache = this.clampToRoomInterior(room, c.x + 76, c.y - 20);
+          this.addInteractable('cache', cache.x, cache.y, 0, { roomId: room.id });
+        }
         if (this.rng.chance(0.35)) {
           const merchant = this.clampToRoomInterior(room, c.x - 72, c.y + 24);
           this.addInteractable('merchant', merchant.x, merchant.y, 35 + 8 * this.run.depth);
@@ -999,10 +1014,21 @@ export class World implements Arena {
     const vault = this.floor.rooms.find((r) => r.kind === 'vault');
     if (vault) {
       // The lever lives in a room the walker has to reach, not at the entrance.
+      const bossDist = this.floor.rooms[this.floor.bossRoom]?.distance ?? Number.MAX_SAFE_INTEGER;
+      const leverCandidates = this.floor.rooms.filter(
+        (r) =>
+          r.id !== vault.id &&
+          r.kind !== 'vault' &&
+          r.kind !== 'boss' &&
+          r.kind !== 'arena' &&
+          r.kind !== 'colosseum' &&
+          r.distance >= 1 &&
+          r.distance < bossDist
+      );
       const host =
-        this.floor.rooms.find(
-          (r) => r.id !== vault.id && r.kind !== 'vault' && r.kind !== 'boss' && r.distance >= 1
-        ) ?? start;
+        leverCandidates.length > 0
+          ? leverCandidates.reduce((best, r) => (r.distance > best.distance ? r : best))
+          : start;
       const hostCentre = roomCentrePx(host);
       const lever = this.findWallLeverSpot(host) ?? {
         x: hostCentre.x,
@@ -1020,8 +1046,8 @@ export class World implements Arena {
     // and the boss arena, so that room is the last host to try.
     if (!this.interactables.some((i) => i.kind === 'merchant')) {
       const stallRoom =
-        this.floor.rooms.find((r) => r.kind === 'treasure') ??
         this.floor.rooms.find((r) => r.kind === 'shrine') ??
+        this.floor.rooms.find((r) => r.kind === 'treasure') ??
         this.floor.rooms.find((r) => r.kind === 'library') ??
         this.floor.rooms.find((r) => r.kind === 'combat') ??
         this.floor.rooms[this.floor.bossRoom];
@@ -1057,7 +1083,7 @@ export class World implements Arena {
     if (mult > 1 || this.rng.chance(0.5)) this.dropPickup('mana', target.x + 22, target.y - 12, 1);
     if (this.rng.chance(0.5)) this.dropPickup('trap', target.x - 46, target.y - 8, mult);
     if (this.rng.chance(0.6)) this.dropEquipment(target.x - 30, target.y);
-    if (mult > 1 && this.rng.chance(0.6)) this.dropEquipment(target.x + 30, target.y);
+    if (mult > 1 && this.rng.chance(0.6)) this.dropEquipment(target.x + 30, target.y, 'cache');
   }
 
   private addInteractable(
@@ -1486,6 +1512,8 @@ export class World implements Arena {
           type: 'notice',
           text,
         });
+        if (this.rng.chance(0.3))
+          this.dropPickup(this.rng.chance(0.5) ? 'health' : 'mana', c.x, c.y, 15);
       } else {
         this.clearRoom(r);
       }
@@ -1549,15 +1577,16 @@ export class World implements Arena {
       if (area >= 240) {
         waves = depth >= 7 ? 4 : depth >= 1 ? 3 : 2;
       }
-      // Rooms can have up to 10 waves; chance drops with each wave increase
-      let extraChance = 0.52;
+      // Rooms can have up to 10 waves; the tail scales with chamber area so
+      // small rooms stay snappy and grand halls keep their long chains.
+      let extraChance = area >= 240 ? 0.52 : area >= 180 ? 0.4 : area >= 140 ? 0.28 : 0.15;
       while (waves < 10 && this.rng.chance(extraChance)) {
         waves++;
         extraChance *= 0.62;
       }
       state.wavesLeft = waves;
       state.totalWaves = waves;
-      state.hideWaveCount = this.rng.chance(0.42);
+      state.hideWaveCount = waves >= 3 && this.rng.chance(0.35);
       state.spawnDelay = 0.35;
       // The stalker cashes in here: an elite joins the opening wave.
       this.spawnStalker(room);
@@ -1607,9 +1636,22 @@ export class World implements Arena {
         : 3 + Math.floor(this.run.depth * 0.85) + this.rng.int(0, 2);
     const cap = enemyWaveCap(room.w * room.h, room.kind === 'colosseum');
     const count = waveEnemyCount(baseCount, cap, wave, restless);
+    let castersPlaced = 0;
+    const casterCap = Math.max(1, Math.ceil(count / 3));
     for (let i = 0; i < count; i++) {
       let spot: { x: number; y: number } | undefined;
-      const enemyDefId = this.rng.pick(this.plan.roster);
+      let enemyDefId = this.rng.pick(this.plan.roster);
+      // Cap the caster share per wave so late rosters cannot roll all-ranged walls.
+      let tries = 0;
+      while (
+        enemyDef(enemyDefId).archetype === 'caster' &&
+        castersPlaced >= casterCap &&
+        tries < 4
+      ) {
+        enemyDefId = this.rng.pick(this.plan.roster);
+        tries++;
+      }
+      if (enemyDef(enemyDefId).archetype === 'caster') castersPlaced++;
       // Enemies can teleport into the chamber directly with a void rift
       const isTeleportSpawn = this.rng.chance(0.38);
       if (!isTeleportSpawn && room.gates && room.gates.length > 0 && this.rng.chance(0.65)) {
@@ -1777,7 +1819,7 @@ export class World implements Arena {
       this.emit({ type: 'flawlessRoom', roomId: room.id, shards });
     }
     if (room.kind === 'boss') {
-      if (this.plan.bossOnly) this.dropEquipment(c.x - 28, c.y);
+      if (this.plan.bossOnly) this.dropEquipment(c.x - 28, c.y, 'boss');
       this.dropFragment(c.x + 40, c.y);
       this.claimFloorBonus(c);
       if (this.run.depth >= FINAL_DEPTH) this.victoryDelay = 2.5;
@@ -1786,8 +1828,8 @@ export class World implements Arena {
     }
     if (room.kind === 'arena') {
       // Solo boss, rich payoff: two relics and a shard cache.
-      this.dropEquipment(c.x - 28, c.y);
-      this.dropEquipment(c.x + 28, c.y);
+      this.dropEquipment(c.x - 28, c.y, 'boss');
+      this.dropEquipment(c.x + 28, c.y, 'cache');
       this.dropShards(c.x, c.y, 40 + this.run.depth * 6);
       this.dropPickup('potion', c.x, c.y - 24, 1);
       this.emit({ type: 'notice', text: 'The echo guardian falls. The arena yields.' });
@@ -1796,7 +1838,7 @@ export class World implements Arena {
     if (room.kind === 'colosseum') {
       // Surviving six-plus waves pays like a boss: a relic, a shard cache
       // scaled to the fight, and a potion for the road.
-      this.dropEquipment(c.x, c.y - 20);
+      this.dropEquipment(c.x, c.y - 20, 'boss');
       this.dropShards(c.x, c.y, 50 + this.run.depth * 8);
       this.dropPickup('potion', c.x, c.y + 24, 1);
       this.emit({ type: 'notice', text: 'Champion of the colosseum! The crowd showers you.' });
@@ -1921,7 +1963,7 @@ export class World implements Arena {
     if (!enemy.isBoss && this.rng.chance(0.02)) this.dropPickup('mana', dropPos.x, dropPos.y, 1);
     // Bosses always leave a relic; elites sometimes do.
     if (enemy.isBoss || (enemy.elite && this.rng.chance(0.4)))
-      this.dropEquipment(dropPos.x, dropPos.y);
+      this.dropEquipment(dropPos.x, dropPos.y, enemy.isBoss ? 'boss' : 'elite');
   }
 
   /** Equips a carried relic, swapping out whatever was in its slot. */
@@ -2026,10 +2068,29 @@ export class World implements Arena {
     return best ?? { x, y };
   }
 
-  private dropEquipment(x: number, y: number): void {
+  /** Roll context from the walker's current kit: stance, carried kinds, empty slots. */
+  private rollContext(source: RollSource): RollContext {
+    const p = this.player;
+    const worn = new Set<string>();
+    const emptySlots = new Set<EquipmentSlot>();
+    for (const slot of EQUIPMENT_SLOTS) {
+      const item = p.equipment[slot];
+      if (item) worn.add(item.defId);
+      else emptySlots.add(slot);
+    }
+    return {
+      weapon: p.weapon,
+      carried: new Set(carriedRelicIds(this.run)),
+      worn,
+      emptySlots,
+      source,
+    };
+  }
+
+  private dropEquipment(x: number, y: number, source: RollSource = 'field'): void {
     const at = this.safeDropPosition(x, y);
     const p = this.player;
-    const def = rollEquipment(this.rng, this.run.depth);
+    const def = rollEquipment(this.rng, this.run.depth, this.rollContext(source));
     const rank = Math.max(0, Math.min(3, Math.floor(this.relicRanks?.[def.id] ?? 0)));
     const item: EquipmentItem =
       rank > 0

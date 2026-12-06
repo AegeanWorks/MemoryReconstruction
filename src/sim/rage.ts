@@ -9,8 +9,15 @@ export type RageMode = 'none' | 'frenzy' | 'berserker';
 
 export const RAGE_DAMAGE: Record<RageMode, number> = {
   none: 1,
-  frenzy: 1.6,
+  frenzy: 1.35,
   berserker: 1.35,
+};
+
+/** Frenzy trades raw multiplier for tempo: same DPS, felt in the hands. */
+export const RAGE_ATTACK_SPEED: Record<RageMode, number> = {
+  none: 1,
+  frenzy: 1.2,
+  berserker: 1,
 };
 
 /** True when a landed blow drops the stance back to none. */
@@ -21,6 +28,11 @@ export function rageEndsOnHit(mode: RageMode): boolean {
 /** The damage multiplier for a stance. */
 export function rageDamageScale(mode: RageMode): number {
   return RAGE_DAMAGE[mode] ?? 1;
+}
+
+/** The swing-tempo multiplier for a stance (frenzy swings faster). */
+export function rageAttackScale(mode: RageMode): number {
+  return RAGE_ATTACK_SPEED[mode] ?? 1;
 }
 
 /** A landed blow resolves the stance after the hit. */

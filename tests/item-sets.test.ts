@@ -23,12 +23,14 @@ function worn(ids: readonly string[]): EquipmentSlots {
 }
 
 describe('relic sets', () => {
-  it('defines four three-piece sets with real, slot-distinct pieces', () => {
+  it('defines four four-piece sets with real, slot-distinct pieces', () => {
     expect(RELIC_SETS).toHaveLength(4);
     for (const set of RELIC_SETS) {
-      expect(set.pieces, set.id).toHaveLength(3);
+      expect(set.pieces, set.id).toHaveLength(4);
       const slots = set.pieces.map((id) => equipmentDef(id).slot);
-      expect(new Set(slots).size, `${set.id} shares a slot`).toBe(3);
+      // The fourth piece is an alternate in a shared slot, so at least
+      // three distinct slots must stay wearable.
+      expect(new Set(slots).size, `${set.id} shares a slot`).toBeGreaterThanOrEqual(3);
     }
   });
 

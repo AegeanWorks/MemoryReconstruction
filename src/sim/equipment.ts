@@ -162,28 +162,28 @@ export const RELIC_SETS: readonly RelicSet[] = [
   {
     id: 'ashforged',
     name: 'Ashforged',
-    pieces: ['ember_core', 'ember_charm', 'ember_drape'],
+    pieces: ['ember_core', 'ember_charm', 'ember_drape', 'sun_core'],
     two: { meleeDamage: 6 },
     three: { critMultiplier: 0.25 },
   },
   {
     id: 'tidebound',
     name: 'Tidebound',
-    pieces: ['tide_lens', 'tidecloak', 'crystal_mail'],
+    pieces: ['tide_lens', 'tidecloak', 'crystal_mail', 'oracle_circlet'],
     two: { maxMana: 12 },
     three: { manaRegen: 1.5, damageReduction: 0.05 },
   },
   {
     id: 'voidwrought',
     name: 'Voidwrought',
-    pieces: ['void_cleaver', 'void_shroud', 'void_mantle'],
+    pieces: ['void_cleaver', 'void_shroud', 'void_mantle', 'void_visor'],
     two: { critChance: 0.05 },
     three: { critMultiplier: 0.35, damageReduction: 0.05 },
   },
   {
     id: 'reliquary',
     name: 'Reliquary',
-    pieces: ['colossus_plate', 'iron_helm', 'ember_ward'],
+    pieces: ['colossus_plate', 'iron_helm', 'ember_ward', 'mire_talisman'],
     two: { maxHealth: 20 },
     three: { damageReduction: 0.08 },
   },
@@ -282,14 +282,60 @@ function applyMods(out: PlayerStats, mods: Partial<PlayerStats>, scale: number):
   }
 }
 
-/** Weighted equipment roll. Deeper sections find better relics. */
-export function rollEquipment(rng: Rng, depth: number): EquipmentDef {
-  const epic = Math.min(0.28, 0.03 + depth * 0.025);
-  const rare = Math.min(0.52, 0.18 + depth * 0.03);
+/** Where a relic drop came from; guaranteed sources roll better than ambient loot. */
+export type RollSource = 'field' | 'boss' | 'elite' | 'cache' | 'merchant';
+
+/** Context that soft-weights rolls toward wearable, new, empty-slot relics. */
+export interface RollContext {
+  weapon?: string;
+  carried?: ReadonlySet<string>;
+  worn?: ReadonlySet<string>;
+  emptySlots?: ReadonlySet<EquipmentSlot>;
+  source?: RollSource;
+}
+
+/**
+ * Weighted equipment roll. Deeper sections find better relics along a curve
+ * that keeps rising to the final depth; boss/arena/merchant sources roll at
+ * guaranteed floors; stance-dark, duplicate and filled-slot defs weigh less
+ * but never zero (they still bank). One rng draw for rarity, one for the pick.
+ */
+export function rollEquipment(rng: Rng, depth: number, ctx: RollContext = {}): EquipmentDef {
+  const source = ctx.source ?? 'field';
+  const effDepth = source === 'merchant' ? depth + 3 : depth;
+  let epic = Math.min(0.42, 0.03 + effDepth * 0.025 + Math.max(0, effDepth - 10) * 0.008);
+  let rare = Math.min(0.58, 0.18 + effDepth * 0.03 + Math.max(0, effDepth - 12) * 0.004);
+  if (source === 'boss') {
+    epic = Math.min(0.5, Math.max(epic, Math.min(0.5, 0.25 + 0.01 * depth)));
+    rare = 1 - epic;
+  } else if (source === 'cache') {
+    rare = 1 - epic;
+  } else if (source === 'elite') {
+    epic = Math.min(0.4, epic + 0.08);
+    rare = Math.min(0.58, rare + 0.08);
+    if (epic + rare > 1) rare = 1 - epic;
+  }
   const roll = rng.next();
   const rarity: EquipmentRarity = roll < epic ? 'epic' : roll < epic + rare ? 'rare' : 'common';
   const pool = EQUIPMENT.filter((def) => def.rarity === rarity);
-  return pool.length > 0 ? rng.pick(pool) : rng.pick(EQUIPMENT);
+  const weightOf = (def: EquipmentDef): number => {
+    let w = 1;
+    if (ctx.weapon && !weaponAllows(def, ctx.weapon)) w *= 0.3;
+    if (ctx.emptySlots && !ctx.emptySlots.has(def.slot)) w *= 0.6;
+    if (ctx.worn?.has(def.id)) w *= 0.15;
+    else if (ctx.carried?.has(def.id)) w *= 0.35;
+    return w;
+  };
+  const weightedPick = (defs: readonly EquipmentDef[]): EquipmentDef => {
+    const total = defs.reduce((sum, d) => sum + weightOf(d), 0);
+    let r = rng.next() * total;
+    for (const d of defs) {
+      r -= weightOf(d);
+      if (r < 0) return d;
+    }
+    return defs[defs.length - 1];
+  };
+  return pool.length > 0 ? weightedPick(pool) : weightedPick(EQUIPMENT);
 }
 
 export function slotFor(defId: string): EquipmentSlot {

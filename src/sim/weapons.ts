@@ -15,6 +15,8 @@ export interface WeaponStep {
   knockback: number;
   /** Base duration before attack speed. */
   duration: number;
+  /** Forward lunge impulse applied at swing start; spears travel, greatswords plant. */
+  lunge: number;
 }
 
 export interface WeaponDef {
@@ -39,9 +41,9 @@ export const WEAPONS: readonly WeaponDef[] = [
     blurb: 'Three balanced cuts. The finisher sweeps wide.',
     style: 'arc',
     steps: [
-      { damage: 1, reach: 60, halfArc: 1.0, knockback: 150, duration: 0.3 },
-      { damage: 1.15, reach: 62, halfArc: 1.0, knockback: 170, duration: 0.3 },
-      { damage: 1.8, reach: 71, halfArc: 1.45, knockback: 340, duration: 0.4 },
+      { damage: 1, reach: 60, halfArc: 1.0, knockback: 150, duration: 0.3, lunge: 90 },
+      { damage: 1.15, reach: 62, halfArc: 1.0, knockback: 170, duration: 0.3, lunge: 100 },
+      { damage: 1.8, reach: 71, halfArc: 1.45, knockback: 340, duration: 0.4, lunge: 160 },
     ],
     moveFactor: 0.4,
     finisherShockwave: false,
@@ -53,8 +55,8 @@ export const WEAPONS: readonly WeaponDef[] = [
     blurb: 'Two long, narrow thrusts. Hits harder at max reach and keeps you mobile.',
     style: 'thrust',
     steps: [
-      { damage: 0.9, reach: 86, halfArc: 0.34, knockback: 120, duration: 0.24 },
-      { damage: 1.5, reach: 102, halfArc: 0.38, knockback: 230, duration: 0.34 },
+      { damage: 0.9, reach: 86, halfArc: 0.34, knockback: 120, duration: 0.24, lunge: 240 },
+      { damage: 1.5, reach: 102, halfArc: 0.38, knockback: 230, duration: 0.34, lunge: 300 },
     ],
     moveFactor: 0.68,
     finisherShockwave: false,
@@ -66,8 +68,8 @@ export const WEAPONS: readonly WeaponDef[] = [
     blurb: 'Two wide, slow arcs. The finisher always shockwaves, but you barely move.',
     style: 'wide',
     steps: [
-      { damage: 1.35, reach: 75, halfArc: 1.35, knockback: 240, duration: 0.42 },
-      { damage: 2.25, reach: 86, halfArc: 1.7, knockback: 420, duration: 0.54 },
+      { damage: 1.35, reach: 75, halfArc: 1.35, knockback: 240, duration: 0.42, lunge: 50 },
+      { damage: 2.25, reach: 86, halfArc: 1.7, knockback: 420, duration: 0.54, lunge: 40 },
     ],
     moveFactor: 0.24,
     finisherShockwave: true,
@@ -84,6 +86,23 @@ export const WEAPONS: readonly WeaponDef[] = [
 export interface WeaponArtImpact {
   hitstop: number;
   shake: number;
+}
+
+/** Per-swing impact feel by weapon weight; sword landed-on-one preserves the old flat values. */
+const SWING_WEIGHTS: Record<WeaponId, number> = { sword: 1, spear: 0.8, greatsword: 1.4 };
+
+/** Hitstop/shake for a landed swing: heavier weapons and multi-body hits land harder, capped. */
+export function swingImpact(
+  weapon: WeaponId,
+  finisher: boolean,
+  landed: number
+): { hitstop: number; shake: number } {
+  const w = SWING_WEIGHTS[weapon] ?? 1;
+  const extra = Math.max(0, landed - 1);
+  return {
+    hitstop: Math.min(0.12, (finisher ? 0.07 : 0.035) * w + 0.01 * extra),
+    shake: Math.min(9, Math.round((finisher ? 5 : 2) * w) + extra),
+  };
 }
 
 export const WEAPON_ART_IMPACT: Record<WeaponId, WeaponArtImpact> = {

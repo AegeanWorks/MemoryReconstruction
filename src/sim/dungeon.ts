@@ -123,17 +123,25 @@ const cellKey = (c: Cell): number => c.y * GRID_W + c.x;
 export function generateFloor(seed: number, depth: number, options: FloorOptions): FloorMap {
   const rng = new Rng(seed);
   const layout = options.layout ?? 'branch';
-  const cells = options.bossOnly
+  const baseCells = options.bossOnly
     ? [{ x: 3, y: 3 }]
     : options.finale
       ? finaleCells()
       : layoutCells(rng, layout, options.roomCount);
-  const links = options.bossOnly ? [] : linkCells(rng, cells, layout !== 'spine');
+  let cells = baseCells;
+  let links = options.bossOnly ? [] : linkCells(rng, cells, layout !== 'spine');
+  let spurIndex = -1;
+  if (!options.bossOnly && !options.finale && depth >= 1) {
+    const ensured = ensureSpur(cells, links);
+    cells = ensured.cells;
+    links = ensured.links;
+    spurIndex = ensured.spurIndex;
+  }
 
   const distances = cellDistances(cells.length, links);
   const kinds = options.bossOnly
     ? (['boss'] as RoomKind[])
-    : assignKinds(rng, cells, distances, links, !!options.finale, depth);
+    : assignKinds(rng, cells, distances, links, !!options.finale, depth, spurIndex);
   const rooms = cells.map((cell, id) => placeRoom(rng, cell, id, kinds[id], distances[id]));
   if (!options.bossOnly && !options.finale) expandColosseum(rng, cells, links, rooms);
 
@@ -208,6 +216,60 @@ export function generateFloor(seed: number, depth: number, options: FloorOptions
  * Picks a cell pattern for the section. Every variant is connected, starts at
  * the first cell and leaves a far corner for the boss.
  */
+/**
+ * Guarantees one degree-1 spur cell when a loop layout produced none, so
+ * the secret vault (which needs a dead end) can exist on every floor.
+ * Depth-gated by the caller; no RNG draws.
+ */
+function ensureSpur(
+  cells: Cell[],
+  links: Array<[number, number]>
+): { cells: Cell[]; links: Array<[number, number]>; spurIndex: number } {
+  const degree = cells.map(() => 0);
+  for (const [a, b] of links) {
+    degree[a]++;
+    degree[b]++;
+  }
+  // A non-start dead end in the link graph already guarantees a vault host;
+  // pin it as the reserved spur so the boss pick cannot claim it.
+  const existing = cells.findIndex((_, i) => i !== 0 && degree[i] === 1);
+  if (existing >= 0) return { cells, links, spurIndex: existing };
+  const occupied = new Map(cells.map((c, i) => [cellKey(c), i]));
+  const distances = cellDistances(cells.length, links);
+  let best: Cell | undefined;
+  let bestHost = -1;
+  let bestScore = -1;
+  for (let y = 0; y < GRID_H; y++) {
+    for (let x = 0; x < GRID_W; x++) {
+      if (occupied.has(cellKey({ x, y }))) continue;
+      const hosts = (
+        [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const
+      )
+        .map(([dx, dy]) => occupied.get(cellKey({ x: x + dx, y: y + dy })))
+        .filter((i): i is number => i !== undefined);
+      if (hosts.length !== 1) continue;
+      const host = hosts[0];
+      const score = distances[host] ?? 0;
+      if (score > bestScore) {
+        bestScore = score;
+        best = { x, y };
+        bestHost = host;
+      }
+    }
+  }
+  if (!best || bestHost < 0) return { cells, links, spurIndex: -1 };
+  return {
+    cells: [...cells, best],
+    links: [...links, [bestHost, cells.length] as [number, number]],
+    spurIndex: cells.length,
+  };
+}
+
 function layoutCells(rng: Rng, layout: MapLayout, target: number): Cell[] {
   if (layout === 'branch') return growCells(rng, target);
   if (layout === 'ring') return ringCells(target);
@@ -816,7 +878,8 @@ function assignKinds(
   distances: number[],
   links: Array<[number, number]>,
   finale: boolean,
-  depth: number
+  depth: number,
+  spurIndex = -1
 ): RoomKind[] {
   const kinds = distances.map((): RoomKind => 'combat');
   const degree = distances.map(() => 0);
@@ -828,30 +891,51 @@ function assignKinds(
   const farthest = Math.max(...distances);
   const bossCandidates = distances
     .map((d, i) => i)
-    .filter((i) => i !== 0 && distances[i] === farthest);
+    .filter((i) => i !== 0 && i !== spurIndex && distances[i] === farthest);
   // Never leave a floor without a guardian: if distance ties produce nothing
   // (a one-cell or degenerate layout), fall back to the most remote room.
   let boss = bossCandidates.find((i) => degree[i] === 1) ?? bossCandidates[0];
   if (boss === undefined) {
-    boss = distances
-      .map((_, i) => i)
-      .filter((i) => i !== 0)
-      .sort(
-        (a, b) => (distances[b] ?? -1) - (distances[a] ?? -1) || degree[a] - degree[b] || b - a
-      )[0];
+    const pool = distances.map((_, i) => i).filter((i) => i !== 0 && i !== spurIndex);
+    boss = (pool.length > 0 ? pool : distances.map((_, i) => i).filter((i) => i !== 0)).sort(
+      (a, b) => (distances[b] ?? -1) - (distances[a] ?? -1) || degree[a] - degree[b] || b - a
+    )[0];
   }
   if (boss !== undefined) kinds[boss] = 'boss';
   if (finale) return kinds;
 
   const free = (): number[] => kinds.map((k, i) => i).filter((i) => kinds[i] === 'combat');
   const deadEnds = (): number[] => free().filter((i) => degree[i] === 1);
-  kinds[deadEnds().length > 0 ? rng.pick(deadEnds()) : rng.pick(free())] = 'treasure';
-  if (free().length > 2) kinds[rng.pick(free())] = 'shrine';
+  // Reserve one spare dead end for the secret vault (depth >= 1) BEFORE the
+  // treasure pick, so treasure cannot eat the only dead end; shrine, arena,
+  // colosseum and library likewise skip it below.
+  let reservedDead = -1;
+  if (depth >= 1) {
+    const rest = deadEnds();
+    if (rest.length > 0)
+      reservedDead = spurIndex >= 0 && rest.includes(spurIndex) ? spurIndex : rest[0];
+  }
+  const treasurePool = deadEnds().filter((i) => i !== reservedDead);
+  const treasureFallback = free().filter((i) => i !== reservedDead);
+  kinds[
+    treasurePool.length > 0
+      ? rng.pick(treasurePool)
+      : treasureFallback.length > 0
+        ? rng.pick(treasureFallback)
+        : rng.pick(free())
+  ] = 'treasure';
+  const freeExcl = (): number[] => free().filter((i) => i !== reservedDead);
+  const deadExcl = (): number[] => deadEnds().filter((i) => i !== reservedDead);
+  if (free().length > 2) {
+    const mid = freeExcl().filter((i) => distances[i] >= 2 && distances[i] <= farthest - 1);
+    const pool = mid.length > 0 ? mid : freeExcl();
+    if (pool.length > 0) kinds[rng.pick(pool)] = 'shrine';
+  }
 
   // Mid-floor boss episode: one big arena holding a single echo guardian.
   if (depth >= 2 && free().length >= 3 && rng.chance(0.65)) {
-    const pool = deadEnds().length > 0 ? deadEnds() : free();
-    kinds[rng.pick(pool)] = 'arena';
+    const pool = deadExcl().length > 0 ? deadExcl() : freeExcl();
+    if (pool.length > 0) kinds[rng.pick(pool)] = 'arena';
   }
   // The colosseum: one chamber per floor swells to a 2x2-cell battleground
   // running six-plus enemy waves. Prefer a dead end so the fight is a
@@ -872,15 +956,15 @@ function assignKinds(
         firstOccurrence.add(i);
       }
     });
-    const pool = (deadEnds().length > 0 ? deadEnds() : free()).filter((i) =>
+    const pool = (deadExcl().length > 0 ? deadExcl() : freeExcl()).filter((i) =>
       firstOccurrence.has(i)
     );
     if (pool.length > 0) kinds[rng.pick(pool)] = 'colosseum';
   }
   // A safe memory archive: lore instead of a fight.
   if (free().length >= 2 && rng.chance(0.5)) {
-    const pool = deadEnds().length > 0 ? deadEnds() : free();
-    kinds[rng.pick(pool)] = 'library';
+    const pool = deadExcl().length > 0 ? deadExcl() : freeExcl();
+    if (pool.length > 0) kinds[rng.pick(pool)] = 'library';
   }
   return kinds;
 }

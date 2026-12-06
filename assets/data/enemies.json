@@ -72,7 +72,16 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "shock_ring"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "memory_echo",
@@ -274,6 +283,15 @@
    "abilities": [
     "prism_beam",
     "shard_explosion"
+   ],
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "shard_fan"
+     ],
+     "speedMult": 1.1
+    }
    ]
   },
   {
@@ -881,7 +899,16 @@
     "texture": "enemy_void_walker",
     "width": 64,
     "height": 80
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "tidal_sweep"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "frost_warden",
@@ -911,7 +938,16 @@
     "texture": "enemy_crystal_golem",
     "width": 80,
     "height": 80
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "pillar_eruption"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "thorn_matriarch",
@@ -1241,7 +1277,16 @@
     "texture": "enemy_hive_queen",
     "width": 96,
     "height": 96
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "mine_laying"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "catacomb_archer",
@@ -1959,7 +2004,16 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "quake_stomp"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "ruin_warlord",

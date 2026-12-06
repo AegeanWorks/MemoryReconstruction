@@ -40,7 +40,7 @@ describe('wave twelve report fixes', () => {
       app.indexOf('private showNpc('),
       app.indexOf('private showSanctuaryMenu(')
     );
-    expect((slice.match(/this\.screens\.notice\(/g) ?? []).length).toBe(3);
+    expect((slice.match(/this\.screens\.notice\(/g) ?? []).length).toBe(4);
   });
 
   it('holds the invulnerability blink under reduced motion', () => {

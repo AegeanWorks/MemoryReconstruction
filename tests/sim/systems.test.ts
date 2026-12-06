@@ -1060,7 +1060,7 @@ describe('engagement mechanics', () => {
   });
 
   it('a sealed cache warns first, then pays double for blood and company', () => {
-    const w = world(0);
+    const w = world(2);
     const p = w.player;
     p.invulnerable = 0;
     const cache = w.interactables.find((i) => i.kind === 'cache');

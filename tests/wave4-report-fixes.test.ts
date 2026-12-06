@@ -65,7 +65,8 @@ describe('wave four report fixes', () => {
   });
 
   it('refuses a merchant relic that cannot be kept', () => {
-    expect(world).toMatch(/rollEquipment\(this\.rng, this\.run\.depth\)/);
+    expect(world.replace(/\s+/g, ' ')).toContain('rollEquipment(this.rng, this.run.depth, this.rollContext(source))');
+    expect(world.replace(/\s+/g, ' ')).toContain("rollEquipment( new Rng(this.rng.getState()), this.run.depth, this.rollContext('merchant')");
     expect(world).toContain('new Rng(this.rng.getState())');
     expect(world).toContain('preview.slot');
   });

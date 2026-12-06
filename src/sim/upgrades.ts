@@ -421,7 +421,25 @@ const RARITY_WEIGHTS: Record<'normal' | 'generous', Record<Rarity, number>> = {
   generous: { common: 30, rare: 50, epic: 20 },
 };
 
-/** Up to `count` distinct, non-maxed upgrade ids, weighted by rarity. */
+/** Build families: drafting into a leaning doubles that family's weight. */
+const UPGRADE_FAMILIES: ReadonlyArray<readonly string[]> = [
+  ['bolt_power', 'bolt_split', 'bolt_pierce', 'channel'],
+  ['dash_charge', 'dash_reach', 'dash_strike'],
+  ['precision', 'brutal', 'deadeye'],
+  ['guard', 'aegis', 'leech', 'siphon', 'vitality', 'vigor'],
+];
+
+function familyWeight(id: string, taken: Readonly<Record<string, number>>): number {
+  const family = UPGRADE_FAMILIES.find((f) => f.includes(id));
+  if (!family) return 1;
+  return family.some((other) => other !== id && (taken[other] ?? 0) > 0) ? 2 : 1;
+}
+
+/**
+ * Up to `count` distinct, non-maxed upgrade ids, weighted by rarity.
+ * A 3-card draft always opens with a rare-or-better card (no all-common
+ * drafts), and cards from a family already taken weigh double.
+ */
 export function rollChoices(
   rng: Rng,
   taken: Readonly<Record<string, number>>,
@@ -432,15 +450,22 @@ export function rollChoices(
   const weights = RARITY_WEIGHTS[luck];
   const picked: string[] = [];
   while (picked.length < count && pool.length > 0) {
-    const total = pool.reduce((sum, u) => sum + weights[u.rarity], 0);
+    const rarePlusFirst = picked.length === 0 && count >= 3;
+    const rarePlus = pool.filter((u) => u.rarity !== 'common');
+    const candidates = rarePlusFirst && rarePlus.length > 0 ? rarePlus : pool;
+    const total = candidates.reduce(
+      (sum, u) => sum + weights[u.rarity] * familyWeight(u.id, taken),
+      0
+    );
     let roll = rng.next() * total;
     let index = 0;
-    for (; index < pool.length - 1; index++) {
-      roll -= weights[pool[index].rarity];
+    for (; index < candidates.length - 1; index++) {
+      roll -= weights[candidates[index].rarity] * familyWeight(candidates[index].id, taken);
       if (roll < 0) break;
     }
-    picked.push(pool[index].id);
-    pool.splice(index, 1);
+    const chosen = candidates[index];
+    picked.push(chosen.id);
+    pool.splice(pool.indexOf(chosen), 1);
   }
   return picked;
 }

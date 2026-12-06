@@ -8,12 +8,18 @@
  * are permanent starting bonuses.
  */
 import { FLOOR_PLANS } from './content';
-import { equipmentDef, INVENTORY_SLOTS, weaponAllows, type EquipmentDef } from './equipment';
+import {
+  equipmentDef,
+  INVENTORY_SLOTS,
+  weaponAllows,
+  type EquipmentDef,
+  type EquipmentRarity,
+} from './equipment';
 import { refreshStats } from './player';
 import { Rng } from './rng';
 import { createRun, rollOmen, type Difficulty, type RunState } from './run';
 import { isAspectId, type AspectId } from './aspects';
-import { permanentBonusStacks } from './bonuses';
+import { HEART_MAX_BONUSES, permanentBonusStacks } from './bonuses';
 import { rollChoices } from './upgrades';
 
 export {
@@ -144,6 +150,8 @@ export interface SanctuaryProgress {
   quests?: { claimed: readonly string[] };
   /** Hearts of trust per resident; three full hearts pay a permanent bonus. */
   trust?: Readonly<Record<string, number>>;
+  /** Resident whose favour is called in for the next expedition only. */
+  favour?: string | null;
   /** Earned feats; each pays a small permanent bonus on every expedition. */
   feats?: readonly string[];
 }
@@ -175,14 +183,18 @@ export function healRunForRest(run: RunState): RunState {
   return run;
 }
 /** Echoes per shard offering at the Cairn. */
-export const CAIRN_COST = 20;
+export const CAIRN_COST = 35;
 /** Offerings that can be banked before setting out. */
 export const CAIRN_MAX = 3;
 /** Starting shards each offering grants. */
 export const CAIRN_SHARDS = 45;
-/** Echoes per reforge step, indexed by the relic's current rank. */
-export const REFORGE_COSTS = [30, 60, 100] as const;
-export const REFORGE_RANKS = REFORGE_COSTS.length;
+/** Echoes per reforge step by rarity, indexed by current rank. Epics keep a premium ceiling; commons are cheap collection sinks. */
+export const REFORGE_COSTS: Readonly<Record<EquipmentRarity, readonly number[]>> = {
+  common: [10, 20, 35],
+  rare: [25, 50, 80],
+  epic: [40, 80, 120],
+};
+export const REFORGE_RANKS = 3;
 
 /** Offerings currently banked, clamped to the allowed range. */
 export function cairnOfferings(progress: SanctuaryProgress): number {
@@ -218,9 +230,10 @@ export function clearOfferings(progress: SanctuaryProgress): SanctuaryProgress {
  * the same object when there is nothing to spend.
  */
 export function spendStarters<T extends SanctuaryProgress>(progress: T): T {
-  const cleared: T = clearOfferings(progress) as T;
-  if (!cleared.boon) return cleared;
-  return { ...cleared, boon: null };
+  let cleared: T = clearOfferings(progress) as T;
+  if (cleared.boon) cleared = { ...cleared, boon: null };
+  if (cleared.favour) cleared = { ...cleared, favour: null };
+  return cleared;
 }
 
 /** Reforge rank of a vault relic, clamped to the legal range. */
@@ -265,7 +278,7 @@ export function reforgeCost(progress: SanctuaryProgress, defId: string): number 
   if (!(progress.vault ?? []).includes(defId)) return undefined;
   const rank = relicRank(progress, defId);
   if (rank >= REFORGE_RANKS) return undefined;
-  return REFORGE_COSTS[rank];
+  return REFORGE_COSTS[equipmentDef(defId).rarity][rank];
 }
 
 /**
@@ -305,7 +318,6 @@ export const RELIC_SELL_ECHOES: Readonly<Record<EquipmentDef['rarity'], number>>
   rare: 20,
   epic: 35,
 };
-const REFORGE_SELL_BONUS = 5;
 
 /** Echoes a vault relic would fetch, or undefined when it is not in the vault. */
 export function relicSellEchoes(progress: SanctuaryProgress, defId: string): number | undefined {
@@ -316,7 +328,9 @@ export function relicSellEchoes(progress: SanctuaryProgress, defId: string): num
   } catch {
     return undefined;
   }
-  return RELIC_SELL_ECHOES[def.rarity] + relicRank(progress, defId) * REFORGE_SELL_BONUS;
+  const rank = relicRank(progress, defId);
+  const spent = REFORGE_COSTS[def.rarity].slice(0, rank).reduce((sum, c) => sum + c, 0);
+  return RELIC_SELL_ECHOES[def.rarity] + Math.floor(spent / 2);
 }
 
 /**
@@ -501,6 +515,14 @@ export function createExpedition(
     permanentBonusStacks(progress.quests?.claimed ?? [], progress.trust, progress.feats ?? [])
   )) {
     p.upgrades[upgrade] = (p.upgrades[upgrade] ?? 0) + stacks;
+  }
+
+  // A called-in favour pays two stacks of that resident's full-trust upgrade
+  // for this expedition only; the permanent heart stack already paused when
+  // the heart was spent (trust now reads below three).
+  if (progress.favour) {
+    const bonus = HEART_MAX_BONUSES[progress.favour];
+    if (bonus) p.upgrades[bonus.upgrade] = (p.upgrades[bonus.upgrade] ?? 0) + 2;
   }
 
   // The meditation boon lands before vestige rolls so the rolls see (and

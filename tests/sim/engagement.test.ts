@@ -85,7 +85,7 @@ describe('engagement tuning (CyberPulse port, measured not asserted)', () => {
   });
 
   it('push-your-luck cache states its price, walks away free, then charges blood', () => {
-    const w = newWorld(1234);
+    const w = newWorld(1234, 2);
     const cache = w.interactables.find((i) => i.kind === 'cache');
     expect(cache).toBeDefined();
     const p = w.player;

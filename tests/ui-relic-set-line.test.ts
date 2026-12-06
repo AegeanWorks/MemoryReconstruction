@@ -31,7 +31,7 @@ describe('the relic sheet set line', () => {
     const withWard: EquipmentSlots = { ...worn, trinket: item('ember_ward') };
     // The hypothetical block the sheet will pass in must count the candidate.
     expect(wornSetCount(set, withWard)).toBe(3);
-    expect(relicSetLine(set.name, set.pieces.length, 2, 3)).toContain('3/3 with this');
+    expect(relicSetLine(set.name, 3, 2, 3)).toContain('3/3 with this');
   });
 
   it('matches the stat block a swap actually produces', () => {

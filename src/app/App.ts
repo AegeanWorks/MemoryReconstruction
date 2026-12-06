@@ -29,6 +29,7 @@ import {
   NPC_AMBIENT,
   ROAD_HINTS,
   applyQuestClaim,
+  applyTrustFavour,
   applyRelicRequest,
   applyTribute,
   bountyForDay,
@@ -49,6 +50,7 @@ import {
   requestForNpc,
   weeklyBounty,
   rushMinutesLeft,
+  stampContract,
   tributeCost,
   trustBonus,
   trustLevel,
@@ -872,6 +874,19 @@ export class App {
     render();
   }
 
+  /** Pins a quest and stamps its next-run contract at the current baseline. */
+  private trackQuest(id: string | null): void {
+    if (id === null) {
+      this.meta = { ...this.meta, trackedQuest: null };
+      return;
+    }
+    const quest = questDef(id);
+    const stamped = quest
+      ? stampContract(this.meta, id, questRawProgress(quest, this.questSnapshotNow()))
+      : this.meta;
+    this.meta = { ...stamped, trackedQuest: id };
+  }
+
   private questSnapshotNow() {
     // Meta counters settle only at run end; a tracked kill/elite/boss quest
     // must move while the expedition is still in progress.
@@ -962,7 +977,7 @@ export class App {
               },
               trackedQuest: this.meta.trackedQuest,
               onTrack: (id) => {
-                this.meta = { ...this.meta, trackedQuest: id };
+                this.trackQuest(id);
                 this.store.saveMeta(this.meta);
                 this.sound.click();
                 render();
@@ -998,6 +1013,7 @@ export class App {
             onAccept: (id) => {
               if (this.meta.quests.accepted.includes(id)) return;
               this.sound.click();
+              const acceptedQuest = questDef(id);
               this.meta = {
                 ...this.meta,
                 quests: {
@@ -1006,12 +1022,18 @@ export class App {
                   acceptedAt: { ...this.meta.quests.acceptedAt, [id]: Date.now() },
                 },
               };
+              if (acceptedQuest)
+                this.meta = stampContract(
+                  this.meta,
+                  id,
+                  questRawProgress(acceptedQuest, this.questSnapshotNow())
+                );
               this.store.saveMeta(this.meta);
               render();
             },
             onTrack: (id) => {
               this.sound.click();
-              this.meta = { ...this.meta, trackedQuest: id };
+              this.trackQuest(id);
               this.store.saveMeta(this.meta);
               render();
             },
@@ -1113,6 +1135,25 @@ export class App {
               quest && accepted && !claimed
                 ? rushMinutesLeft(this.meta.quests.acceptedAt[quest.id])
                 : undefined,
+            contractActive: !!(
+              quest &&
+              accepted &&
+              !claimed &&
+              this.meta.trackedQuest === quest.id &&
+              (this.meta.contractBaseline?.[quest.id] ?? Number.MAX_SAFE_INTEGER) < quest.target
+            ),
+            favourHeld: !!this.meta.favour,
+            onFavour: () => {
+              const settled = applyTrustFavour(this.meta, npcId);
+              if (!settled) return;
+              this.sound.click();
+              this.meta = { ...this.meta, ...settled };
+              this.screens.notice(
+                `Favour called in · trust ${'♥'.repeat(trustLevel(this.meta, npcId))} · +2 stacks next expedition only`
+              );
+              this.store.saveMeta(this.meta);
+              render();
+            },
             tributeCost:
               trust < 3 && this.meta.echoes >= tributeCost(trust) ? tributeCost(trust) : undefined,
             stories,
@@ -1168,14 +1209,18 @@ export class App {
             onAccept: () => {
               if (!quest || accepted) return;
               this.sound.click();
-              this.meta = {
-                ...this.meta,
-                quests: {
-                  ...this.meta.quests,
-                  accepted: [...this.meta.quests.accepted, quest.id],
-                  acceptedAt: { ...this.meta.quests.acceptedAt, [quest.id]: Date.now() },
+              this.meta = stampContract(
+                {
+                  ...this.meta,
+                  quests: {
+                    ...this.meta.quests,
+                    accepted: [...this.meta.quests.accepted, quest.id],
+                    acceptedAt: { ...this.meta.quests.acceptedAt, [quest.id]: Date.now() },
+                  },
                 },
-              };
+                quest.id,
+                questRawProgress(quest, snapshot)
+              );
               this.store.saveMeta(this.meta);
               render();
             },
@@ -1186,7 +1231,14 @@ export class App {
               const bonusTier = questBonus(quest);
               const bonusEchoes =
                 bonusTier && questBonusReached(quest, snapshot) ? bonusTier.echoes : 0;
-              const settled = applyQuestClaim(this.meta, npcId, quest, Date.now(), bonusEchoes);
+              const settled = applyQuestClaim(
+                this.meta,
+                npcId,
+                quest,
+                Date.now(),
+                bonusEchoes,
+                snapshot
+              );
               this.meta = { ...this.meta, ...settled };
               if (this.meta.trackedQuest === quest.id)
                 this.meta = { ...this.meta, trackedQuest: null };

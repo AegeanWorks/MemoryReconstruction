@@ -35,7 +35,7 @@ describe('status effects in the sim', () => {
     enemy.state = 'chase';
     enemy.health = enemy.maxHealth;
     enemy.status = applyStatus(NO_STATUS, 'freeze', 2);
-    world.damageEnemy(enemy, 10, 'bolt', false, 0);
+    world.damageEnemy(enemy, 10, 'melee', false, 0);
     expect(enemy.health).toBe(enemy.maxHealth - 15);
     expect(enemy.status?.freeze).toBe(0);
   });

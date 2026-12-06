@@ -12,7 +12,9 @@ describe('terrace layout integrity', () => {
         const floor = terraceFloor(seed, depth);
         const keys = floor.rooms.map((room) => `${room.cellX},${room.cellY}`);
         expect(new Set(keys).size, `seed ${seed} depth ${depth}`).toBe(keys.length);
-        expect(floor.rooms.length, `seed ${seed} depth ${depth}`).toBe(14);
+        // The guaranteed vault spur may add one room beyond the layout count.
+        expect(floor.rooms.length, `seed ${seed} depth ${depth}`).toBeGreaterThanOrEqual(14);
+        expect(floor.rooms.length, `seed ${seed} depth ${depth}`).toBeLessThanOrEqual(15);
       }
     }
   });

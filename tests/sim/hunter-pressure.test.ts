@@ -6,7 +6,7 @@ import { enemyDef } from '../../src/sim/content';
 
 /** A world standing in a depth-4 floor with a healthy, invulnerable walker. */
 function world(): any {
-  const run = createRun(3, [], 'normal');
+  const run = createRun(1, [], 'normal');
   run.depth = 4;
   const w = new World(run) as any;
   w.player.health = 99999;
