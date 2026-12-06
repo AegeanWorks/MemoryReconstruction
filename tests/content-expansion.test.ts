@@ -36,7 +36,7 @@ describe('Cycle 100 content additions', () => {
     expect(orchard.boss).toBe('salt_orchard_hydra');
     expect(reliquary.roster).toContain('bone_picker');
     expect(reliquary.roster).toContain('spire_marksman');
-    expect(orchard.roster).toContain('lantern_wraith');
+    expect(orchard.roster).toContain('mire_warden');
     expect(FLOOR_PLANS[25].boss).toBe('keeper');
     expect(FLOOR_PLANS[26].boss).toBe('first_memory');
   });

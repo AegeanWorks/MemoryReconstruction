@@ -65,7 +65,7 @@ export const WEAPONS: readonly WeaponDef[] = [
   {
     id: 'greatsword',
     name: 'Long Sword',
-    blurb: 'Two wide, slow arcs. The finisher always shockwaves, but you barely move.',
+    blurb: 'Two wide, slow arcs. A landed finisher shockwaves, but you barely move.',
     style: 'wide',
     steps: [
       { damage: 1.35, reach: 75, halfArc: 1.35, knockback: 240, duration: 0.42, lunge: 50 },

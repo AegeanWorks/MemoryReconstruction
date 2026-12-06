@@ -138,6 +138,10 @@ const MetaSchema = z.object({
   trustGifted: z.array(z.string()).default([]),
   /** NPC ids whose specific-relic request has been answered. */
   relicRequests: z.array(z.string()).default([]),
+  /** NPC ids whose second relic commission has been answered. */
+  relicRequests2: z.array(z.string()).default([]),
+  /** Masterwork tier per structure id (0 or 1), past max restoration. */
+  masterwork: z.record(z.string(), z.number().int().min(0).max(1)).default({}),
   /** Daily bounty progress; keyed so a new day starts clean. */
   dailyBounty: BountySchema.default({ key: '', kills: 0, claimed: false }),
   /** Weekly contract progress; keyed so a new ISO week starts clean. */
@@ -215,6 +219,8 @@ export function defaultMeta(): Meta {
     trust: {},
     trustGifted: [],
     relicRequests: [],
+    relicRequests2: [],
+    masterwork: {},
     dailyBounty: { key: '', kills: 0, claimed: false },
     weeklyBounty: { key: '', kills: 0, claimed: false },
     vault: [],
@@ -418,6 +424,8 @@ export class SaveStore {
           feats: stringList(parsed.data.feats),
           trustGifted: stringList(parsed.data.trustGifted),
           relicRequests: stringList(parsed.data.relicRequests),
+          relicRequests2: stringList(parsed.data.relicRequests2),
+          masterwork: masterworkRecord(parsed.data.masterwork),
           trust: trustRecord(parsed.data.trust),
           restorations: restorationRecord(parsed.data.restorations),
           bestiaryKills: bestiaryKillRecord(parsed.data.bestiaryKills),
@@ -715,6 +723,8 @@ function recoverMeta(raw: unknown): Meta {
   out.feats = stringList(obj.feats);
   out.trustGifted = stringList(obj.trustGifted);
   out.relicRequests = stringList(obj.relicRequests);
+  out.relicRequests2 = stringList(obj.relicRequests2);
+  out.masterwork = masterworkRecord(obj.masterwork);
   // One damaged vault entry must not wipe the whole collection and its ranks.
   out.vault = stringList(obj.vault);
   // Recover each record entry by entry: a single bad value fails the whole
@@ -872,6 +882,20 @@ function restorationRecord(source: unknown): Record<string, number> {
     if (level !== raw) changed = true;
   }
   return !changed && kept === Object.keys(input).length ? (input as Record<string, number>) : out;
+}
+
+/** Masterwork tiers: real structures only, each clamped to 0..1. */
+function masterworkRecord(source: unknown): Record<string, number> {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return {};
+  const input = source as Record<string, unknown>;
+  const out: Record<string, number> = {};
+  for (const def of RESTORATIONS) {
+    const raw = input[def.id];
+    if (typeof raw !== 'number' || !Number.isFinite(raw)) continue;
+    const level = Math.max(0, Math.min(1, Math.floor(raw)));
+    if (level > 0) out[def.id] = level;
+  }
+  return out;
 }
 
 /** Bestiary defeats: real species only, each a whole non-negative count. */

@@ -18,11 +18,15 @@ import {
   healRunForRest,
   restCost,
   purchaseOffering,
+  purchaseMasterwork,
   purchaseRestoration,
+  reforgeRefundEchoes,
+  relicRank,
   sectionNumber,
   sellRelic,
   spendStarters,
   removeRelicFromRun,
+  restoredLevels,
 } from '../sim/hub';
 import {
   NPCS,
@@ -47,7 +51,8 @@ import {
   questStateFor,
   questSnapshot,
   type QuestSource,
-  requestForNpc,
+  currentRelicRequest,
+  stateAmbientLine,
   weeklyBounty,
   rushMinutesLeft,
   stampContract,
@@ -56,7 +61,7 @@ import {
   trustLevel,
 } from '../sim/quests';
 import { bankCarriedRelics, createRun, type RunState } from '../sim/run';
-import { EQUIPMENT_SLOTS, INVENTORY_SLOTS, equipmentDef } from '../sim/equipment';
+import { EQUIPMENT, EQUIPMENT_SLOTS, INVENTORY_SLOTS, equipmentDef } from '../sim/equipment';
 import { FEATS, flowMilestone, scoreRun } from '../sim/feats';
 import { buildingById } from '../sim/sanctuary';
 import { WEAPONS } from '../sim/weapons';
@@ -684,6 +689,7 @@ export class App {
             if (run) this.startRun(run);
           }),
         onRebuild: (id) => this.buyRestoration(id),
+        onMasterwork: (id) => this.buyMasterwork(id),
         onMemories: () => this.click(() => this.openCodex(reopen)),
         onSettings: () => this.click(() => this.showSettings(() => reopen())),
         onControls: () => this.click(() => this.showControls(() => reopen())),
@@ -1112,15 +1118,17 @@ export class App {
         const state = questStateFor(quest, accepted, claimed, progress);
         const trust = trustLevel(this.meta, npcId);
         const stories = npcStories(npcId, snapshot, this.meta.victories, state, trust);
-        const request = requestForNpc(npcId);
+        const request = currentRelicRequest(this.meta, npcId);
         const wantedRelic = request
           ? {
               name: equipmentDef(request.defId).name,
               echoes: request.echoes,
               line: request.line,
               owned: this.meta.vault.includes(request.defId),
-              done: this.meta.relicRequests.includes(npcId),
+              done: false,
               trustFull: trust >= 3,
+              rankRefund: reforgeRefundEchoes(this.meta, request.defId),
+              rank: relicRank(this.meta, request.defId),
             }
           : undefined;
         this.screens.show(
@@ -1159,19 +1167,21 @@ export class App {
                 ? tributeCost(trust)
                 : undefined,
             favourForThisNpc: this.meta.favour === npcId,
+            trustGiftedForThisNpc: this.meta.trustGifted.includes(npcId),
             stories,
             quest,
             epilogue: epilogueForNpc(npcId, this.meta.quests.claimed),
             wantedRelic,
             hint: ROAD_HINTS[npcId] ?? '',
             onGiveRelic: () => {
+              const echoesBefore = this.meta.echoes;
               const settled = applyRelicRequest(this.meta, npcId);
               if (!settled || !request) return;
               this.sound.click();
               this.meta = { ...this.meta, ...settled };
               this.scrubPendingRun(request.defId);
               const lines = [
-                `Relic delivered · +${request.echoes} echoes · trust ${'♥'.repeat(
+                `Relic delivered · +${settled.echoes - echoesBefore} echoes · trust ${'♥'.repeat(
                   trustLevel(this.meta, npcId)
                 )}`,
               ];
@@ -1499,6 +1509,15 @@ export class App {
     );
   }
 
+  private buyMasterwork(id: string): void {
+    const next = purchaseMasterwork(this.meta, id);
+    if (!next) return;
+    this.meta = { ...this.meta, echoes: next.echoes, masterwork: next.masterwork ?? {} };
+    this.store.saveMeta(this.meta);
+    this.sound.click();
+    this.renderWithState(() => this.openHubPanel());
+  }
+
   private buyRestoration(id: string): void {
     const next = purchaseRestoration(this.meta, id);
     if (!next) return;
@@ -1562,6 +1581,14 @@ export class App {
       this.balloon.classList.add('hidden');
       return;
     }
+    const stateLine = stateAmbientLine(npcId, {
+      restored: restoredLevels(this.meta),
+      favourForNpc: this.meta.favour === npcId,
+      relicReady: (() => {
+        const current = currentRelicRequest(this.meta, npcId);
+        return !!current && this.meta.vault.includes(current.defId);
+      })(),
+    });
     const quest = nextQuestForNpc(npcId, this.meta.quests.claimed);
     let questLine = '';
     if (quest && !this.meta.quests.claimed.includes(quest.id)) {
@@ -1576,7 +1603,12 @@ export class App {
     // Residents speak on their own while the walker lingers: greeting first,
     // then quest news, then ambient remarks on rotation.
     const ambient = NPC_AMBIENT[npcId] ?? [];
-    const lines = [data.greeting, ...(questLine ? [questLine] : []), ...ambient];
+    const lines = [
+      data.greeting,
+      ...(questLine ? [questLine] : []),
+      ...(stateLine ? [stateLine] : []),
+      ...ambient,
+    ];
     if (this.balloonNpc !== npcId) {
       this.balloonNpc = npcId;
       this.balloonLine = 0;
@@ -1661,7 +1693,10 @@ export class App {
   /** Builds the world for the run's current depth and saves the run at its entrance. */
   private enterFloor(): void {
     const run = this.run!;
-    this.world = new World(run, { relicRanks: this.meta.relicRanks });
+    this.world = new World(run, {
+      relicRanks: this.meta.relicRanks,
+      vaultRelics: this.meta.vault,
+    });
     this.renderer.showFloor(this.world);
     this.accumulator = 0;
     this.deathTimer = -1;
@@ -1903,6 +1938,7 @@ export class App {
               maxBagSlots: INVENTORY_SLOTS,
               wornSlots: EQUIPMENT_SLOTS.filter((slot) => !!world.player.equipment[slot]).length,
               maxWornSlots: EQUIPMENT_SLOTS.length,
+              relicsExhausted: this.meta.vault.length >= EQUIPMENT.length,
             },
             onBuy: (id) => {
               if (world.buyFromShop(targetId, id)) this.sound.click();

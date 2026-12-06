@@ -89,7 +89,7 @@ export const ENGAGEMENT_TUNING: Readonly<EngagementTuning> = {
  * floor area now sets the ceiling so a wave can fit, read and be fought.
  */
 export function enemyWaveCap(area: number, colosseum = false): number {
-  const scaled = Math.floor(Math.max(0, area) / 14);
+  const scaled = Math.floor(Math.max(0, area) / (colosseum ? 11 : 14));
   return Math.max(4, Math.min(colosseum ? 22 : 16, scaled));
 }
 

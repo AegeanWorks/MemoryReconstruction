@@ -266,7 +266,7 @@ const COUNT_LIKE = new Set([
 ]);
 
 export function scaledModValue(key: string, raw: number, scale: number): number {
-  if (raw > 0 && COUNT_LIKE.has(key)) return scale > 1 ? raw + 1 : raw;
+  if (raw > 0 && COUNT_LIKE.has(key)) return scale >= 1.5 ? raw + 1 : raw;
   // Penalties do not grow with rank: a forged relic must never pay for its
   // speed penalty twice over. Beneficial-direction negatives (dashRecharge
   // -0.22s) keep scaling as before.
@@ -302,6 +302,8 @@ export interface RollContext {
   worn?: ReadonlySet<string>;
   emptySlots?: ReadonlySet<EquipmentSlot>;
   source?: RollSource;
+  /** Defs the pool must not offer (merchant never sells an owned relic). */
+  exclude?: ReadonlySet<string>;
 }
 
 /**
@@ -327,7 +329,12 @@ export function rollEquipment(rng: Rng, depth: number, ctx: RollContext = {}): E
   }
   const roll = rng.next();
   const rarity: EquipmentRarity = roll < epic ? 'epic' : roll < epic + rare ? 'rare' : 'common';
-  const pool = EQUIPMENT.filter((def) => def.rarity === rarity);
+  const rarityPool = EQUIPMENT.filter((def) => def.rarity === rarity);
+  const excludedPool = ctx.exclude
+    ? rarityPool.filter((def) => !ctx.exclude?.has(def.id))
+    : rarityPool;
+  const pool =
+    excludedPool.length > 0 ? excludedPool : EQUIPMENT.filter((def) => !ctx.exclude?.has(def.id));
   // Slot-uniform picks: each worn slot earns an equal share of its rarity
   // pool, so rare trinkets cannot crowd out head/cape by pool composition.
   const slotCounts = new Map<EquipmentSlot, number>();
@@ -342,7 +349,7 @@ export function rollEquipment(rng: Rng, depth: number, ctx: RollContext = {}): E
     // bonuses can actually assemble from run loot (duplicate worn pieces
     // get no boost and keep the 0.15 above).
     const set = setForRelic(def.id);
-    if (set && ctx.worn && !ctx.worn.has(def.id)) {
+    if (set && ctx.worn && !ctx.worn.has(def.id) && !ctx.carried?.has(def.id)) {
       let live = 0;
       for (const piece of set.pieces) {
         if (piece === def.id || !ctx.worn.has(piece)) continue;

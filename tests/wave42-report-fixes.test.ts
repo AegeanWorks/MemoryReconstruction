@@ -225,7 +225,7 @@ describe('wave42 enemies: committed aims and signatures', () => {
   it('authors phase grants for the four trial bosses and the finale', () => {
     const expected: Record<string, string[]> = {
       choir_hierophant: ['volley', 'ring'],
-      hollow_behemoth: ['slam', 'ring'],
+      hollow_behemoth: ['beam', 'ring'],
       mirror_self: ['fan', 'charge'],
       abyssal_revenant: ['sweep', 'summon'],
       first_memory: ['volley', 'mortar'],
@@ -482,7 +482,7 @@ describe('wave42 relics: kit, rolls, sets, mods', () => {
     expect(wornOne('choir_staff').boltCost).toBe(BASE_STATS.boltCost - 3);
     expect(wornOne('ember_drape').dashCharges).toBe(BASE_STATS.dashCharges + 1);
     expect(scaledModValue('boltPierce', 1, 1.75)).toBe(2);
-    expect(scaledModValue('maxPotions', 1, 1.25)).toBe(2);
+    expect(scaledModValue('maxPotions', 1, 1.25)).toBe(1);
     expect(scaledModValue('meleeDamage', 4, 1.75)).toBe(7);
   });
 

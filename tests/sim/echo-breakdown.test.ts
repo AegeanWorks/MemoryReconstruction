@@ -26,10 +26,10 @@ describe('the echo settlement, line by line', () => {
     const parts = echoBreakdown(banked(101, 2, 7, 12), true);
     const byLabel = Object.fromEntries(parts.parts.map((p) => [p.label, p.value]));
     expect(byLabel.Shards).toBe(50);
-    expect(byLabel.Floors).toBe(2 * 5);
+    expect(byLabel.Floors).toBe(2 * 10);
     expect(byLabel.Grazes).toBe(7);
-    expect(byLabel['Flow peak']).toBe(Math.floor(12 / 5) * 2);
-    expect(byLabel.Victory).toBe(60);
+    expect(byLabel['Flow peak']).toBe(Math.floor(12 / 5) * 10);
+    expect(byLabel.Victory).toBe(100);
   });
 
   it('leaves a bonus out rather than printing a zero row', () => {

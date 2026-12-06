@@ -54,7 +54,7 @@ import {
   questsForNpcList,
   relicRequestStatus,
   trustHearts,
-  requestForNpc,
+  currentRelicRequest,
   type DailyBounty,
   type QuestDef,
   type QuestSnapshot,
@@ -72,6 +72,8 @@ import {
   checkpointDepths,
   dashTrainingCost,
   echoRuleNote,
+  masterworkCost,
+  masterworkLevel,
   nextRestorationCost,
   reforgeCost,
   relicRank,
@@ -615,6 +617,7 @@ export function hubScreen(opts: {
   onExpedition: () => void;
   onContinue: () => void;
   onRebuild: (id: string) => void;
+  onMasterwork?: (id: string) => void;
   onMemories: () => void;
   onSettings: () => void;
   onControls: () => void;
@@ -626,18 +629,32 @@ export function hubScreen(opts: {
   const rows = RESTORATIONS.map((def) => {
     const level = restorationLevel(progress, def.id);
     const cost = nextRestorationCost(progress, def.id);
+    const mwCost = masterworkCost(progress, def.id);
+    const mwLevel = masterworkLevel(progress, def.id);
     const canBuy = cost !== undefined && meta.echoes >= cost;
-    const rebuild = button(
-      cost === undefined ? 'Fully restored' : `Restore · ${cost} echoes`,
-      () => opts.onRebuild(def.id),
-      'btn rebuild'
-    );
-    rebuild.disabled = !canBuy;
+    const rebuild =
+      cost !== undefined
+        ? button(`Restore · ${cost} echoes`, () => opts.onRebuild(def.id), 'btn rebuild')
+        : mwCost !== undefined
+          ? button(
+              `Masterwork · ${mwCost} echoes`,
+              () => opts.onMasterwork?.(def.id),
+              'btn rebuild'
+            )
+          : button(
+              mwLevel >= 1 ? 'Masterwork done' : 'Fully restored',
+              () => undefined,
+              'btn rebuild'
+            );
+    rebuild.disabled =
+      cost !== undefined ? !canBuy : mwCost !== undefined ? meta.echoes < mwCost : true;
     rebuild.setAttribute(
       'aria-label',
-      cost === undefined
-        ? rowActionLabel('Restore', def.name, 'fully restored')
-        : rowActionLabel('Restore', def.name, `${cost} echoes`)
+      cost !== undefined
+        ? rowActionLabel('Restore', def.name, `${cost} echoes`)
+        : mwCost !== undefined
+          ? rowActionLabel('Masterwork', def.name, `${mwCost} echoes`)
+          : rowActionLabel('Restore', def.name, mwLevel >= 1 ? 'masterwork done' : 'fully restored')
     );
     return h(
       'div',
@@ -653,7 +670,11 @@ export function hubScreen(opts: {
           draggable: 'false',
         }),
         h('span', { class: 'rest-name' }, def.name),
-        h('span', { class: 'rest-level' }, `${level}/${def.maxLevel}`)
+        h(
+          'span',
+          { class: 'rest-level' },
+          `${level}/${def.maxLevel}${mwLevel >= 1 ? ' · masterwork' : ''}`
+        )
       ),
       h('p', { class: 'rest-desc' }, def.description),
       h(
@@ -795,7 +816,7 @@ export function sanctuaryScreen(opts: {
           : accepted
             ? h('span', { class: 'quest-badge active' }, `${progress}/${quest.target}`)
             : h('span', { class: 'quest-badge new' }, 'New task');
-    const request = requestForNpc(building.id);
+    const request = currentRelicRequest(meta, building.id);
     const requestState = relicRequestStatus(meta, building.id);
     const requestBadge =
       !request || requestState === 'none'
@@ -1574,7 +1595,7 @@ export function reforgeScreen(opts: {
               h(
                 'div',
                 { class: 'place-note' },
-                `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to three ranks; count mods (pierce, potion capacity, mana on kill) gain +1 per rank, and speed penalties stay flat.`
+                `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to three ranks; count mods (pierce, potion capacity, flasks, bolts, dash charges) gain one extra at rank two, and speed penalties stay flat.`
               )
             )
           : h(
@@ -1925,6 +1946,8 @@ export function dialogueScreen(opts: {
   favourHeld?: boolean;
   /** This resident's favour is the one held. */
   favourForThisNpc?: boolean;
+  /** The once-only parting gift was already given by this resident. */
+  trustGiftedForThisNpc?: boolean;
   stories: readonly string[];
   /** The chapter currently on offer; undefined once every chapter is claimed. */
   quest?: QuestDef;
@@ -1939,6 +1962,9 @@ export function dialogueScreen(opts: {
     done: boolean;
     /** No heart is paid once the resident is at three. */
     trustFull?: boolean;
+    /** Echoes refunded for the relic's reforge ranks on delivery. */
+    rankRefund?: number;
+    rank?: number;
   };
   /** One practical line about the road ahead, revealed on request. */
   hint: string;
@@ -2129,7 +2155,9 @@ export function dialogueScreen(opts: {
             h(
               'div',
               { class: 'dialogue-tribute-note' },
-              `A gift of ${opts.tributeCost} echoes earns a heart. Full trust earns a parting gift.`
+              opts.trustGiftedForThisNpc
+                ? `A gift of ${opts.tributeCost} echoes earns a heart.`
+                : `A gift of ${opts.tributeCost} echoes earns a heart. Full trust earns a parting gift.`
             )
           ),
           (() => {
@@ -2138,7 +2166,9 @@ export function dialogueScreen(opts: {
               opts.onTribute,
               'btn small'
             );
-            tribute.title = 'A gift of echoes deepens trust. Full trust earns a parting gift.';
+            tribute.title = opts.trustGiftedForThisNpc
+              ? 'A gift of echoes deepens trust.'
+              : 'A gift of echoes deepens trust. Full trust earns a parting gift.';
             return tribute;
           })()
         )
@@ -2183,7 +2213,7 @@ export function dialogueScreen(opts: {
           { class: 'cp-note' },
           opts.wantedRelic.done
             ? 'Delivered. The Sanctuary remembers.'
-            : `Reward ${opts.wantedRelic.echoes} echoes · ${opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'}${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
+            : `Reward ${opts.wantedRelic.echoes} echoes · ${opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'}${(opts.wantedRelic.rankRefund ?? 0) > 0 ? ` · includes +${opts.wantedRelic.rankRefund} echoes for its rank-${opts.wantedRelic.rank} forging back` : ''}${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
         ),
         opts.wantedRelic.done || !opts.wantedRelic.owned
           ? null
@@ -3457,6 +3487,8 @@ export interface ShopRacks {
   /** Worn relics, and how many slots there are to wear. */
   wornSlots: number;
   maxWornSlots: number;
+  /** Every relic def is already banked; the merchant has nothing new to sell. */
+  relicsExhausted?: boolean;
 }
 
 /**
@@ -3499,7 +3531,7 @@ function shopRoom(
  * What a shop line's button says, and whether the line can be bought right now.
  * A bundle has to fit whole: the stall charges the full price, so a rack with
  * room for one of two bombs is reported rather than half-filled. A relic is
- * refused when it is certain to be sold on the spot, because a 110-shard relic
+ * refused when it is certain to be sold on the spot, because a merchant relic
  * converts to a handful of shards the moment it lands with nowhere to go.
  */
 export function shopLineState(
@@ -3507,6 +3539,9 @@ export function shopLineState(
   racks: ShopRacks
 ): { label: string; disabled: boolean } {
   if (item.sold) return { label: 'Sold', disabled: true };
+  if (item.id === 'relic' && racks.relicsExhausted) {
+    return { label: 'All relics owned', disabled: true };
+  }
   if (item.id === 'relic' && relicSureToBeSold(racks)) {
     return { label: 'Bag full', disabled: true };
   }

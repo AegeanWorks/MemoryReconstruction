@@ -21,6 +21,7 @@ import { Rng } from './rng';
 import { createRun, rollOmen, type Difficulty, type RunState } from './run';
 import { isAspectId, type AspectId } from './aspects';
 import { HEART_MAX_BONUSES, PERMANENT_STACK_CAP, permanentBonusStacks } from './bonuses';
+import { difficultyMultiplier } from './feats';
 import { UPGRADES, rollChoices } from './upgrades';
 
 export {
@@ -54,7 +55,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'hearth',
     name: 'The Hearth',
-    cost: 200,
+    cost: 100,
     maxLevel: 2,
     description: '+20 max health per level',
     lore: 'Stones that remembered warmth. The first thing rebuilt is the fire.',
@@ -64,7 +65,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'armory',
     name: 'The Armory',
-    cost: 250,
+    cost: 125,
     maxLevel: 2,
     description: '+18% melee damage per level',
     lore: 'Racks for the blades walkers carried home and never spoke about.',
@@ -74,7 +75,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'infirmary',
     name: 'The Infirmary',
-    cost: 200,
+    cost: 100,
     maxLevel: 2,
     description: '+1 potion capacity per level',
     lore: 'Where the wounds of remembering are dressed and sent back out.',
@@ -84,7 +85,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'wellspring',
     name: 'The Wellspring',
-    cost: 200,
+    cost: 100,
     maxLevel: 2,
     description: '+15 max mana and faster regeneration per level',
     lore: 'The old water still holds the shape of a sky nobody remembers.',
@@ -94,7 +95,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'watchtower',
     name: 'The Watchtower',
-    cost: 300,
+    cost: 150,
     maxLevel: 1,
     description: '+8% critical chance',
     lore: 'From the top, walkers can see which memory is missing before it is gone.',
@@ -104,7 +105,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'bulwark',
     name: 'The Bulwark',
-    cost: 350,
+    cost: 175,
     maxLevel: 2,
     description: 'Take 10% less damage per level',
     lore: 'The wall that keeps the void out while the sanctuary sleeps.',
@@ -114,7 +115,7 @@ export const RESTORATIONS: readonly RestorationDef[] = [
   {
     id: 'vault',
     name: 'The Vault',
-    cost: 250,
+    cost: 125,
     maxLevel: 1,
     description: '+60% pickup radius, dashes recharge 15% faster',
     lore: 'What the walkers bring back is kept here until the sanctuary can use it.',
@@ -151,6 +152,8 @@ export interface SanctuaryProgress {
   quests?: { claimed: readonly string[] };
   /** Hearts of trust per resident; three full hearts pay a permanent bonus. */
   trust?: Readonly<Record<string, number>>;
+  /** Masterwork tier per structure id (0 or 1), bought after max restoration. */
+  masterwork?: Readonly<Record<string, number>>;
   /** Resident whose favour is called in for the next expedition only. */
   favour?: string | null;
   /** Earned feats; each pays a small permanent bonus on every expedition. */
@@ -243,6 +246,44 @@ export function relicRank(progress: SanctuaryProgress, defId: string): number {
   return Math.max(0, Math.min(REFORGE_RANKS, raw));
 }
 
+/** Echoes for the one masterwork tier past max restoration, per structure. */
+export const MASTERWORK_COSTS: Readonly<Record<string, number>> = {
+  hearth: 500,
+  armory: 600,
+  infirmary: 500,
+  wellspring: 500,
+  watchtower: 700,
+  bulwark: 800,
+  vault: 600,
+};
+
+/** Masterwork tier of a structure, clamped to the legal 0..1. */
+export function masterworkLevel(progress: SanctuaryProgress, id: string): number {
+  return Math.max(0, Math.min(1, Math.floor(progress.masterwork?.[id] ?? 0)));
+}
+
+/** Echoes for the masterwork tier, or undefined until the structure is maxed or once bought. */
+export function masterworkCost(progress: SanctuaryProgress, id: string): number | undefined {
+  const def = RESTORATIONS.find((r) => r.id === id);
+  if (!def || restorationLevel(progress, id) < def.maxLevel) return undefined;
+  if (masterworkLevel(progress, id) >= 1) return undefined;
+  return MASTERWORK_COSTS[id];
+}
+
+/** Buys the masterwork tier; returns the new progress, or undefined when locked, bought or unaffordable. */
+export function purchaseMasterwork(
+  progress: SanctuaryProgress,
+  id: string
+): SanctuaryProgress | undefined {
+  const cost = masterworkCost(progress, id);
+  if (cost === undefined || progress.echoes < cost) return undefined;
+  return {
+    ...progress,
+    echoes: progress.echoes - cost,
+    masterwork: { ...(progress.masterwork ?? {}), [id]: 1 },
+  };
+}
+
 /** Echo price of each permanent dash-reach tier, paid in order. */
 export const DASH_TRAINING_COSTS: readonly number[] = [150, 300];
 
@@ -327,6 +368,22 @@ export const RELIC_SELL_ECHOES: Readonly<Record<EquipmentDef['rarity'], number>>
 };
 
 /** Echoes a vault relic would fetch, or undefined when it is not in the vault. */
+/** Half the echoes spent reforging this relic, refunded when it leaves the vault for good. */
+export function reforgeRefundEchoes(
+  progress: { relicRanks?: Readonly<Record<string, number>> },
+  defId: string
+): number {
+  let def: EquipmentDef;
+  try {
+    def = equipmentDef(defId);
+  } catch {
+    return 0;
+  }
+  const rank = Math.max(0, Math.min(REFORGE_RANKS, Math.floor(progress.relicRanks?.[defId] ?? 0)));
+  const spent = REFORGE_COSTS[def.rarity].slice(0, rank).reduce((sum, c) => sum + c, 0);
+  return Math.floor(spent / 2);
+}
+
 export function relicSellEchoes(progress: SanctuaryProgress, defId: string): number | undefined {
   if (!(progress.vault ?? []).includes(defId)) return undefined;
   let def: EquipmentDef;
@@ -335,9 +392,7 @@ export function relicSellEchoes(progress: SanctuaryProgress, defId: string): num
   } catch {
     return undefined;
   }
-  const rank = relicRank(progress, defId);
-  const spent = REFORGE_COSTS[def.rarity].slice(0, rank).reduce((sum, c) => sum + c, 0);
-  return RELIC_SELL_ECHOES[def.rarity] + Math.floor(spent / 2);
+  return RELIC_SELL_ECHOES[def.rarity] + reforgeRefundEchoes(progress, defId);
 }
 
 /**
@@ -413,20 +468,21 @@ export interface EchoBreakdown {
 /** The one owner of the echo settlement factors, shared by the payout and the Set Out prose. */
 export const ECHO_RULES = {
   shardFraction: 0.5,
-  perFloor: 5,
+  perFloor: 10,
   perGraze: 1,
   flowStep: 5,
-  perFlowStep: 2,
-  victory: 60,
+  perFlowStep: 10,
+  victory: 100,
+  depthPerSection: 2,
 } as const;
 
 /** The rule sentence shown before a run; its numbers are the ones echoBreakdown pays. */
 export function echoRuleNote(): string {
   return (
     'An expedition banks half the shards you carry home, plus ' +
-    `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.perGraze} per graze, ` +
+    `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.depthPerSection} for each section advanced beyond where you set out, ${ECHO_RULES.perGraze} per graze, ` +
     `${ECHO_RULES.perFlowStep} per ${ECHO_RULES.flowStep}-flow peak and ` +
-    `${ECHO_RULES.victory} for a victory.`
+    `${ECHO_RULES.victory} for a victory. Nightmare expeditions bank 25% more echoes; story expeditions bank 20% less.`
   );
 }
 
@@ -441,6 +497,10 @@ export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
   const parts = [
     { label: 'Shards', value: Math.floor(run.player.shards * ECHO_RULES.shardFraction) },
     { label: 'Floors', value: s.floorsRestored * ECHO_RULES.perFloor },
+    {
+      label: 'Depth',
+      value: Math.max(0, run.depth - (run.startDepth ?? run.depth)) * ECHO_RULES.depthPerSection,
+    },
     { label: 'Grazes', value: (s.grazes ?? 0) * ECHO_RULES.perGraze },
     {
       label: 'Flow peak',
@@ -448,7 +508,21 @@ export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
     },
     { label: 'Victory', value: won ? ECHO_RULES.victory : 0 },
   ].filter((part) => part.value > 0);
-  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  const raw = parts.reduce((sum, part) => sum + part.value, 0);
+  const mult = difficultyMultiplier(run.difficulty);
+  const total = Math.round(raw * mult);
+  if (mult !== 1 && raw > 0) {
+    // Same largest-remainder apportionment as scoreRun, so the printed
+    // parts still reconstruct the banked total exactly.
+    const exact = parts.map((part) => (part.value * total) / raw);
+    const whole = exact.map(Math.floor);
+    const remainder = total - whole.reduce((sum, value) => sum + value, 0);
+    const ranked = exact
+      .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+      .sort((a, b) => b.fraction - a.fraction);
+    for (const { index } of ranked.slice(0, remainder)) whole[index]++;
+    parts.forEach((part, index) => (part.value = whole[index]));
+  }
   return { total, parts };
 }
 
@@ -468,7 +542,7 @@ export function nextRestorationCost(progress: SanctuaryProgress, id: string): nu
   const def = RESTORATIONS.find((r) => r.id === id);
   if (!def) return undefined;
   const level = restorationLevel(progress, id);
-  return level >= def.maxLevel ? undefined : def.cost;
+  return level >= def.maxLevel ? undefined : def.cost * (level + 1);
 }
 
 /** Buys one level; returns the new progress, or undefined when unaffordable or maxed. */
@@ -538,6 +612,7 @@ export function createExpedition(
 ): RunState {
   const run = createRun(seed, knownFragments, difficulty);
   run.depth = Math.max(0, Math.min(startDepth, FLOOR_PLANS.length - 1));
+  run.startDepth = run.depth;
   const p = run.player;
 
   for (const def of RESTORATIONS) {
@@ -561,6 +636,13 @@ export function createExpedition(
     if (u.featOnly) continue;
     const cur = p.upgrades[u.id] ?? 0;
     if (cur > PERMANENT_STACK_CAP) p.upgrades[u.id] = PERMANENT_STACK_CAP;
+  }
+
+  // Masterwork stacks land with the favour group, past the cap clip above,
+  // so a completionist's paid tier always arrives (never clipped away).
+  for (const def of RESTORATIONS) {
+    if (masterworkLevel(progress, def.id) >= 1)
+      p.upgrades[def.upgrade] = (p.upgrades[def.upgrade] ?? 0) + def.perLevel;
   }
 
   // A called-in favour pays two stacks of that resident's full-trust upgrade

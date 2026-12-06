@@ -1554,7 +1554,7 @@
     {
      "healthThreshold": 0.66,
      "newAbilities": [
-      "behemoth_slam"
+      "behemoth_beam"
      ],
      "speedMult": 1.1
     },
@@ -2098,7 +2098,23 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "ruin_ring"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "ruin_mortar"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "tide_reaver",
@@ -3436,7 +3452,23 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "reliquary_sweep"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "reliquary_call"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "salt_orchard_hydra",
@@ -3473,7 +3505,23 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "salt_beam"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "salt_mortar"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "prism_lancer",
@@ -3688,7 +3736,23 @@
     "texture": "enemy_hive_queen",
     "width": 64,
     "height": 80
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "chitin_charge"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "chitin_volley"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "storm_sovereign",
@@ -3718,7 +3782,23 @@
     "texture": "enemy_storm_warlord",
     "width": 64,
     "height": 88
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "storm_volley"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "storm_mines"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "rime_chanter",

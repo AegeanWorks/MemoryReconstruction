@@ -65,14 +65,14 @@ describe('Sanctuary hub', () => {
     run.player.shards = 100;
     expect(echoesEarned(run, false)).toBe(50);
     run.stats.floorsRestored = 2;
-    expect(echoesEarned(run, false)).toBe(60);
-    expect(echoesEarned(run, true)).toBe(120);
+    expect(echoesEarned(run, false)).toBe(70);
+    expect(echoesEarned(run, true)).toBe(170);
 
     // Skilled play mastery bonuses: grazes and sustained resonance flow tiers
     run.stats.grazes = 3;
     run.stats.bestResonance = 10;
-    // 60 base + 3 grazes + (10/5)*2 = 67
-    expect(echoesEarned(run, false)).toBe(67);
+    // 70 base + 3 grazes + (10/5)*10 flow = 93
+    expect(echoesEarned(run, false)).toBe(93);
   });
 
   it('buys restoration levels only when affordable and not maxed', () => {

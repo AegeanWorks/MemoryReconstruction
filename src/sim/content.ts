@@ -602,6 +602,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'void_herald',
       'lost_self',
       'null_hound',
+      'mire_warden',
       'lantern_wraith',
     ],
     boss: 'forgotten',
@@ -718,7 +719,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
   {
     depth: 18,
     biome: 'ruins',
-    roster: ['bone_knight', 'phase_stalker', 'scavenger', 'void_stalker'],
+    roster: ['bone_knight', 'phase_stalker', 'void_walker', 'void_stalker'],
     boss: 'dread_champion',
     roomCount: 13,
     finale: false,
@@ -728,7 +729,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
   {
     depth: 19,
     biome: 'ash',
-    roster: ['cinder_hound', 'magma_hound', 'phase_stalker', 'ash_herald', 'obsidian_reaver'],
+    roster: ['cinder_hound', 'magma_hound', 'lost_self', 'ash_herald', 'obsidian_reaver'],
     boss: 'ruin_warlord',
     roomCount: 14,
     finale: false,
@@ -772,7 +773,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'bloom_crawler',
       'petal_stalker',
       'bloom_sentinel',
-      'lantern_wraith',
+      'mire_warden',
       'spire_marksman',
       'bone_picker',
     ],
@@ -827,7 +828,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
     roster: [
       'first_echo',
       'void_walker',
-      'memory_echo',
+      'bone_knight',
       'prism_entity',
       'void_herald',
       'lost_self',
@@ -841,7 +842,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
   {
     depth: 26,
     biome: 'void',
-    roster: ['first_echo', 'obsidian_reaver', 'void_walker', 'memory_echo'],
+    roster: ['first_echo', 'obsidian_reaver', 'void_walker', 'lost_self'],
     boss: 'first_memory',
     roomCount: 5,
     finale: true,

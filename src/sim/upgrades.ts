@@ -270,7 +270,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'shockwave',
     name: 'Echo Strike',
-    description: 'The combo finisher releases a shockwave',
+    description: 'A landed combo finisher releases a shockwave',
     rarity: 'epic',
     maxStacks: 1,
     apply: (s) => void (s.shockwave = true),
@@ -453,7 +453,8 @@ export function rollChoices(
   taken: Readonly<Record<string, number>>,
   count = 3,
   luck: 'normal' | 'generous' = 'normal',
-  weapon?: string
+  weapon?: string,
+  epicPity = false
 ): string[] {
   // Echo Strike only fires shockwaves the greatsword already has, so it is
   // a dead epic for that stance and never offered to it.
@@ -468,7 +469,11 @@ export function rollChoices(
   while (picked.length < count && pool.length > 0) {
     const rarePlusFirst = picked.length === 0 && count >= 3;
     const rarePlus = pool.filter((u) => u.rarity !== 'common');
-    const candidates = rarePlusFirst && rarePlus.length > 0 ? rarePlus : pool;
+    // Epic pity: on the twelfth straight epic-less offer the first card is
+    // drawn from epics only, so the drought always ends there.
+    const epics = epicPity && rarePlusFirst ? pool.filter((u) => u.rarity === 'epic') : [];
+    const candidates =
+      epics.length > 0 ? epics : rarePlusFirst && rarePlus.length > 0 ? rarePlus : pool;
     const cardWeight = (id: string, rarity: (typeof UPGRADES)[number]['rarity']): number =>
       weights[rarity] * familyWeight(id, taken) * (CAPACITY_WEIGHT[id] ?? 1);
     const total = candidates.reduce((sum, u) => sum + cardWeight(u.id, u.rarity), 0);

@@ -19,7 +19,7 @@ describe('summon cap', () => {
     const boss = world.spawnEnemy('spirit', p.x, p.y - 100, room.id, true);
     boss.state = 'chase';
     boss.cooldown = 0;
-    boss.patternIndex = 2;
+    boss.patternIndex = 3;
     boss.phase = 0;
     boss.def.speed = 0;
 

@@ -6,7 +6,7 @@ import { enemyDef } from '../../src/sim/content';
 
 /** A world standing in a depth-4 floor with a healthy, invulnerable walker. */
 function world(): any {
-  const run = createRun(1, [], 'normal');
+  const run = createRun(8, [], 'normal');
   run.depth = 4;
   const w = new World(run) as any;
   w.player.health = 99999;
@@ -47,9 +47,12 @@ describe('hunter pressure', () => {
     expect(w.isStalked).toBe(true);
 
     // Opening a fresh fight consumes the armed stalker.
-    const next = w.floor.rooms.find(
-      (r: any) => r.kind === 'combat' && w.rooms[r.id].phase !== 'cleared'
-    );
+    const next =
+      w.floor.rooms.find((r: any) => r.kind === 'combat' && w.rooms[r.id].phase !== 'cleared') ??
+      w.floor.rooms.find((r: any) => r.kind === 'arena' && w.rooms[r.id].phase !== 'cleared') ??
+      w.floor.rooms.find(
+        (r: any) => r.kind === 'colosseum' && w.rooms[r.id].phase !== 'cleared'
+      );
     const centre = roomCentrePx(next);
     w.player.x = centre.x;
     w.player.y = centre.y;

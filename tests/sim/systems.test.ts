@@ -316,7 +316,13 @@ describe('hazards and the sanctuary', () => {
     let wall: { x: number; y: number } | undefined;
     for (let ty = 0; ty < grid.height && !wall; ty++) {
       for (let tx = 0; tx < grid.width; tx++) {
-        if (grid.get(tx, ty) === Tile.Wall) {
+        // A wall bordering open floor, so the safe-drop search has somewhere to go.
+        const nearOpen =
+          grid.get(tx - 1, ty) === Tile.Floor ||
+          grid.get(tx + 1, ty) === Tile.Floor ||
+          grid.get(tx, ty - 1) === Tile.Floor ||
+          grid.get(tx, ty + 1) === Tile.Floor;
+        if (grid.get(tx, ty) === Tile.Wall && nearOpen) {
           wall = { x: tx, y: ty };
           break;
         }

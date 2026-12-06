@@ -229,10 +229,10 @@ describe('SaveStore', () => {
     run.player.shards = 100;
     run.stats.floorsRestored = 1;
     const meta = recordRun(defaultMeta(), run, false);
-    expect(meta.echoes).toBe(55);
+    expect(meta.echoes).toBe(68);
     expect(meta.checkpoint).toBe(3);
     const won = recordRun(defaultMeta(), run, true);
-    expect(won.echoes).toBe(115);
+    expect(won.echoes).toBe(168);
   });
 
   it('merges a run into meta progress', () => {

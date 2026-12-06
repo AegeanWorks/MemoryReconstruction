@@ -87,6 +87,9 @@ describe('relic request status for the hub cards', () => {
     expect(relicRequestStatus(base({ vault: [] }), 'archivist')).toBe('wanted');
     expect(relicRequestStatus(base({ vault: ['choir_staff'] }), 'archivist')).toBe('ready');
     const done = applyRelicRequest(base({ vault: ['choir_staff'] }), 'archivist')!;
-    expect(relicRequestStatus(done, 'archivist')).toBe('done');
+    // Stage 2 opens immediately: wanted again until it is delivered.
+    expect(relicRequestStatus(done, 'archivist')).toBe('wanted');
+    const finished = applyRelicRequest({ ...done, vault: ['crystal_mail'] }, 'archivist')!;
+    expect(relicRequestStatus(finished, 'archivist')).toBe('done');
   });
 });

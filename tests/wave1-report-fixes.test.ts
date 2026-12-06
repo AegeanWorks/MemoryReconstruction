@@ -26,7 +26,7 @@ describe('wave one report fixes', () => {
   it('shows the same reforge payoff the sim grants for +1 mods', () => {
     // Wave 42: count-like +1 mods cap at one extra, so rank 3 shows +2.
     expect(modSummary({ maxPotions: 1 }, reforgeScale(3))).toBe('+2 potion capacity');
-    expect(modSummary({ boltPierce: 1 }, reforgeScale(1))).toBe('+2 bolt pierce');
+    expect(modSummary({ boltPierce: 1 }, reforgeScale(1))).toBe('+1 bolt pierce');
   });
 
   it('stills the trinket orb under reduced motion', () => {

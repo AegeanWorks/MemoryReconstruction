@@ -7,7 +7,7 @@ const read = (path: string): string => readFileSync(join(__dirname, path), 'utf8
 describe('the hub advertises relic requests and the checkpoint bank', () => {
   it('renders a wanted-relic badge on each resident card', () => {
     const screens = read('../src/ui/Screens.ts');
-    expect(screens).toContain('requestForNpc');
+    expect(screens).toContain('currentRelicRequest');
     expect(screens).toContain('relicRequestStatus');
     expect(screens).toContain('building-badges');
     expect(screens).toContain('Relic given');

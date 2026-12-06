@@ -1,7 +1,12 @@
 /** NPCs and their quests. Progress is derived from the save, never stored twice. */
 import { MEMORY_FRAGMENTS } from './content';
 import { EQUIPMENT } from './equipment';
-import { restorationLevel, restoredLevels, type SanctuaryProgress } from './hub';
+import {
+  reforgeRefundEchoes,
+  restorationLevel,
+  restoredLevels,
+  type SanctuaryProgress,
+} from './hub';
 
 export type QuestKind =
   'fragments' | 'kills' | 'restored' | 'depth' | 'bosses' | 'elites' | 'relics' | 'trust';
@@ -340,7 +345,10 @@ export interface QuestBoardEntry {
 }
 
 export function questBoardEntries(
-  meta: { quests: { accepted: readonly string[]; claimed: readonly string[] } },
+  meta: {
+    quests: { accepted: readonly string[]; claimed: readonly string[] };
+    trackedQuest?: string | null;
+  },
   snapshot: QuestSnapshot
 ): QuestBoardEntry[] {
   const entries: QuestBoardEntry[] = [];
@@ -358,6 +366,18 @@ export function questBoardEntries(
       bonusReached: questBonusReached(quest, snapshot),
     });
   }
+  // Ready notes float first, then closest to done, then the tracked quest;
+  // equal entries keep resident order (stable sort).
+  const ratio = (e: QuestBoardEntry): number =>
+    e.quest.target > 0 ? e.progress / e.quest.target : 0;
+  entries.sort((a, b) => {
+    if (a.ready !== b.ready) return a.ready ? -1 : 1;
+    const byRatio = ratio(b) - ratio(a);
+    if (byRatio !== 0) return byRatio;
+    const aTracked = meta.trackedQuest === a.quest.id ? 0 : 1;
+    const bTracked = meta.trackedQuest === b.quest.id ? 0 : 1;
+    return aTracked - bTracked;
+  });
   return entries;
 }
 
@@ -766,6 +786,8 @@ export interface TributeMeta {
   trustGifted: string[];
   /** NPC ids whose specific-relic request has already been answered. */
   relicRequests?: string[];
+  /** NPC ids whose second relic commission has already been answered. */
+  relicRequests2?: string[];
   /** Permanent reforge ranks; a relic handed over leaves its rank behind with it. */
   relicRanks?: Record<string, number>;
   /** The relic the Reliquary starts every expedition with, if any. */
@@ -823,16 +845,65 @@ export function requestForNpc(npcId: string): RelicRequestDef | undefined {
   return RELIC_REQUESTS[npcId];
 }
 
+/** Second commissions, offered once the first errand is delivered. */
+export const RELIC_REQUESTS_2: Record<string, RelicRequestDef> = {
+  archivist: {
+    defId: 'crystal_mail',
+    echoes: 250,
+    line: 'Mail that catches the light without keeping it. The index needs something to hold the overflow.',
+  },
+  smith: {
+    defId: 'ember_core',
+    echoes: 350,
+    line: 'A core that holds a forge-fire steady. I could keep a whole winter lit on that, if I had it.',
+  },
+  gardener: {
+    defId: 'mire_talisman',
+    echoes: 250,
+    line: 'A ward from the wet dark. The tomatoes practically beg for it.',
+  },
+  warden: {
+    defId: 'void_shroud',
+    echoes: 350,
+    line: 'A shroud that swallows light. My wall could learn a thing or two.',
+  },
+  lamplighter: {
+    defId: 'clockwork_gear',
+    echoes: 350,
+    line: 'A gear that never tires. The harbor clock has been asking for one for years.',
+  },
+  hearthkeeper: {
+    defId: 'soul_anchor',
+    echoes: 250,
+    line: 'Something that refuses to let go. The fire should have that stubbornness too.',
+  },
+};
+
+/** The commission a resident is currently waiting on, stage 1 then stage 2. */
+export function currentRelicRequest(
+  meta: { relicRequests?: readonly string[]; relicRequests2?: readonly string[] },
+  npcId: string
+): (RelicRequestDef & { stage: 1 | 2 }) | undefined {
+  if (!(meta.relicRequests ?? []).includes(npcId)) {
+    const first = RELIC_REQUESTS[npcId];
+    return first ? { ...first, stage: 1 } : undefined;
+  }
+  if (!(meta.relicRequests2 ?? []).includes(npcId)) {
+    const second = RELIC_REQUESTS_2[npcId];
+    return second ? { ...second, stage: 2 } : undefined;
+  }
+  return undefined;
+}
+
 /** Where a resident's relic request stands, for the hub card badge. */
 export type RelicRequestStatus = 'none' | 'wanted' | 'ready' | 'done';
 
 export function relicRequestStatus(
-  meta: { vault: string[]; relicRequests?: string[] },
+  meta: { vault: string[]; relicRequests?: string[]; relicRequests2?: string[] },
   npcId: string
 ): RelicRequestStatus {
-  const request = requestForNpc(npcId);
-  if (!request) return 'none';
-  if ((meta.relicRequests ?? []).includes(npcId)) return 'done';
+  const request = currentRelicRequest(meta, npcId);
+  if (!request) return (meta.relicRequests ?? []).includes(npcId) ? 'done' : 'none';
   return meta.vault.includes(request.defId) ? 'ready' : 'wanted';
 }
 
@@ -846,10 +917,8 @@ export function applyRelicRequest(
   meta: TributeMeta,
   npcId: string
 ): (TributeMeta & { gift?: string }) | undefined {
-  const request = requestForNpc(npcId);
+  const request = currentRelicRequest(meta, npcId);
   if (!request) return undefined;
-  const answered = meta.relicRequests ?? [];
-  if (answered.includes(npcId)) return undefined;
   if (!meta.vault.includes(request.defId)) return undefined;
   const vault = new Set(meta.vault);
   vault.delete(request.defId);
@@ -863,12 +932,18 @@ export function applyRelicRequest(
   // pointing at a relic the player no longer owns.
   const relicRanks = { ...(meta.relicRanks ?? {}) };
   delete relicRanks[request.defId];
+  // Delivery refunds half the reforge spend, exactly as selling does —
+  // handing a forged relic over must not silently burn its ranks.
+  const refund = reforgeRefundEchoes(meta, request.defId);
   return {
-    echoes: meta.echoes + request.echoes,
+    echoes: meta.echoes + request.echoes + refund,
     vault: [...vault],
     trust: { ...meta.trust, [npcId]: newTrust },
     trustGifted: [...gifted],
-    relicRequests: [...answered, npcId],
+    relicRequests:
+      request.stage === 1 ? [...(meta.relicRequests ?? []), npcId] : (meta.relicRequests ?? []),
+    relicRequests2:
+      request.stage === 2 ? [...(meta.relicRequests2 ?? []), npcId] : (meta.relicRequests2 ?? []),
     relicRanks,
     attunedRelic: meta.attunedRelic === request.defId ? null : (meta.attunedRelic ?? null),
     gift,
@@ -1021,6 +1096,24 @@ export const NPC_AMBIENT: Record<string, readonly string[]> = {
   hearthkeeper: ['Soup is on. Sit when you can.', 'Save me a story for supper.'],
 };
 
+/** Ambient line reacting to sanctuary state, or undefined when nothing speaks. */
+export function stateAmbientLine(
+  npcId: string,
+  ctx: { restored: number; favourForNpc: boolean; relicReady: boolean }
+): string | undefined {
+  const relicLines: Record<string, string> = {
+    archivist: 'That relic is still turning over in the light, you know.',
+    smith: 'Still thinking about that piece. It would sit well on the wall rack.',
+    gardener: 'I keep looking at the empty bed where that belongs.',
+    warden: 'The gate remembers what it is owed. So do I.',
+    lamplighter: 'There is a dark corner that keeps asking about it.',
+    hearthkeeper: 'The fire keeps glancing at the door. It knows.',
+  };
+  if (ctx.relicReady) return relicLines[npcId];
+  if (ctx.favourForNpc) return 'Call in that favour when you are ready. I have not forgotten.';
+  if (ctx.restored >= 12) return 'Look at this place. We did this, you and I.';
+  return undefined;
+}
 /**
  * Stories residents tell as the walker earns them: task-bound beats plus
  * recollections that unlock with depth, guardians and victories.

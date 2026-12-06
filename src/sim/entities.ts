@@ -83,6 +83,8 @@ export interface Player {
   resonanceTime: number;
   boltCooldown: number;
   invulnerable: number;
+  /** Dodge-granted i-frames (dash, spear art); combo follow-ups cannot pierce these. */
+  guardTime?: number;
   knockX: number;
   knockY: number;
   /** Seconds of stagger left: heavy blows interrupt swings and slow the walker. */

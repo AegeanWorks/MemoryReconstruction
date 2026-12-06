@@ -80,6 +80,7 @@ export function createPlayer(x: number, y: number): Player {
     boltCooldown: 0,
     stagger: 0,
     invulnerable: 0,
+    guardTime: 0,
     knockX: 0,
     knockY: 0,
     hurtFlash: 0,
@@ -126,10 +127,12 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   p.boltDeniedCd = Math.max(0, (p.boltDeniedCd ?? 0) - dt);
   // A bolt pressed during a dash waits for the dash to finish, just like a
   // strike; hold the buffer for the committed move instead of dropping it.
-  if (p.dashTime <= 0) {
-    p.boltBuffer = Math.max(0, p.boltBuffer - dt);
-    p.dashBuffer = Math.max(0, p.dashBuffer - dt);
+  p.guardTime = Math.max(0, (p.guardTime ?? 0) - dt);
+  if (p.dashTime <= 0 && p.boltCooldown <= 0) p.boltBuffer = Math.max(0, p.boltBuffer - dt);
+  if (p.dashTime <= 0) p.dashBuffer = Math.max(0, p.dashBuffer - dt);
+  if (p.dashTime <= 0 && (p.guardTime ?? 0) <= 0)
     p.artBuffer = Math.max(0, (p.artBuffer ?? 0) - dt);
+  if (p.dashTime <= 0 && p.swingTime < 0 && (p.guardTime ?? 0) <= 0) {
     p.potionBuffer = Math.max(0, (p.potionBuffer ?? 0) - dt);
     p.manaPotionBuffer = Math.max(0, (p.manaPotionBuffer ?? 0) - dt);
   }
@@ -189,23 +192,8 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     return;
   }
 
-  // Art and flasks fire only once no dash is running; a tap queued during
-  // the dash lands on the first grounded frame.
-  if (!staggered) {
-    if (input.art || (p.artBuffer ?? 0) > 0) {
-      p.artBuffer = 0;
-      useWeaponArt(arena);
-    }
-    if (input.potion || (p.potionBuffer ?? 0) > 0) {
-      p.potionBuffer = 0;
-      drinkPotion(arena);
-    }
-    if (input.manaPotion || (p.manaPotionBuffer ?? 0) > 0) {
-      p.manaPotionBuffer = 0;
-      drinkManaPotion(arena);
-    }
-  }
-
+  // A chained dash queued during the previous dash starts first; arts and
+  // flasks queued beside it wait for that dash too.
   if (p.dashBuffer > 0 && !staggered) {
     if (p.dashCharges >= 1) {
       p.dashBuffer = 0;
@@ -216,13 +204,48 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     }
   }
 
+  // Arts fire the frame the walker is grounded and unguarded. Flasks also
+  // wait out a swing: heal-or-hit is a real choice on committed arcs.
+  if (!staggered) {
+    const guarding = (p.guardTime ?? 0) > 0;
+    if (input.art || (p.artBuffer ?? 0) > 0) {
+      if (guarding) p.artBuffer = ATTACK_BUFFER;
+      else {
+        p.artBuffer = 0;
+        useWeaponArt(arena);
+      }
+    }
+    if (input.potion || (p.potionBuffer ?? 0) > 0) {
+      if (guarding || p.swingTime >= 0) p.potionBuffer = ATTACK_BUFFER;
+      else {
+        p.potionBuffer = 0;
+        drinkPotion(arena);
+      }
+    }
+    if (input.manaPotion || (p.manaPotionBuffer ?? 0) > 0) {
+      if (guarding || p.swingTime >= 0) p.manaPotionBuffer = ATTACK_BUFFER;
+      else {
+        p.manaPotionBuffer = 0;
+        drinkManaPotion(arena);
+      }
+    }
+  }
+
   if ((input.bolt || p.boltBuffer > 0) && !staggered) {
     const boltTapped = input.bolt || p.boltBuffer > 0;
-    if (!fireBolt(arena) && boltTapped && (p.boltDeniedCd ?? 0) <= 0) {
-      p.boltDeniedCd = 0.25;
-      arena.emit({ type: 'actionDenied', action: 'bolt' });
+    if (fireBolt(arena)) {
+      p.boltBuffer = 0;
+    } else if (p.boltCooldown <= 0) {
+      // Mana-denied: buzz once (throttled) and clear the tap.
+      if (boltTapped && (p.boltDeniedCd ?? 0) <= 0) {
+        p.boltDeniedCd = 0.25;
+        arena.emit({ type: 'actionDenied', action: 'bolt' });
+      }
+      p.boltBuffer = 0;
+    } else {
+      // On cooldown: keep the tap so it casts on expiry instead of vanishing.
+      p.boltBuffer = BOLT_BUFFER;
     }
-    p.boltBuffer = 0;
   }
   if (input.attack && !staggered) {
     if (p.swingTime < 0) {
@@ -297,9 +320,13 @@ function startDash(arena: Arena, dirX: number, dirY: number): void {
   p.dashHits = [];
   p.dashGrazes = [];
   p.invulnerable = Math.max(p.invulnerable, DASH_IFRAMES);
-  // Dashing cancels a swing; the combo stays alive for a dash-then-strike.
+  p.guardTime = Math.max(p.guardTime ?? 0, DASH_IFRAMES);
+  // Dashing cancels a swing; the combo stays alive for a dash-then-strike —
+  // but only when a swing was actually cancelled or grace was already open.
+  // A dash from idle must not turn the opener into step two.
+  const continueCombo = p.swingTime >= 0 || p.comboWindow > 0;
   p.swingTime = -1;
-  p.comboWindow = Math.max(p.comboWindow, COMBO_GRACE);
+  if (continueCombo) p.comboWindow = Math.max(p.comboWindow, COMBO_GRACE);
   p.action = 'dash';
   arena.emit({ type: 'dash', x: p.x, y: p.y, weapon: p.weapon });
 }
@@ -457,6 +484,7 @@ function useWeaponArt(arena: Arena): void {
     moveAndCollide(arena.grid, p, dx * 150, dy * 150);
     // The pierce travels into the pack; grant the same i-frames as a dash.
     p.invulnerable = Math.max(p.invulnerable, DASH_IFRAMES);
+    p.guardTime = Math.max(p.guardTime ?? 0, DASH_IFRAMES);
     arena.emit({
       type: 'weaponArt',
       weapon: 'spear',

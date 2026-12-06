@@ -109,7 +109,7 @@ export function isMeleeBossId(defId: string): boolean {
 /** Attack cycles per boss; also the source of truth for melee classification guards. */
 export const BOSS_PATTERNS: Record<string, AttackKind[]> = {
   guardian: ['slam', 'charge', 'spread', 'beam'],
-  spirit: ['ring', 'volley', 'summon', 'spiral'],
+  spirit: ['ring', 'volley', 'spiral', 'summon'],
   crystal_golem: ['slam', 'ring', 'mortar', 'beam'],
   crystal_guardian: ['charge', 'fan', 'beam', 'blink'],
   cinder_warden: ['slam', 'mortar', 'spread', 'beam'],
@@ -118,15 +118,15 @@ export const BOSS_PATTERNS: Record<string, AttackKind[]> = {
   frost_warden: ['spread', 'sweep', 'ring', 'slam'],
   thorn_matriarch: ['summon', 'volley', 'mines', 'ring'],
   clockwork_regent: ['mortar', 'beam', 'spiral', 'charge'],
-  mire_sovereign: ['mines', 'spiral', 'summon', 'mortar'],
+  mire_sovereign: ['mines', 'spiral', 'mortar', 'summon'],
   hive_queen: ['summon', 'bomb', 'swarm', 'spiral'],
   bone_tyrant: ['quake', 'hook', 'bomb', 'charge'],
   choir_hierophant: ['beam', 'spiral', 'swarm', 'hook'],
-  hollow_behemoth: ['quake', 'charge', 'mines', 'mortar'],
+  hollow_behemoth: ['quake', 'charge', 'mines', 'slam'],
   dread_champion: ['combo', 'dashStrike', 'slam', 'combo', 'sweep', 'charge'],
   ruin_warlord: ['sweep', 'charge', 'combo', 'slam', 'dashStrike', 'quake'],
   reliquary_warden: ['slam', 'beam', 'ring', 'charge', 'mortar'],
-  salt_orchard_hydra: ['summon', 'volley', 'mines', 'spiral', 'ring'],
+  salt_orchard_hydra: ['spiral', 'volley', 'ring', 'mines', 'summon'],
   keeper: ['ring', 'beam', 'bomb', 'quake', 'blink', 'summon'],
   mirror_self: ['combo', 'dashStrike', 'bolt', 'ring', 'combo', 'dashStrike'],
   drowned_blademaster: ['combo', 'dashStrike', 'sweep', 'combo', 'slam', 'dashStrike'],
@@ -134,9 +134,9 @@ export const BOSS_PATTERNS: Record<string, AttackKind[]> = {
   abyssal_revenant: ['charge', 'ring', 'volley', 'mines', 'spiral'],
   // The two vault bosses must not inherit the Keeper's cycle through the
   // fallback: each has its own authored rhythm.
-  chitin_sovereign: ['summon', 'bomb', 'swarm', 'spiral', 'ring'],
+  chitin_sovereign: ['summon', 'bomb', 'swarm', 'ring', 'quake'],
   storm_sovereign: ['charge', 'sweep', 'slam', 'bolt', 'ring'],
-  first_memory: ['ring', 'beam', 'summon', 'quake', 'blink', 'spiral'],
+  first_memory: ['ring', 'beam', 'spiral', 'quake', 'blink', 'summon'],
 };
 
 /**
@@ -182,7 +182,14 @@ export function createEnemy(
   const health = Math.round(def.maxHealth * scale.health * (elite ? 1.6 : 1));
   return {
     id,
-    def: { ...def, damage: Math.round(def.damage * scale.damage * (elite ? 1.3 : 1)) },
+    def: {
+      ...def,
+      damage: Math.round(def.damage * scale.damage * (elite ? 1.3 : 1)),
+      // Elites cycle faster, not just harder: telegraphs stay honest because
+      // windups are untouched; only the pace between attacks tightens.
+      speed: Math.round(def.speed * (elite ? 1.1 : 1)),
+      attackCooldown: def.attackCooldown * (elite ? 0.9 : 1),
+    },
     x,
     y,
     radius: def.radius * (elite ? 1.15 : 1),
@@ -849,7 +856,7 @@ function launch(arena: Arena, enemy: Enemy): void {
         const x = enemy.x + Math.cos(a) * 56;
         const y = enemy.y + Math.sin(a) * 56;
         if (arena.grid.isSolidAtPixel(x, y)) continue;
-        const e = arena.spawnEnemy(arena.rng.pick(roster), x, y, enemy.roomId);
+        const e = arena.spawnEnemy(arena.rng.pick(roster), x, y, enemy.roomId, false, 1, false);
         e.state = 'chase';
       }
       break;
@@ -991,7 +998,7 @@ function summon(arena: Arena, boss: Enemy): void {
     const x = boss.x + Math.cos(angle) * 70;
     const y = boss.y + Math.sin(angle) * 70;
     if (arena.grid.isSolidAtPixel(x, y)) continue;
-    arena.spawnEnemy(arena.rng.pick(roster), x, y, boss.roomId);
+    arena.spawnEnemy(arena.rng.pick(roster), x, y, boss.roomId, false, 1, false);
   }
 }
 
@@ -1158,13 +1165,23 @@ const PHASE_ABILITY_ATTACKS: Record<string, AttackKind> = {
   first_mortar: 'mortar',
   hymn_volley: 'volley',
   choir_ring: 'ring',
-  behemoth_slam: 'slam',
+  behemoth_beam: 'beam',
   behemoth_ring: 'ring',
   mirror_fan: 'fan',
   mirror_charge: 'charge',
   abyss_sweep: 'sweep',
   drowned_call: 'summon',
   first_volley: 'volley',
+  storm_volley: 'volley',
+  storm_mines: 'mines',
+  chitin_charge: 'charge',
+  chitin_volley: 'volley',
+  salt_beam: 'beam',
+  salt_mortar: 'mortar',
+  reliquary_sweep: 'sweep',
+  reliquary_call: 'summon',
+  ruin_ring: 'ring',
+  ruin_mortar: 'mortar',
 };
 
 /** Attack kinds unlocked by the authored phases a boss has already crossed. */

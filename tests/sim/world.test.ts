@@ -759,6 +759,8 @@ describe('behavioral mechanics', () => {
 
     // Healing above 30% resets clutchUsed
     world.step({ ...NO_INPUT, potion: true }, DT);
+    // A flask pressed inside the dash guard tail is queued until it lapses.
+    for (let i = 0; i < 20 && p.health <= p.stats.maxHealth * 0.3; i++) world.step(NO_INPUT, DT);
     expect(p.health).toBeGreaterThan(p.stats.maxHealth * 0.3);
     expect(p.clutchUsed).toBe(false);
   });

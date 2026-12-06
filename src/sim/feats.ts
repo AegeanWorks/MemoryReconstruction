@@ -363,12 +363,18 @@ export interface ScoreBreakdown {
  * Transparent run scoring (cyberpulse ADR-035): one comparable number per
  * settled run. Nightmare pays a premium, story pays a discount.
  */
+/** The shared difficulty premium/discount for score and echo settlement. */
+export function difficultyMultiplier(difficulty: RunState['difficulty']): number {
+  return difficulty === 'nightmare' ? 1.25 : difficulty === 'story' ? 0.8 : 1;
+}
+
 export function scoreRun(run: RunState, won: boolean): ScoreBreakdown {
   const s = run.stats;
   const parts = [
     { label: 'Depth', value: (run.depth + 1) * 100 },
     { label: 'Kills', value: s.kills * 5 },
     { label: 'Guardians', value: s.bossKills * 150 },
+    { label: 'Elites', value: s.eliteKills * 25 },
     { label: 'Restored', value: s.floorsRestored * 200 },
     { label: 'Colosseum', value: s.colosseumsWon * 250 },
     { label: 'Clutch', value: s.clutchKills * 75 },
@@ -377,7 +383,7 @@ export function scoreRun(run: RunState, won: boolean): ScoreBreakdown {
   ];
   if (won) parts.push({ label: 'Victory', value: 1000 });
   const raw = parts.reduce((sum, part) => sum + part.value, 0);
-  const mult = run.difficulty === 'nightmare' ? 1.25 : run.difficulty === 'story' ? 0.8 : 1;
+  const mult = difficultyMultiplier(run.difficulty);
   const total = Math.round(raw * mult);
   if (mult !== 1 && raw > 0) {
     // The end screens print these parts, so they must reconstruct the total

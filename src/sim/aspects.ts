@@ -48,7 +48,7 @@ export const ASPECTS: readonly AspectDef[] = [
   {
     id: 'stone',
     name: 'Aspect of Stone',
-    description: '+25 max health, +5% damage reduction, -10% move speed.',
+    description: '+25 max health, +5% damage reduction, -10% move speed, +20% dash recharge time.',
     apply: (s) => {
       s.maxHealth += 25;
       s.damageReduction += 0.05; // clamped to 0.65 by applyAspect below

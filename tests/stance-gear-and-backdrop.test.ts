@@ -33,6 +33,7 @@ describe('Sanctuary backdrop and restoration label', () => {
     expect(screens).toContain("assetUrl('sprites/backgrounds/sanctuary.png')");
   });
   it('announces a fully restored structure as finished, not restorable', () => {
-    expect(screens).toContain("rowActionLabel('Restore', def.name, 'fully restored')");
+    expect(screens).toContain("'fully restored'");
+    expect(screens).toContain('Masterwork done');
   });
 });

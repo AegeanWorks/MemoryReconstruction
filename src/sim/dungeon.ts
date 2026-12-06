@@ -282,15 +282,34 @@ function ensureSpur(
 
 function layoutCells(rng: Rng, layout: MapLayout, target: number): Cell[] {
   if (layout === 'branch') return growCells(rng, target);
-  if (layout === 'ring') return ringCells(target);
-  if (layout === 'grid') return gridCells(target);
-  if (layout === 'diamond') return diamondCells();
-  if (layout === 'cross') return crossCells();
-  if (layout === 'clover') return cloverCells();
-  if (layout === 'terrace') return terraceCells();
-  if (layout === 'atoll') return atollCells();
-  if (layout === 'spire') return spireCells();
-  return spineCells(target);
+  const fixed =
+    layout === 'ring'
+      ? ringCells(target)
+      : layout === 'grid'
+        ? gridCells(target)
+        : layout === 'diamond'
+          ? diamondCells()
+          : layout === 'cross'
+            ? crossCells()
+            : layout === 'clover'
+              ? cloverCells()
+              : layout === 'terrace'
+                ? terraceCells()
+                : layout === 'atoll'
+                  ? atollCells()
+                  : layout === 'spire'
+                    ? spireCells()
+                    : spineCells(rng, target);
+  // Seeded dihedral flips: fixed skeletons repeat identically across seeds
+  // and depths, so each one is mirrored per seed. Orthogonal adjacency is
+  // preserved exactly, so connectivity invariants are unchanged.
+  const flipX = rng.chance(0.5);
+  const flipY = rng.chance(0.5);
+  if (!flipX && !flipY) return fixed;
+  return fixed.map((c) => ({
+    x: flipX ? GRID_W - 1 - c.x : c.x,
+    y: flipY ? GRID_H - 1 - c.y : c.y,
+  }));
 }
 
 /**
@@ -387,10 +406,12 @@ function gridCells(target: number): Cell[] {
 }
 
 /** One long central run with alternating side rooms: a march, not a maze. */
-function spineCells(target: number): Cell[] {
+function spineCells(rng: Rng, target: number): Cell[] {
   const cells: Cell[] = [{ x: 2, y: 2 }];
   for (let x = 3; x <= 6; x++) cells.push({ x, y: 2 });
-  const branches: Cell[] = [
+  // Shuffle only branches adjacent to the central run; the two diagonal
+  // tail cells stay last so every sliced spine keeps orthogonal links.
+  const firstSeven = rng.shuffle([
     { x: 1, y: 2 },
     { x: 2, y: 1 },
     { x: 3, y: 3 },
@@ -398,9 +419,8 @@ function spineCells(target: number): Cell[] {
     { x: 5, y: 3 },
     { x: 6, y: 1 },
     { x: 6, y: 3 },
-    { x: 1, y: 1 },
-    { x: 1, y: 3 },
-  ];
+  ]);
+  const branches: Cell[] = [...firstSeven, { x: 1, y: 1 }, { x: 1, y: 3 }];
   return [...cells, ...branches].slice(0, Math.max(5, Math.min(target, 15)));
 }
 
@@ -958,6 +978,14 @@ function assignKinds(
     if (pool.length > 0) kinds[rng.pick(pool)] = 'colosseum';
   }
 
+  // Mid-floor boss episode: one big arena holding a single echo guardian.
+  // Picked right after the colosseum so it can still claim a detour dead
+  // end; it keeps at least one non-reserve combat room standing.
+  if (depth >= 2 && freeExcl().length >= 2 && rng.chance(0.65)) {
+    const pool = deadExcl().length > 0 ? deadExcl() : freeExcl();
+    if (pool.length > 0) kinds[rng.pick(pool)] = 'arena';
+  }
+
   const treasurePool = deadEnds().filter((i) => i !== reservedDead);
   const treasureFallback = free().filter((i) => i !== reservedDead);
   kinds[
@@ -974,12 +1002,6 @@ function assignKinds(
     if (pool.length > 0) kinds[rng.pick(pool)] = 'shrine';
   }
 
-  // Mid-floor boss episode: one big arena holding a single echo guardian.
-  // Arena and library keep at least one non-reserve combat room standing.
-  if (depth >= 2 && freeExcl().length >= 2 && rng.chance(0.65)) {
-    const pool = deadExcl().length > 0 ? deadExcl() : freeExcl();
-    if (pool.length > 0) kinds[rng.pick(pool)] = 'arena';
-  }
   // A safe memory archive: lore instead of a fight.
   if (freeExcl().length >= 2 && rng.chance(0.5)) {
     const pool = deadExcl().length > 0 ? deadExcl() : freeExcl();

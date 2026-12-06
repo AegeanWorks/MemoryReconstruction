@@ -5,6 +5,7 @@ import { defaultMeta } from '../src/save/SaveStore';
 import {
   RESTORATIONS,
   createExpedition,
+  nextRestorationCost,
   purchaseRestoration,
   type SanctuaryProgress,
 } from '../src/sim/hub';
@@ -60,15 +61,20 @@ const OLD_COSTS: Record<string, number> = {
 };
 
 describe('wave36: sanctuary restorations cost ten times more', () => {
-  it('prices every restoration level at at least ten times its old cost', () => {
+  it('prices the first rung cheap and escalates the second (wave 43)', () => {
     for (const def of RESTORATIONS) {
-      expect(def.cost, def.id).toBeGreaterThanOrEqual(OLD_COSTS[def.id] * 10);
+      expect(nextRestorationCost(progress(), def.id), def.id).toBe(def.cost);
+      if (def.maxLevel > 1)
+        expect(
+          nextRestorationCost(progress({ restorations: { [def.id]: 1 } }), def.id),
+          def.id + ' L2'
+        ).toBe(def.cost * 2);
     }
   });
 
   it('refuses a restoration the purse cannot cover at the new price', () => {
-    expect(purchaseRestoration(progress({ echoes: OLD_COSTS.hearth * 10 - 1 }), 'hearth')).toBeUndefined();
-    const bought = purchaseRestoration(progress({ echoes: OLD_COSTS.hearth * 10 }), 'hearth');
+    expect(purchaseRestoration(progress({ echoes: 99 }), 'hearth')).toBeUndefined();
+    const bought = purchaseRestoration(progress({ echoes: 100 }), 'hearth');
     expect(bought?.restorations.hearth).toBe(1);
     expect(bought?.echoes).toBe(0);
   });

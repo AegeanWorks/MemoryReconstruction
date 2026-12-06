@@ -17,11 +17,12 @@ function fullRun() {
 
 describe('the Set Out echo rules', () => {
   it('uses one descriptor for the settlement factors', () => {
-    expect(ECHO_RULES.perFloor).toBe(5);
+    expect(ECHO_RULES.perFloor).toBe(10);
     expect(ECHO_RULES.perGraze).toBe(1);
-    expect(ECHO_RULES.perFlowStep).toBe(2);
+    expect(ECHO_RULES.perFlowStep).toBe(10);
     expect(ECHO_RULES.flowStep).toBe(5);
-    expect(ECHO_RULES.victory).toBe(60);
+    expect(ECHO_RULES.victory).toBe(100);
+    expect(ECHO_RULES.depthPerSection).toBe(2);
   });
 
   it('states every factor the breakdown actually pays', () => {

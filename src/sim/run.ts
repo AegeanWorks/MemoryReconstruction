@@ -27,6 +27,8 @@ export type ChoiceSource = 'level' | 'chest' | 'shrine' | 'wayfarer';
 export interface UpgradeChoice {
   source: ChoiceSource;
   options: string[];
+  /** Rerolls spent on this choice; the reroll price doubles per reroll. */
+  rerolls?: number;
 }
 
 export interface RunStats {
@@ -43,6 +45,8 @@ export interface RunStats {
   surges: number;
   /** Floors restored to completion for the bonus. */
   floorsRestored: number;
+  /** Drafts offered since an epic last appeared (epic pity counter). */
+  draftsSinceEpic: number;
   /** Section guardians defeated. */
   bossKills: number;
   /** Elite enemies defeated, for the late NPC chapters. */
@@ -144,6 +148,8 @@ export interface RunState {
   version: 1 | 2;
   seed: number;
   depth: number;
+  /** Section the expedition set out from; echo Depth pays only advances past it. */
+  startDepth: number;
   /** Difficulty chosen for this expedition; old saves default to normal. */
   difficulty: Difficulty;
   /** Daily-descent key (YYYY-MM-DD) when this run is the daily challenge. */
@@ -188,6 +194,7 @@ export function createRun(
     version: RUN_VERSION,
     seed: seed >>> 0,
     depth: 0,
+    startDepth: 0,
     difficulty,
     player: createPlayer(0, 0),
     stats: {
@@ -200,6 +207,7 @@ export function createRun(
       surges: 0,
       floorsRestored: 0,
       bossKills: 0,
+      draftsSinceEpic: 0,
       eliteKills: 0,
       clutchKills: 0,
       colosseumsWon: 0,
@@ -285,7 +293,7 @@ export function grantXp(run: RunState, amount: number, rollOptions: () => string
       else delete p.upgrades[id];
     }
     for (const id of options) queuedCounts[id] = (queuedCounts[id] ?? 0) + 1;
-    run.pendingChoices.push({ source: 'level', options });
+    run.pendingChoices.push({ source: 'level', options, rerolls: 0 });
   }
   return gained;
 }
@@ -346,6 +354,7 @@ const RUN_COUNTERS = [
   'eliteKills',
   'colosseumsWon',
   'clutchKills',
+  'draftsSinceEpic',
   'onboarding',
 ] as const satisfies ReadonlyArray<keyof RunStats>;
 
@@ -420,6 +429,10 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.depth = Number.isFinite(run.depth)
     ? Math.max(0, Math.min(Math.floor(run.depth), FINAL_DEPTH))
     : 0;
+  // Sections before an old save carries startDepth pay no Depth echoes once.
+  run.startDepth = Number.isFinite(run.startDepth)
+    ? Math.max(0, Math.min(Math.floor(run.startDepth), FINAL_DEPTH))
+    : run.depth;
   // A snapshot without a stats block is unusable, not just old: the sim
   // increments counters on it every frame, so reject instead of crashing.
   if (!run.stats || typeof run.stats !== 'object') run.stats = createRun(0, []).stats;
@@ -543,6 +556,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.resonance = counter(run.player.resonance);
   run.player.resonanceTime = counter(run.player.resonanceTime);
   run.player.attackBuffer = counter(run.player.attackBuffer);
+  run.player.guardTime = counter(run.player.guardTime);
   run.player.boltBuffer = counter(run.player.boltBuffer);
   run.player.dashBuffer = counter(run.player.dashBuffer);
   run.player.stagger = counter(run.player.stagger);
@@ -588,6 +602,7 @@ export function restoreRun(data: unknown): RunState | undefined {
             ? choice.source
             : 'level',
           options: choice.options.filter((id) => typeof id === 'string' && upgradeExists(id)),
+          rerolls: count(choice.rerolls),
         }))
     : [];
   // Fragment lists the world spreads into a set on entry and pushes to

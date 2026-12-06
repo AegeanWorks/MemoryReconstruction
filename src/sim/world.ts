@@ -39,6 +39,7 @@ import {
   updateEnemy,
 } from './enemies';
 import {
+  EQUIPMENT,
   EQUIPMENT_SLOTS,
   equipmentDef,
   INVENTORY_SLOTS,
@@ -105,7 +106,7 @@ import {
 } from './run';
 import { Tile, TILE_SIZE } from './tiles';
 import { ENGAGEMENT_TUNING, enemyWaveCap } from './tuning';
-import { BASE_STATS, rollChoices } from './upgrades';
+import { BASE_STATS, UPGRADES, rollChoices } from './upgrades';
 
 export type RoomPhase = 'dormant' | 'active' | 'cleared';
 
@@ -241,6 +242,8 @@ export class World implements Arena {
   private pendingTap: Partial<InputFrame> = {};
   /** Permanent reforge ranks by relic def; mid-run drops are stamped with them. */
   readonly relicRanks?: Readonly<Record<string, number>>;
+  /** Vault-owned relic ids at expedition start; the merchant never sells these. */
+  readonly vaultRelics?: readonly string[];
   private events: SimEvent[] = [];
   /** Purchases already taken from each maze merchant, keyed `${interactableId}:${itemId}`. */
   private readonly shopSold = new Set<string>();
@@ -272,9 +275,12 @@ export class World implements Arena {
       restorations?: Readonly<Record<string, number>>;
       /** Permanent reforge ranks; drops found mid-run carry them too. */
       relicRanks?: Readonly<Record<string, number>>;
+      /** Vault-owned relic ids; the merchant pool excludes them. */
+      vaultRelics?: readonly string[];
     } = {}
   ) {
     this.relicRanks = options.relicRanks;
+    this.vaultRelics = options.vaultRelics;
     if (options.sanctuary) {
       const building = buildingById(options.building ?? '');
       if (!building) throw new Error(`Unknown Sanctuary building: ${options.building ?? ''}`);
@@ -541,9 +547,30 @@ export class World implements Arena {
     };
   }
 
-  /** Shards a choice reroll costs on this floor (tunable). */
+  /** Shards a choice reroll costs on this floor (tunable); doubles per reroll spent on the same choice. */
   rerollCost(): number {
-    return ENGAGEMENT_TUNING.rerollBase + ENGAGEMENT_TUNING.rerollPerDepth * this.run.depth;
+    const base = ENGAGEMENT_TUNING.rerollBase + ENGAGEMENT_TUNING.rerollPerDepth * this.run.depth;
+    return base * 2 ** (this.run.pendingChoices[0]?.rerolls ?? 0);
+  }
+
+  /**
+   * Rolls one offer and owns the epic-pity counter: an offer containing an
+   * epic resets it, an epic-less offer advances it. Rerolls use the pity
+   * flag at the threshold without advancing the counter.
+   */
+  private rollOffer(count: number, luck: 'normal' | 'generous'): string[] {
+    const pity = this.run.stats.draftsSinceEpic >= 11;
+    const options = rollChoices(
+      this.rng,
+      this.player.upgrades,
+      count,
+      luck,
+      this.player.weapon,
+      pity
+    );
+    const hasEpic = options.some((id) => UPGRADES.find((u) => u.id === id)?.rarity === 'epic');
+    this.run.stats.draftsSinceEpic = hasEpic ? 0 : this.run.stats.draftsSinceEpic + 1;
+    return options;
   }
 
   /** Buys a fresh set of options for the pending choice. Returns false when unaffordable. */
@@ -553,11 +580,17 @@ export class World implements Arena {
     const cost = this.rerollCost();
     if (this.player.shards < cost) return false;
     // Chest and shrine offers keep their better odds; only a level-up is a plain roll.
+    // A reroll at the pity threshold inherits the guarantee but never advances
+    // the counter; it resets only when pity actually fired.
     const luck = choice.source === 'level' ? 'normal' : 'generous';
-    const options = rollChoices(this.rng, this.player.upgrades, 3, luck, this.player.weapon);
+    const pity = this.run.stats.draftsSinceEpic >= 11;
+    const options = rollChoices(this.rng, this.player.upgrades, 3, luck, this.player.weapon, pity);
     if (options.length === 0) return false;
     this.player.shards -= cost;
     choice.options = options;
+    choice.rerolls = (choice.rerolls ?? 0) + 1;
+    if (pity && options.some((id) => UPGRADES.find((u) => u.id === id)?.rarity === 'epic'))
+      this.run.stats.draftsSinceEpic = 0;
     return true;
   }
 
@@ -598,24 +631,20 @@ export class World implements Arena {
     // stall refuses instead of charging 110+ for that. One free bag slot or one
     // empty worn slot is enough for the relic to be kept.
     if (itemId === 'relic') {
-      // Peek at the roll on a clone: a refused purchase must not advance the
-      // seeded loot stream, or the attempt becomes a free reroll. The stall
-      // sells only relics the walker does not already carry, and refuses
-      // when a full bag has nowhere to keep the previewed piece.
-      const preview = rollEquipment(
-        new Rng(this.rng.getState()),
-        this.run.depth,
-        this.rollContext('merchant')
-      );
-      const carried =
-        Object.values(p.equipment).some((i) => i?.defId === preview.id) ||
-        p.inventory.some((i) => i.defId === preview.id);
-      if (carried) return false;
-      if (
-        p.inventory.length >= INVENTORY_SLOTS &&
-        (p.equipment[preview.slot] || !weaponAllows(preview, p.weapon))
-      )
-        return false;
+      // The merchant pool excludes owned and carried defs, so the real roll
+      // can only land on something new; refuse cleanly when nothing is left
+      // to sell. Peek at the roll on a clone for the bag-full check: a refused
+      // purchase must not advance the seeded loot stream.
+      const excluded = new Set([...carriedRelicIds(this.run), ...(this.vaultRelics ?? [])]);
+      if (EQUIPMENT.every((d) => excluded.has(d.id))) return false;
+      if (p.inventory.length >= INVENTORY_SLOTS) {
+        const preview = rollEquipment(
+          new Rng(this.rng.getState()),
+          this.run.depth,
+          this.rollContext('merchant')
+        );
+        if (p.equipment[preview.slot] || !weaponAllows(preview, p.weapon)) return false;
+      }
     }
     p.shards -= item.cost;
     switch (itemId) {
@@ -772,7 +801,11 @@ export class World implements Arena {
     throughHurtIframes = false
   ): void {
     const p = this.player;
-    if (!throughHurtIframes && (p.invulnerable > 0 || p.action === 'dead')) {
+    if (p.action === 'dead') return;
+    // Through-hurt combo steps pierce hurt i-frames only: dodge grants
+    // (dash, spear art) and the soul anchor's long refusal still guard.
+    const guard = p.dashTime > 0 || (p.guardTime ?? 0) > 0 || p.invulnerable > HURT_IFRAMES;
+    if (p.invulnerable > 0 && !(throughHurtIframes && !guard)) {
       // A dash that carries the walker through a real attack pays the near
       // miss; i-frames left over after the dash do not.
       if (grazeable && p.dashTime > 0) this.graze(fromX, fromY);
@@ -1373,7 +1406,8 @@ export class World implements Arena {
       }
       this.run.pendingChoices.push({
         source: 'chest',
-        options: rollChoices(this.rng, p.upgrades, 3, 'generous', p.weapon),
+        options: this.rollOffer(3, 'generous'),
+        rerolls: 0,
       });
       this.giveChestLoot(target, 1);
       this.emit({ type: 'interact', kind: 'chest', x: target.x, y: target.y });
@@ -1432,7 +1466,8 @@ export class World implements Arena {
       target.used = true;
       this.run.pendingChoices.push({
         source: 'wayfarer',
-        options: rollChoices(this.rng, p.upgrades, 3, 'generous', p.weapon),
+        options: this.rollOffer(3, 'generous'),
+        rerolls: 0,
       });
       this.emit({ type: 'notice', text: this.rng.pick(WAYFARER_LINES) });
       this.emit({ type: 'interact', kind: 'wayfarer', x: target.x, y: target.y });
@@ -1506,7 +1541,8 @@ export class World implements Arena {
       p.potions = p.stats.maxPotions;
       this.run.pendingChoices.push({
         source: 'shrine',
-        options: rollChoices(this.rng, p.upgrades, 3, 'generous', p.weapon),
+        options: this.rollOffer(3, 'generous'),
+        rerolls: 0,
       });
       this.emit({ type: 'interact', kind: 'shrine', x: target.x, y: target.y });
     }
@@ -1697,13 +1733,14 @@ export class World implements Arena {
   /** Spends the armed hunter pressure: an elite stalker joins this fight. */
   private spawnStalker(room: Room): void {
     if (!this.stalkerArmed) return;
-    this.stalkerArmed = false;
     if (this.plan.roster.length === 0) return;
     const spot = this.spawnPoint(room);
     if (!spot) return;
-    // Pinned to a normal spawn so the stalker's profile is the same every time:
-    // without this the section's elite roll sometimes stacked a second 1.6x on
-    // top, making an identical stalker fight 60% harder on a hidden coin flip.
+    // The armed hunter is spent only once it actually joins: empty-roster
+    // trial floors keep the pressure for the next floor instead of silently
+    // eating it. The stalker is a true elite of its species (eliteOverride),
+    // so its profile is identical every time — no hidden stacking coin-flip.
+    this.stalkerArmed = false;
     const stalker = this.spawnEnemy(
       this.rng.pick(this.plan.roster),
       spot.x,
@@ -1711,11 +1748,8 @@ export class World implements Arena {
       room.id,
       false,
       1,
-      false
+      true
     );
-    stalker.elite = true;
-    stalker.maxHealth = Math.round(stalker.maxHealth * 1.5);
-    stalker.health = stalker.maxHealth;
     stalker.state = 'chase';
     this.emit({ type: 'notice', text: 'A stalker has picked up your scent.' });
     this.emit({ type: 'shake', strength: 6 });
@@ -1959,7 +1993,7 @@ export class World implements Arena {
     const xp = Math.round(
       enemy.def.xp * (1 + 0.1 * run.depth) * (enemy.elite ? 2 : 1) * flow * ENEMY_XP_SCALE
     );
-    const levels = grantXp(run, xp, () => rollChoices(this.rng, p.upgrades, 3, 'normal', p.weapon));
+    const levels = grantXp(run, xp, () => this.rollOffer(3, 'normal'));
     if (levels > 0) this.emit({ type: 'levelUp', level: p.level });
 
     const base = enemy.isBoss ? 30 : this.rng.int(1, 3) + (enemy.elite ? 5 : 0);
@@ -2105,12 +2139,17 @@ export class World implements Arena {
       if (item) worn.add(item.defId);
       else emptySlots.add(slot);
     }
+    const carried = new Set(carriedRelicIds(this.run));
     return {
       weapon: p.weapon,
-      carried: new Set(carriedRelicIds(this.run)),
+      carried,
       worn,
       emptySlots,
       source,
+      // The merchant never offers a def the walker carries or already banks.
+      ...(source === 'merchant'
+        ? { exclude: new Set([...carried, ...(this.vaultRelics ?? [])]) }
+        : {}),
     };
   }
 
@@ -2425,6 +2464,21 @@ export class World implements Arena {
   }
 
   /** Applies a hazard's damage (optionally) and emits its burst for the view. */
+  /** Hazard damage with knockback radial from the hazard's own centre. */
+  private hazardHit(e: Enemy, cx: number, cy: number, damage: number, knockback: number): void {
+    const len = Math.hypot(e.x - cx, e.y - cy) || 1;
+    this.damageEnemy(
+      e,
+      damage,
+      'hazard',
+      false,
+      knockback,
+      false,
+      (e.x - cx) / len,
+      (e.y - cy) / len
+    );
+  }
+
   private hazardBurst(h: Hazard, damage: boolean): void {
     this.emit({ type: 'hazardBurst', kind: h.kind, x: h.x, y: h.y, radius: h.radius });
     if (!damage) return;
@@ -2436,7 +2490,7 @@ export class World implements Arena {
     }
     for (const e of this.enemies)
       if (e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius) {
-        this.damageEnemy(e, h.damage, 'hazard', false, 60);
+        this.hazardHit(e, h.x, h.y, h.damage, 60);
         if (h.kind === 'flame') e.status = applyStatus(e.status ?? NO_STATUS, 'burn');
         if (h.kind === 'poison') e.status = applyStatus(e.status ?? NO_STATUS, 'mud');
       }
@@ -2547,13 +2601,7 @@ export class World implements Arena {
       );
     for (const e of this.enemies)
       if (e.state !== 'dying' && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius)
-        this.damageEnemy(
-          e,
-          Math.round(b.damage * (b.owner === 'player' ? 1 : 0.7)),
-          'hazard',
-          false,
-          240
-        );
+        this.hazardHit(e, b.x, b.y, Math.round(b.damage * (b.owner === 'player' ? 1 : 0.7)), 240);
     // Chain reaction: nearby bombs light off almost immediately.
     for (const other of this.bombs)
       if (Math.hypot(other.x - b.x, other.y - b.y) <= b.radius * 1.2)
@@ -2624,7 +2672,7 @@ export class World implements Arena {
     this.emit({ type: 'shake', strength: 7 });
     for (const e of this.enemies)
       if (e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) <= radius + e.radius)
-        this.damageEnemy(e, 50, 'hazard', false, 220);
+        this.hazardHit(e, h.x, h.y, 50, 220);
     const p = this.player;
     if (Math.hypot(p.x - h.x, p.y - h.y) <= radius + p.radius) this.damagePlayer(20, h.x, h.y, 260);
     this.igniteBreakables(h.x, h.y, radius, h);
@@ -2663,7 +2711,7 @@ export class World implements Arena {
     this.emit({ type: 'shake', strength: 3 });
     for (const e of this.enemies)
       if (e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) <= radius + e.radius)
-        this.damageEnemy(e, 24 + this.run.depth * 2, 'hazard', false, 120);
+        this.hazardHit(e, h.x, h.y, 24 + this.run.depth * 2, 120);
     // The flare cracks adjacent clay, crystal and wood, so clusters chain apart.
     for (const other of [...this.hazards]) {
       if (!isBreakable(other.kind) || other.kind === 'barrel' || other.disabled) continue;
@@ -2709,7 +2757,7 @@ export class World implements Arena {
         this.damagePlayer(b.damage, b.x, b.y, 200, true);
       for (const e of this.enemies)
         if (e.state !== 'dying' && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius)
-          this.damageEnemy(e, Math.round(b.damage * 0.6), 'hazard', false, 80);
+          this.hazardHit(e, b.x, b.y, Math.round(b.damage * 0.6), 80);
     }
   }
 
@@ -2727,7 +2775,7 @@ export class World implements Arena {
         this.damagePlayer(m.damage, m.x, m.y, 180, true);
       for (const e of this.enemies)
         if (e.state !== 'dying' && Math.hypot(e.x - m.x, e.y - m.y) <= MINE_RADIUS + e.radius)
-          this.damageEnemy(e, Math.round(m.damage * 0.5), 'hazard', false, 60);
+          this.hazardHit(e, m.x, m.y, Math.round(m.damage * 0.5), 60);
     }
   }
 
