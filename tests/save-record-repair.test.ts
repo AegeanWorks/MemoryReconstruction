@@ -66,7 +66,7 @@ describe('one bad entry in a progress record never costs the rest of it', () => 
       m.relicRanks = { ember_ward: 2, sun_core: 99 };
     });
     expect(meta.relicRanks.ember_ward).toBe(2);
-    expect(meta.relicRanks.sun_core).toBe(3);
+    expect(meta.relicRanks.sun_core).toBe(5);
   });
 
   it('keeps daily best scores when one day is damaged', () => {

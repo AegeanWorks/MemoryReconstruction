@@ -36,10 +36,12 @@ import {
   applyTrustFavour,
   applyRelicRequest,
   applyTribute,
+  bountyChoiceIndex,
   bountyForDay,
+  dailyBountyChoices,
+  weeklyBountyChoices,
   claimDailyBounty,
   claimWeeklyBounty,
-  dailyBounty,
   epilogueForNpc,
   nextQuestForNpc,
   npcStories,
@@ -53,15 +55,19 @@ import {
   type QuestSource,
   currentRelicRequest,
   stateAmbientLine,
-  weeklyBounty,
   rushMinutesLeft,
   stampContract,
   tributeCost,
   trustBonus,
   trustLevel,
 } from '../sim/quests';
-import { bankCarriedRelics, createRun, type RunState } from '../sim/run';
-import { EQUIPMENT, EQUIPMENT_SLOTS, INVENTORY_SLOTS, equipmentDef } from '../sim/equipment';
+import { bankCarriedRelics, carriedRelicIds, createRun, type RunState } from '../sim/run';
+import {
+  EQUIPMENT_SLOTS,
+  INVENTORY_SLOTS,
+  equipmentDef,
+  relicsExhaustedFor,
+} from '../sim/equipment';
 import { FEATS, flowMilestone, scoreRun } from '../sim/feats';
 import { buildingById } from '../sim/sanctuary';
 import { WEAPONS } from '../sim/weapons';
@@ -376,36 +382,38 @@ export class App {
         case 'enemyDied': {
           // Daily mark: every matching kill anywhere counts toward the board.
           const key = dailyKey();
-          const contract = dailyBounty(key);
+          const dailyNow = bountyForDay(this.meta.dailyBounty, key);
+          const contract = dailyBountyChoices(key)[bountyChoiceIndex(dailyNow.choice, 3)];
           // Scope the guard to today: yesterday's claimed flag must not stop today's hunt.
           const daily = bountyForDay(this.meta.dailyBounty, key);
           if (!e.boss && e.defId === contract.defId && !daily.claimed) {
             const progress = Math.min(contract.target, daily.kills + 1);
             this.meta = {
               ...this.meta,
-              dailyBounty: { key, kills: progress, claimed: false },
+              dailyBounty: { ...dailyNow, kills: progress, claimed: false },
             };
             this.store.saveMeta(this.meta);
             if (progress === contract.target)
               this.hud.toast(
-                `Daily mark complete: ${contract.name} ${progress}/${contract.target} — claim it in the quest log`
+                `Daily mark complete: ${contract.name} ${progress}/${contract.target} — claim it in the quest log or at the Notice Board`
               );
           }
           // Weekly contract: same kill-count pattern, one week per mark.
           const week = weeklyKey();
-          const weekly = weeklyBounty(week);
+          const weeklyNow = bountyForDay(this.meta.weeklyBounty, week);
+          const weekly = weeklyBountyChoices(week)[bountyChoiceIndex(weeklyNow.choice, 2)];
           // Same rollover rule for the week: last week's claim cannot block this one.
           const weeklyProgress = bountyForDay(this.meta.weeklyBounty, week);
           if (!e.boss && e.defId === weekly.defId && !weeklyProgress.claimed) {
             const progress = Math.min(weekly.target, weeklyProgress.kills + 1);
             this.meta = {
               ...this.meta,
-              weeklyBounty: { key: week, kills: progress, claimed: false },
+              weeklyBounty: { ...weeklyNow, kills: progress, claimed: false },
             };
             this.store.saveMeta(this.meta);
             if (progress === weekly.target)
               this.hud.toast(
-                `Weekly contract complete: ${weekly.name} ${progress}/${weekly.target} — claim it in the quest log`
+                `Weekly contract complete: ${weekly.name} ${progress}/${weekly.target} — claim it in the quest log or at the Notice Board`
               );
           }
           // Bestiary: count every kill and record a species on first sight.
@@ -929,6 +937,66 @@ export class App {
   private questLogTab = 'all';
 
   /** The quest journal; `overlay` opens it in the middle of a run from the pause menu. */
+  private claimDailyNow(rerender: () => void): void {
+    const settled = claimDailyBounty(this.meta, dailyKey());
+    if (!settled) return;
+    this.sound.click();
+    const prevMeta = this.meta;
+    this.meta = { ...this.meta, ...settled };
+    if (!this.store.saveMeta(this.meta)) {
+      this.meta = prevMeta;
+      this.screens.notice('The daily claim could not be saved — nothing was spent.');
+      return;
+    }
+    this.screens.notice(`Daily mark claimed · +${settled.reward} echoes`);
+    rerender();
+  }
+
+  private claimWeeklyNow(rerender: () => void): void {
+    const settled = claimWeeklyBounty(this.meta, weeklyKey());
+    if (!settled) return;
+    this.sound.click();
+    const prevMeta = this.meta;
+    this.meta = { ...this.meta, ...settled };
+    if (!this.store.saveMeta(this.meta)) {
+      this.meta = prevMeta;
+      this.screens.notice('The weekly claim could not be saved — nothing was spent.');
+      return;
+    }
+    this.screens.notice(`Weekly contract claimed · +${settled.reward} echoes`);
+    rerender();
+  }
+
+  private chooseDailyNow(choice: number, rerender: () => void): void {
+    const key = dailyKey();
+    const progress = bountyForDay(this.meta.dailyBounty, key);
+    if (progress.kills > 0 || progress.claimed) return;
+    const prevMeta = this.meta;
+    this.meta = { ...this.meta, dailyBounty: { ...progress, choice } };
+    if (!this.store.saveMeta(this.meta)) {
+      this.meta = prevMeta;
+      this.screens.notice('The mark choice could not be saved — nothing changed.');
+      return;
+    }
+    this.sound.click();
+    rerender();
+  }
+
+  private chooseWeeklyNow(choice: number, rerender: () => void): void {
+    const key = weeklyKey();
+    const progress = bountyForDay(this.meta.weeklyBounty, key);
+    if (progress.kills > 0 || progress.claimed) return;
+    const prevMeta = this.meta;
+    this.meta = { ...this.meta, weeklyBounty: { ...progress, choice } };
+    if (!this.store.saveMeta(this.meta)) {
+      this.meta = prevMeta;
+      this.screens.notice('The contract choice could not be saved — nothing changed.');
+      return;
+    }
+    this.sound.click();
+    rerender();
+  }
+
   private showQuestLog(back: () => void, overlay = false): void {
     if (overlay) {
       this.state = 'quests';
@@ -939,43 +1007,33 @@ export class App {
       this.renderWithState(() => {
         const key = dailyKey();
         const week = weeklyKey();
+        const dailyChoices = dailyBountyChoices(key);
+        const dailyProgress = bountyForDay(this.meta.dailyBounty, key);
+        const dailyIdx = bountyChoiceIndex(dailyProgress.choice, 3);
+        const weeklyChoices = weeklyBountyChoices(week);
+        const weeklyProgress = bountyForDay(this.meta.weeklyBounty, week);
+        const weeklyIdx = bountyChoiceIndex(weeklyProgress.choice, 2);
         this.screens.show(
           questLogScreen(
             this.meta,
             this.questSnapshotNow(),
-            { contract: dailyBounty(key), progress: bountyForDay(this.meta.dailyBounty, key) },
             {
-              onClaimDaily: () => {
-                const settled = claimDailyBounty(this.meta, key);
-                if (!settled) return;
-                this.sound.click();
-                const prevMeta = this.meta;
-                this.meta = { ...this.meta, ...settled };
-                if (!this.store.saveMeta(this.meta)) {
-                  this.meta = prevMeta;
-                  this.screens.notice('The daily claim could not be saved — nothing was spent.');
-                  return;
-                }
-                this.screens.notice(`Daily mark claimed · +${settled.reward} echoes`);
-                render();
-              },
+              choices: dailyChoices,
+              contract: dailyChoices[dailyIdx],
+              progress: dailyProgress,
+              choiceIndex: dailyIdx,
+              onClaimDaily: () => this.claimDailyNow(render),
+              onChooseDaily: (i) => this.chooseDailyNow(i, render),
+            },
+            {
+              onClaimDaily: () => this.claimDailyNow(render),
               weekly: {
-                contract: weeklyBounty(week),
-                progress: bountyForDay(this.meta.weeklyBounty, week),
-                onClaim: () => {
-                  const settled = claimWeeklyBounty(this.meta, week);
-                  if (!settled) return;
-                  this.sound.click();
-                  const prevMeta = this.meta;
-                  this.meta = { ...this.meta, ...settled };
-                  if (!this.store.saveMeta(this.meta)) {
-                    this.meta = prevMeta;
-                    this.screens.notice('The weekly claim could not be saved — nothing was spent.');
-                    return;
-                  }
-                  this.screens.notice(`Weekly contract claimed · +${settled.reward} echoes`);
-                  render();
-                },
+                choices: weeklyChoices,
+                contract: weeklyChoices[weeklyIdx],
+                progress: weeklyProgress,
+                choiceIndex: weeklyIdx,
+                onClaim: () => this.claimWeeklyNow(render),
+                onChooseWeekly: (i) => this.chooseWeeklyNow(i, render),
               },
               initialTab: this.questLogTab,
               onTab: (key) => {
@@ -1044,6 +1102,34 @@ export class App {
               render();
             },
             onVisit: (npcId) => this.showNpc(npcId),
+            daily: (() => {
+              const key = dailyKey();
+              const choices = dailyBountyChoices(key);
+              const progress = bountyForDay(this.meta.dailyBounty, key);
+              return {
+                contract: choices[bountyChoiceIndex(progress.choice, 3)],
+                progress,
+                onClaim: () => this.claimDailyNow(render),
+              };
+            })(),
+            weekly: (() => {
+              const week = weeklyKey();
+              const choices = weeklyBountyChoices(week);
+              const progress = bountyForDay(this.meta.weeklyBounty, week);
+              return {
+                contract: choices[bountyChoiceIndex(progress.choice, 2)],
+                progress,
+                onClaim: () => this.claimWeeklyNow(render),
+              };
+            })(),
+            relicReady: Object.keys(NPCS)
+              .map((npcId) => {
+                const current = currentRelicRequest(this.meta, npcId);
+                return current && this.meta.vault.includes(current.defId)
+                  ? { npcId, relicName: equipmentDef(current.defId).name }
+                  : undefined;
+              })
+              .filter((row): row is { npcId: string; relicName: string } => !!row),
             onOpenLog: () => this.showQuestLog(() => this.showNoticeBoard()),
             onBack: () => this.showHub(),
           })
@@ -1938,7 +2024,7 @@ export class App {
               maxBagSlots: INVENTORY_SLOTS,
               wornSlots: EQUIPMENT_SLOTS.filter((slot) => !!world.player.equipment[slot]).length,
               maxWornSlots: EQUIPMENT_SLOTS.length,
-              relicsExhausted: this.meta.vault.length >= EQUIPMENT.length,
+              relicsExhausted: relicsExhaustedFor(this.meta.vault, carriedRelicIds(world.run)),
             },
             onBuy: (id) => {
               if (world.buyFromShop(targetId, id)) this.sound.click();

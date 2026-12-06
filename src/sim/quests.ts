@@ -1,5 +1,5 @@
 /** NPCs and their quests. Progress is derived from the save, never stored twice. */
-import { MEMORY_FRAGMENTS } from './content';
+import { FLOOR_PLANS, MEMORY_FRAGMENTS } from './content';
 import { EQUIPMENT } from './equipment';
 import {
   reforgeRefundEchoes,
@@ -597,6 +597,8 @@ export interface DailyBounty {
   name: string;
   target: number;
   reward: number;
+  /** Which road this contract is; builders always set it, legacy literals may omit it. */
+  road?: 'standard' | 'short' | 'long';
 }
 
 const DAILY_BOUNTY_POOL: ReadonlyArray<{ defId: string; name: string }> = [
@@ -625,30 +627,57 @@ export function dailyBounty(key: string): DailyBounty {
   const idx =
     ((day % DAILY_BOUNTY_POOL.length) + DAILY_BOUNTY_POOL.length) % DAILY_BOUNTY_POOL.length;
   const pick = DAILY_BOUNTY_POOL[idx];
-  return { defId: pick.defId, name: pick.name, target: 12, reward: 250 };
+  return { defId: pick.defId, name: pick.name, target: 12, reward: 250, road: 'standard' };
+}
+
+/** The three daily roads: legacy mark, a shallow short road, and a long road. */
+export function dailyBountyChoices(key: string): DailyBounty[] {
+  const day = dayOrdinal(key);
+  const idx = ((day % 8) + 8) % 8;
+  const short = DAILY_BOUNTY_POOL[((day % 4) + 4) % 4];
+  const long = DAILY_BOUNTY_POOL[(idx + 3) % 8];
+  return [
+    dailyBounty(key),
+    { defId: short.defId, name: short.name, target: 8, reward: 150, road: 'short' },
+    { defId: long.defId, name: long.name, target: 18, reward: 400, road: 'long' },
+  ];
 }
 
 export interface BountyProgress {
   key: string;
   kills: number;
   claimed: boolean;
+  /** Chosen road index (0 standard, 1 short, 2 long daily only). */
+  choice: number;
+}
+
+/** Resolves a stored choice to a valid index; anything invalid reads as standard. */
+export function bountyChoiceIndex(choice: number | undefined, options: number): number {
+  return choice !== undefined && Number.isInteger(choice) && choice >= 0 && choice < options
+    ? choice
+    : 0;
 }
 
 /** Fresh progress for a new day; stale days reset instead of carrying over. */
 export function bountyForDay(bounty: BountyProgress, key: string): BountyProgress {
-  return bounty.key === key ? bounty : { key, kills: 0, claimed: false };
+  return bounty.key === key ? bounty : { key, kills: 0, claimed: false, choice: 0 };
 }
 
 export function claimDailyBounty(
   meta: { echoes: number; dailyBounty: BountyProgress },
   key: string
 ): { echoes: number; dailyBounty: BountyProgress; reward: number } | undefined {
-  const contract = dailyBounty(key);
   const progress = bountyForDay(meta.dailyBounty, key);
+  const contract = dailyBountyChoices(key)[bountyChoiceIndex(progress.choice, 3)];
   if (progress.claimed || progress.kills < contract.target) return undefined;
   return {
     echoes: meta.echoes + contract.reward,
-    dailyBounty: { ...progress, kills: Math.min(progress.kills, contract.target), claimed: true },
+    dailyBounty: {
+      ...progress,
+      choice: bountyChoiceIndex(progress.choice, 3),
+      kills: Math.min(progress.kills, contract.target),
+      claimed: true,
+    },
     reward: contract.reward,
   };
 }
@@ -667,27 +696,59 @@ const WEEKLY_BOUNTY_POOL: ReadonlyArray<{ defId: string; name: string }> = [
   { defId: 'ossuary_chanter', name: 'Ossuary Chanters' },
 ];
 
-export function weeklyBounty(key: string): DailyBounty {
+function weekOrdinal(key: string): number {
   const match = /^(\d{4})-W(\d{2})$/.exec(key);
-  const weeks = match ? Number(match[1]) * 53 + Number(match[2]) : dayOrdinal(key);
+  return match ? Number(match[1]) * 53 + Number(match[2]) : dayOrdinal(key);
+}
+
+export function weeklyBounty(key: string): DailyBounty {
+  const weeks = weekOrdinal(key);
   const idx =
     ((weeks % WEEKLY_BOUNTY_POOL.length) + WEEKLY_BOUNTY_POOL.length) % WEEKLY_BOUNTY_POOL.length;
   const pick = WEEKLY_BOUNTY_POOL[idx];
-  return { defId: pick.defId, name: pick.name, target: 40, reward: 800 };
+  return { defId: pick.defId, name: pick.name, target: 40, reward: 800, road: 'standard' };
+}
+
+const WEEKLY_SHORT_POOL = [WEEKLY_BOUNTY_POOL[2], WEEKLY_BOUNTY_POOL[4], WEEKLY_BOUNTY_POOL[1]];
+
+/** The two weekly roads: the legacy mark and a shallower short road. */
+export function weeklyBountyChoices(key: string): DailyBounty[] {
+  const weeks = weekOrdinal(key);
+  const pick = WEEKLY_SHORT_POOL[((weeks % 3) + 3) % 3];
+  return [
+    weeklyBounty(key),
+    { defId: pick.defId, name: pick.name, target: 24, reward: 450, road: 'short' },
+  ];
 }
 
 export function claimWeeklyBounty(
   meta: { echoes: number; weeklyBounty: BountyProgress },
   key: string
 ): { echoes: number; weeklyBounty: BountyProgress; reward: number } | undefined {
-  const contract = weeklyBounty(key);
   const progress = bountyForDay(meta.weeklyBounty, key);
+  const contract = weeklyBountyChoices(key)[bountyChoiceIndex(progress.choice, 2)];
   if (progress.claimed || progress.kills < contract.target) return undefined;
   return {
     echoes: meta.echoes + contract.reward,
-    weeklyBounty: { ...progress, kills: Math.min(progress.kills, contract.target), claimed: true },
+    weeklyBounty: {
+      ...progress,
+      choice: bountyChoiceIndex(progress.choice, 2),
+      kills: Math.min(progress.kills, contract.target),
+      claimed: true,
+    },
     reward: contract.reward,
   };
+}
+
+/** First section (1-based) whose roster includes the species, if any does. */
+export function firstSectionForSpecies(defId: string): number | undefined {
+  let best: number | undefined;
+  for (const plan of FLOOR_PLANS) {
+    if (!plan.roster.includes(defId)) continue;
+    const section = plan.depth + 1;
+    if (best === undefined || section < best) best = section;
+  }
+  return best;
 }
 
 export interface QuestClaimMeta {

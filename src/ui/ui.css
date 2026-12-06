@@ -3031,7 +3031,8 @@
   width: min(720px, 92vw);
   margin-top: 12px;
 }
-.quest-section.hidden {
+.quest-section.hidden,
+.quest-card.hidden {
   display: none;
 }
 .quest-section-head {

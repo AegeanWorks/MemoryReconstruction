@@ -695,7 +695,10 @@ describe('overkill', () => {
     stepFor(world, 0.5);
     const a = world.enemies[0];
     const b = world.enemies[1] ?? world.enemies[0];
-    // Place b close to a.
+    // Place b close to a, on open floor beside the player (wave 44 spill
+    // needs line of sight between them).
+    a.x = world.player.x + 40;
+    a.y = world.player.y;
     b.x = a.x + 30;
     b.y = a.y;
     b.state = 'chase';

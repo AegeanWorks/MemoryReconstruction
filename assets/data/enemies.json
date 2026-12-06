@@ -377,6 +377,15 @@
     "crystal_parry",
     "refracting_slash",
     "light_burst"
+   ],
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "crystal_slam"
+     ],
+     "speedMult": 1.1
+    }
    ]
   },
   {
@@ -869,7 +878,16 @@
     "texture": "enemy_crystal_guardian",
     "width": 48,
     "height": 64
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "cinder_ring"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "leviathan",
@@ -977,7 +995,23 @@
     "texture": "enemy_forgotten",
     "width": 96,
     "height": 96
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "thorn_spiral"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "thorn_beam"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "cog_hound",
@@ -1067,7 +1101,16 @@
     "texture": "enemy_clockwork_regent",
     "width": 96,
     "height": 96
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "clockwork_mines"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "bog_leech",
@@ -1157,7 +1200,23 @@
     "texture": "enemy_mire_sovereign",
     "width": 96,
     "height": 96
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "mire_quake"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "mire_volley"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "bombardier",
@@ -1376,7 +1435,23 @@
     "texture": "enemy_bone_tyrant",
     "width": 96,
     "height": 96
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "bone_pillars"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "bone_slam"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "ossuary_chanter",
@@ -2415,7 +2490,7 @@
   {
    "id": "drowned_blademaster",
    "name": "Drowned Blademaster",
-   "description": "The harbor's fallen sword-master. Three-swing forms, closing dashes, sweeping arcs and crushing slams — the complete art, drowned.",
+   "description": "The harbor's fallen sword-master. Three-swing forms, closing dashes, a dragging tether and a blink that lands like a wave.",
    "type": "drowned_blademaster",
    "biome": "tide",
    "stats": {
@@ -2428,7 +2503,7 @@
    "ai": {
     "behavior": "boss",
     "attackRange": 65,
-    "attackCooldown": 1.2
+    "attackCooldown": 1.1
    },
    "hitbox": {
     "width": 48,
@@ -2447,7 +2522,23 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "drowned_sweep"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "drowned_slam"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "storm_warlord",
@@ -2459,13 +2550,13 @@
     "health": 480,
     "maxHealth": 480,
     "damage": 34,
-    "speed": 125,
+    "speed": 118,
     "xpValue": 550
    },
    "ai": {
     "behavior": "boss",
     "attackRange": 70,
-    "attackCooldown": 1.2
+    "attackCooldown": 1.35
    },
    "hitbox": {
     "width": 48,
@@ -2484,7 +2575,23 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "stormlord_dash"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "stormlord_ring"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "gutter_runner",
@@ -3836,35 +3943,6 @@
      "death"
     ]
    }
-  }
- ],
- "eliteModifiers": [
-  {
-   "name": "Veteran",
-   "healthMult": 1.5,
-   "damageMult": 1.2,
-   "xpMult": 1.5,
-   "color": 16755200,
-   "chance": 0.08
-  },
-  {
-   "name": "Champion",
-   "healthMult": 2,
-   "damageMult": 1.5,
-   "speedMult": 1.2,
-   "xpMult": 2,
-   "color": 16733440,
-   "chance": 0.03
-  },
-  {
-   "name": "Nightmare",
-   "healthMult": 3,
-   "damageMult": 2,
-   "speedMult": 1.3,
-   "armorMult": 2,
-   "xpMult": 5,
-   "color": 11141375,
-   "chance": 0.01
   }
  ]
 }

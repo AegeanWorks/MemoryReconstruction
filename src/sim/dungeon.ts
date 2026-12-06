@@ -132,7 +132,7 @@ export function generateFloor(seed: number, depth: number, options: FloorOptions
   let links = options.bossOnly ? [] : linkCells(rng, cells, layout !== 'spine');
   let spurIndex = -1;
   if (!options.bossOnly && !options.finale && depth >= 1) {
-    const ensured = ensureSpur(cells, links);
+    const ensured = ensureSpur(cells, links, depth >= 2 ? 4 : 3);
     cells = ensured.cells;
     links = ensured.links;
     spurIndex = ensured.spurIndex;
@@ -233,51 +233,68 @@ export function generateFloor(seed: number, depth: number, options: FloorOptions
  */
 function ensureSpur(
   cells: Cell[],
-  links: Array<[number, number]>
+  links: Array<[number, number]>,
+  targetDeadEnds: number
 ): { cells: Cell[]; links: Array<[number, number]>; spurIndex: number } {
-  const degree = cells.map(() => 0);
-  for (const [a, b] of links) {
-    degree[a]++;
-    degree[b]++;
-  }
-  // A non-start dead end in the link graph already guarantees a vault host;
-  // pin it as the reserved spur so the boss pick cannot claim it.
-  const existing = cells.findIndex((_, i) => i !== 0 && degree[i] === 1);
-  if (existing >= 0) return { cells, links, spurIndex: existing };
-  const occupied = new Map(cells.map((c, i) => [cellKey(c), i]));
-  const distances = cellDistances(cells.length, links);
-  let best: Cell | undefined;
-  let bestHost = -1;
-  let bestScore = -1;
-  for (let y = 0; y < GRID_H; y++) {
-    for (let x = 0; x < GRID_W; x++) {
-      if (occupied.has(cellKey({ x, y }))) continue;
-      const hosts = (
-        [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ] as const
-      )
-        .map(([dx, dy]) => occupied.get(cellKey({ x: x + dx, y: y + dy })))
-        .filter((i): i is number => i !== undefined);
-      if (hosts.length !== 1) continue;
-      const host = hosts[0];
-      const score = distances[host] ?? 0;
-      if (score > bestScore) {
-        bestScore = score;
-        best = { x, y };
-        bestHost = host;
+  let curCells = [...cells];
+  let curLinks = [...links];
+  let added = -1;
+  const degrees = (): number[] => {
+    const deg = curCells.map(() => 0);
+    for (const [a, b] of curLinks) {
+      deg[a]++;
+      deg[b]++;
+    }
+    return deg;
+  };
+  const nonStartDead = (): number => {
+    const deg = degrees();
+    return curCells.filter((_, i) => i !== 0 && deg[i] === 1).length;
+  };
+  // Grow spare dead ends until the floor has enough for boss + vault + a
+  // detour pick. Hosts must be degree >= 2 so the spur nets a new dead end
+  // instead of just moving the old one. No RNG draws: seeded streams after
+  // generation are untouched.
+  while (nonStartDead() < targetDeadEnds) {
+    const deg = degrees();
+    const distances = cellDistances(curCells.length, curLinks);
+    const occupied = new Map(curCells.map((c, i) => [cellKey(c), i]));
+    let best: Cell | undefined;
+    let bestHost = -1;
+    let bestScore = -1;
+    for (let y = 0; y < GRID_H; y++) {
+      for (let x = 0; x < GRID_W; x++) {
+        if (occupied.has(cellKey({ x, y }))) continue;
+        const hosts = (
+          [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ] as const
+        )
+          .map(([dx, dy]) => occupied.get(cellKey({ x: x + dx, y: y + dy })))
+          .filter((i): i is number => i !== undefined);
+        if (hosts.length !== 1) continue;
+        const host = hosts[0];
+        if ((deg[host] ?? 0) < 2) continue;
+        const score = distances[host] ?? 0;
+        if (score > bestScore) {
+          bestScore = score;
+          best = { x, y };
+          bestHost = host;
+        }
       }
     }
+    if (!best || bestHost < 0) break;
+    if (added < 0) added = curCells.length;
+    curLinks = [...curLinks, [bestHost, curCells.length] as [number, number]];
+    curCells = [...curCells, best];
   }
-  if (!best || bestHost < 0) return { cells, links, spurIndex: -1 };
-  return {
-    cells: [...cells, best],
-    links: [...links, [bestHost, cells.length] as [number, number]],
-    spurIndex: cells.length,
-  };
+  if (added >= 0) return { cells: curCells, links: curLinks, spurIndex: added };
+  const deg = degrees();
+  const existing = curCells.findIndex((_, i) => i !== 0 && deg[i] === 1);
+  return { cells: curCells, links: curLinks, spurIndex: existing };
 }
 
 function layoutCells(rng: Rng, layout: MapLayout, target: number): Cell[] {
@@ -298,7 +315,7 @@ function layoutCells(rng: Rng, layout: MapLayout, target: number): Cell[] {
                 : layout === 'atoll'
                   ? atollCells()
                   : layout === 'spire'
-                    ? spireCells()
+                    ? spireCells(rng)
                     : spineCells(rng, target);
   // Seeded dihedral flips: fixed skeletons repeat identically across seeds
   // and depths, so each one is mirrored per seed. Orthogonal adjacency is
@@ -328,12 +345,14 @@ function atollCells(): Cell[] {
  * A militant spire: one long vertical ward with drill cells jutting off
  * alternating sides. Built for the Howling Spire's straight-up assault.
  */
-function spireCells(): Cell[] {
+function spireCells(rng: Rng): Cell[] {
   const cells: Cell[] = [];
   cells.push({ x: 3, y: 5 });
   for (let y = 4; y >= 0; y--) cells.push({ x: 3, y });
   cells.push({ x: 2, y: 1 }, { x: 4, y: 2 }, { x: 2, y: 3 }, { x: 4, y: 4 });
-  return cells;
+  // Shuffle the non-start cells (the spine pattern): array order breaks
+  // distance ties, so the boss and vault cells vary per seed.
+  return [cells[0], ...rng.shuffle(cells.slice(1))];
 }
 
 /** A diamond of cells: a central hall with four tapering approaches. */

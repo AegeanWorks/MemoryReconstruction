@@ -1062,18 +1062,16 @@ export function bestiaryDetail(id: string, seen: boolean, kills = 0): BestiaryDe
   };
   if (seen) {
     // Quote the spawned numbers at the species' home depth, not the base
-    // record: depth health scaling, the boss-only trial multiplier, and the
-    // capped room damage growth all move the real fight by multiples.
+    // record: depth health scaling and the capped room damage growth move
+    // the real fight by multiples.
     const homeDepth = Math.max(
       0,
       GUARDIAN_IDS.has(id)
         ? FLOOR_PLANS.findIndex((p) => p.boss === id)
         : FLOOR_PLANS.findIndex((p) => p.roster.includes(id))
     );
-    const homePlan = FLOOR_PLANS[homeDepth];
-    const trialScale = GUARDIAN_IDS.has(id) && homePlan?.bossOnly ? 1.5 : 1;
     entry.stats = {
-      health: Math.max(0, Math.round(def.maxHealth * (1 + 0.22 * homeDepth) * trialScale)),
+      health: Math.max(0, Math.round(def.maxHealth * (1 + 0.22 * homeDepth))),
       damage: Math.max(
         0,
         Math.round(def.damage * enemyDamageMultiplier(homeDepth, ROOM_DAMAGE_CAP))

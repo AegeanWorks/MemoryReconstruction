@@ -41,6 +41,7 @@ import {
 import {
   EQUIPMENT,
   EQUIPMENT_SLOTS,
+  isJunkCommon,
   equipmentDef,
   INVENTORY_SLOTS,
   relicSellShards,
@@ -67,7 +68,7 @@ import type {
 } from './entities';
 import type { SimEvent } from './events';
 import { FlowField } from './pathing';
-import { moveAndCollide, separate } from './physics';
+import { hasLineOfSight, moveAndCollide, separate } from './physics';
 import { refreshStats, updatePlayer } from './player';
 import { Rng, floorSeed } from './rng';
 import { rageAfterHit, rageDamageScale } from './rage';
@@ -190,6 +191,15 @@ function safeInput(input: InputFrame, player: RunState['player']): InputFrame {
     aimX: Number.isFinite(aimX) ? aimX : player.x + Math.cos(player.aim),
     aimY: Number.isFinite(aimY) ? aimY : player.y + Math.sin(player.aim),
   };
+}
+
+/** Elite spawn chance by section and difficulty; nightmare keeps its edge deep. */
+export function eliteChance(depth: number, difficulty: string): number {
+  const nightmare = difficulty === 'nightmare';
+  return Math.min(
+    nightmare ? 0.48 : 0.4,
+    0.06 + 0.03 * Math.max(0, depth) + (nightmare ? 0.08 : 0)
+  );
 }
 
 export class World implements Arena {
@@ -421,6 +431,8 @@ export class World implements Arena {
       // the input layer already consumed their latches for this frame.
       if (input.attack) this.pendingTap.attack = true;
       if (input.bolt) this.pendingTap.bolt = true;
+      if (input.weapon >= 0) this.pendingTap.weapon = input.weapon;
+      if (input.interact) this.pendingTap.interact = true;
       if (input.dash) this.pendingTap.dash = true;
       if (input.bomb) this.pendingTap.bomb = true;
       if (input.trap) this.pendingTap.trap = true;
@@ -430,9 +442,11 @@ export class World implements Arena {
       if (input.manaPotion) this.pendingTap.manaPotion = true;
       return;
     }
-    if (Object.values(this.pendingTap).some(Boolean)) {
+    if (this.pendingTap.weapon !== undefined || Object.values(this.pendingTap).some(Boolean)) {
       input = {
         ...input,
+        weapon: input.weapon >= 0 ? input.weapon : (this.pendingTap.weapon ?? -1),
+        interact: input.interact || this.pendingTap.interact === true,
         attack: input.attack || this.pendingTap.attack === true,
         bolt: input.bolt || this.pendingTap.bolt === true,
         dash: input.dash || this.pendingTap.dash === true,
@@ -589,7 +603,7 @@ export class World implements Arena {
     this.player.shards -= cost;
     choice.options = options;
     choice.rerolls = (choice.rerolls ?? 0) + 1;
-    if (pity && options.some((id) => UPGRADES.find((u) => u.id === id)?.rarity === 'epic'))
+    if (options.some((id) => UPGRADES.find((u) => u.id === id)?.rarity === 'epic'))
       this.run.stats.draftsSinceEpic = 0;
     return true;
   }
@@ -762,6 +776,7 @@ export class World implements Arena {
             for (const other of this.enemies) {
               if (other === enemy || other.state === 'dying' || other.state === 'spawning')
                 continue;
+              if (!hasLineOfSight(this.grid, enemy.x, enemy.y, other.x, other.y)) continue;
               const d = Math.hypot(other.x - enemy.x, other.y - enemy.y);
               if (d < best) {
                 best = d;
@@ -804,7 +819,11 @@ export class World implements Arena {
     if (p.action === 'dead') return;
     // Through-hurt combo steps pierce hurt i-frames only: dodge grants
     // (dash, spear art) and the soul anchor's long refusal still guard.
-    const guard = p.dashTime > 0 || (p.guardTime ?? 0) > 0 || p.invulnerable > HURT_IFRAMES;
+    const guard =
+      p.dashTime > 0 ||
+      (p.guardTime ?? 0) > 0 ||
+      (p.soulTime ?? 0) > 0 ||
+      p.invulnerable > HURT_IFRAMES;
     if (p.invulnerable > 0 && !(throughHurtIframes && !guard)) {
       // A dash that carries the walker through a real attack pays the near
       // miss; i-frames left over after the dash do not.
@@ -855,6 +874,14 @@ export class World implements Arena {
     const heavy = taken >= p.stats.maxHealth * 0.12 || knockback >= 260;
     if (heavy && p.health > 0) {
       p.stagger = Math.max(p.stagger, 0.45);
+      // Pre-stagger buffers die at onset by design; presses during the
+      // stagger itself buffer fresh and fire on recovery.
+      p.attackBuffer = 0;
+      p.boltBuffer = 0;
+      p.dashBuffer = 0;
+      p.artBuffer = 0;
+      p.potionBuffer = 0;
+      p.manaPotionBuffer = 0;
       p.swingTime = -1;
       p.comboWindow = 0;
       if (p.action === 'attack') p.action = 'idle';
@@ -880,6 +907,7 @@ export class World implements Arena {
       refreshStats(p);
       p.health = Math.round(p.stats.maxHealth * 0.4);
       p.invulnerable = Math.max(p.invulnerable, 2);
+      p.soulTime = Math.max(p.soulTime ?? 0, 2);
       p.stagger = 0;
       this.emit({ type: 'soulAnchor', x: p.x, y: p.y });
       this.emit({ type: 'notice', text: 'The soul anchor shatters — death refused.' });
@@ -940,9 +968,7 @@ export class World implements Arena {
     // and letting an override flip the flag would silently double its reward.
     const elite =
       !asBoss &&
-      (eliteOverride ??
-        (depth > 0 &&
-          this.rng.chance(Math.min(0.4, 0.06 + 0.03 * depth + (nightmare ? 0.08 : 0)))));
+      (eliteOverride ?? (depth > 0 && this.rng.chance(eliteChance(depth, this.run.difficulty))));
     const enemy = createEnemy(this.nextId++, enemyDef(defId, asBoss), x, y, roomId, scale, elite);
     // Keep the authored move cycle readable but start at a seeded offset: two runs of the
     // same boss should not open with the identical sequence. Every move stays reachable.
@@ -2979,8 +3005,36 @@ export class World implements Arena {
         } else if (p.inventory.length < INVENTORY_SLOTS) {
           p.inventory.push(relic);
         } else {
-          sold = relicSellShards(def, relic.rank ?? 0);
-          p.shards += sold;
+          // Bag full: swap out plain junk instead of selling the new def.
+          // Banked junk sells first (collection-free), then unbanked,
+          // non-weapon before weapon, lowest uid within a tier.
+          const banked = new Set([...(this.vaultRelics ?? []), ...this.run.bankedRelics]);
+          const junkTier = (entry: EquipmentItem): number => {
+            const bankedDef = banked.has(entry.defId);
+            const weaponSlot = equipmentDef(entry.defId).slot === 'weapon';
+            return bankedDef ? (weaponSlot ? 1 : 0) : weaponSlot ? 3 : 2;
+          };
+          const junk = p.inventory
+            .filter(isJunkCommon)
+            .sort((x, y) => junkTier(x) - junkTier(y) || x.uid - y.uid)[0];
+          if (junk) {
+            const junkDef = equipmentDef(junk.defId);
+            p.inventory.splice(p.inventory.indexOf(junk), 1);
+            const price = relicSellShards(junkDef, 0);
+            p.shards += price;
+            this.emit({
+              type: 'equipment',
+              name: junkDef.name,
+              rarity: junkDef.rarity,
+              slot: junkDef.slot,
+              auto: false,
+              sold: price,
+            });
+            p.inventory.push(relic);
+          } else {
+            sold = relicSellShards(def, relic.rank ?? 0);
+            p.shards += sold;
+          }
         }
         this.emit({
           type: 'equipment',

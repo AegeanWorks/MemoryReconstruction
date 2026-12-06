@@ -212,7 +212,7 @@ describe('Aspect Shrine', () => {
 });
 
 describe('The Reforge', () => {
-  it('only reforges owned relics, up to three ranks, and charges echoes', () => {
+  it('only reforges owned relics, up to five ranks, and charges echoes', () => {
     expect(reforgeCost(progress(), 'echo_dagger')).toBeUndefined();
     const owned = progress({ vault: ['echo_dagger'], echoes: 500 });
     expect(reforgeCost(owned, 'echo_dagger')).toBe(25);
@@ -220,11 +220,16 @@ describe('The Reforge', () => {
     expect(relicRank(rank1, 'echo_dagger')).toBe(1);
     expect(rank1.echoes).toBe(475);
     expect(reforgeCost(rank1, 'echo_dagger')).toBe(50);
+    // Wave 44: ranks now run to five (rare ladder 25/50/80/115/165).
     const rank2 = reforgeRelic(rank1, 'echo_dagger')!;
+    expect(reforgeCost(rank2, 'echo_dagger')).toBe(80);
     const rank3 = reforgeRelic(rank2, 'echo_dagger')!;
     expect(relicRank(rank3, 'echo_dagger')).toBe(3);
-    expect(reforgeCost(rank3, 'echo_dagger')).toBeUndefined();
-    expect(reforgeRelic(rank3, 'echo_dagger')).toBeUndefined();
+    expect(reforgeCost(rank3, 'echo_dagger')).toBe(115);
+    const rank5 = reforgeRelic(reforgeRelic(rank3, 'echo_dagger')!, 'echo_dagger')!;
+    expect(relicRank(rank5, 'echo_dagger')).toBe(5);
+    expect(reforgeCost(rank5, 'echo_dagger')).toBeUndefined();
+    expect(reforgeRelic(rank5, 'echo_dagger')).toBeUndefined();
   });
 
   it('refuses when the echo price is not met', () => {

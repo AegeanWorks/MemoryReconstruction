@@ -45,7 +45,7 @@ describe('weapons', () => {
     const spear = world();
     for (const w of [sword, spear]) {
       const p = w.player;
-      const e = w.spawnEnemy('scavenger', p.x + 68, p.y, -1);
+      const e = w.spawnEnemy('scavenger', p.x + 84, p.y, -1);
       e.state = 'stagger';
       e.stateTime = 99;
       e.cooldown = 99;
@@ -57,8 +57,8 @@ describe('weapons', () => {
     sword.player.aim = 0;
     spear.player.aim = 0;
     spear.player.weapon = 'spear';
-    sword.step({ ...NO_INPUT, attack: true }, DT);
-    spear.step({ ...NO_INPUT, attack: true }, DT);
+    sword.step(frame(sword, { attack: true }), DT);
+    spear.step(frame(spear, { attack: true }), DT);
     step(sword, 25);
     step(spear, 20);
     expect(spearEnemy.health).toBeLessThan(beforeSpear);

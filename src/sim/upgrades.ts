@@ -443,9 +443,9 @@ function familyWeight(id: string, taken: Readonly<Record<string, number>>): numb
 /** Conditional capacity cards only pay through merchant bundles, so they
  * weigh half in every draft (flask and surge stay full weight). */
 const CAPACITY_WEIGHT: Readonly<Record<string, number>> = {
-  mana_rack: 0.5,
-  bomb_rig: 0.5,
-  trap_kit: 0.5,
+  mana_rack: 0.25,
+  bomb_rig: 0.25,
+  trap_kit: 0.25,
 };
 
 export function rollChoices(
@@ -471,7 +471,7 @@ export function rollChoices(
     const rarePlus = pool.filter((u) => u.rarity !== 'common');
     // Epic pity: on the twelfth straight epic-less offer the first card is
     // drawn from epics only, so the drought always ends there.
-    const epics = epicPity && rarePlusFirst ? pool.filter((u) => u.rarity === 'epic') : [];
+    const epics = epicPity && picked.length === 0 ? pool.filter((u) => u.rarity === 'epic') : [];
     const candidates =
       epics.length > 0 ? epics : rarePlusFirst && rarePlus.length > 0 ? rarePlus : pool;
     const cardWeight = (id: string, rarity: (typeof UPGRADES)[number]['rarity']): number =>

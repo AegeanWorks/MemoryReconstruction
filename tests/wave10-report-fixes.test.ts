@@ -39,7 +39,7 @@ describe('wave ten report fixes', () => {
     // (and with it the notice that used to fire there); quest and NPC
     // settlements still announce on the visible screen.
     for (const [start, end] of [
-      ['private showQuestLog(', 'private showQuestOverlay('],
+      ['private claimDailyNow(', 'private showQuestOverlay('],
       ['private showNpc(', 'private showSanctuaryMenu('],
     ]) {
       const slice = app.slice(app.indexOf(start), app.indexOf(end));

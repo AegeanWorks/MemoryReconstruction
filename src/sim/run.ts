@@ -557,6 +557,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.resonanceTime = counter(run.player.resonanceTime);
   run.player.attackBuffer = counter(run.player.attackBuffer);
   run.player.guardTime = counter(run.player.guardTime);
+  run.player.soulTime = counter(run.player.soulTime);
   run.player.boltBuffer = counter(run.player.boltBuffer);
   run.player.dashBuffer = counter(run.player.dashBuffer);
   run.player.stagger = counter(run.player.stagger);
@@ -587,6 +588,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.invulnerable = counter(run.player.invulnerable);
   run.player.hurtFlash = counter(run.player.hurtFlash);
   run.player.aim = signed(run.player.aim);
+  run.player.swingAim = signed(run.player.swingAim);
   run.player.dashGrazes = idList(run.player.dashGrazes);
   run.player.dashHits = idList(run.player.dashHits);
   if (run.difficulty !== 'story' && run.difficulty !== 'nightmare') run.difficulty = 'normal';

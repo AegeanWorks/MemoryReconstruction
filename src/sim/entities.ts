@@ -85,6 +85,10 @@ export interface Player {
   invulnerable: number;
   /** Dodge-granted i-frames (dash, spear art); combo follow-ups cannot pierce these. */
   guardTime?: number;
+  /** Soul-anchor refusal window; combo follow-ups cannot pierce it either. */
+  soulTime?: number;
+  /** Aim locked at swing start; spear thrusts resolve along it. */
+  swingAim?: number;
   knockX: number;
   knockY: number;
   /** Seconds of stagger left: heavy blows interrupt swings and slow the walker. */

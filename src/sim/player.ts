@@ -81,6 +81,7 @@ export function createPlayer(x: number, y: number): Player {
     stagger: 0,
     invulnerable: 0,
     guardTime: 0,
+    soulTime: 0,
     knockX: 0,
     knockY: 0,
     hurtFlash: 0,
@@ -123,16 +124,19 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   // Hold the buffer while a swing resolves. The greatsword's arcs last
   // 0.42-0.54s, so a tap early in the swing must survive longer than the
   // 0.18s window instead of being dropped before the swing ends.
-  if (p.swingTime < 0 && p.dashTime <= 0) p.attackBuffer = Math.max(0, p.attackBuffer - dt);
+  if (p.swingTime < 0 && p.dashTime <= 0 && p.stagger <= 0)
+    p.attackBuffer = Math.max(0, p.attackBuffer - dt);
   p.boltDeniedCd = Math.max(0, (p.boltDeniedCd ?? 0) - dt);
   // A bolt pressed during a dash waits for the dash to finish, just like a
   // strike; hold the buffer for the committed move instead of dropping it.
   p.guardTime = Math.max(0, (p.guardTime ?? 0) - dt);
-  if (p.dashTime <= 0 && p.boltCooldown <= 0) p.boltBuffer = Math.max(0, p.boltBuffer - dt);
-  if (p.dashTime <= 0) p.dashBuffer = Math.max(0, p.dashBuffer - dt);
-  if (p.dashTime <= 0 && (p.guardTime ?? 0) <= 0)
+  p.soulTime = Math.max(0, (p.soulTime ?? 0) - dt);
+  if (p.dashTime <= 0 && p.boltCooldown <= 0 && p.stagger <= 0)
+    p.boltBuffer = Math.max(0, p.boltBuffer - dt);
+  if (p.dashTime <= 0 && p.stagger <= 0) p.dashBuffer = Math.max(0, p.dashBuffer - dt);
+  if (p.dashTime <= 0 && (p.guardTime ?? 0) <= 0 && p.stagger <= 0)
     p.artBuffer = Math.max(0, (p.artBuffer ?? 0) - dt);
-  if (p.dashTime <= 0 && p.swingTime < 0 && (p.guardTime ?? 0) <= 0) {
+  if (p.dashTime <= 0 && p.swingTime < 0 && (p.guardTime ?? 0) <= 0 && p.stagger <= 0) {
     p.potionBuffer = Math.max(0, (p.potionBuffer ?? 0) - dt);
     p.manaPotionBuffer = Math.max(0, (p.manaPotionBuffer ?? 0) - dt);
   }
@@ -166,16 +170,19 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (input.trap && !staggered) placeTrap(arena);
   // Art and flasks pressed mid-dash are queued below, not fired inside the
   // i-frames; outside a dash they fire immediately (see the queued block).
-  if (input.dash && !staggered) {
+  if (input.dash) {
     if (p.dashTime > 0) {
       if (p.dashCharges >= 1) p.dashBuffer = DASH_BUFFER;
-    } else if (p.dashCharges >= 1) {
+    } else if (!staggered && p.dashCharges >= 1) {
       arena.run.stats.onboarding |= 4;
       startDash(arena, len > 1e-6 ? moveX : Math.cos(p.aim), len > 1e-6 ? moveY : Math.sin(p.aim));
+    } else if (staggered) {
+      // Taps during stagger buffer fresh and fire on the recovery frame.
+      p.dashBuffer = DASH_BUFFER;
     } else if (p.dashCharges + DASH_BUFFER / s.dashRecharge >= 1) {
       // A charge that refills inside the buffer window is not a miss: hold the press for it.
       p.dashBuffer = DASH_BUFFER;
-    } else {
+    } else if (!staggered) {
       arena.emit({ type: 'actionDenied', action: 'dash' });
     }
   }
@@ -183,11 +190,11 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (p.dashTime > 0) {
     // Strikes, bolts, arts and flasks pressed mid-dash wait for the dash to
     // finish instead of being swallowed by it (or firing inside i-frames).
-    if (input.attack && !staggered) p.attackBuffer = ATTACK_BUFFER;
-    if (input.bolt && !staggered) p.boltBuffer = BOLT_BUFFER;
-    if (input.art && !staggered) p.artBuffer = ATTACK_BUFFER;
-    if (input.potion && !staggered) p.potionBuffer = ATTACK_BUFFER;
-    if (input.manaPotion && !staggered) p.manaPotionBuffer = ATTACK_BUFFER;
+    if (input.attack) p.attackBuffer = ATTACK_BUFFER;
+    if (input.bolt) p.boltBuffer = BOLT_BUFFER;
+    if (input.art) p.artBuffer = ATTACK_BUFFER;
+    if (input.potion) p.potionBuffer = ATTACK_BUFFER;
+    if (input.manaPotion) p.manaPotionBuffer = ATTACK_BUFFER;
     updateDash(arena, dt);
     return;
   }
@@ -204,33 +211,20 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     }
   }
 
-  // Arts fire the frame the walker is grounded and unguarded. Flasks also
-  // wait out a swing: heal-or-hit is a real choice on committed arcs.
-  if (!staggered) {
-    const guarding = (p.guardTime ?? 0) > 0;
-    if (input.art || (p.artBuffer ?? 0) > 0) {
-      if (guarding) p.artBuffer = ATTACK_BUFFER;
-      else {
-        p.artBuffer = 0;
-        useWeaponArt(arena);
-      }
-    }
-    if (input.potion || (p.potionBuffer ?? 0) > 0) {
-      if (guarding || p.swingTime >= 0) p.potionBuffer = ATTACK_BUFFER;
-      else {
-        p.potionBuffer = 0;
-        drinkPotion(arena);
-      }
-    }
-    if (input.manaPotion || (p.manaPotionBuffer ?? 0) > 0) {
-      if (guarding || p.swingTime >= 0) p.manaPotionBuffer = ATTACK_BUFFER;
-      else {
-        p.manaPotionBuffer = 0;
-        drinkManaPotion(arena);
-      }
+  // Arts fire the frame the walker is grounded and unguarded; a tap during
+  // stagger buffers instead of vanishing. Flasks execute after updateSwing
+  // below so a heal queued beside an attack lands at the chain frame.
+  if (staggered) {
+    if (input.art) p.artBuffer = ATTACK_BUFFER;
+  } else if (input.art || (p.artBuffer ?? 0) > 0) {
+    if ((p.guardTime ?? 0) > 0) p.artBuffer = ATTACK_BUFFER;
+    else {
+      p.artBuffer = 0;
+      useWeaponArt(arena);
     }
   }
 
+  if (input.bolt && staggered) p.boltBuffer = BOLT_BUFFER;
   if ((input.bolt || p.boltBuffer > 0) && !staggered) {
     const boltTapped = input.bolt || p.boltBuffer > 0;
     if (fireBolt(arena)) {
@@ -247,8 +241,8 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       p.boltBuffer = BOLT_BUFFER;
     }
   }
-  if (input.attack && !staggered) {
-    if (p.swingTime < 0) {
+  if (input.attack) {
+    if (!staggered && p.swingTime < 0) {
       arena.run.stats.onboarding |= 1;
       startSwing(arena);
       p.attackBuffer = 0;
@@ -259,6 +253,28 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     }
   }
   if (p.swingTime >= 0) updateSwing(arena, dt);
+  // Flasks fire at the swing boundary, before a buffered attack chains:
+  // heal-or-hit stays a choice, but the heal is not starved a full swing.
+  if (staggered) {
+    if (input.potion) p.potionBuffer = ATTACK_BUFFER;
+    if (input.manaPotion) p.manaPotionBuffer = ATTACK_BUFFER;
+  } else {
+    const guarding = (p.guardTime ?? 0) > 0;
+    if (input.potion || (p.potionBuffer ?? 0) > 0) {
+      if (guarding || p.swingTime >= 0) p.potionBuffer = ATTACK_BUFFER;
+      else {
+        p.potionBuffer = 0;
+        drinkPotion(arena);
+      }
+    }
+    if (input.manaPotion || (p.manaPotionBuffer ?? 0) > 0) {
+      if (guarding || p.swingTime >= 0) p.manaPotionBuffer = ATTACK_BUFFER;
+      else {
+        p.manaPotionBuffer = 0;
+        drinkManaPotion(arena);
+      }
+    }
+  }
   if (p.swingTime < 0 && p.attackBuffer > 0 && !staggered) {
     p.attackBuffer = 0;
     arena.run.stats.onboarding |= 1;
@@ -474,7 +490,7 @@ function useWeaponArt(arena: Arena): void {
       if (!hasLineOfSight(arena.grid, ox, oy, enemy.x, enemy.y)) continue;
       const hit = rollDamage(
         arena.rng,
-        p.stats.meleeDamage * 1.85,
+        p.stats.meleeDamage * 1.85 * spearTipScale(Math.hypot(enemy.x - ox, enemy.y - oy), 150),
         p.stats.critChance,
         p.stats.critMultiplier
       );
@@ -554,6 +570,8 @@ function startSwing(arena: Arena): void {
   p.swingTime = 0;
   p.swingHitDone = false;
   p.swingLanded = 0;
+  // Spear thrusts commit to the swing-start aim; wide arcs keep tracking.
+  p.swingAim = p.aim;
   // A forward step makes each swing feel committed; spears travel, greatswords plant.
   const lunge = weapon.steps[p.combo].lunge;
   p.knockX += Math.cos(p.aim) * lunge;
@@ -585,10 +603,11 @@ function resolveSwing(arena: Arena): void {
   const p = arena.player;
   const weapon = weaponDef(p.weapon);
   const step = weapon.steps[p.combo];
+  const aim = weapon.id === 'spear' ? (p.swingAim ?? p.aim) : p.aim;
   let landed = 0;
   for (const enemy of arena.enemies) {
     if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
-    if (!inArc(p.x, p.y, p.aim, step.reach, step.halfArc, enemy.x, enemy.y, enemy.radius)) continue;
+    if (!inArc(p.x, p.y, aim, step.reach, step.halfArc, enemy.x, enemy.y, enemy.radius)) continue;
     if (!hasLineOfSight(arena.grid, p.x, p.y, enemy.x, enemy.y)) continue;
     const dist = Math.hypot(enemy.x - p.x, enemy.y - p.y);
     // The spear rewards spacing: a graded ramp from haft to tip.
@@ -605,11 +624,11 @@ function resolveSwing(arena: Arena): void {
     landed++;
   }
   // Swings also break destructible props in the arc they carve, not behind the player.
-  arena.hitHazards(p.x, p.y, step.reach, p.stats.meleeDamage * step.damage, p.aim, step.halfArc);
+  arena.hitHazards(p.x, p.y, step.reach, p.stats.meleeDamage * step.damage, aim, step.halfArc);
   const finisher = p.combo === weapon.steps.length - 1;
   if (finisher && (p.stats.shockwave || weapon.finisherShockwave)) {
-    const cx = p.x + Math.cos(p.aim) * 30;
-    const cy = p.y + Math.sin(p.aim) * 30;
+    const cx = p.x + Math.cos(aim) * 30;
+    const cy = p.y + Math.sin(aim) * 30;
     if (landed > 0) {
       arena.emit({ type: 'shockwave', x: cx, y: cy, radius: SHOCKWAVE_RADIUS });
       for (const enemy of arena.enemies) {

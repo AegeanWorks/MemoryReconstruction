@@ -10,7 +10,7 @@ const store = readFileSync(join(__dirname, '../src/save/SaveStore.ts'), 'utf8');
 describe('save caps come from the sim', () => {
   it('keeps the same numeric caps as the hand-written schema', () => {
     expect(DASH_TRAINING_COSTS).toHaveLength(2);
-    expect(REFORGE_MAX).toBe(3);
+    expect(REFORGE_MAX).toBe(5);
     expect(MAX_TRUST).toBe(3);
   });
 
@@ -18,7 +18,8 @@ describe('save caps come from the sim', () => {
     expect(store).toContain('DASH_TRAINING_COSTS.length');
     expect(store).toContain('REFORGE_MAX');
     expect(store).toContain('MAX_TRUST');
-    expect(store).not.toContain('.max(2)');
+    // The one literal cap left is the bounty road index (0..2), not a sim cap.
+    expect(store.match(/\.max\(2\)/g)).toHaveLength(1);
     expect(store).not.toContain('.max(3)');
   });
 

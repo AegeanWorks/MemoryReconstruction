@@ -1279,26 +1279,29 @@ describe('daily mark', () => {
 
   it('claims once per day at full progress and resets on a new key', () => {
     const contract = dailyBounty('2026-11-02');
-    const meta = { echoes: 0, dailyBounty: { key: '2026-11-02', kills: 12, claimed: false } };
+    const meta = { echoes: 0, dailyBounty: { key: '2026-11-02', kills: 12, claimed: false, choice: 0 } };
     const settled = claimDailyBounty(meta, '2026-11-02');
     expect(settled?.echoes).toBe(contract.reward);
     expect(settled?.dailyBounty.claimed).toBe(true);
     expect(
       claimDailyBounty(
-        { echoes: 0, dailyBounty: { key: '2026-11-02', kills: 12, claimed: true } },
+        { echoes: 0, dailyBounty: { key: '2026-11-02', kills: 12, claimed: true, choice: 0 } },
         '2026-11-02'
       )
     ).toBeUndefined();
     expect(
       claimDailyBounty(
-        { echoes: 0, dailyBounty: { key: '2026-11-02', kills: 11, claimed: false } },
+        { echoes: 0, dailyBounty: { key: '2026-11-02', kills: 11, claimed: false, choice: 0 } },
         '2026-11-02'
       )
     ).toBeUndefined();
-    expect(bountyForDay({ key: '2026-11-02', kills: 12, claimed: true }, '2026-11-03')).toEqual({
+    expect(
+      bountyForDay({ key: '2026-11-02', kills: 12, claimed: true, choice: 0 }, '2026-11-03')
+    ).toEqual({
       key: '2026-11-03',
       kills: 0,
       claimed: false,
+      choice: 0,
     });
   });
 });

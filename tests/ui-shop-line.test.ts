@@ -120,10 +120,10 @@ describe('shop line buttons', () => {
     expect(relicSureToBeSold(full)).toBe(true);
   });
 
-  it('still sells a relic when a worn slot is empty, because it can auto-equip', () => {
+  it('refuses the relic line whenever the bag is full, even with an empty worn slot', () => {
     const relic = line({ id: 'relic', name: 'Merchant relic', cost: 110, detail: '' });
     const emptySlot = racks({ shards: 500, bagSlots: 20, maxBagSlots: 20, wornSlots: 4, maxWornSlots: 5 });
-    expect(shopLineState(relic, emptySlot)).toEqual({ label: '110 shards', disabled: false });
+    expect(shopLineState(relic, emptySlot)).toEqual({ label: 'Bag full', disabled: true });
     expect(relicSureToBeSold(emptySlot)).toBe(false);
   });
 

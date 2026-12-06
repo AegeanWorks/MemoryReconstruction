@@ -124,13 +124,13 @@ export const BOSS_PATTERNS: Record<string, AttackKind[]> = {
   choir_hierophant: ['beam', 'spiral', 'swarm', 'hook'],
   hollow_behemoth: ['quake', 'charge', 'mines', 'slam'],
   dread_champion: ['combo', 'dashStrike', 'slam', 'combo', 'sweep', 'charge'],
-  ruin_warlord: ['sweep', 'charge', 'combo', 'slam', 'dashStrike', 'quake'],
+  ruin_warlord: ['sweep', 'charge', 'hook', 'slam', 'blink', 'quake'],
   reliquary_warden: ['slam', 'beam', 'ring', 'charge', 'mortar'],
   salt_orchard_hydra: ['spiral', 'volley', 'ring', 'mines', 'summon'],
   keeper: ['ring', 'beam', 'bomb', 'quake', 'blink', 'summon'],
   mirror_self: ['combo', 'dashStrike', 'bolt', 'ring', 'combo', 'dashStrike'],
-  drowned_blademaster: ['combo', 'dashStrike', 'sweep', 'combo', 'slam', 'dashStrike'],
-  storm_warlord: ['charge', 'sweep', 'slam', 'combo', 'charge', 'sweep'],
+  drowned_blademaster: ['combo', 'dashStrike', 'hook', 'combo', 'blink', 'dashStrike'],
+  storm_warlord: ['charge', 'sweep', 'bolt', 'slam', 'charge', 'pillars'],
   abyssal_revenant: ['charge', 'ring', 'volley', 'mines', 'spiral'],
   // The two vault bosses must not inherit the Keeper's cycle through the
   // fallback: each has its own authored rhythm.
@@ -1182,6 +1182,19 @@ const PHASE_ABILITY_ATTACKS: Record<string, AttackKind> = {
   reliquary_call: 'summon',
   ruin_ring: 'ring',
   ruin_mortar: 'mortar',
+  stormlord_dash: 'dashStrike',
+  stormlord_ring: 'ring',
+  bone_pillars: 'pillars',
+  bone_slam: 'slam',
+  drowned_sweep: 'sweep',
+  drowned_slam: 'slam',
+  mire_quake: 'quake',
+  mire_volley: 'volley',
+  thorn_spiral: 'spiral',
+  thorn_beam: 'beam',
+  clockwork_mines: 'mines',
+  cinder_ring: 'ring',
+  crystal_slam: 'slam',
 };
 
 /** Attack kinds unlocked by the authored phases a boss has already crossed. */

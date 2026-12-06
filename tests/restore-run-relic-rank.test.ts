@@ -35,10 +35,10 @@ describe('restoreRun keeps every relic reforge rank usable', () => {
 
   it('caps an over-rank worn relic at the highest real rank', () => {
     const over = withRelic('worn', 99);
-    const max = withRelic('worn', 3);
-    expect(over.player.equipment.trinket?.rank).toBe(3);
+    const max = withRelic('worn', 5);
+    expect(over.player.equipment.trinket?.rank).toBe(5);
     expect(over.player.stats).toEqual(max.player.stats);
-    expect(reforgeScale(over.player.equipment.trinket?.rank ?? 0)).toBeCloseTo(1 + REFORGE_STEP * 3, 10);
+    expect(reforgeScale(over.player.equipment.trinket?.rank ?? 0)).toBeCloseTo(1 + REFORGE_STEP * 5, 10);
   });
 
   it('floors a negative or fractional rank into the legal range', () => {

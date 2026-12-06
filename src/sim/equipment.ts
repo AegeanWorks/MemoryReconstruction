@@ -41,7 +41,7 @@ export const EQUIPMENT_SLOTS: readonly EquipmentSlot[] = [
 export const INVENTORY_SLOTS = 20;
 /** Each reforge rank multiplies a relic's numeric mods by this fraction. */
 export const REFORGE_STEP = 0.25;
-export const REFORGE_MAX = 3;
+export const REFORGE_MAX = 5;
 
 /** How much sparkle a reforge rank puts on a relic: more stars, larger, per rank. */
 export interface SparkleLookData {
@@ -371,6 +371,22 @@ export function rollEquipment(rng: Rng, depth: number, ctx: RollContext = {}): E
     return defs[defs.length - 1];
   };
   return pool.length > 0 ? weightedPick(pool) : weightedPick(EQUIPMENT);
+}
+
+/** A plain rank-0 common with no set: bulk-sell junk that never outranks a new def. */
+export function isJunkCommon(item: EquipmentItem): boolean {
+  try {
+    const def = equipmentDef(item.defId);
+    return def.rarity === 'common' && (item.rank ?? 0) === 0 && !setForRelic(item.defId);
+  } catch {
+    return false;
+  }
+}
+
+/** True when every relic def is owned or carried, so the merchant has nothing new to sell. */
+export function relicsExhaustedFor(vault: readonly string[], carried: readonly string[]): boolean {
+  const owned = new Set([...vault, ...carried]);
+  return EQUIPMENT.every((d) => owned.has(d.id));
 }
 
 export function slotFor(defId: string): EquipmentSlot {

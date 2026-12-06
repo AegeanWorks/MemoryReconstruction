@@ -59,8 +59,8 @@ describe('weekly contracts', () => {
   });
 
   it('resets progress when the week turns', () => {
-    expect(defaultMeta().weeklyBounty).toEqual({ key: '', kills: 0, claimed: false });
-    const progress = { key: '2026-W46', kills: 39, claimed: false };
+    expect(defaultMeta().weeklyBounty).toEqual({ key: '', kills: 0, claimed: false, choice: 0 });
+    const progress = { key: '2026-W46', kills: 39, claimed: false, choice: 0 };
     expect(weeklyBounty('2026-W47').target).toBe(40);
     expect(
       claimWeeklyBounty({ echoes: 0, weeklyBounty: progress }, '2026-W47')
@@ -70,7 +70,7 @@ describe('weekly contracts', () => {
   it('pays once when the target is reached', () => {
     const meta = {
       echoes: 10,
-      weeklyBounty: { key: '2026-W47', kills: 40, claimed: false },
+      weeklyBounty: { key: '2026-W47', kills: 40, claimed: false, choice: 0 },
     };
     const settled = claimWeeklyBounty(meta, '2026-W47')!;
     expect(settled.reward).toBe(800);

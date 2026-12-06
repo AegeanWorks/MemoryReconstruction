@@ -39,7 +39,7 @@ describe('the quest log reads like an RPG journal', () => {
     const css = read('../src/ui/ui.css');
     expect(css).toContain('.quest-tabs {');
     expect(css).toContain('.quest-card {');
-    expect(css).toContain('.quest-section.hidden {');
+    expect(css).toContain('.quest-card.hidden');
     expect(css).toMatch(/\.quest-bar > span \{[^}]*background:/);
     expect(css).toContain('.quest-avatar img');
   });

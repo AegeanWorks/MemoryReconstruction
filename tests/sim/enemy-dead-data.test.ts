@@ -12,6 +12,9 @@ describe('authored enemy data', () => {
         enemies: Array<{ id: string; stats: Record<string, unknown> }>;
       };
       expect(data.enemies.length).toBeGreaterThan(0);
+      // Top-level allowlist: inert side blocks (the retired eliteModifiers)
+      // must not regrow silently.
+      expect(Object.keys(data), path).toEqual(['enemies']);
       for (const enemy of data.enemies) {
         for (const key of DEAD_STAT_KEYS) {
           expect(enemy.stats, `${path}: ${enemy.id} still authors ${key}`).not.toHaveProperty(key);

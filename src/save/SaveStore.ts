@@ -75,6 +75,7 @@ const BountySchema = z.object({
   key: z.string().default(''),
   kills: z.number().int().min(0).default(0),
   claimed: z.boolean().default(false),
+  choice: z.number().int().min(0).max(2).default(0),
 });
 
 const DailySchema = z.object({
@@ -143,9 +144,9 @@ const MetaSchema = z.object({
   /** Masterwork tier per structure id (0 or 1), past max restoration. */
   masterwork: z.record(z.string(), z.number().int().min(0).max(1)).default({}),
   /** Daily bounty progress; keyed so a new day starts clean. */
-  dailyBounty: BountySchema.default({ key: '', kills: 0, claimed: false }),
+  dailyBounty: BountySchema.default({ key: '', kills: 0, claimed: false, choice: 0 }),
   /** Weekly contract progress; keyed so a new ISO week starts clean. */
-  weeklyBounty: BountySchema.default({ key: '', kills: 0, claimed: false }),
+  weeklyBounty: BountySchema.default({ key: '', kills: 0, claimed: false, choice: 0 }),
   /** Settlement-evaluated mastery ladder; idempotent set union per run. */
   feats: z.array(z.string()).default([]),
   /** Run id of the last settled expedition; re-settling the same snapshot is a no-op. */
@@ -221,8 +222,8 @@ export function defaultMeta(): Meta {
     relicRequests: [],
     relicRequests2: [],
     masterwork: {},
-    dailyBounty: { key: '', kills: 0, claimed: false },
-    weeklyBounty: { key: '', kills: 0, claimed: false },
+    dailyBounty: { key: '', kills: 0, claimed: false, choice: 0 },
+    weeklyBounty: { key: '', kills: 0, claimed: false, choice: 0 },
     vault: [],
     bestiary: [],
     bestiaryKills: {},
@@ -792,6 +793,7 @@ function recoverMeta(raw: unknown): Meta {
   const bountyFix = (b: Meta['dailyBounty']): Meta['dailyBounty'] => ({
     ...b,
     kills: repairCount(b.kills, 0, 0),
+    choice: repairCount(b.choice, 0, 0, 2),
   });
   out.dailyBounty = bountyFix(out.dailyBounty as Meta['dailyBounty']);
   out.weeklyBounty = bountyFix(out.weeklyBounty as Meta['weeklyBounty']);

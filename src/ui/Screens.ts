@@ -27,6 +27,7 @@ import {
   activeSets,
   applyEquipment,
   equipmentDef,
+  isJunkCommon,
   reforgeScale,
   scaledModValue,
   weaponAllows,
@@ -46,6 +47,7 @@ import {
   claimedChapterCount,
   nextQuestForNpc,
   questBoardEntries,
+  firstSectionForSpecies,
   questBonus,
   questChapterLabel,
   questProgress,
@@ -79,8 +81,10 @@ import {
   relicRank,
   relicSellEchoes,
   restorationLevel,
+  attunedIsLive,
   restoredLevels,
   sectionNumber,
+  startingKitPlan,
   type AspectId,
   type SanctuaryProgress,
 } from '../sim/hub';
@@ -1210,6 +1214,8 @@ export function reliquaryScreen(opts: {
     opts.meta.attunedRelic && realIds.includes(opts.meta.attunedRelic)
       ? opts.meta.attunedRelic
       : null;
+  const attunedLive = attunedIsLive(realIds, attuned, opts.meta.startingWeapon ?? 'sword');
+  const shownAttuned = attunedLive ? attuned : null;
   const rows = realIds
     .map((defId) => {
       try {
@@ -1221,8 +1227,22 @@ export function reliquaryScreen(opts: {
     .filter((row): row is { defId: string; def: ReturnType<typeof equipmentDef> } => row !== null)
     .map(({ defId, def }) => {
       const isAttuned = attuned === defId;
-      const attune = button('Attune', () => opts.onAttune(defId), 'btn small');
-      attune.setAttribute('aria-label', rowActionLabel('Attune', def.name));
+      const live = weaponAllows(def, opts.meta.startingWeapon ?? 'sword');
+      const stanceName = opts.meta.startingWeapon ?? 'sword';
+      const attune = live
+        ? button('Attune', () => opts.onAttune(defId), 'btn small')
+        : button(
+            `Needs ${stanceName[0].toUpperCase() + stanceName.slice(1)}`,
+            () => undefined,
+            'btn small'
+          );
+      attune.disabled = !live;
+      attune.setAttribute(
+        'aria-label',
+        live
+          ? rowActionLabel('Attune', def.name)
+          : rowActionLabel('Attune', def.name, `needs ${stanceName}`)
+      );
       return h(
         'div',
         { class: `gear-row ${def.rarity}${isAttuned ? ' attuned' : ' not-attuned'}` },
@@ -1266,24 +1286,24 @@ export function reliquaryScreen(opts: {
       { class: 'place-body' },
       h(
         'div',
-        { class: 'place-art reliquary-art', 'data-attuned': attuned ?? '' },
+        { class: 'place-art reliquary-art', 'data-attuned': shownAttuned ?? '' },
         // Attuning swaps the empty rack for the vault shrine with the chosen
         // relic itself resting on it, so the choice is visible at a glance.
         h('img', {
           src: assetUrl(
-            attuned ? 'sprites/props/station_vault.png' : 'sprites/props/furn_weapon_rack.png'
+            shownAttuned ? 'sprites/props/station_vault.png' : 'sprites/props/furn_weapon_rack.png'
           ),
           alt: '',
         }),
-        attuned
+        shownAttuned
           ? h('img', {
               class: 'reliquary-attuned-icon',
-              src: relicIconUrl(attuned),
-              alt: equipmentDef(attuned).name,
+              src: relicIconUrl(shownAttuned),
+              alt: equipmentDef(shownAttuned).name,
               draggable: 'false',
             })
           : null,
-        h('div', { class: 'place-art-caption' }, reliquaryCaption(attuned, rows.length))
+        h('div', { class: 'place-art-caption' }, reliquaryCaption(shownAttuned, rows.length))
       ),
       h(
         'div',
@@ -1296,9 +1316,11 @@ export function reliquaryScreen(opts: {
               h(
                 'div',
                 { class: 'place-note' },
-                attuned
+                shownAttuned
                   ? `The attuned relic is equipped first; worn slots and bag fill first.${homeNote}`
-                  : `No relic is attuned. The first vault relic is equipped by default.${homeNote}`
+                  : attuned
+                    ? `The attuned relic is dark for your starting stance, so it stays home. Switch stance or attune a live relic.${homeNote}`
+                    : `No relic is attuned. Your best relics fill the worn slots first.${homeNote}`
               )
             )
           : h(
@@ -1625,42 +1647,17 @@ const CARRY_LABELS: Readonly<Record<CarryState, string>> = {
 /** Mirrors createExpedition: worn slots first, then bag space, then the rest. */
 export function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   const vault = meta.vault ?? [];
-  const attuned = meta.attunedRelic;
-  // Mirrors createExpedition: best piece per slot wins; a stance-dark
-  // attuned relic stays home and is reported as such, never bagged.
-  const rarityRank = (defId: string): number => {
-    try {
-      const r = equipmentDef(defId).rarity;
-      return r === 'epic' ? 2 : r === 'rare' ? 1 : 0;
-    } catch {
-      return 0;
-    }
-  };
-  const sorted = [...vault]
-    .map((defId, index) => ({ defId, index }))
-    .sort(
-      (a, b) =>
-        rarityRank(b.defId) - rarityRank(a.defId) ||
-        (meta.relicRanks?.[b.defId] ?? 0) - (meta.relicRanks?.[a.defId] ?? 0) ||
-        Number(!!setForRelic(b.defId)) - Number(!!setForRelic(a.defId)) ||
-        a.index - b.index
-    )
-    .map((x) => x.defId);
-  const attunedLive =
-    !!attuned &&
-    vault.includes(attuned) &&
-    (() => {
-      try {
-        return weaponAllows(equipmentDef(attuned), meta.startingWeapon ?? 'sword');
-      } catch {
-        return false;
-      }
-    })();
-  const ordered = attunedLive
-    ? [attuned, ...sorted.filter((id) => id !== attuned)]
-    : sorted.filter((id) => id !== attuned);
-  const worn = new Set<EquipmentSlot>();
+  // Every vault id pre-seeds as home, so dark attunements and unknowns the
+  // kit plan excludes still report a state; the shared startingKitPlan owns
+  // the ordering rule for both preview and expedition.
   const plan = new Map<string, CarryState>();
+  for (const defId of vault) plan.set(defId, 'home');
+  const ordered = startingKitPlan(vault, {
+    weapon: meta.startingWeapon ?? 'sword',
+    relicRanks: meta.relicRanks,
+    attunedRelic: meta.attunedRelic,
+  }).ordered;
+  const worn = new Set<EquipmentSlot>();
   let bagged = 0;
   for (const defId of ordered) {
     try {
@@ -1678,7 +1675,6 @@ export function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
       plan.set(defId, 'home');
     }
   }
-  if (attuned && vault.includes(attuned) && !attunedLive) plan.set(attuned, 'home');
   return plan;
 }
 
@@ -1704,10 +1700,15 @@ export function meditationNote(echoes: number, boon: string | null): string {
     : 'This boon lasts one expedition.';
 }
 /** A full bag still has room on an empty worn slot; only promise selling when nowhere fits. */
-export function bagFullNote(bagFull: boolean, emptyWornSlots: number): string | null {
+export function bagFullNote(
+  bagFull: boolean,
+  emptyWornSlots: number,
+  hasJunk = false
+): string | null {
   if (!bagFull) return null;
-  return emptyWornSlots > 0
-    ? 'The bag is full — new relics fill an empty worn slot.'
+  if (emptyWornSlots > 0) return 'The bag is full — new relics fill an empty worn slot.';
+  return hasJunk
+    ? 'The bag is full — new relics swap out a plain common relic.'
     : 'The bag is full — relics found now are sold for shards.';
 }
 /** Pick a checkpoint to start a new expedition from, and sell off spare relics. */
@@ -2468,12 +2469,11 @@ export function inventoryScreen(
     selectedRelic
   );
   const bagFull = p.inventory.length >= INVENTORY_SLOTS;
+  const commons = p.inventory.filter(isJunkCommon);
   const fullBagNote = bagFullNote(
     bagFull,
-    EQUIPMENT_SLOTS.filter((slot) => !p.equipment[slot]).length
-  );
-  const commons = p.inventory.filter(
-    (i) => equipmentDef(i.defId).rarity === 'common' && (i.rank ?? 0) === 0 && !setForRelic(i.defId)
+    EQUIPMENT_SLOTS.filter((slot) => !p.equipment[slot]).length,
+    commons.length > 0
   );
   const junkButton =
     commons.length > 0
@@ -2485,8 +2485,7 @@ export function inventoryScreen(
               let gained = 0;
               let sold = 0;
               for (const item of [...p.inventory]) {
-                if (equipmentDef(item.defId).rarity !== 'common') continue;
-                if ((item.rank ?? 0) > 0 || setForRelic(item.defId)) continue;
+                if (!isJunkCommon(item)) continue;
                 const price = world.sellItem(item.uid);
                 if (price !== undefined) {
                   gained += price;
@@ -3013,6 +3012,17 @@ export function noticeBoardScreen(
     onVisit: (npcId: string) => void;
     onOpenLog: () => void;
     onBack: () => void;
+    daily?: {
+      contract: DailyBounty;
+      progress: { kills: number; claimed: boolean };
+      onClaim: () => void;
+    };
+    weekly?: {
+      contract: DailyBounty;
+      progress: { kills: number; claimed: boolean };
+      onClaim: () => void;
+    };
+    relicReady?: Array<{ npcId: string; relicName: string }>;
   }
 ): HTMLElement {
   const entries = questBoardEntries(meta, snapshot);
@@ -3103,6 +3113,56 @@ export function noticeBoardScreen(
         return `${kept} chapter${kept === 1 ? '' : 's'} kept`;
       })()}`
     ),
+    opts.daily || opts.weekly || (opts.relicReady && opts.relicReady.length > 0)
+      ? h(
+          'section',
+          { class: 'notice-section' },
+          h(
+            'div',
+            { class: 'quest-section-head' },
+            h('span', {}, 'Contracts & commissions'),
+            h(
+              'span',
+              { class: 'quest-count' },
+              `${(opts.daily ? 1 : 0) + (opts.weekly ? 1 : 0) + (opts.relicReady?.length ?? 0)}`
+            )
+          ),
+          ...(opts.daily
+            ? [
+                h(
+                  'div',
+                  { class: 'notice-reward' },
+                  `Daily mark · ${opts.daily.contract.name} ${Math.min(opts.daily.progress.kills, opts.daily.contract.target)}/${opts.daily.contract.target} · ${opts.daily.contract.reward} echoes`,
+                  !opts.daily.progress.claimed &&
+                    opts.daily.progress.kills >= opts.daily.contract.target
+                    ? button('Claim the mark', opts.daily.onClaim, 'btn small primary')
+                    : null
+                ),
+              ]
+            : []),
+          ...(opts.weekly
+            ? [
+                h(
+                  'div',
+                  { class: 'notice-reward' },
+                  `Weekly contract · ${opts.weekly.contract.name} ${Math.min(opts.weekly.progress.kills, opts.weekly.contract.target)}/${opts.weekly.contract.target} · ${opts.weekly.contract.reward} echoes`,
+                  !opts.weekly.progress.claimed &&
+                    opts.weekly.progress.kills >= opts.weekly.contract.target
+                    ? button('Claim the contract', opts.weekly.onClaim, 'btn small primary')
+                    : null
+                ),
+              ]
+            : []),
+          ...(opts.relicReady ?? []).map((row) =>
+            h(
+              'div',
+              { class: 'notice-reward' },
+              `${NPCS[row.npcId]?.name ?? row.npcId} wants the ${row.relicName} — you hold it · `,
+              button('Visit', () => opts.onVisit(row.npcId), 'btn small')
+            )
+          )
+        )
+      : null,
     active.length > 0
       ? h(
           'section',
@@ -3131,7 +3191,9 @@ export function noticeBoardScreen(
             h(
               'div',
               { class: 'quest-empty' },
-              'Every notice has been taken down. Talk to a resident.'
+              opts.daily
+                ? 'Every chapter notice has been taken down. Contracts & commissions are above — and in the quest log.'
+                : 'Every notice has been taken down. Talk to a resident.'
             ),
           ])
     ),
@@ -3148,13 +3210,24 @@ export function noticeBoardScreen(
 export function questLogScreen(
   meta: Meta,
   snapshot: QuestSnapshot,
-  daily: { contract: DailyBounty; progress: { kills: number; claimed: boolean } },
+  daily: {
+    contract: DailyBounty;
+    progress: { kills: number; claimed: boolean };
+    choices?: DailyBounty[];
+    choiceIndex?: number;
+    onClaimDaily?: () => void;
+    onChooseDaily?: (choice: number) => void;
+  },
   opts: {
     onClaimDaily: () => void;
+    onChooseDaily?: (choice: number) => void;
     weekly: {
       contract: DailyBounty;
       progress: { kills: number; claimed: boolean };
+      choices?: DailyBounty[];
+      choiceIndex?: number;
       onClaim: () => void;
+      onChooseWeekly?: (choice: number) => void;
     };
     trackedQuest: string | null;
     onTrack: (id: string | null) => void;
@@ -3300,6 +3373,29 @@ export function questLogScreen(
         : [h('div', { class: 'quest-empty' }, 'Nothing here yet.')])
     );
 
+  const roadName = (c: DailyBounty): string =>
+    c.road === 'short' ? 'Short road' : c.road === 'long' ? 'Long road' : 'Standard road';
+  const choiceRow = (
+    choices: DailyBounty[] | undefined,
+    choiceIndex: number | undefined,
+    onChoose: ((choice: number) => void) | undefined
+  ): HTMLElement | null =>
+    choices && choices.length > 1 && onChoose
+      ? h(
+          'div',
+          { class: 'quest-actions' },
+          ...choices.map((c, i) => {
+            const b = button(
+              `${roadName(c)} · ${c.target} ${c.name} · ${c.reward} echoes`,
+              () => onChoose(i),
+              `btn small${i === (choiceIndex ?? 0) ? ' primary' : ''}`
+            );
+            b.setAttribute('aria-label', rowActionLabel('Choose', `${roadName(c)} ${c.name}`));
+            return b;
+          })
+        )
+      : null;
+
   const dailyReady = !daily.progress.claimed && daily.progress.kills >= daily.contract.target;
   const dailyPct = Math.min(
     100,
@@ -3309,7 +3405,10 @@ export function questLogScreen(
   );
   const dailyCard = h(
     'article',
-    { class: `quest-card daily${dailyReady || daily.progress.claimed ? ' lit' : ''}` },
+    {
+      class: `quest-card daily${dailyReady || daily.progress.claimed ? ' lit' : ''}`,
+      'data-bounty': 'daily',
+    },
     h(
       'div',
       { class: 'quest-body' },
@@ -3328,12 +3427,15 @@ export function questLogScreen(
       h(
         'p',
         { class: 'quest-text' },
-        `Put down ${daily.contract.target} ${daily.contract.name.toLowerCase()} before the day turns. Same mark for everyone.`
+        `Put down ${daily.contract.target} ${daily.contract.name.toLowerCase()} before the day turns.`
       ),
+      daily.progress.kills === 0 && !daily.progress.claimed
+        ? choiceRow(daily.choices, daily.choiceIndex, opts.onChooseDaily)
+        : null,
       h(
         'div',
         { class: 'quest-giver' },
-        `Reward ${daily.contract.reward} echoes · resets with the day`
+        `Reward ${daily.contract.reward} echoes${firstSectionForSpecies(daily.contract.defId) ? ` · first met in section ${firstSectionForSpecies(daily.contract.defId)}` : ''} · resets with the day`
       ),
       h(
         'div',
@@ -3367,7 +3469,10 @@ export function questLogScreen(
   );
   const weeklyCard = h(
     'article',
-    { class: `quest-card weekly${weeklyReady || opts.weekly.progress.claimed ? ' lit' : ''}` },
+    {
+      class: `quest-card weekly${weeklyReady || opts.weekly.progress.claimed ? ' lit' : ''}`,
+      'data-bounty': 'weekly',
+    },
     h(
       'div',
       { class: 'quest-body' },
@@ -3386,12 +3491,12 @@ export function questLogScreen(
       h(
         'p',
         { class: 'quest-text' },
-        `Hunt ${opts.weekly.contract.target} ${opts.weekly.contract.name.toLowerCase()} before the week turns. The same contract for everyone.`
+        `Hunt ${opts.weekly.contract.target} ${opts.weekly.contract.name.toLowerCase()} before the week turns.`
       ),
       h(
         'div',
         { class: 'quest-giver' },
-        `Reward ${opts.weekly.contract.reward} echoes · resets with the ISO week`
+        `Reward ${opts.weekly.contract.reward} echoes${firstSectionForSpecies(opts.weekly.contract.defId) ? ` · first met in section ${firstSectionForSpecies(opts.weekly.contract.defId)}` : ''} · resets with the ISO week`
       ),
       h(
         'div',
@@ -3403,6 +3508,9 @@ export function questLogScreen(
           `${Math.min(opts.weekly.progress.kills, opts.weekly.contract.target)}/${opts.weekly.contract.target}`
         )
       ),
+      !opts.weekly.progress.claimed && opts.weekly.progress.kills === 0
+        ? choiceRow(opts.weekly.choices, opts.weekly.choiceIndex, opts.weekly.onChooseWeekly)
+        : null,
       weeklyReady
         ? h(
             'div',
@@ -3428,7 +3536,7 @@ export function questLogScreen(
     h(
       'div',
       { class: 'subtitle' },
-      `${active.length} active · ${ready.length} ready · ${done.length} completed · ${available.length} available`
+      `${active.length + (daily.progress.claimed || dailyReady ? 0 : 1) + (opts.weekly.progress.claimed || weeklyReady ? 0 : 1)} active · ${ready.length + (dailyReady ? 1 : 0) + (weeklyReady ? 1 : 0)} ready · ${done.length + (daily.progress.claimed ? 1 : 0) + (opts.weekly.progress.claimed ? 1 : 0)} completed · ${available.length} available`
     ),
     h(
       'div',
@@ -3459,6 +3567,18 @@ export function questLogScreen(
     el.querySelectorAll<HTMLElement>('.quest-section').forEach((node) => {
       const sectionKey = node.getAttribute('data-section');
       node.classList.toggle('hidden', view !== 'all' && sectionKey !== view);
+    });
+    el.querySelectorAll<HTMLElement>('[data-bounty]').forEach((node) => {
+      const isDaily = node.getAttribute('data-bounty') === 'daily';
+      const bounty = isDaily ? daily : opts.weekly;
+      const bountyReady =
+        !bounty.progress.claimed && bounty.progress.kills >= bounty.contract.target;
+      const visible =
+        view === 'all' ||
+        (view === 'active' && !bounty.progress.claimed && !bountyReady) ||
+        (view === 'ready' && bountyReady) ||
+        (view === 'done' && bounty.progress.claimed);
+      node.classList.toggle('hidden', !visible);
     });
     tabButtons.forEach((b, index) => {
       const active = tabs[index].key === view;
@@ -3539,6 +3659,9 @@ export function shopLineState(
   racks: ShopRacks
 ): { label: string; disabled: boolean } {
   if (item.sold) return { label: 'Sold', disabled: true };
+  if (item.id === 'relic' && racks.bagSlots >= racks.maxBagSlots) {
+    return { label: 'Bag full', disabled: true };
+  }
   if (item.id === 'relic' && racks.relicsExhausted) {
     return { label: 'All relics owned', disabled: true };
   }

@@ -50,7 +50,7 @@ describe('wave six report fixes', () => {
   });
 
   it('counts only real vault relics in the reliquary caption', () => {
-    expect(screens).toContain('reliquaryCaption(attuned, rows.length)');
+    expect(screens).toContain('reliquaryCaption(shownAttuned, rows.length)');
     expect(screens).not.toContain('reliquaryCaption(attuned, opts.meta.vault.length)');
   });
 
@@ -84,7 +84,7 @@ describe('wave six report fixes', () => {
     expect(app).toContain('Math.min(weekly.target, weeklyProgress.kills + 1)');
     const key = '2026-11-29';
     const claimed = claimDailyBounty(
-      { echoes: 0, dailyBounty: { key, kills: dailyBounty(key).target + 1, claimed: false } },
+      { echoes: 0, dailyBounty: { key, kills: dailyBounty(key).target + 1, claimed: false, choice: 0 } },
       key
     );
     expect(claimed!.dailyBounty.kills).toBe(dailyBounty(key).target);

@@ -9,12 +9,15 @@
  */
 import { FLOOR_PLANS } from './content';
 import {
+  EQUIPMENT_SLOTS,
+  RELIC_SETS,
   equipmentDef,
   setForRelic,
   INVENTORY_SLOTS,
   weaponAllows,
   type EquipmentDef,
   type EquipmentRarity,
+  type EquipmentSlot,
 } from './equipment';
 import { refreshStats } from './player';
 import { Rng } from './rng';
@@ -194,11 +197,11 @@ export const CAIRN_MAX = 3;
 export const CAIRN_SHARDS = 45;
 /** Echoes per reforge step by rarity, indexed by current rank. Epics keep a premium ceiling; commons are cheap collection sinks. */
 export const REFORGE_COSTS: Readonly<Record<EquipmentRarity, readonly number[]>> = {
-  common: [10, 20, 35],
-  rare: [25, 50, 80],
-  epic: [40, 80, 120],
+  common: [10, 20, 35, 50, 75],
+  rare: [25, 50, 80, 115, 165],
+  epic: [40, 80, 120, 175, 255],
 };
-export const REFORGE_RANKS = 3;
+export const REFORGE_RANKS = 5;
 
 /** Offerings currently banked, clamped to the allowed range. */
 export function cairnOfferings(progress: SanctuaryProgress): number {
@@ -501,7 +504,7 @@ export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
       label: 'Depth',
       value: Math.max(0, run.depth - (run.startDepth ?? run.depth)) * ECHO_RULES.depthPerSection,
     },
-    { label: 'Grazes', value: (s.grazes ?? 0) * ECHO_RULES.perGraze },
+    { label: 'Grazes', value: Math.min(s.grazes ?? 0, 100) * ECHO_RULES.perGraze },
     {
       label: 'Flow peak',
       value: Math.floor((s.bestResonance ?? 0) / ECHO_RULES.flowStep) * ECHO_RULES.perFlowStep,
@@ -569,8 +572,180 @@ export function restoredLevels(progress: SanctuaryProgress): number {
 
 const RARITY_ORDER = { common: 0, rare: 1, epic: 2 } as const;
 
+/** Clamped reforge rank from a raw ranks record. */
+function clampRank(
+  relicRanks: Readonly<Record<string, number>> | undefined,
+  defId: string
+): number {
+  return Math.max(0, Math.min(REFORGE_RANKS, Math.floor(relicRanks?.[defId] ?? 0)));
+}
+
+/** True when the attuned relic exists in the vault and is live for the stance. */
+export function attunedIsLive(
+  vault: readonly string[],
+  attunedRelic: string | null | undefined,
+  weapon: string
+): boolean {
+  if (!attunedRelic || !vault.includes(attunedRelic)) return false;
+  try {
+    return weaponAllows(equipmentDef(attunedRelic), weapon);
+  } catch {
+    return false;
+  }
+}
+
+export interface StartingKitPlan {
+  worn: Partial<Record<EquipmentSlot, string>>;
+  ordered: string[];
+  attunedLive: boolean;
+}
+
+interface KitCandidate {
+  defId: string | null;
+  setIdx: number;
+  rarity: number;
+  rank: number;
+  acq: number;
+}
+
+/**
+ * The starting board: maximise set thresholds first (sets at 3, then at 2,
+ * then worn set pieces, then worn slots), then rarity, rank and earliest
+ * acquisition. A live attuned relic is forced; a dark one stays home and
+ * never enters the carry order. One helper owns the rule for expeditions
+ * and the carry preview alike.
+ */
+export function startingKitPlan(
+  vault: readonly string[],
+  opts: {
+    weapon: string;
+    relicRanks?: Readonly<Record<string, number>>;
+    attunedRelic?: string | null;
+  }
+): StartingKitPlan {
+  const live = attunedIsLive(vault, opts.attunedRelic, opts.weapon);
+  const attuned = live ? opts.attunedRelic! : null;
+  const rankOf = (defId: string): number => clampRank(opts.relicRanks, defId);
+  const bySlot: KitCandidate[][] = EQUIPMENT_SLOTS.map((slot) => {
+    if (attuned) {
+      try {
+        if (equipmentDef(attuned).slot === slot)
+          return [
+            {
+              defId: attuned,
+              setIdx: RELIC_SETS.findIndex((s) => s.pieces.includes(attuned)),
+              rarity: RARITY_ORDER[equipmentDef(attuned).rarity],
+              rank: rankOf(attuned),
+              acq: vault.indexOf(attuned),
+            },
+          ];
+      } catch {
+        /* fall through to open candidates */
+      }
+    }
+    const seen = new Set<string>();
+    const cands: KitCandidate[] = [];
+    vault.forEach((defId, idx) => {
+      if (seen.has(defId)) return;
+      seen.add(defId);
+      let def: EquipmentDef;
+      try {
+        def = equipmentDef(defId);
+      } catch {
+        return;
+      }
+      if (def.slot !== slot || !weaponAllows(def, opts.weapon)) return;
+      if (attuned && defId === attuned) return;
+      cands.push({
+        defId,
+        setIdx: RELIC_SETS.findIndex((s) => s.pieces.includes(defId)),
+        rarity: RARITY_ORDER[def.rarity],
+        rank: rankOf(defId),
+        acq: idx,
+      });
+    });
+    cands.push({ defId: null, setIdx: -1, rarity: 0, rank: 0, acq: 0 });
+    return cands;
+  });
+  const lexicographicallyBetter = (a: number[], b: number[] | null): boolean => {
+    if (!b) return true;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return a[i] > b[i];
+    }
+    return false;
+  };
+  let bestScore: number[] | null = null;
+  let bestPicks: Array<string | null> = [];
+  const picks: Array<string | null> = [];
+  const setCounts = RELIC_SETS.map(() => 0);
+  const walk = (
+    slotIdx: number,
+    wornCount: number,
+    raritySum: number,
+    rankSum: number,
+    acqSum: number
+  ): void => {
+    if (slotIdx === bySlot.length) {
+      let ge3 = 0;
+      let ge2 = 0;
+      let pieces = 0;
+      for (const c of setCounts) {
+        if (c >= 3) ge3++;
+        if (c >= 2) ge2++;
+        pieces += c;
+      }
+      const score = [ge3, ge2, pieces, wornCount, raritySum, rankSum, -acqSum];
+      if (lexicographicallyBetter(score, bestScore)) {
+        bestScore = score;
+        bestPicks = [...picks];
+      }
+      return;
+    }
+    for (const cand of bySlot[slotIdx]) {
+      picks.push(cand.defId);
+      if (cand.setIdx >= 0) setCounts[cand.setIdx]++;
+      walk(
+        slotIdx + 1,
+        wornCount + (cand.defId ? 1 : 0),
+        raritySum + cand.rarity,
+        rankSum + cand.rank,
+        acqSum + cand.acq
+      );
+      if (cand.setIdx >= 0) setCounts[cand.setIdx]--;
+      picks.pop();
+    }
+  };
+  walk(0, 0, 0, 0, 0);
+  const worn: Partial<Record<EquipmentSlot, string>> = {};
+  EQUIPMENT_SLOTS.forEach((slot, i) => {
+    const defId = bestPicks[i];
+    if (defId) worn[slot] = defId;
+  });
+  const wornSet = new Set(Object.values(worn));
+  const rest = byBestFirst(vault, opts.relicRanks).filter((id) => {
+    if (wornSet.has(id) || id === (opts.attunedRelic ?? null)) return false;
+    try {
+      equipmentDef(id);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  const ordered = [
+    ...(attuned ? [attuned] : []),
+    ...EQUIPMENT_SLOTS.map((slot) => worn[slot]).filter(
+      (id): id is string => !!id && id !== attuned
+    ),
+    ...rest,
+  ];
+  return { worn, ordered, attunedLive: live };
+}
+
 /** Vault ids best-first: rarity, reforge rank, set membership, acquisition order. */
-function byBestFirst(vault: readonly string[], progress: SanctuaryProgress): string[] {
+function byBestFirst(
+  vault: readonly string[],
+  relicRanks: Readonly<Record<string, number>> | undefined
+): string[] {
   return [...vault]
     .map((defId, index) => ({ defId, index }))
     .sort((a, b) => {
@@ -589,7 +764,7 @@ function byBestFirst(vault: readonly string[], progress: SanctuaryProgress): str
       if (!da || !db) return a.index - b.index;
       return (
         RARITY_ORDER[db.rarity] - RARITY_ORDER[da.rarity] ||
-        relicRank(progress, b.defId) - relicRank(progress, a.defId) ||
+        clampRank(relicRanks, b.defId) - clampRank(relicRanks, a.defId) ||
         Number(!!setForRelic(db.id)) - Number(!!setForRelic(da.id)) ||
         a.index - b.index
       );
@@ -665,10 +840,14 @@ export function createExpedition(
     if (cur > u.maxStacks) p.upgrades[u.id] = u.maxStacks;
   }
 
+  // The starting stance is set before vestige rolls so stance-filtered
+  // cards (Echo Strike) are never granted dead, and pity cadence mirrors
+  // the in-run twelve-offer guarantee positionally.
+  if (progress.startingWeapon) p.weapon = progress.startingWeapon;
   const vestige = run.depth;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
   for (let i = 0; i < vestige; i++) {
-    const [id] = rollChoices(rng, p.upgrades, 1, 'normal', p.weapon);
+    const [id] = rollChoices(rng, p.upgrades, 1, 'normal', p.weapon, (i + 1) % 12 === 0);
     if (!id) break;
     p.upgrades[id] = (p.upgrades[id] ?? 0) + 1;
   }
@@ -678,26 +857,16 @@ export function createExpedition(
   // rest so its slot is reserved. Overflow relics wait at home in the vault.
   const vault = progress.vault ?? [];
   const attuned = progress.attunedRelic;
-  // The starting stance must be in place before the kit is filled, so a
+  // The starting stance was set before the vestige loop above, so a
   // stance-locked relic cannot occupy a slot it would be dark in.
-  if (progress.startingWeapon) p.weapon = progress.startingWeapon;
   // Best per slot wins: rarity, then reforge rank, then set membership,
   // then acquisition order. A stance-dark attuned relic stays home instead
   // of reserving a slot it can never wear or burning a bag cell.
-  const attunedLive =
-    attuned &&
-    vault.includes(attuned) &&
-    (() => {
-      try {
-        return weaponAllows(equipmentDef(attuned), p.weapon);
-      } catch {
-        return false;
-      }
-    })();
-  const sortedVault = byBestFirst(vault, progress);
-  const ordered = attunedLive
-    ? [attuned, ...sortedVault.filter((id) => id !== attuned)]
-    : sortedVault.filter((id) => id !== attuned);
+  const ordered = startingKitPlan(vault, {
+    weapon: p.weapon,
+    relicRanks: progress.relicRanks,
+    attunedRelic: attuned,
+  }).ordered;
   for (const defId of ordered) {
     try {
       const def = equipmentDef(defId);

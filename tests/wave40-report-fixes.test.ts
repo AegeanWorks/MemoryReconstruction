@@ -63,7 +63,8 @@ describe('wave40 dungeon: arena bosses and room counts match their floors', () =
         bossOnly: plan.bossOnly,
         finale: plan.finale,
       });
-      expect(floor.rooms.length, 'depth ' + depth).toBe(count);
+      // Spur growth may add rooms past the authored count (wave 44 dead-end guarantee).
+      expect(floor.rooms.length, 'depth ' + depth).toBeGreaterThanOrEqual(count);
       expect(plan.roomCount, 'authored depth ' + depth).toBe(count);
     }
   });
