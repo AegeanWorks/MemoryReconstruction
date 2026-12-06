@@ -3309,3 +3309,10 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Context**: Twenty-seven section bosses resolved to only twenty distinct atlas sheets: seven late guardians borrowed another boss art, so a new threat arrived looking like a recolor of an earlier one.
 - **Decision**: Add dedicated generator styles and 192px sheets for the reliquary warden, ruin warlord, abyssal revenant, salt orchard hydra, chitin sovereign, storm sovereign and the First Memory, and map each id to its own key in SPRITE_KEYS. Ordinary late mobs may still borrow a sheet with tint and scale.
 - **Consequences**: Boss art is distinct and the sprite-atlas gate now pins one-sheet-per-guardian; two older tests that pinned the borrowed ids were updated to the stronger contract, not weakened.
+
+### ADR-248: Dead eliteModifiers data deleted; the shipped elite profile is the only tier
+- **Date**: 2026-12-06
+- **Status**: Accepted (supersedes the elite-tier note recorded earlier in this register)
+- **Context**: enemies.json carried an eliteModifiers block (Veteran/Champion/Nightmare tiers with speed and armor multipliers) with zero readers in src/, tests/, scripts/ or docs. It described a three-tier elite system that never shipped: the live roll is a single profile (HP x1.6, damage x1.3, radius x1.15, speed x1.1, cooldown x0.9, flat x2 XP), and its Nightmare armor multiplier would resurrect a stat the dead-data pass deliberately stripped from all 105 enemies.
+- **Decision**: Delete the block from both enemies.json copies and pin the top level to exactly ['enemies'] in the dead-data test, so inert side blocks cannot regrow silently. If tiered elites are ever wanted, they return as a designed feature with their own roll/reward redesign, not as resurrected data.
+- **Consequences**: The data file stops advertising a system that does not exist; the one shipped elite profile in code is the only source of truth, and its wave-43/44 test pins are unchanged.
