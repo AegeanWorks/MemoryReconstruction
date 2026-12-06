@@ -81,6 +81,7 @@ import {
   relicRank,
   relicSellEchoes,
   restorationLevel,
+  attuneBreaksSet,
   attunedIsLive,
   restoredLevels,
   sectionNumber,
@@ -823,10 +824,10 @@ export function sanctuaryScreen(opts: {
     const request = currentRelicRequest(meta, building.id);
     const requestState = relicRequestStatus(meta, building.id);
     const requestBadge =
-      !request || requestState === 'none'
-        ? null
-        : requestState === 'done'
-          ? h('span', { class: 'quest-badge done' }, 'Relic given')
+      requestState === 'done'
+        ? h('span', { class: 'quest-badge done' }, 'Relic given')
+        : !request || requestState === 'none'
+          ? null
           : requestState === 'ready'
             ? h('span', { class: 'quest-badge ready' }, `Give ${equipmentDef(request.defId).name}`)
             : h(
@@ -1228,6 +1229,16 @@ export function reliquaryScreen(opts: {
     .map(({ defId, def }) => {
       const isAttuned = attuned === defId;
       const live = weaponAllows(def, opts.meta.startingWeapon ?? 'sword');
+      const breaksSet =
+        live &&
+        !isAttuned &&
+        attuneBreaksSet(
+          realIds,
+          opts.meta.startingWeapon ?? 'sword',
+          opts.meta.relicRanks,
+          opts.meta.attunedRelic,
+          defId
+        );
       const stanceName = opts.meta.startingWeapon ?? 'sword';
       const attune = live
         ? button('Attune', () => opts.onAttune(defId), 'btn small')
@@ -1263,7 +1274,9 @@ export function reliquaryScreen(opts: {
                 h('span', { class: 'attuned-chip' }, 'Attuned'),
                 button('Clear', () => opts.onAttune(null), 'btn small')
               )
-            : attune
+            : breaksSet
+              ? h('span', {}, h('span', { class: 'attuned-chip' }, 'Breaks a set bonus'), attune)
+              : attune
         )
       );
     });
@@ -1966,6 +1979,7 @@ export function dialogueScreen(opts: {
     /** Echoes refunded for the relic's reforge ranks on delivery. */
     rankRefund?: number;
     rank?: number;
+    stage?: number;
   };
   /** One practical line about the road ahead, revealed on request. */
   hint: string;
@@ -2018,7 +2032,7 @@ export function dialogueScreen(opts: {
         opts.trustBonus > 0
           ? h('span', {}, ` · +${opts.trustBonus} echo friends' share on claims`)
           : null,
-        heartMaxBonus(opts.npcId, opts.trust)
+        !opts.favourForThisNpc && heartMaxBonus(opts.npcId, opts.trust)
           ? h(
               'span',
               { class: 'heart-bonus' },
@@ -2175,14 +2189,13 @@ export function dialogueScreen(opts: {
         )
       : null;
 
-  const favourNote =
-    opts.favourForThisNpc && opts.trust === 2
-      ? h(
-          'div',
-          { class: 'dialogue-tribute-note' },
-          'Favour called in — this heart can be re-earned after the expedition.'
-        )
-      : null;
+  const favourNote = opts.favourForThisNpc
+    ? h(
+        'div',
+        { class: 'dialogue-tribute-note' },
+        'Favour called in — +2 stacks next expedition; the permanent full-trust stack resumes after it.'
+      )
+    : null;
 
   const favourRow =
     opts.onFavour && opts.trust >= 3 && !opts.favourHeld
@@ -2196,7 +2209,7 @@ export function dialogueScreen(opts: {
             h(
               'div',
               { class: 'dialogue-tribute-note' },
-              "Spend a heart (3 to 2). Next expedition only: +2 stacks of this resident's full-trust upgrade. Your permanent full-trust stack pauses until the heart is re-earned."
+              "Spend a heart (3 to 2). Next expedition only: +2 stacks of this resident's full-trust upgrade. Your permanent full-trust stack pauses until after that expedition."
             )
           ),
           confirmButton('Call in a favour', 'Spend a heart?', opts.onFavour, 'btn small')
@@ -2206,8 +2219,21 @@ export function dialogueScreen(opts: {
   const requestSection = opts.wantedRelic
     ? h(
         'section',
-        { class: 'dialogue-request', 'aria-label': `Wanted: ${opts.wantedRelic.name}` },
-        h('div', { class: 'gear-name' }, `Wanted: ${opts.wantedRelic.name}`),
+        {
+          class: 'dialogue-request',
+          'aria-label': opts.wantedRelic.done
+            ? `Delivered: ${opts.wantedRelic.name}`
+            : `Wanted: ${opts.wantedRelic.name}`,
+        },
+        h(
+          'div',
+          { class: 'gear-name' },
+          opts.wantedRelic.done
+            ? `Delivered: ${opts.wantedRelic.name}`
+            : opts.wantedRelic.stage === 2
+              ? `Wanted · commission 2 of 2: ${opts.wantedRelic.name}`
+              : `Wanted: ${opts.wantedRelic.name}`
+        ),
         h('p', { class: 'dialogue-line' }, `“${opts.wantedRelic.line}”`),
         h(
           'div',
@@ -3022,7 +3048,7 @@ export function noticeBoardScreen(
       progress: { kills: number; claimed: boolean };
       onClaim: () => void;
     };
-    relicReady?: Array<{ npcId: string; relicName: string }>;
+    relicReady?: Array<{ npcId: string; relicName: string; stage: number; echoes: number }>;
   }
 ): HTMLElement {
   const entries = questBoardEntries(meta, snapshot);
@@ -3108,7 +3134,22 @@ export function noticeBoardScreen(
     h(
       'div',
       { class: 'meta-line' },
-      `${available.length} open notice${available.length === 1 ? '' : 's'} · ${active.length} in progress · ${(() => {
+      `${available.length} open notice${available.length === 1 ? '' : 's'} · ${active.length} in progress${(() => {
+        const readyContracts =
+          (opts.daily &&
+          !opts.daily.progress.claimed &&
+          opts.daily.progress.kills >= opts.daily.contract.target
+            ? 1
+            : 0) +
+          (opts.weekly &&
+          !opts.weekly.progress.claimed &&
+          opts.weekly.progress.kills >= opts.weekly.contract.target
+            ? 1
+            : 0);
+        return readyContracts > 0
+          ? ` · ${readyContracts} contract${readyContracts === 1 ? '' : 's'} ready to claim`
+          : '';
+      })()} · ${(() => {
         const kept = claimedChapterCount(meta.quests.claimed);
         return `${kept} chapter${kept === 1 ? '' : 's'} kept`;
       })()}`
@@ -3132,7 +3173,7 @@ export function noticeBoardScreen(
                 h(
                   'div',
                   { class: 'notice-reward' },
-                  `Daily mark · ${opts.daily.contract.name} ${Math.min(opts.daily.progress.kills, opts.daily.contract.target)}/${opts.daily.contract.target} · ${opts.daily.contract.reward} echoes`,
+                  `Daily mark · ${opts.daily.contract.road === 'short' ? 'short road · ' : opts.daily.contract.road === 'long' ? 'long road · ' : ''}${opts.daily.contract.name} ${Math.min(opts.daily.progress.kills, opts.daily.contract.target)}/${opts.daily.contract.target} · ${opts.daily.contract.reward} echoes${opts.daily.progress.claimed ? ' · claimed' : opts.daily.progress.kills >= opts.daily.contract.target ? ' · ready to claim' : opts.daily.progress.kills === 0 ? ' · choose a road in the quest log' : ''}`,
                   !opts.daily.progress.claimed &&
                     opts.daily.progress.kills >= opts.daily.contract.target
                     ? button('Claim the mark', opts.daily.onClaim, 'btn small primary')
@@ -3145,7 +3186,7 @@ export function noticeBoardScreen(
                 h(
                   'div',
                   { class: 'notice-reward' },
-                  `Weekly contract · ${opts.weekly.contract.name} ${Math.min(opts.weekly.progress.kills, opts.weekly.contract.target)}/${opts.weekly.contract.target} · ${opts.weekly.contract.reward} echoes`,
+                  `Weekly contract · ${opts.weekly.contract.road === 'short' ? 'short road · ' : ''}${opts.weekly.contract.name} ${Math.min(opts.weekly.progress.kills, opts.weekly.contract.target)}/${opts.weekly.contract.target} · ${opts.weekly.contract.reward} echoes${opts.weekly.progress.claimed ? ' · claimed' : opts.weekly.progress.kills >= opts.weekly.contract.target ? ' · ready to claim' : opts.weekly.progress.kills === 0 ? ' · choose a road in the quest log' : ''}`,
                   !opts.weekly.progress.claimed &&
                     opts.weekly.progress.kills >= opts.weekly.contract.target
                     ? button('Claim the contract', opts.weekly.onClaim, 'btn small primary')
@@ -3157,7 +3198,7 @@ export function noticeBoardScreen(
             h(
               'div',
               { class: 'notice-reward' },
-              `${NPCS[row.npcId]?.name ?? row.npcId} wants the ${row.relicName} — you hold it · `,
+              `${NPCS[row.npcId]?.name ?? row.npcId} wants the ${row.relicName} — commission ${row.stage} of 2 · ${row.echoes} echoes — you hold it · `,
               button('Visit', () => opts.onVisit(row.npcId), 'btn small')
             )
           )
@@ -3609,6 +3650,8 @@ export interface ShopRacks {
   maxWornSlots: number;
   /** Every relic def is already banked; the merchant has nothing new to sell. */
   relicsExhausted?: boolean;
+  /** The bag holds a plain common the collect path would swap-sell. */
+  bagHasJunk?: boolean;
 }
 
 /**
@@ -3659,7 +3702,7 @@ export function shopLineState(
   racks: ShopRacks
 ): { label: string; disabled: boolean } {
   if (item.sold) return { label: 'Sold', disabled: true };
-  if (item.id === 'relic' && racks.bagSlots >= racks.maxBagSlots) {
+  if (item.id === 'relic' && racks.bagSlots >= racks.maxBagSlots && !racks.bagHasJunk) {
     return { label: 'Bag full', disabled: true };
   }
   if (item.id === 'relic' && racks.relicsExhausted) {

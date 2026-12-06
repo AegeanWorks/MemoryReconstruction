@@ -87,6 +87,11 @@ export interface Player {
   guardTime?: number;
   /** Soul-anchor refusal window; combo follow-ups cannot pierce it either. */
   soulTime?: number;
+  /** One-shot taps made during stagger, fired on the recovery frame. */
+  pendingWeapon?: number;
+  pendingBomb?: boolean;
+  pendingTrap?: boolean;
+  pendingRage?: boolean;
   /** Aim locked at swing start; spear thrusts resolve along it. */
   swingAim?: number;
   knockX: number;
@@ -161,6 +166,8 @@ export interface Enemy {
   flash: number;
   /** Remaining immunity to a fresh stagger; stops non-boss stun-lock. */
   staggerGuard: number;
+  /** Ice cannot re-freeze right after a shatter spends the freeze. */
+  shatterGuard: number;
   roomId: number;
   elite: boolean;
   isBoss: boolean;

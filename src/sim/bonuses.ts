@@ -115,7 +115,8 @@ export function heartMaxBonus(npcId: string, trust: number): PermanentBonus | un
 export function permanentBonusStacks(
   claimed: readonly string[],
   trust: Readonly<Record<string, number>> | undefined,
-  feats: readonly string[] = []
+  feats: readonly string[] = [],
+  favour: string | null = null
 ): Record<string, number> {
   const stacks: Record<string, number> = {};
   const add = (upgrade: string): void => {
@@ -126,6 +127,8 @@ export function permanentBonusStacks(
     if (bonus) add(bonus.upgrade);
   }
   for (const [npcId, bonus] of Object.entries(HEART_MAX_BONUSES)) {
+    // A held favour pauses this resident's permanent stack for the expedition.
+    if (npcId === favour) continue;
     if (heartMaxBonus(npcId, trust?.[npcId] ?? 0)) add(bonus.upgrade);
   }
   for (const featId of new Set(feats)) {

@@ -37,6 +37,10 @@ import {
   applyRelicRequest,
   applyTribute,
   bountyChoiceIndex,
+  chooseDailyBountyChoice,
+  chooseWeeklyBountyChoice,
+  completedRelicRequest,
+  hasClaimedChapterForNpc,
   bountyForDay,
   dailyBountyChoices,
   weeklyBountyChoices,
@@ -66,6 +70,7 @@ import {
   EQUIPMENT_SLOTS,
   INVENTORY_SLOTS,
   equipmentDef,
+  isJunkCommon,
   relicsExhaustedFor,
 } from '../sim/equipment';
 import { FEATS, flowMilestone, scoreRun } from '../sim/feats';
@@ -939,7 +944,10 @@ export class App {
   /** The quest journal; `overlay` opens it in the middle of a run from the pause menu. */
   private claimDailyNow(rerender: () => void): void {
     const settled = claimDailyBounty(this.meta, dailyKey());
-    if (!settled) return;
+    if (!settled) {
+      rerender();
+      return;
+    }
     this.sound.click();
     const prevMeta = this.meta;
     this.meta = { ...this.meta, ...settled };
@@ -954,7 +962,10 @@ export class App {
 
   private claimWeeklyNow(rerender: () => void): void {
     const settled = claimWeeklyBounty(this.meta, weeklyKey());
-    if (!settled) return;
+    if (!settled) {
+      rerender();
+      return;
+    }
     this.sound.click();
     const prevMeta = this.meta;
     this.meta = { ...this.meta, ...settled };
@@ -968,11 +979,10 @@ export class App {
   }
 
   private chooseDailyNow(choice: number, rerender: () => void): void {
-    const key = dailyKey();
-    const progress = bountyForDay(this.meta.dailyBounty, key);
-    if (progress.kills > 0 || progress.claimed) return;
+    const next = chooseDailyBountyChoice(this.meta, dailyKey(), choice);
+    if (!next) return;
     const prevMeta = this.meta;
-    this.meta = { ...this.meta, dailyBounty: { ...progress, choice } };
+    this.meta = { ...this.meta, dailyBounty: next };
     if (!this.store.saveMeta(this.meta)) {
       this.meta = prevMeta;
       this.screens.notice('The mark choice could not be saved — nothing changed.');
@@ -983,11 +993,10 @@ export class App {
   }
 
   private chooseWeeklyNow(choice: number, rerender: () => void): void {
-    const key = weeklyKey();
-    const progress = bountyForDay(this.meta.weeklyBounty, key);
-    if (progress.kills > 0 || progress.claimed) return;
+    const next = chooseWeeklyBountyChoice(this.meta, weeklyKey(), choice);
+    if (!next) return;
     const prevMeta = this.meta;
-    this.meta = { ...this.meta, weeklyBounty: { ...progress, choice } };
+    this.meta = { ...this.meta, weeklyBounty: next };
     if (!this.store.saveMeta(this.meta)) {
       this.meta = prevMeta;
       this.screens.notice('The contract choice could not be saved — nothing changed.');
@@ -1126,10 +1135,18 @@ export class App {
               .map((npcId) => {
                 const current = currentRelicRequest(this.meta, npcId);
                 return current && this.meta.vault.includes(current.defId)
-                  ? { npcId, relicName: equipmentDef(current.defId).name }
+                  ? {
+                      npcId,
+                      relicName: equipmentDef(current.defId).name,
+                      stage: current.stage,
+                      echoes: current.echoes,
+                    }
                   : undefined;
               })
-              .filter((row): row is { npcId: string; relicName: string } => !!row),
+              .filter(
+                (row): row is { npcId: string; relicName: string; stage: 1 | 2; echoes: number } =>
+                  !!row
+              ),
             onOpenLog: () => this.showQuestLog(() => this.showNoticeBoard()),
             onBack: () => this.showHub(),
           })
@@ -1203,8 +1220,16 @@ export class App {
         const progress = quest ? questRawProgress(quest, snapshot) : 0;
         const state = questStateFor(quest, accepted, claimed, progress);
         const trust = trustLevel(this.meta, npcId);
-        const stories = npcStories(npcId, snapshot, this.meta.victories, state, trust);
+        const stories = npcStories(
+          npcId,
+          snapshot,
+          this.meta.victories,
+          state,
+          trust,
+          hasClaimedChapterForNpc(npcId, this.meta.quests.claimed)
+        );
         const request = currentRelicRequest(this.meta, npcId);
+        const completed = request ? undefined : completedRelicRequest(this.meta, npcId);
         const wantedRelic = request
           ? {
               name: equipmentDef(request.defId).name,
@@ -1215,8 +1240,21 @@ export class App {
               trustFull: trust >= 3,
               rankRefund: reforgeRefundEchoes(this.meta, request.defId),
               rank: relicRank(this.meta, request.defId),
+              stage: request.stage,
             }
-          : undefined;
+          : completed
+            ? {
+                name: equipmentDef(completed.defId).name,
+                echoes: completed.echoes,
+                line: completed.line,
+                owned: false,
+                done: true,
+                trustFull: true,
+                rankRefund: 0,
+                rank: 0,
+                stage: 2,
+              }
+            : undefined;
         this.screens.show(
           dialogueScreen({
             npcId,
@@ -2025,6 +2063,7 @@ export class App {
               wornSlots: EQUIPMENT_SLOTS.filter((slot) => !!world.player.equipment[slot]).length,
               maxWornSlots: EQUIPMENT_SLOTS.length,
               relicsExhausted: relicsExhaustedFor(this.meta.vault, carriedRelicIds(world.run)),
+              bagHasJunk: world.player.inventory.some(isJunkCommon),
             },
             onBuy: (id) => {
               if (world.buyFromShop(targetId, id)) this.sound.click();

@@ -21,7 +21,7 @@ import {
 } from '../sim/hub';
 import { allEnemyIds, MEMORY_FRAGMENTS, memoriesProgress } from '../sim/content';
 import { evaluateFeats, scoreRun } from '../sim/feats';
-import { MAX_TRUST, QUESTS, trustRecord } from '../sim/quests';
+import { MAX_TRUST, QUESTS, bountyChoiceIndex, trustRecord } from '../sim/quests';
 import { MODIFIER_DEFS, carriedRelicIds, restoreRun, type RunState } from '../sim/run';
 
 const META_KEY = 'memory-reconstruction.meta.v1'; // aikit:allow-secret
@@ -426,6 +426,11 @@ export class SaveStore {
           trustGifted: stringList(parsed.data.trustGifted),
           relicRequests: stringList(parsed.data.relicRequests),
           relicRequests2: stringList(parsed.data.relicRequests2),
+          // Weekly choice 2 is out of range for two roads: normalize to standard.
+          weeklyBounty: {
+            ...parsed.data.weeklyBounty,
+            choice: bountyChoiceIndex(parsed.data.weeklyBounty.choice, 2),
+          },
           masterwork: masterworkRecord(parsed.data.masterwork),
           trust: trustRecord(parsed.data.trust),
           restorations: restorationRecord(parsed.data.restorations),
@@ -790,13 +795,13 @@ function recoverMeta(raw: unknown): Meta {
     ...(out.daily as Meta['daily']),
     best: repairRecord(dailyRaw.best, () => true, whole),
   };
-  const bountyFix = (b: Meta['dailyBounty']): Meta['dailyBounty'] => ({
+  const bountyFix = (b: Meta['dailyBounty'], options: number): Meta['dailyBounty'] => ({
     ...b,
     kills: repairCount(b.kills, 0, 0),
-    choice: repairCount(b.choice, 0, 0, 2),
+    choice: bountyChoiceIndex(repairCount(b.choice, 0, 0, 2), options),
   });
-  out.dailyBounty = bountyFix(out.dailyBounty as Meta['dailyBounty']);
-  out.weeklyBounty = bountyFix(out.weeklyBounty as Meta['weeklyBounty']);
+  out.dailyBounty = bountyFix(out.dailyBounty as Meta['dailyBounty'], 3);
+  out.weeklyBounty = bountyFix(out.weeklyBounty as Meta['weeklyBounty'], 2);
   out.daily = {
     ...(out.daily as Meta['daily']),
     streak: repairCount((out.daily as Meta['daily']).streak, 0, 0),
@@ -1003,7 +1008,10 @@ export function recordRun(meta: Meta, run: RunState, won: boolean): Meta {
   );
   next.feats = Array.from(new Set([...next.feats, ...fresh]));
   const score = scoreRun(run, won).total;
-  next.bestScore = Math.max(next.bestScore, score);
+  // A zero-play abandon banks no best score: only runs that killed,
+  // restored, or won count toward the persistent record.
+  if (won || run.stats.kills > 0 || run.stats.floorsRestored > 0)
+    next.bestScore = Math.max(next.bestScore, score);
   next.bestResonance = Math.max(next.bestResonance, run.stats.bestResonance);
   next.lastRun = { depth: run.depth, score, won, feats: fresh };
   next.runHistory = [

@@ -250,7 +250,7 @@
    "type": "crystalGolem",
    "biome": "caves",
    "stats": {
-    "health": 300,
+    "health": 225,
     "maxHealth": 300,
     "damage": 30,
     "speed": 40,
@@ -343,7 +343,7 @@
    "type": "crystalGuardian",
    "biome": "crystal",
    "stats": {
-    "health": 180,
+    "health": 225,
     "maxHealth": 180,
     "damage": 28,
     "speed": 85,
@@ -482,7 +482,7 @@
    "type": "forgotten",
    "biome": "void",
    "stats": {
-    "health": 500,
+    "health": 440,
     "maxHealth": 500,
     "damage": 35,
     "speed": 70,
@@ -974,7 +974,7 @@
    "type": "matriarch",
    "biome": "bloom",
    "stats": {
-    "health": 250,
+    "health": 312,
     "maxHealth": 250,
     "damage": 42,
     "speed": 62,
@@ -1179,7 +1179,7 @@
    "type": "mire_sovereign",
    "biome": "mire",
    "stats": {
-    "health": 290,
+    "health": 348,
     "maxHealth": 290,
     "damage": 46,
     "speed": 60,
@@ -1315,7 +1315,7 @@
    "type": "hive_queen",
    "biome": "hive",
    "stats": {
-    "health": 280,
+    "health": 350,
     "maxHealth": 280,
     "damage": 46,
     "speed": 62,
@@ -2099,7 +2099,7 @@
    "type": "dread_champion",
    "biome": "ruins",
    "stats": {
-    "health": 380,
+    "health": 327,
     "maxHealth": 380,
     "damage": 32,
     "speed": 135,
@@ -2145,7 +2145,7 @@
    "type": "ruin_warlord",
    "biome": "ash",
    "stats": {
-    "health": 440,
+    "health": 374,
     "maxHealth": 440,
     "damage": 36,
     "speed": 130,
@@ -2494,7 +2494,7 @@
    "type": "drowned_blademaster",
    "biome": "tide",
    "stats": {
-    "health": 420,
+    "health": 320,
     "maxHealth": 420,
     "damage": 30,
     "speed": 130,
@@ -2547,7 +2547,7 @@
    "type": "storm_warlord",
    "biome": "storm",
    "stats": {
-    "health": 480,
+    "health": 360,
     "maxHealth": 480,
     "damage": 34,
     "speed": 118,
@@ -3531,7 +3531,7 @@
    "type": "reliquary_warden",
    "biome": "foundry",
    "stats": {
-    "health": 520,
+    "health": 442,
     "maxHealth": 520,
     "damage": 40,
     "speed": 112,

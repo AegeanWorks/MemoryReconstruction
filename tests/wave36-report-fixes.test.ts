@@ -256,7 +256,7 @@ describe('wave36: new dialogue after every heart and every completed chapter', (
     const at2 = npcStories('smith', snapshot, 0, 'available', 2);
     expect(at2).toContain(heartDialogue('smith', 2));
     expect(at2).not.toContain(heartDialogue('smith', 1));
-    expect(app).toContain('npcStories(npcId, snapshot, this.meta.victories, state, trust)');
+    expect(app).toContain('hasClaimedChapterForNpc');
   });
 
   it('gives every chapter its own closing dialogue, replaced as chapters complete', () => {

@@ -558,6 +558,20 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.attackBuffer = counter(run.player.attackBuffer);
   run.player.guardTime = counter(run.player.guardTime);
   run.player.soulTime = counter(run.player.soulTime);
+  run.player.artBuffer = counter(run.player.artBuffer);
+  run.player.potionBuffer = counter(run.player.potionBuffer);
+  run.player.manaPotionBuffer = counter(run.player.manaPotionBuffer);
+  run.player.boltDeniedCd = counter(run.player.boltDeniedCd);
+  run.player.pendingWeapon =
+    typeof run.player.pendingWeapon === 'number' &&
+    Number.isInteger(run.player.pendingWeapon) &&
+    run.player.pendingWeapon >= 0 &&
+    run.player.pendingWeapon < 3
+      ? run.player.pendingWeapon
+      : undefined;
+  run.player.pendingBomb = run.player.pendingBomb === true ? true : undefined;
+  run.player.pendingTrap = run.player.pendingTrap === true ? true : undefined;
+  run.player.pendingRage = run.player.pendingRage === true ? true : undefined;
   run.player.boltBuffer = counter(run.player.boltBuffer);
   run.player.dashBuffer = counter(run.player.dashBuffer);
   run.player.stagger = counter(run.player.stagger);

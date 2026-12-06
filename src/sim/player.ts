@@ -91,22 +91,19 @@ export function createPlayer(x: number, y: number): Player {
   };
 }
 
-/** Recomputes stats after an upgrade, keeping health and mana as the same absolute values plus any gain. */
+/**
+ * Recomputes stats after an upgrade, stance or equip change. Health, mana
+ * and dash charges are clamp-only: a rising maximum never grants the delta,
+ * so reversible sources (stance-dark relics) cannot manufacture healing.
+ */
 export function refreshStats(player: Player, equipped?: EquipmentSlots): void {
-  const before = player.stats;
   const after = applyAspect(
     applyEquipment(computeStats(player.upgrades), equipped ?? player.equipment, player.weapon),
     player.aspect
   );
-  player.health = Math.min(
-    after.maxHealth,
-    player.health + Math.max(0, after.maxHealth - before.maxHealth)
-  );
-  player.mana = Math.min(after.maxMana, player.mana + Math.max(0, after.maxMana - before.maxMana));
-  player.dashCharges = Math.min(
-    after.dashCharges,
-    player.dashCharges + Math.max(0, after.dashCharges - before.dashCharges)
-  );
+  player.health = Math.min(after.maxHealth, player.health);
+  player.mana = Math.min(after.maxMana, player.mana);
+  player.dashCharges = Math.min(after.dashCharges, player.dashCharges);
   player.stats = after;
 }
 
@@ -148,7 +145,9 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   p.aim = angleBetween(p.x, p.y, input.aimX, input.aimY);
   // One key walks none -> frenzy -> berserker -> none. Announce the new stance so the view and
   // audio can mark a commitment that is easy to miss in the middle of a fight.
-  if (input.rage && p.stagger <= 0) {
+  if (input.rage && p.stagger > 0) p.pendingRage = true;
+  else if ((input.rage || p.pendingRage) && p.stagger <= 0) {
+    p.pendingRage = false;
     p.rage = cycleRage(normalizeRage(p.rage));
     arena.emit({ type: 'rage', mode: p.rage, x: p.x, y: p.y });
   }
@@ -164,10 +163,25 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   // Staggered walkers can only stumble: no swings, bolts, arts or dashes
   // until they find their feet, and movement drags at under half speed.
   const staggered = p.stagger > 0;
-  if (input.weapon >= 0 && input.weapon < WEAPONS.length && !staggered)
-    switchWeapon(arena, input.weapon);
-  if (input.bomb && !staggered) throwBomb(arena);
-  if (input.trap && !staggered) placeTrap(arena);
+  const weaponTap = input.weapon >= 0 && input.weapon < WEAPONS.length ? input.weapon : undefined;
+  if (staggered) {
+    // Taps during stagger record into pendings and fire on recovery.
+    if (weaponTap !== undefined) p.pendingWeapon = weaponTap;
+    if (input.bomb) p.pendingBomb = true;
+    if (input.trap) p.pendingTrap = true;
+  } else {
+    const switchTo = weaponTap ?? p.pendingWeapon;
+    if (switchTo !== undefined) switchWeapon(arena, switchTo);
+    p.pendingWeapon = undefined;
+    if (input.bomb || p.pendingBomb) {
+      p.pendingBomb = false;
+      throwBomb(arena);
+    }
+    if (input.trap || p.pendingTrap) {
+      p.pendingTrap = false;
+      placeTrap(arena);
+    }
+  }
   // Art and flasks pressed mid-dash are queued below, not fired inside the
   // i-frames; outside a dash they fire immediately (see the queued block).
   if (input.dash) {
@@ -229,6 +243,9 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     const boltTapped = input.bolt || p.boltBuffer > 0;
     if (fireBolt(arena)) {
       p.boltBuffer = 0;
+    } else if ((p.manaPotionBuffer ?? 0) > 0) {
+      // A mana flask queued behind this bolt funds it: hold the tap silently.
+      p.boltBuffer = BOLT_BUFFER;
     } else if (p.boltCooldown <= 0) {
       // Mana-denied: buzz once (throttled) and clear the tap.
       if (boltTapped && (p.boltDeniedCd ?? 0) <= 0) {
@@ -275,7 +292,7 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       }
     }
   }
-  if (p.swingTime < 0 && p.attackBuffer > 0 && !staggered) {
+  if (p.swingTime < 0 && p.attackBuffer > 0 && !staggered && (p.artBuffer ?? 0) <= 0) {
     p.attackBuffer = 0;
     arena.run.stats.onboarding |= 1;
     startSwing(arena);
@@ -421,7 +438,6 @@ function switchWeapon(arena: Arena, index: number): void {
   if (next === p.weapon) return;
   p.weapon = next;
   p.swingTime = -1;
-  p.attackBuffer = 0;
   p.combo = 0;
   p.comboWindow = 0;
   // A stance switch can light up or darken a weapon-locked relic.
@@ -462,7 +478,7 @@ function placeTrap(arena: Arena): void {
 }
 
 /** Stance art on a cooldown: sword nova, spear pierce, greatsword quake. */
-const ART_COOLDOWN = 7;
+const ART_COOLDOWN: Record<string, number> = { sword: 5, spear: 7, greatsword: 9 };
 
 function useWeaponArt(arena: Arena): void {
   const p = arena.player;
@@ -471,9 +487,8 @@ function useWeaponArt(arena: Arena): void {
     return;
   }
   const weapon = weaponDef(p.weapon);
-  p.artCooldown = ART_COOLDOWN;
+  p.artCooldown = ART_COOLDOWN[weapon.id];
   p.swingTime = -1;
-  p.attackBuffer = 0;
   p.combo = 0;
   p.comboWindow = 0;
 

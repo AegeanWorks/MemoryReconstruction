@@ -255,13 +255,12 @@ function ensureSpur(
   // detour pick. Hosts must be degree >= 2 so the spur nets a new dead end
   // instead of just moving the old one. No RNG draws: seeded streams after
   // generation are untouched.
+  const usedHosts = new Set<number>();
   while (nonStartDead() < targetDeadEnds) {
     const deg = degrees();
     const distances = cellDistances(curCells.length, curLinks);
     const occupied = new Map(curCells.map((c, i) => [cellKey(c), i]));
-    let best: Cell | undefined;
-    let bestHost = -1;
-    let bestScore = -1;
+    const candidates: Array<{ cell: Cell; host: number; score: number }> = [];
     for (let y = 0; y < GRID_H; y++) {
       for (let x = 0; x < GRID_W; x++) {
         if (occupied.has(cellKey({ x, y }))) continue;
@@ -273,20 +272,29 @@ function ensureSpur(
             [0, -1],
           ] as const
         )
+          // Bounds-guard: cellKey wraps negative coords to the previous row,
+          // which would link a spur across the whole grid to a phantom host.
+          .filter(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < GRID_W && y + dy < GRID_H)
           .map(([dx, dy]) => occupied.get(cellKey({ x: x + dx, y: y + dy })))
           .filter((i): i is number => i !== undefined);
         if (hosts.length !== 1) continue;
         const host = hosts[0];
         if ((deg[host] ?? 0) < 2) continue;
-        const score = distances[host] ?? 0;
-        if (score > bestScore) {
-          bestScore = score;
-          best = { x, y };
-          bestHost = host;
-        }
+        candidates.push({ cell: { x, y }, host, score: distances[host] ?? 0 });
       }
     }
-    if (!best || bestHost < 0) break;
+    // Spread spurs over distinct hosts first, so one hub does not collect
+    // every detour; fall back to any host when none are unused.
+    const fresh = candidates.filter((c) => !usedHosts.has(c.host));
+    const pool = fresh.length > 0 ? fresh : candidates;
+    const chosen = pool.reduce<(typeof pool)[number] | undefined>(
+      (bestC, c) => (!bestC || c.score > bestC.score ? c : bestC),
+      undefined
+    );
+    if (!chosen) break;
+    const best = chosen.cell;
+    const bestHost = chosen.host;
+    usedHosts.add(bestHost);
     if (added < 0) added = curCells.length;
     curLinks = [...curLinks, [bestHost, curCells.length] as [number, number]];
     curCells = [...curCells, best];
@@ -449,7 +457,14 @@ function growCells(rng: Rng, target: number): Cell[] {
   const cells: Cell[] = [{ x: 2, y: 2 }];
   const taken = new Set([cellKey(cells[0])]);
   const neighbourCount = (c: Cell): number =>
-    Object.values(OFFSETS).filter((o) => taken.has(cellKey({ x: c.x + o.x, y: c.y + o.y }))).length;
+    Object.values(OFFSETS).filter((o) => {
+      const nx = c.x + o.x;
+      const ny = c.y + o.y;
+      // Edge cells must not wrap-count the far side as neighbours.
+      return (
+        nx >= 0 && ny >= 0 && nx < GRID_W && ny < GRID_H && taken.has(cellKey({ x: nx, y: ny }))
+      );
+    }).length;
 
   // First pass keeps corridors branchy (each new cell touches one existing
   // cell); the relaxed pass guarantees the target count is reached.
@@ -487,6 +502,11 @@ function linkCells(rng: Rng, cells: Cell[], allowLoops: boolean): Array<[number,
   const key = (a: number, b: number): string => (a < b ? `${a}:${b}` : `${b}:${a}`);
   const adjacent = (i: number): number[] =>
     Object.values(OFFSETS)
+      .filter((o) => {
+        const nx = cells[i].x + o.x;
+        const ny = cells[i].y + o.y;
+        return nx >= 0 && ny >= 0 && nx < GRID_W && ny < GRID_H;
+      })
       .map((o) => index.get(cellKey({ x: cells[i].x + o.x, y: cells[i].y + o.y })))
       .filter((j): j is number => j !== undefined);
 
@@ -994,7 +1014,52 @@ function assignKinds(
     const pool = (deadExcl().length > 0 ? deadExcl() : freeExcl()).filter((i) =>
       firstOccurrence.has(i)
     );
-    if (pool.length > 0) kinds[rng.pick(pool)] = 'colosseum';
+    // Prefer dead ends the 2x2 expansion can actually grow: spur rooms sit
+    // beside free cells far more often than original corridor cells.
+    const occupiedCells = new Set(cells.map(cellKey));
+    const corridorCells = new Set<number>();
+    for (const [a, b] of links) {
+      const ca = cells[a];
+      const cb = cells[b];
+      const [f, s] = ca.x < cb.x || ca.y < cb.y ? [ca, cb] : [cb, ca];
+      if (f.y === s.y) {
+        const [lo, hi] = f.x < s.x ? [f.x, s.x] : [s.x, f.x];
+        for (let x = lo; x <= hi; x++) corridorCells.add(cellKey({ x, y: f.y }));
+      } else {
+        const [lo, hi] = f.y < s.y ? [f.y, s.y] : [s.y, f.y];
+        for (let y = lo; y <= hi; y++) corridorCells.add(cellKey({ x: f.x, y }));
+      }
+    }
+    const canExpand = (idx: number): boolean => {
+      const { x: cx, y: cy } = cells[idx];
+      for (const [dx, dy] of [
+        [0, 0],
+        [-1, 0],
+        [0, -1],
+        [-1, -1],
+      ] as const) {
+        const bx = cx + dx;
+        const by = cy + dy;
+        if (bx < 0 || by < 0 || bx + 1 >= GRID_W || by + 1 >= GRID_H) continue;
+        const block = [
+          { x: bx, y: by },
+          { x: bx + 1, y: by },
+          { x: bx, y: by + 1 },
+          { x: bx + 1, y: by + 1 },
+        ];
+        if (
+          !block.some(
+            (c) =>
+              (c.x !== cx || c.y !== cy) &&
+              (occupiedCells.has(cellKey(c)) || corridorCells.has(cellKey(c)))
+          )
+        )
+          return true;
+      }
+      return false;
+    };
+    const eligible = pool.filter(canExpand);
+    if (pool.length > 0) kinds[rng.pick(eligible.length > 0 ? eligible : pool)] = 'colosseum';
   }
 
   // Mid-floor boss episode: one big arena holding a single echo guardian.

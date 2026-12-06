@@ -450,7 +450,7 @@ describe('wave43 progression economy', () => {
 });
 
 describe('wave43 sanctuary: commissions, masterwork, board', () => {
-  it('refunds half the reforge spend on relic delivery and opens second commissions', () => {
+  it('refunds the full reforge spend on relic delivery and opens second commissions', () => {
     expect(
       reforgeRefundEchoes(progress({ relicRanks: { ember_core: 2 } }), 'ember_core')
     ).toBe(60);
@@ -468,7 +468,7 @@ describe('wave43 sanctuary: commissions, masterwork, board', () => {
     };
     expect(currentRelicRequest(meta, 'smith')?.defId).toBe('ember_core');
     const settled = applyRelicRequest(meta, 'smith')!;
-    expect(settled.echoes).toBe(410);
+    expect(settled.echoes).toBe(470);
     expect(settled.relicRequests2).toEqual(['smith']);
     expect(settled.relicRanks?.ember_core).toBeUndefined();
     expect(applyRelicRequest({ ...settled, vault: ['ember_core'] }, 'smith')).toBeUndefined();

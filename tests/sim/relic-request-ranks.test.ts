@@ -26,8 +26,8 @@ describe('handing a reforged relic to a resident', () => {
     // reason; this path forgot it.
     const after = merged(banked(), applyRelicRequest(banked() as never, 'archivist'));
     expect(after.vault).toEqual(['ember_ward']);
-    // 500 + 140 request echoes + 77 half-refund of the rank-3 rare spend (155).
-    expect(after.echoes).toBe(717);
+    // 500 + 140 request echoes + full rank-3 rare spend refund (155).
+    expect(after.echoes).toBe(795);
     expect(after.relicRanks.choir_staff).toBeUndefined();
   });
 

@@ -371,6 +371,21 @@ export const RELIC_SELL_ECHOES: Readonly<Record<EquipmentDef['rarity'], number>>
 };
 
 /** Echoes a vault relic would fetch, or undefined when it is not in the vault. */
+/** The full echoes spent reforging this relic, from a raw ranks record. */
+export function reforgeSpendEchoes(
+  progress: { relicRanks?: Readonly<Record<string, number>> },
+  defId: string
+): number {
+  let def: EquipmentDef;
+  try {
+    def = equipmentDef(defId);
+  } catch {
+    return 0;
+  }
+  const rank = Math.max(0, Math.min(REFORGE_RANKS, Math.floor(progress.relicRanks?.[defId] ?? 0)));
+  return REFORGE_COSTS[def.rarity].slice(0, rank).reduce((sum, c) => sum + c, 0);
+}
+
 /** Half the echoes spent reforging this relic, refunded when it leaves the vault for good. */
 export function reforgeRefundEchoes(
   progress: { relicRanks?: Readonly<Record<string, number>> },
@@ -395,7 +410,7 @@ export function relicSellEchoes(progress: SanctuaryProgress, defId: string): num
   } catch {
     return undefined;
   }
-  return RELIC_SELL_ECHOES[def.rarity] + reforgeRefundEchoes(progress, defId);
+  return RELIC_SELL_ECHOES[def.rarity] + Math.floor(reforgeSpendEchoes(progress, defId) / 2);
 }
 
 /**
@@ -473,6 +488,7 @@ export const ECHO_RULES = {
   shardFraction: 0.5,
   perFloor: 10,
   perGraze: 1,
+  grazeEchoCap: 100,
   flowStep: 5,
   perFlowStep: 10,
   victory: 100,
@@ -483,7 +499,7 @@ export const ECHO_RULES = {
 export function echoRuleNote(): string {
   return (
     'An expedition banks half the shards you carry home, plus ' +
-    `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.depthPerSection} for each section advanced beyond where you set out, ${ECHO_RULES.perGraze} per graze, ` +
+    `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.depthPerSection} for each section advanced beyond where you set out, ${ECHO_RULES.perGraze} per graze (up to ${ECHO_RULES.grazeEchoCap} echoes from grazes), ` +
     `${ECHO_RULES.perFlowStep} per ${ECHO_RULES.flowStep}-flow peak and ` +
     `${ECHO_RULES.victory} for a victory. Nightmare expeditions bank 25% more echoes; story expeditions bank 20% less.`
   );
@@ -504,7 +520,10 @@ export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
       label: 'Depth',
       value: Math.max(0, run.depth - (run.startDepth ?? run.depth)) * ECHO_RULES.depthPerSection,
     },
-    { label: 'Grazes', value: Math.min(s.grazes ?? 0, 100) * ECHO_RULES.perGraze },
+    {
+      label: 'Grazes',
+      value: Math.min(s.grazes ?? 0, ECHO_RULES.grazeEchoCap) * ECHO_RULES.perGraze,
+    },
     {
       label: 'Flow peak',
       value: Math.floor((s.bestResonance ?? 0) / ECHO_RULES.flowStep) * ECHO_RULES.perFlowStep,
@@ -592,6 +611,40 @@ export function attunedIsLive(
   } catch {
     return false;
   }
+}
+
+/** Set-threshold prefix (sets at 3, then at 2) of a plan's worn board. */
+function setPrefix(worn: Partial<Record<EquipmentSlot, string>>): [number, number] {
+  const counts = RELIC_SETS.map(() => 0);
+  for (const defId of Object.values(worn)) {
+    if (!defId) continue;
+    const idx = RELIC_SETS.findIndex((s) => s.pieces.includes(defId));
+    if (idx >= 0) counts[idx]++;
+  }
+  return [counts.filter((c) => c >= 3).length, counts.filter((c) => c >= 2).length];
+}
+
+/**
+ * True when forcing this attunement would drop the starting board below its
+ * current set thresholds (Reliquary warning chip; presentation only).
+ */
+export function attuneBreaksSet(
+  vault: readonly string[],
+  weapon: string,
+  relicRanks: Readonly<Record<string, number>> | undefined,
+  currentAttuned: string | null | undefined,
+  candidate: string
+): boolean {
+  const withCandidate = setPrefix(
+    startingKitPlan(vault, { weapon, relicRanks, attunedRelic: candidate }).worn
+  );
+  const current = setPrefix(
+    startingKitPlan(vault, { weapon, relicRanks, attunedRelic: currentAttuned ?? null }).worn
+  );
+  return (
+    withCandidate[0] < current[0] ||
+    (withCandidate[0] === current[0] && withCandidate[1] < current[1])
+  );
 }
 
 export interface StartingKitPlan {
@@ -790,17 +843,19 @@ export function createExpedition(
   run.startDepth = run.depth;
   const p = run.player;
 
-  for (const def of RESTORATIONS) {
-    const level = restorationLevel(progress, def.id);
-    if (level > 0) p.upgrades[def.upgrade] = (p.upgrades[def.upgrade] ?? 0) + level * def.perLevel;
-  }
-
+  // Resident chapters and full trust pay permanent starting stacks (bonuses.ts).
+  // They clip to the meta cap BEFORE paid restorations land, so a bought
+  // level is never the stack that gets clipped away.
   // Dash reach is earned inside the expedition now: the Long Stride skill
   // card (the dash_reach upgrade) is the only way to widen a dash, so stored
   // legacy dashReach tiers no longer apply here.
-  // Resident chapters and full trust pay permanent starting stacks (bonuses.ts).
   for (const [upgrade, stacks] of Object.entries(
-    permanentBonusStacks(progress.quests?.claimed ?? [], progress.trust, progress.feats ?? [])
+    permanentBonusStacks(
+      progress.quests?.claimed ?? [],
+      progress.trust,
+      progress.feats ?? [],
+      progress.favour ?? null
+    )
   )) {
     p.upgrades[upgrade] = (p.upgrades[upgrade] ?? 0) + stacks;
   }
@@ -811,6 +866,11 @@ export function createExpedition(
     if (u.featOnly) continue;
     const cur = p.upgrades[u.id] ?? 0;
     if (cur > PERMANENT_STACK_CAP) p.upgrades[u.id] = PERMANENT_STACK_CAP;
+  }
+
+  for (const def of RESTORATIONS) {
+    const level = restorationLevel(progress, def.id);
+    if (level > 0) p.upgrades[def.upgrade] = (p.upgrades[def.upgrade] ?? 0) + level * def.perLevel;
   }
 
   // Masterwork stacks land with the favour group, past the cap clip above,

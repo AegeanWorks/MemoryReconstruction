@@ -15,6 +15,7 @@ import {
   BEAM_LENGTH,
   MINE_DISTANCE,
   MINE_RADIUS,
+  chargeRange,
   mineOffsets,
   mortarRadius,
   PILLARS_RADIUS,
@@ -1682,7 +1683,7 @@ export class ActorView {
           y,
           e.dirX,
           e.dirY,
-          e.attack === 'charge' ? 330 : lungeRange(e.def),
+          e.attack === 'charge' ? chargeRange(e.def) : lungeRange(e.def),
           this.world.currentRoom()
         );
         const w = e.radius * 1.6;

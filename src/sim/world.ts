@@ -41,6 +41,7 @@ import {
 import {
   EQUIPMENT,
   EQUIPMENT_SLOTS,
+  REFORGE_MAX,
   isJunkCommon,
   equipmentDef,
   INVENTORY_SLOTS,
@@ -53,6 +54,7 @@ import {
   type RollSource,
 } from './equipment';
 import { FERRYMAN_LINES, NPCS, WAYFARER_LINES } from './quests';
+import { difficultyMultiplier } from './feats';
 import { weaponDef } from './weapons';
 import type {
   Blast,
@@ -651,7 +653,9 @@ export class World implements Arena {
       // purchase must not advance the seeded loot stream.
       const excluded = new Set([...carriedRelicIds(this.run), ...(this.vaultRelics ?? [])]);
       if (EQUIPMENT.every((d) => excluded.has(d.id))) return false;
-      if (p.inventory.length >= INVENTORY_SLOTS) {
+      // At a full bag the collect path swap-sells junk commons deterministically
+      // (the pool excludes duplicates), so only the no-junk case can refuse.
+      if (p.inventory.length >= INVENTORY_SLOTS && !p.inventory.some(isJunkCommon)) {
         const preview = rollEquipment(
           new Rng(this.rng.getState()),
           this.run.depth,
@@ -703,6 +707,8 @@ export class World implements Arena {
     if (source === 'melee' && shattersOnHit(frost)) {
       amount = Math.round(amount * damageScale(frost));
       enemy.status = { ...frost, freeze: 0 };
+      // Ice patches cannot refund the spent freeze the same step.
+      enemy.shatterGuard = 1.2;
     }
     // Difficulty sets the walker's edge: story strikes 25% harder, nightmare
     // strikes 10% softer. The Keen Edge twist (daily or omen) sharpens every strike.
@@ -882,6 +888,10 @@ export class World implements Arena {
       p.artBuffer = 0;
       p.potionBuffer = 0;
       p.manaPotionBuffer = 0;
+      p.pendingWeapon = undefined;
+      p.pendingBomb = false;
+      p.pendingTrap = false;
+      p.pendingRage = false;
       p.swingTime = -1;
       p.comboWindow = 0;
       if (p.action === 'attack') p.action = 'idle';
@@ -2017,14 +2027,19 @@ export class World implements Arena {
     this.emit({ type: 'resonance', count: p.resonance, multiplier: flow });
 
     const xp = Math.round(
-      enemy.def.xp * (1 + 0.1 * run.depth) * (enemy.elite ? 2 : 1) * flow * ENEMY_XP_SCALE
+      enemy.def.xp *
+        (1 + 0.1 * run.depth) *
+        (enemy.elite ? 2 : 1) *
+        flow *
+        ENEMY_XP_SCALE *
+        difficultyMultiplier(run.difficulty)
     );
     const levels = grantXp(run, xp, () => this.rollOffer(3, 'normal'));
     if (levels > 0) this.emit({ type: 'levelUp', level: p.level });
 
     const base = enemy.isBoss ? 30 : this.rng.int(1, 3) + (enemy.elite ? 5 : 0);
     const surge = this.rollSurge();
-    const shards = Math.round(base * flow * surge.factor);
+    const shards = Math.round(base * flow * surge.factor * difficultyMultiplier(run.difficulty));
     const dropPos = this.safeDropPosition(enemy.x, enemy.y);
     this.dropShards(dropPos.x, dropPos.y, shards);
     if (surge.kind) {
@@ -2183,7 +2198,7 @@ export class World implements Arena {
     const at = this.safeDropPosition(x, y);
     const p = this.player;
     const def = rollEquipment(this.rng, this.run.depth, this.rollContext(source));
-    const rank = Math.max(0, Math.min(3, Math.floor(this.relicRanks?.[def.id] ?? 0)));
+    const rank = Math.max(0, Math.min(REFORGE_MAX, Math.floor(this.relicRanks?.[def.id] ?? 0)));
     const item: EquipmentItem =
       rank > 0
         ? { uid: p.nextEquipmentId++, defId: def.id, rank }
@@ -2426,7 +2441,11 @@ export class World implements Arena {
       if (p.action !== 'dead' && Math.hypot(p.x - h.x, p.y - h.y) <= h.radius + p.radius)
         p.status = applyStatus(p.status ?? NO_STATUS, effect, hold);
       for (const e of this.enemies)
-        if (e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius)
+        if (
+          e.state !== 'dying' &&
+          !(effect === 'freeze' && (e.shatterGuard ?? 0) > 0) &&
+          Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius
+        )
           e.status = applyStatus(e.status ?? NO_STATUS, effect, hold);
     }
   }
@@ -2992,9 +3011,10 @@ export class World implements Arena {
         // spot instead of leaking a bag cell (the soul anchor is exempt:
         // its spare is a second life).
         const duplicate =
-          relic.defId !== 'soul_anchor' &&
-          (Object.values(p.equipment).some((i) => i?.defId === relic.defId) ||
-            p.inventory.some((i) => i.defId === relic.defId));
+          relic.defId === 'soul_anchor'
+            ? p.inventory.some((i) => i.defId === 'soul_anchor')
+            : Object.values(p.equipment).some((i) => i?.defId === relic.defId) ||
+              p.inventory.some((i) => i.defId === relic.defId);
         if (duplicate) {
           sold = relicSellShards(def, relic.rank ?? 0);
           p.shards += sold;

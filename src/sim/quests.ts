@@ -2,7 +2,7 @@
 import { FLOOR_PLANS, MEMORY_FRAGMENTS } from './content';
 import { EQUIPMENT } from './equipment';
 import {
-  reforgeRefundEchoes,
+  reforgeSpendEchoes,
   restorationLevel,
   restoredLevels,
   type SanctuaryProgress,
@@ -269,6 +269,11 @@ export function nextQuestForNpc(npcId: string, claimed: readonly string[]): Ques
 }
 
 /** The most recent claimed chapter, for the resident's after-task line. */
+/** Whether this resident has any claimed chapter (dialogue story gating). */
+export function hasClaimedChapterForNpc(npcId: string, claimed: readonly string[]): boolean {
+  return latestClaimedQuestForNpc(npcId, claimed) !== undefined;
+}
+
 export function latestClaimedQuestForNpc(
   npcId: string,
   claimed: readonly string[]
@@ -660,7 +665,38 @@ export function bountyChoiceIndex(choice: number | undefined, options: number): 
 
 /** Fresh progress for a new day; stale days reset instead of carrying over. */
 export function bountyForDay(bounty: BountyProgress, key: string): BountyProgress {
-  return bounty.key === key ? bounty : { key, kills: 0, claimed: false, choice: 0 };
+  if (bounty.key !== key) return { key, kills: 0, claimed: false, choice: 0 };
+  // Same-key progress is normalized so degenerate values (NaN, negative,
+  // fractional kills from a hand-edited save) can never desync surfaces or pay out.
+  const kills =
+    typeof bounty.kills === 'number' && Number.isFinite(bounty.kills)
+      ? Math.max(0, Math.floor(bounty.kills))
+      : 0;
+  return kills === bounty.kills ? bounty : { ...bounty, kills };
+}
+
+/** Sets the daily road; only before the first counted kill, invalid choices refuse. */
+export function chooseDailyBountyChoice(
+  meta: { dailyBounty: BountyProgress },
+  key: string,
+  choice: number
+): BountyProgress | undefined {
+  const progress = bountyForDay(meta.dailyBounty, key);
+  if (progress.claimed || progress.kills !== 0) return undefined;
+  if (!Number.isInteger(choice) || choice < 0 || choice >= 3) return undefined;
+  return { ...progress, choice };
+}
+
+/** Sets the weekly road; only before the first counted kill, invalid choices refuse. */
+export function chooseWeeklyBountyChoice(
+  meta: { weeklyBounty: BountyProgress },
+  key: string,
+  choice: number
+): BountyProgress | undefined {
+  const progress = bountyForDay(meta.weeklyBounty, key);
+  if (progress.claimed || progress.kills !== 0) return undefined;
+  if (!Number.isInteger(choice) || choice < 0 || choice >= 2) return undefined;
+  return { ...progress, choice };
 }
 
 export function claimDailyBounty(
@@ -959,6 +995,17 @@ export function currentRelicRequest(
 /** Where a resident's relic request stands, for the hub card badge. */
 export type RelicRequestStatus = 'none' | 'wanted' | 'ready' | 'done';
 
+/** The last delivered commission once both stages are answered. */
+export function completedRelicRequest(
+  meta: { relicRequests?: readonly string[]; relicRequests2?: readonly string[] },
+  npcId: string
+): (RelicRequestDef & { stage: 2 }) | undefined {
+  if (!(meta.relicRequests ?? []).includes(npcId)) return undefined;
+  if (!(meta.relicRequests2 ?? []).includes(npcId)) return undefined;
+  const second = RELIC_REQUESTS_2[npcId];
+  return second ? { ...second, stage: 2 } : undefined;
+}
+
 export function relicRequestStatus(
   meta: { vault: string[]; relicRequests?: string[]; relicRequests2?: string[] },
   npcId: string
@@ -993,9 +1040,9 @@ export function applyRelicRequest(
   // pointing at a relic the player no longer owns.
   const relicRanks = { ...(meta.relicRanks ?? {}) };
   delete relicRanks[request.defId];
-  // Delivery refunds half the reforge spend, exactly as selling does —
+  // Delivery refunds the FULL reforge spend (selling refunds half):
   // handing a forged relic over must not silently burn its ranks.
-  const refund = reforgeRefundEchoes(meta, request.defId);
+  const refund = reforgeSpendEchoes(meta, request.defId);
   return {
     echoes: meta.echoes + request.echoes + refund,
     vault: [...vault],

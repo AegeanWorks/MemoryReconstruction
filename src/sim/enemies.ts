@@ -80,6 +80,11 @@ export function dashStrikeSpeed(def: EnemyDef): number {
 }
 
 /** How far a dash strike actually travels before its attack phase ends. */
+/** Charge threat reach: centre travel plus contact radii, shared with the telegraph. */
+export function chargeRange(def: EnemyDef): number {
+  return 520 * ACTIVE.charge + def.radius + 15;
+}
+
 export function dashStrikeRange(def: EnemyDef): number {
   return Math.round(dashStrikeSpeed(def) * ACTIVE.dashStrike);
 }
@@ -206,6 +211,7 @@ export function createEnemy(
     knockY: 0,
     flash: 0,
     staggerGuard: 0,
+    shatterGuard: 0,
     roomId,
     elite,
     isBoss: def.archetype === 'boss',
@@ -289,6 +295,7 @@ export function killEnemy(enemy: Enemy): void {
 export function updateEnemy(arena: Arena, enemy: Enemy, dt: number): boolean {
   enemy.flash = Math.max(0, enemy.flash - dt);
   enemy.staggerGuard = Math.max(0, enemy.staggerGuard - dt);
+  enemy.shatterGuard = Math.max(0, (enemy.shatterGuard ?? 0) - dt);
   enemy.cooldown = Math.max(0, enemy.cooldown - dt);
   enemy.stateTime -= dt;
   applyKnockback(arena, enemy, dt);
@@ -360,7 +367,18 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
   switch (def.archetype) {
     case 'caster': {
       // Hold a preferred distance and strafe; back off when crowded.
-      const preferred = 190;
+      const preferred =
+        def.behavior === 'wall_warden'
+          ? 270
+          : def.behavior === 'laser_warden'
+            ? 240
+            : def.behavior === 'pillar_warden'
+              ? 215
+              : def.id === 'bombardier'
+                ? 165
+                : def.behavior === 'storm_caller'
+                  ? 205
+                  : 190;
       const radial = dist < preferred - 40 ? -1 : dist > preferred + 50 ? 1 : 0;
       if (arena.rng.chance(dt * 0.4)) enemy.strafe *= -1;
       if (!sight) step(arena, enemy, toward.x, toward.y, def.speed, dt);
