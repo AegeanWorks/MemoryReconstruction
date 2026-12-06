@@ -10,6 +10,7 @@
 import { FLOOR_PLANS } from './content';
 import {
   equipmentDef,
+  setForRelic,
   INVENTORY_SLOTS,
   weaponAllows,
   type EquipmentDef,
@@ -19,8 +20,8 @@ import { refreshStats } from './player';
 import { Rng } from './rng';
 import { createRun, rollOmen, type Difficulty, type RunState } from './run';
 import { isAspectId, type AspectId } from './aspects';
-import { HEART_MAX_BONUSES, permanentBonusStacks } from './bonuses';
-import { rollChoices } from './upgrades';
+import { HEART_MAX_BONUSES, PERMANENT_STACK_CAP, permanentBonusStacks } from './bonuses';
+import { UPGRADES, rollChoices } from './upgrades';
 
 export {
   ASPECTS,
@@ -309,6 +310,12 @@ export function attuneRelic(
 ): SanctuaryProgress | undefined {
   if (defId === null) return { ...progress, attunedRelic: null };
   if (!(progress.vault ?? []).includes(defId)) return undefined;
+  try {
+    // A stance-dark attunement promises a worn relic that can never wear.
+    if (!weaponAllows(equipmentDef(defId), progress.startingWeapon ?? 'sword')) return undefined;
+  } catch {
+    return undefined;
+  }
   return { ...progress, attunedRelic: defId };
 }
 
@@ -486,10 +493,41 @@ export function restoredLevels(progress: SanctuaryProgress): number {
   return RESTORATIONS.reduce((sum, r) => sum + restorationLevel(progress, r.id), 0);
 }
 
+const RARITY_ORDER = { common: 0, rare: 1, epic: 2 } as const;
+
+/** Vault ids best-first: rarity, reforge rank, set membership, acquisition order. */
+function byBestFirst(vault: readonly string[], progress: SanctuaryProgress): string[] {
+  return [...vault]
+    .map((defId, index) => ({ defId, index }))
+    .sort((a, b) => {
+      let da: EquipmentDef | undefined;
+      let db: EquipmentDef | undefined;
+      try {
+        da = equipmentDef(a.defId);
+      } catch {
+        /* unknown id keeps its place */
+      }
+      try {
+        db = equipmentDef(b.defId);
+      } catch {
+        /* unknown id keeps its place */
+      }
+      if (!da || !db) return a.index - b.index;
+      return (
+        RARITY_ORDER[db.rarity] - RARITY_ORDER[da.rarity] ||
+        relicRank(progress, b.defId) - relicRank(progress, a.defId) ||
+        Number(!!setForRelic(db.id)) - Number(!!setForRelic(da.id)) ||
+        a.index - b.index
+      );
+    })
+    .map((x) => x.defId);
+}
+
 /**
  * Builds a fresh expedition. Restorations are free starting upgrades; starting
- * from a later checkpoint grants two vestige upgrades per section skipped and
- * raises the starting level, so a deep start is playable rather than a trap.
+ * from a later checkpoint grants one vestige upgrade per section skipped and
+ * raises the starting level by one per section, so a deep start is playable
+ * rather than a trap while most of the build stays player-authored.
  */
 export function createExpedition(
   seed: number,
@@ -517,6 +555,14 @@ export function createExpedition(
     p.upgrades[upgrade] = (p.upgrades[upgrade] ?? 0) + stacks;
   }
 
+  // Meta progression banks at most PERMANENT_STACK_CAP stacks into any
+  // upgrade; the rest stays draftable and favour/boon stacks always land.
+  for (const u of UPGRADES) {
+    if (u.featOnly) continue;
+    const cur = p.upgrades[u.id] ?? 0;
+    if (cur > PERMANENT_STACK_CAP) p.upgrades[u.id] = PERMANENT_STACK_CAP;
+  }
+
   // A called-in favour pays two stacks of that resident's full-trust upgrade
   // for this expedition only; the permanent heart stack already paused when
   // the heart was spent (trust now reads below three).
@@ -531,10 +577,16 @@ export function createExpedition(
   if (progress.boon === 'edge') p.upgrades.edge = (p.upgrades.edge ?? 0) + 1;
   if (progress.boon === 'flow') p.upgrades.flow = (p.upgrades.flow ?? 0) + 1;
 
-  const vestige = run.depth * 2;
+  // No record may exceed its draft cap before vestige rolls respect it.
+  for (const u of UPGRADES) {
+    const cur = p.upgrades[u.id] ?? 0;
+    if (cur > u.maxStacks) p.upgrades[u.id] = u.maxStacks;
+  }
+
+  const vestige = run.depth;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
   for (let i = 0; i < vestige; i++) {
-    const [id] = rollChoices(rng, p.upgrades, 1);
+    const [id] = rollChoices(rng, p.upgrades, 1, 'normal', p.weapon);
     if (!id) break;
     p.upgrades[id] = (p.upgrades[id] ?? 0) + 1;
   }
@@ -547,8 +599,23 @@ export function createExpedition(
   // The starting stance must be in place before the kit is filled, so a
   // stance-locked relic cannot occupy a slot it would be dark in.
   if (progress.startingWeapon) p.weapon = progress.startingWeapon;
-  const ordered =
-    attuned && vault.includes(attuned) ? [attuned, ...vault.filter((id) => id !== attuned)] : vault;
+  // Best per slot wins: rarity, then reforge rank, then set membership,
+  // then acquisition order. A stance-dark attuned relic stays home instead
+  // of reserving a slot it can never wear or burning a bag cell.
+  const attunedLive =
+    attuned &&
+    vault.includes(attuned) &&
+    (() => {
+      try {
+        return weaponAllows(equipmentDef(attuned), p.weapon);
+      } catch {
+        return false;
+      }
+    })();
+  const sortedVault = byBestFirst(vault, progress);
+  const ordered = attunedLive
+    ? [attuned, ...sortedVault.filter((id) => id !== attuned)]
+    : sortedVault.filter((id) => id !== attuned);
   for (const defId of ordered) {
     try {
       const def = equipmentDef(defId);
@@ -566,7 +633,7 @@ export function createExpedition(
   // Starting kit counts as equipping a relic for the field manual.
   if (Object.values(p.equipment).some(Boolean)) run.stats.onboarding |= 16;
 
-  p.level = 1 + run.depth * 2;
+  p.level = 1 + run.depth;
   p.xp = 0;
   p.aspect = progress.aspect ?? 'none';
   refreshStats(p);

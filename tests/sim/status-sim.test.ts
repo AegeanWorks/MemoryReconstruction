@@ -23,6 +23,9 @@ describe('status effects in the sim', () => {
     enemy.stateTime = 0;
     enemy.health = enemy.maxHealth;
     enemy.status = applyStatus(NO_STATUS, 'burn', 1);
+    // Chip burn ticks no longer interrupt windups (wave 42), so keep the
+    // walker out of the burn measurement entirely.
+    enemy.cooldown = 999;
     const before = enemy.health;
     stepFor(world, 0.5);
     expect(enemy.health).toBeLessThan(before);

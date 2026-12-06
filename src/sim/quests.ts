@@ -164,10 +164,10 @@ export const QUESTS: readonly QuestDef[] = [
   {
     id: 'the_far_gate',
     npcId: 'warden',
-    name: 'The Far Gate',
-    text: 'Reach the sixteenth section. I will hold the gate open on your word.',
-    kind: 'depth',
-    target: 16,
+    name: 'The Far Armoury',
+    text: 'Keep 12 different relics in the vault at once. A gatekeeper should know what the road can carry.',
+    kind: 'relics',
+    target: 12,
     rewardEchoes: 240,
     rewardItem: 'iron_helm',
   },
@@ -304,7 +304,8 @@ export const QUEST_EPILOGUES: Record<string, string> = {
   the_long_forge: 'Four hundred edges. The wall is part of you now, whether you carry it or not.',
   roots_deep:
     'Eight levels green. The Sanctuary is not a shelter any more; it is a place that will remember you.',
-  the_far_gate: 'The far gate answered your word. I have never seen it do that for anyone else.',
+  the_far_gate:
+    'Twelve relics on the rack and the far gate looks small beside them. I have never seen it do that for anyone else.',
   every_light:
     'Twelve guardians down. The lamps have run out of names to give you, so they just burn.',
   the_last_tale:
@@ -769,6 +770,8 @@ export interface TributeMeta {
   relicRanks?: Record<string, number>;
   /** The relic the Reliquary starts every expedition with, if any. */
   attunedRelic?: string | null;
+  /** Resident whose favour is held; their heart cannot be tribute-bought back. */
+  favour?: string | null;
 }
 
 /** A resident's specific-relic request: one relic from the vault, handed over for good. */
@@ -899,6 +902,9 @@ export function applyTribute(
 ): (TributeMeta & { gift?: string }) | undefined {
   const trust = trustLevel({ trust: meta.trust }, npcId);
   if (trust >= 3) return undefined;
+  // A held favour pauses this resident's permanent stack; tribute cannot
+  // buy the heart back until the favour expedition has been spent.
+  if (meta.favour === npcId) return undefined;
   const cost = tributeCost(trust);
   if (meta.echoes < cost) return undefined;
   const vault = new Set(meta.vault);

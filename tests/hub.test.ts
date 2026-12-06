@@ -102,11 +102,11 @@ describe('Sanctuary hub', () => {
   it('builds an expedition with restorations, vestige upgrades and full health', () => {
     const run = createExpedition(99, [], 3, progress({ restorations: { hearth: 2, armory: 1 } }));
     expect(run.depth).toBe(3);
-    expect(run.player.level).toBe(7);
+    expect(run.player.level).toBe(4);
     expect(run.player.upgrades.vitality).toBeGreaterThanOrEqual(2);
     expect(run.player.upgrades.edge).toBeGreaterThanOrEqual(1);
     const stacks = Object.values(run.player.upgrades).reduce((sum, n) => sum + n, 0);
-    expect(stacks).toBe(3 + 3 * 2);
+    expect(stacks).toBe(3 + 3);
     expect(run.player.health).toBe(run.player.stats.maxHealth);
     expect(run.player.potions).toBe(run.player.stats.maxPotions);
     expect(run.player.shards).toBe(0);
@@ -325,9 +325,10 @@ describe('Relic selling and the bag limit', () => {
   });
 
   it('carries only what the bag holds, leaving the rest in the vault', () => {
-    // Every relic plus one duplicate: the four worn slots and twenty bag cells fill, and the
-    // duplicate waits at home. Built from the data so a new relic cannot silently outgrow the
-    // fixture (the bag grew from ten to twenty and the worn slots from three to four).
+    // Every relic plus one duplicate: the five worn slots and twenty bag cells fill with the
+    // best pieces first, so the weakest commons stay home and both copies of the rare
+    // duplicate are carried. Built from the data so a new relic cannot silently outgrow
+    // the fixture (the bag grew from ten to twenty and the worn slots from three to five).
     const vault = [...EQUIPMENT.map((def) => def.id), 'ember_ward'];
     const run = createExpedition(21, [], 0, progress({ vault }));
     expect(EQUIPMENT_SLOTS.every((slot) => run.player.equipment[slot] !== null)).toBe(true);
@@ -336,6 +337,7 @@ describe('Relic selling and the bag limit', () => {
       ...EQUIPMENT_SLOTS.map((slot) => run.player.equipment[slot]!.defId),
       ...run.player.inventory.map((item) => item.defId),
     ];
-    expect(carried.filter((id) => id === 'ember_ward')).toHaveLength(1);
+    expect(carried.filter((id) => id === 'ember_ward')).toHaveLength(2);
+    expect(carried).toHaveLength(EQUIPMENT_SLOTS.length + INVENTORY_SLOTS);
   });
 });

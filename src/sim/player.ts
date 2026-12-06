@@ -67,6 +67,9 @@ export function createPlayer(x: number, y: number): Player {
     attackBuffer: 0,
     boltBuffer: 0,
     dashBuffer: 0,
+    artBuffer: 0,
+    potionBuffer: 0,
+    manaPotionBuffer: 0,
     dashTime: 0,
     dashDirX: 1,
     dashDirY: 0,
@@ -126,6 +129,9 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (p.dashTime <= 0) {
     p.boltBuffer = Math.max(0, p.boltBuffer - dt);
     p.dashBuffer = Math.max(0, p.dashBuffer - dt);
+    p.artBuffer = Math.max(0, (p.artBuffer ?? 0) - dt);
+    p.potionBuffer = Math.max(0, (p.potionBuffer ?? 0) - dt);
+    p.manaPotionBuffer = Math.max(0, (p.manaPotionBuffer ?? 0) - dt);
   }
   p.resonanceTime = Math.max(0, p.resonanceTime - dt);
   if (p.resonanceTime === 0) p.resonance = 0;
@@ -155,9 +161,8 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     switchWeapon(arena, input.weapon);
   if (input.bomb && !staggered) throwBomb(arena);
   if (input.trap && !staggered) placeTrap(arena);
-  if (input.art && !staggered) useWeaponArt(arena);
-  if (input.potion && !staggered) drinkPotion(arena);
-  if (input.manaPotion && !staggered) drinkManaPotion(arena);
+  // Art and flasks pressed mid-dash are queued below, not fired inside the
+  // i-frames; outside a dash they fire immediately (see the queued block).
   if (input.dash && !staggered) {
     if (p.dashTime > 0) {
       if (p.dashCharges >= 1) p.dashBuffer = DASH_BUFFER;
@@ -173,12 +178,32 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   }
 
   if (p.dashTime > 0) {
-    // Strikes and bolts pressed mid-dash wait for the dash to finish instead
-    // of being swallowed by it.
+    // Strikes, bolts, arts and flasks pressed mid-dash wait for the dash to
+    // finish instead of being swallowed by it (or firing inside i-frames).
     if (input.attack && !staggered) p.attackBuffer = ATTACK_BUFFER;
     if (input.bolt && !staggered) p.boltBuffer = BOLT_BUFFER;
+    if (input.art && !staggered) p.artBuffer = ATTACK_BUFFER;
+    if (input.potion && !staggered) p.potionBuffer = ATTACK_BUFFER;
+    if (input.manaPotion && !staggered) p.manaPotionBuffer = ATTACK_BUFFER;
     updateDash(arena, dt);
     return;
+  }
+
+  // Art and flasks fire only once no dash is running; a tap queued during
+  // the dash lands on the first grounded frame.
+  if (!staggered) {
+    if (input.art || (p.artBuffer ?? 0) > 0) {
+      p.artBuffer = 0;
+      useWeaponArt(arena);
+    }
+    if (input.potion || (p.potionBuffer ?? 0) > 0) {
+      p.potionBuffer = 0;
+      drinkPotion(arena);
+    }
+    if (input.manaPotion || (p.manaPotionBuffer ?? 0) > 0) {
+      p.manaPotionBuffer = 0;
+      drinkManaPotion(arena);
+    }
   }
 
   if (p.dashBuffer > 0 && !staggered) {
@@ -304,7 +329,7 @@ function updateDash(arena: Arena, dt: number): void {
         p.stats.critChance,
         p.stats.critMultiplier
       );
-      arena.damageEnemy(enemy, hit.amount, 'dash', hit.crit, 120);
+      arena.damageEnemy(enemy, hit.amount, 'dash', hit.crit, 120, false, p.dashDirX, p.dashDirY);
       continue;
     }
     // Slipping past a body without striking it is a near miss worth rewarding.
@@ -426,10 +451,12 @@ function useWeaponArt(arena: Arena): void {
         p.stats.critChance,
         p.stats.critMultiplier
       );
-      arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, 300);
+      arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, 300, false, dx, dy);
     }
     arena.hitHazards((ox + ex) / 2, (oy + ey) / 2, 62, p.stats.meleeDamage * 1.5);
     moveAndCollide(arena.grid, p, dx * 150, dy * 150);
+    // The pierce travels into the pack; grant the same i-frames as a dash.
+    p.invulnerable = Math.max(p.invulnerable, DASH_IFRAMES);
     arena.emit({
       type: 'weaponArt',
       weapon: 'spear',
@@ -544,13 +571,7 @@ function resolveSwing(arena: Arena): void {
       p.stats.critChance,
       p.stats.critMultiplier
     );
-    arena.damageEnemy(
-      enemy,
-      hit.amount,
-      'melee',
-      hit.crit,
-      step.knockback * (p.rage === 'berserker' ? 1.5 : 1)
-    );
+    arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, step.knockback);
     if (p.aspect === 'ember' && p.combo === weapon.steps.length - 1 && enemy.health > 0)
       enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
     landed++;
@@ -567,7 +588,17 @@ function resolveSwing(arena: Arena): void {
         if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
         if (Math.hypot(enemy.x - cx, enemy.y - cy) > SHOCKWAVE_RADIUS + enemy.radius) continue;
         if (!hasLineOfSight(arena.grid, cx, cy, enemy.x, enemy.y)) continue;
-        arena.damageEnemy(enemy, Math.round(p.stats.meleeDamage * 0.7), 'shockwave', false, 220);
+        const swLen = Math.hypot(enemy.x - cx, enemy.y - cy) || 1;
+        arena.damageEnemy(
+          enemy,
+          Math.round(p.stats.meleeDamage * 0.7),
+          'shockwave',
+          false,
+          220,
+          false,
+          (enemy.x - cx) / swLen,
+          (enemy.y - cy) / swLen
+        );
       }
     }
   }

@@ -96,8 +96,10 @@ describe('wave40 progression: paid permanents actually pay', () => {
       trust: { hearthkeeper: 3, warden: 3, lamplighter: 3 },
       boon: 'flow',
     }));
-    expect(run.player.stats.maxPotions).toBe(8);
-    expect(run.player.stats.damageReduction).toBeCloseTo(0.5, 6);
+    // Wave 42 caps meta stacks at 4 per upgrade, so flask/guard land one
+    // stack below the old uncapped totals; flow (4 + boon) is unchanged.
+    expect(run.player.stats.maxPotions).toBe(7);
+    expect(run.player.stats.damageReduction).toBeCloseTo(0.4, 6);
     expect(run.player.stats.maxMana).toBe(135);
   });
 

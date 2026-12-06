@@ -834,7 +834,7 @@ export const FLOOR_PLANS: readonly FloorPlan[] = parsePlans([
       'void_stalker',
     ],
     boss: 'keeper',
-    roomCount: 5,
+    roomCount: 8,
     finale: false,
     layout: 'branch',
   },

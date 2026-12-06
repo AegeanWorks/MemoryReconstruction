@@ -36,9 +36,9 @@ describe('a maze merchant sells consumables', () => {
     const { world, merchant } = stall(4);
     const cost = (id: string): number =>
       world.shopStock(merchant.id).find((item) => item.id === id)!.cost;
-    expect(cost('health')).toBe(24 + 24);
-    expect(cost('mana')).toBe(30 + 28);
-    expect(cost('relic')).toBe(110 + 88);
+    expect(cost('health')).toBe(24 + 12);
+    expect(cost('mana')).toBe(30 + 16);
+    expect(cost('relic')).toBe(60 + 48);
   });
 
   it('buys a mana flask, takes the shards and marks the line sold', () => {

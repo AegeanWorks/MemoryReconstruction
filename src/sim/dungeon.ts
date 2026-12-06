@@ -178,10 +178,20 @@ export function generateFloor(seed: number, depth: number, options: FloorOptions
     // room beyond it. The floor's only treasure room is never converted
     // (the sealed cache lives there); a shrine dead end may become the
     // vault instead, and floors with no spare dead end simply have none.
+    // The farthest combat dead end hosts the vault: the secret sits deep,
+    // never beside spawn on whichever layout order puts it first.
+    const farthestOf = (list: typeof deadEnds): (typeof deadEnds)[number] | undefined =>
+      list.reduce<(typeof deadEnds)[number] | undefined>(
+        (best, r) =>
+          !best || r.distance > best.distance || (r.distance === best.distance && r.id > best.id)
+            ? r
+            : best,
+        undefined
+      );
     const vault =
-      deadEnds.find((r) => r.kind === 'combat') ??
-      deadEnds.find((r) => r.kind === 'library') ??
-      deadEnds.find((r) => r.kind === 'shrine') ??
+      farthestOf(deadEnds.filter((r) => r.kind === 'combat')) ??
+      farthestOf(deadEnds.filter((r) => r.kind === 'library')) ??
+      farthestOf(deadEnds.filter((r) => r.kind === 'shrine')) ??
       (treasureEnds.length > 1 ? treasureEnds[0] : undefined);
     if (vault) {
       vault.kind = 'vault';
@@ -906,44 +916,30 @@ function assignKinds(
 
   const free = (): number[] => kinds.map((k, i) => i).filter((i) => kinds[i] === 'combat');
   const deadEnds = (): number[] => free().filter((i) => degree[i] === 1);
-  // Reserve one spare dead end for the secret vault (depth >= 1) BEFORE the
-  // treasure pick, so treasure cannot eat the only dead end; shrine, arena,
-  // colosseum and library likewise skip it below.
+  // Reserve the farthest spare dead end for the secret vault (depth >= 1)
+  // BEFORE any other kind pick, so nothing can eat the vault's host room.
   let reservedDead = -1;
   if (depth >= 1) {
     const rest = deadEnds();
-    if (rest.length > 0)
-      reservedDead = spurIndex >= 0 && rest.includes(spurIndex) ? spurIndex : rest[0];
+    if (rest.length > 0) {
+      reservedDead = [...rest].sort(
+        (a, b) =>
+          (distances[b] ?? 0) - (distances[a] ?? 0) ||
+          Number(b === spurIndex) - Number(a === spurIndex) ||
+          b - a
+      )[0];
+    }
   }
-  const treasurePool = deadEnds().filter((i) => i !== reservedDead);
-  const treasureFallback = free().filter((i) => i !== reservedDead);
-  kinds[
-    treasurePool.length > 0
-      ? rng.pick(treasurePool)
-      : treasureFallback.length > 0
-        ? rng.pick(treasureFallback)
-        : rng.pick(free())
-  ] = 'treasure';
   const freeExcl = (): number[] => free().filter((i) => i !== reservedDead);
   const deadExcl = (): number[] => deadEnds().filter((i) => i !== reservedDead);
-  if (free().length > 2) {
-    const mid = freeExcl().filter((i) => distances[i] >= 2 && distances[i] <= farthest - 1);
-    const pool = mid.length > 0 ? mid : freeExcl();
-    if (pool.length > 0) kinds[rng.pick(pool)] = 'shrine';
-  }
 
-  // Mid-floor boss episode: one big arena holding a single echo guardian.
-  if (depth >= 2 && free().length >= 3 && rng.chance(0.65)) {
-    const pool = deadExcl().length > 0 ? deadExcl() : freeExcl();
-    if (pool.length > 0) kinds[rng.pick(pool)] = 'arena';
-  }
-  // The colosseum: one chamber per floor swells to a 2x2-cell battleground
-  // running six-plus enemy waves. Prefer a dead end so the fight is a
-  // deliberate detour, never a corridor the player must cross. Cells shared
-  // by two rooms are excluded as a guard: two rooms on one cell would trigger
-  // two encounters at once. Like the arena, it is withheld from the opening
-  // floor: six-plus waves before a new walker has learned a second stance or
-  // met a boss turns the teaching floor into an endurance slog.
+  // The colosseum picks FIRST among the optional kinds: it is a deliberate
+  // detour fight, so it claims a spare dead end before treasure, shrine or
+  // arena can consume the pool and leave it on the through-route. Cells
+  // shared by two rooms are excluded as a guard: two rooms on one cell would
+  // trigger two encounters at once. Like the arena, it is withheld from the
+  // opening floor: six-plus waves before a new walker has learned a second
+  // stance or met a boss turns the teaching floor into an endurance slog.
   if (depth >= 1 && free().length >= 3) {
     // A shared cell would trigger two encounters at once; keep this guard
     // even though the current layouts emit unique cells.
@@ -961,8 +957,31 @@ function assignKinds(
     );
     if (pool.length > 0) kinds[rng.pick(pool)] = 'colosseum';
   }
+
+  const treasurePool = deadEnds().filter((i) => i !== reservedDead);
+  const treasureFallback = free().filter((i) => i !== reservedDead);
+  kinds[
+    treasurePool.length > 0
+      ? rng.pick(treasurePool)
+      : treasureFallback.length > 0
+        ? rng.pick(treasureFallback)
+        : rng.pick(free())
+  ] = 'treasure';
+
+  if (free().length > 2) {
+    const mid = freeExcl().filter((i) => distances[i] >= 2 && distances[i] <= farthest - 1);
+    const pool = mid.length > 0 ? mid : freeExcl();
+    if (pool.length > 0) kinds[rng.pick(pool)] = 'shrine';
+  }
+
+  // Mid-floor boss episode: one big arena holding a single echo guardian.
+  // Arena and library keep at least one non-reserve combat room standing.
+  if (depth >= 2 && freeExcl().length >= 2 && rng.chance(0.65)) {
+    const pool = deadExcl().length > 0 ? deadExcl() : freeExcl();
+    if (pool.length > 0) kinds[rng.pick(pool)] = 'arena';
+  }
   // A safe memory archive: lore instead of a fight.
-  if (free().length >= 2 && rng.chance(0.5)) {
+  if (freeExcl().length >= 2 && rng.chance(0.5)) {
     const pool = deadExcl().length > 0 ? deadExcl() : freeExcl();
     if (pool.length > 0) kinds[rng.pick(pool)] = 'library';
   }

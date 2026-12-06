@@ -1905,10 +1905,10 @@ export class ActorView {
         g.circle(x, y, 80).stroke({ width: 2, color: 0xffc070, alpha: urgency });
         break;
       case 'hook': {
-        // A tether to the player, not a fixed eastward probe.
+        // A tether along the lane locked at windup commit, live player as fallback.
         const p = this.world.player;
-        const dx = p.x - x;
-        const dy = p.y - y;
+        const dx = (e.aimX ?? p.x) - x;
+        const dy = (e.aimY ?? p.y) - y;
         const dist = Math.hypot(dx, dy);
         const reach = Math.min(330, dist);
         const hx = x + (dx / (dist || 1)) * reach;

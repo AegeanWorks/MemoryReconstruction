@@ -66,6 +66,10 @@ export interface Player {
   boltBuffer: number;
   /** Seconds left on a queued dash pressed during another dash. */
   dashBuffer: number;
+  /** One-shot actions pressed mid-dash wait for the dash to land. */
+  artBuffer?: number;
+  potionBuffer?: number;
+  manaPotionBuffer?: number;
   dashTime: number;
   dashDirX: number;
   dashDirY: number;

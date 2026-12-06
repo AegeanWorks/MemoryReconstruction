@@ -1503,7 +1503,23 @@
     "texture": "enemy_choir_hierophant",
     "width": 96,
     "height": 96
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "hymn_volley"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "choir_ring"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "hollow_behemoth",
@@ -1533,7 +1549,23 @@
     "texture": "enemy_hollow_behemoth",
     "width": 96,
     "height": 96
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "behemoth_slam"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "behemoth_ring"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "ash_herald",
@@ -1893,7 +1925,23 @@
     "texture": "sprites/player/idle.png",
     "width": 44,
     "height": 44
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "mirror_fan"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "mirror_charge"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "phase_stalker",
@@ -2783,7 +2831,23 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "abyss_sweep"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "drowned_call"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "obsidian_reaver",
@@ -2894,7 +2958,23 @@
      "stunned",
      "death"
     ]
-   }
+   },
+   "phases": [
+    {
+     "healthThreshold": 0.66,
+     "newAbilities": [
+      "first_volley"
+     ],
+     "speedMult": 1.1
+    },
+    {
+     "healthThreshold": 0.33,
+     "newAbilities": [
+      "first_mortar"
+     ],
+     "speedMult": 1.1
+    }
+   ]
   },
   {
    "id": "hive_oracle",

@@ -1605,8 +1605,39 @@ const CARRY_LABELS: Readonly<Record<CarryState, string>> = {
 export function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   const vault = meta.vault ?? [];
   const attuned = meta.attunedRelic;
-  const ordered =
-    attuned && vault.includes(attuned) ? [attuned, ...vault.filter((id) => id !== attuned)] : vault;
+  // Mirrors createExpedition: best piece per slot wins; a stance-dark
+  // attuned relic stays home and is reported as such, never bagged.
+  const rarityRank = (defId: string): number => {
+    try {
+      const r = equipmentDef(defId).rarity;
+      return r === 'epic' ? 2 : r === 'rare' ? 1 : 0;
+    } catch {
+      return 0;
+    }
+  };
+  const sorted = [...vault]
+    .map((defId, index) => ({ defId, index }))
+    .sort(
+      (a, b) =>
+        rarityRank(b.defId) - rarityRank(a.defId) ||
+        (meta.relicRanks?.[b.defId] ?? 0) - (meta.relicRanks?.[a.defId] ?? 0) ||
+        Number(!!setForRelic(b.defId)) - Number(!!setForRelic(a.defId)) ||
+        a.index - b.index
+    )
+    .map((x) => x.defId);
+  const attunedLive =
+    !!attuned &&
+    vault.includes(attuned) &&
+    (() => {
+      try {
+        return weaponAllows(equipmentDef(attuned), meta.startingWeapon ?? 'sword');
+      } catch {
+        return false;
+      }
+    })();
+  const ordered = attunedLive
+    ? [attuned, ...sorted.filter((id) => id !== attuned)]
+    : sorted.filter((id) => id !== attuned);
   const worn = new Set<EquipmentSlot>();
   const plan = new Map<string, CarryState>();
   let bagged = 0;
@@ -1626,6 +1657,7 @@ export function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
       plan.set(defId, 'home');
     }
   }
+  if (attuned && vault.includes(attuned) && !attunedLive) plan.set(attuned, 'home');
   return plan;
 }
 
@@ -1697,7 +1729,7 @@ export function expeditionScreen(opts: {
         h('span', { class: 'cp-tag' }, depth === 0 ? 'Beginning' : 'Checkpoint'),
         depth === 0
           ? 'Start from the first memory.'
-          : `Skip ahead: +${depth * 2} vestige upgrades and level ${1 + depth * 2}.`
+          : `Skip ahead: +${depth} vestige upgrades and level ${1 + depth}.`
       ),
       start
     );
@@ -1891,6 +1923,8 @@ export function dialogueScreen(opts: {
   contractActive?: boolean;
   /** A favour is already held for the next expedition. */
   favourHeld?: boolean;
+  /** This resident's favour is the one held. */
+  favourForThisNpc?: boolean;
   stories: readonly string[];
   /** The chapter currently on offer; undefined once every chapter is claimed. */
   quest?: QuestDef;
@@ -2110,6 +2144,15 @@ export function dialogueScreen(opts: {
         )
       : null;
 
+  const favourNote =
+    opts.favourForThisNpc && opts.trust === 2
+      ? h(
+          'div',
+          { class: 'dialogue-tribute-note' },
+          'Favour called in — this heart can be re-earned after the expedition.'
+        )
+      : null;
+
   const favourRow =
     opts.onFavour && opts.trust >= 3 && !opts.favourHeld
       ? h(
@@ -2183,6 +2226,7 @@ export function dialogueScreen(opts: {
       epilogue,
       questSection,
       tributeRow,
+      favourNote,
       favourRow,
       requestSection,
       storiesSection,
@@ -2462,7 +2506,7 @@ export function inventoryScreen(
                 class: 'set-chip',
                 title: `2 pieces: ${modSummary(set.two)} · 3 pieces: ${modSummary(set.three)}`,
               },
-              `${set.name} ${count}/${set.pieces.length}`
+              `${set.name} ${Math.min(count, 3)}/3`
             )
           )
         )

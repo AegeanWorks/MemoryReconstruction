@@ -164,12 +164,16 @@ describe('wave36: reforging strengthens stats and adds growing sparkle', () => {
         if (typeof raw !== 'number' || raw === 0) continue;
         const mags = [0, 1, 2, 3].map((rank) => Math.abs(scaledModValue(key, raw, 1 + REFORGE_STEP * rank)));
         // Wave 40: negative move/attack-speed mods are penalties and stay flat
-        // with rank by design; every other mod must strictly grow.
+        // with rank by design. Wave 42: count-like mods cap at +1 extra total.
+        const countLike = new Set(['maxPotions', 'maxManaFlask', 'boltPierce', 'boltCount', 'dashCharges']);
         const flatPenalty = raw < 0 && (key === 'moveSpeed' || key === 'attackSpeed');
         for (let i = 1; i < mags.length; i++) {
           if (flatPenalty) expect(mags[i], `${def.id} ${key} rank ${i}`).toBe(mags[i - 1]);
+          else if (countLike.has(key) && raw > 0)
+            expect(mags[i], `${def.id} ${key} rank ${i}`).toBeGreaterThanOrEqual(mags[i - 1]);
           else expect(mags[i], `${def.id} ${key} rank ${i}`).toBeGreaterThan(mags[i - 1]);
         }
+        if (countLike.has(key) && raw > 0) expect(mags[3], `${def.id} ${key} cap`).toBe(raw + 1);
       }
     }
   });

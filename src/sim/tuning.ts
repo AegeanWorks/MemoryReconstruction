@@ -75,7 +75,7 @@ export const ENGAGEMENT_TUNING: Readonly<EngagementTuning> = {
   clutchBase: 10,
   clutchPerDepth: 2,
   rerollBase: 20,
-  rerollPerDepth: 10,
+  rerollPerDepth: 4,
   cacheHealthCost: 0.2,
   floorBonusBase: 40,
   floorBonusPerDepth: 10,

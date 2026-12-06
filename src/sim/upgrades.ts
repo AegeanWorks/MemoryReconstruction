@@ -440,27 +440,42 @@ function familyWeight(id: string, taken: Readonly<Record<string, number>>): numb
  * A 3-card draft always opens with a rare-or-better card (no all-common
  * drafts), and cards from a family already taken weigh double.
  */
+/** Conditional capacity cards only pay through merchant bundles, so they
+ * weigh half in every draft (flask and surge stay full weight). */
+const CAPACITY_WEIGHT: Readonly<Record<string, number>> = {
+  mana_rack: 0.5,
+  bomb_rig: 0.5,
+  trap_kit: 0.5,
+};
+
 export function rollChoices(
   rng: Rng,
   taken: Readonly<Record<string, number>>,
   count = 3,
-  luck: 'normal' | 'generous' = 'normal'
+  luck: 'normal' | 'generous' = 'normal',
+  weapon?: string
 ): string[] {
-  const pool = UPGRADES.filter((u) => !u.featOnly && (taken[u.id] ?? 0) < u.maxStacks);
+  // Echo Strike only fires shockwaves the greatsword already has, so it is
+  // a dead epic for that stance and never offered to it.
+  const pool = UPGRADES.filter(
+    (u) =>
+      !u.featOnly &&
+      (taken[u.id] ?? 0) < u.maxStacks &&
+      !(weapon === 'greatsword' && u.id === 'shockwave')
+  );
   const weights = RARITY_WEIGHTS[luck];
   const picked: string[] = [];
   while (picked.length < count && pool.length > 0) {
     const rarePlusFirst = picked.length === 0 && count >= 3;
     const rarePlus = pool.filter((u) => u.rarity !== 'common');
     const candidates = rarePlusFirst && rarePlus.length > 0 ? rarePlus : pool;
-    const total = candidates.reduce(
-      (sum, u) => sum + weights[u.rarity] * familyWeight(u.id, taken),
-      0
-    );
+    const cardWeight = (id: string, rarity: (typeof UPGRADES)[number]['rarity']): number =>
+      weights[rarity] * familyWeight(id, taken) * (CAPACITY_WEIGHT[id] ?? 1);
+    const total = candidates.reduce((sum, u) => sum + cardWeight(u.id, u.rarity), 0);
     let roll = rng.next() * total;
     let index = 0;
     for (; index < candidates.length - 1; index++) {
-      roll -= weights[candidates[index].rarity] * familyWeight(candidates[index].id, taken);
+      roll -= cardWeight(candidates[index].id, candidates[index].rarity);
       if (roll < 0) break;
     }
     const chosen = candidates[index];

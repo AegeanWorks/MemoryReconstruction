@@ -27,7 +27,10 @@ export interface Arena {
     amount: number,
     source: DamageSource,
     crit: boolean,
-    knockback: number
+    knockback: number,
+    preScaled?: boolean,
+    knockDirX?: number,
+    knockDirY?: number
   ): number;
   /**
    * Applies damage unless the player is invulnerable; knockback points away

@@ -53,6 +53,7 @@ export const ASPECTS: readonly AspectDef[] = [
       s.maxHealth += 25;
       s.damageReduction += 0.05; // clamped to 0.65 by applyAspect below
       s.moveSpeed *= 0.9;
+      s.dashRecharge *= 1.2; // the dash is Stone's defence; it pays tax too
     },
   },
 ];

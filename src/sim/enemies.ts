@@ -232,6 +232,10 @@ function casterRotation(def: EnemyDef, depth: number, patternIndex: number): Att
       : depth >= 8
         ? ['shot', 'mortar', 'beam', 'mines']
         : ['shot', 'mortar', 'shot', 'mines'];
+  // The species signature owns the third cast of every cycle, so signature
+  // casters keep their identity attack (wall, pillars, fan...) at depth.
+  const signature = BEHAVIOR_ATTACK[def.behavior];
+  if (signature) rotation[2] = signature;
   return rotation[patternIndex % rotation.length];
 }
 
@@ -623,13 +627,18 @@ function windup(arena: Arena, enemy: Enemy): void {
     enemy.attack === 'wall' ||
     enemy.attack === 'beam' ||
     enemy.attack === 'mortar' ||
+    enemy.attack === 'hook' ||
     enemy.attack === 'bolt';
   if (tracks && enemy.stateTime > 0.15) {
     const angle = angleBetween(enemy.x, enemy.y, arena.player.x, arena.player.y);
     enemy.dirX = Math.cos(angle);
     enemy.dirY = Math.sin(angle);
   }
-  if (enemy.attack === 'mortar' && enemy.stateTime <= 0.15 && enemy.aimX === undefined) {
+  if (
+    (enemy.attack === 'mortar' || enemy.attack === 'hook') &&
+    enemy.stateTime <= 0.15 &&
+    enemy.aimX === undefined
+  ) {
     enemy.aimX = arena.player.x;
     enemy.aimY = arena.player.y;
   }
@@ -845,17 +854,26 @@ function launch(arena: Arena, enemy: Enemy): void {
       }
       break;
     }
-    case 'hook':
+    case 'hook': {
+      // The tether resolves against the lane locked at windup commit, not
+      // the live walker: strafing off the telegraphed lane dodges it.
+      const aimX = enemy.aimX ?? p.x;
+      const aimY = enemy.aimY ?? p.y;
+      const aimDist = Math.hypot(aimX - enemy.x, aimY - enemy.y) || 1;
+      const reach = Math.min(330, aimDist);
+      const endX = enemy.x + ((aimX - enemy.x) / aimDist) * reach;
+      const endY = enemy.y + ((aimY - enemy.y) / aimDist) * reach;
       if (
-        Math.hypot(enemy.x - p.x, enemy.y - p.y) <= 330 &&
-        hasLineOfSight(arena.grid, enemy.x, enemy.y, p.x, p.y, 'enemy')
+        hasLineOfSight(arena.grid, enemy.x, enemy.y, endX, endY, 'enemy') &&
+        segmentDistance(p.x, p.y, enemy.x, enemy.y, endX, endY) <= p.radius + 20
       ) {
         arena.damagePlayer(Math.round(def.damage * 0.6), enemy.x, enemy.y, 40, true);
         p.knockX += (enemy.x - p.x) * 3.4;
         p.knockY += (enemy.y - p.y) * 3.4;
-        arena.emit({ type: 'hook', x: enemy.x, y: enemy.y, toX: p.x, toY: p.y });
+        arena.emit({ type: 'hook', x: enemy.x, y: enemy.y, toX: endX, toY: endY });
       }
       break;
+    }
     case 'quake':
       for (let i = 1; i <= 4; i++)
         arena.spawnBlast(
@@ -1081,7 +1099,9 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
     );
     const after = Math.floor(((ACTIVE.volley - enemy.stateTime) / ACTIVE.volley) * 5);
     if (after > before && after <= 5) {
-      const angle = angleBetween(enemy.x, enemy.y, p.x, p.y);
+      // All five shots follow the lane frozen at windup commit (dir), so
+      // sidestepping the telegraph after the commit dodges the volley.
+      const angle = Math.atan2(enemy.dirY, enemy.dirX);
       shoot(arena, enemy, angle, phaseTuning(enemy).speed + 40, def.damage);
     }
   }
@@ -1135,6 +1155,16 @@ const PHASE_ABILITY_ATTACKS: Record<string, AttackKind> = {
   pillar_eruption: 'pillars',
   quake_stomp: 'quake',
   shard_fan: 'fan',
+  first_mortar: 'mortar',
+  hymn_volley: 'volley',
+  choir_ring: 'ring',
+  behemoth_slam: 'slam',
+  behemoth_ring: 'ring',
+  mirror_fan: 'fan',
+  mirror_charge: 'charge',
+  abyss_sweep: 'sweep',
+  drowned_call: 'summon',
+  first_volley: 'volley',
 };
 
 /** Attack kinds unlocked by the authored phases a boss has already crossed. */

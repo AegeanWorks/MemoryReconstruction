@@ -187,7 +187,7 @@ describe('wave41 enemies: readable patterns', () => {
       if (state === 'windup' && e.attack) seen.push(e.attack);
       if (state === 'windup') { e.state = 'chase'; e.stateTime = 0; }
     }
-    expect(seen.slice(0, 4)).toEqual(['shot', 'mortar', 'shot', 'mines']);
+    expect(seen.slice(0, 4)).toEqual(['shot', 'mortar', 'spread', 'mines']);
   });
 
   it('gives heavy attacks longer recoveries than light ones', () => {

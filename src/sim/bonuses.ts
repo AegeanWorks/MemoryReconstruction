@@ -53,6 +53,10 @@ export const HEART_MAX_BONUSES: Readonly<Record<string, PermanentBonus>> = {
   hearthkeeper: { upgrade: 'flask', text: 'Full trust: +1 potion capacity every expedition' },
 };
 
+/** Most stacks meta progression may bank into any one upgrade at expedition
+ * start, so every axis keeps a draftable stack and a favour never lands void. */
+export const PERMANENT_STACK_CAP = 4;
+
 /** The bonus one claimed chapter pays, for the dialogue that turns it in. */
 export function questPermanentBonus(questId: string): PermanentBonus | undefined {
   return QUEST_PERMANENT_BONUSES[questId];

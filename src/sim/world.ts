@@ -105,7 +105,7 @@ import {
 } from './run';
 import { Tile, TILE_SIZE } from './tiles';
 import { ENGAGEMENT_TUNING, enemyWaveCap } from './tuning';
-import { rollChoices } from './upgrades';
+import { BASE_STATS, rollChoices } from './upgrades';
 
 export type RoomPhase = 'dormant' | 'active' | 'cleared';
 
@@ -554,7 +554,7 @@ export class World implements Arena {
     if (this.player.shards < cost) return false;
     // Chest and shrine offers keep their better odds; only a level-up is a plain roll.
     const luck = choice.source === 'level' ? 'normal' : 'generous';
-    const options = rollChoices(this.rng, this.player.upgrades, 3, luck);
+    const options = rollChoices(this.rng, this.player.upgrades, 3, luck, this.player.weapon);
     if (options.length === 0) return false;
     this.player.shards -= cost;
     choice.options = options;
@@ -567,11 +567,11 @@ export class World implements Arena {
     if (!target) return [];
     const d = this.run.depth;
     const lines: Array<Omit<ShopItem, 'sold'>> = [
-      { id: 'health', name: 'Healing draught', detail: 'One red flask.', cost: 24 + 6 * d },
-      { id: 'mana', name: 'Mana draught', detail: 'One blue flask.', cost: 30 + 7 * d },
-      { id: 'bomb', name: 'Bomb bundle', detail: 'Two bombs.', cost: 40 + 8 * d },
-      { id: 'trap', name: 'Trap bundle', detail: 'Two traps.', cost: 40 + 8 * d },
-      { id: 'relic', name: 'Merchant relic', detail: 'A relic from the road.', cost: 110 + 22 * d },
+      { id: 'health', name: 'Healing draught', detail: 'One red flask.', cost: 24 + 3 * d },
+      { id: 'mana', name: 'Mana draught', detail: 'One blue flask.', cost: 30 + 4 * d },
+      { id: 'bomb', name: 'Bomb bundle', detail: 'Two bombs.', cost: 40 + 4 * d },
+      { id: 'trap', name: 'Trap bundle', detail: 'Two traps.', cost: 40 + 4 * d },
+      { id: 'relic', name: 'Merchant relic', detail: 'A relic from the road.', cost: 60 + 12 * d },
     ];
     return lines.map((item) => ({
       ...item,
@@ -597,15 +597,25 @@ export class World implements Arena {
     // A relic with nowhere to go is sold on the spot for 8-24 shards, so the
     // stall refuses instead of charging 110+ for that. One free bag slot or one
     // empty worn slot is enough for the relic to be kept.
-    if (itemId === 'relic' && p.inventory.length >= INVENTORY_SLOTS) {
+    if (itemId === 'relic') {
       // Peek at the roll on a clone: a refused purchase must not advance the
-      // seeded loot stream, or the attempt becomes a free reroll.
+      // seeded loot stream, or the attempt becomes a free reroll. The stall
+      // sells only relics the walker does not already carry, and refuses
+      // when a full bag has nowhere to keep the previewed piece.
       const preview = rollEquipment(
         new Rng(this.rng.getState()),
         this.run.depth,
         this.rollContext('merchant')
       );
-      if (p.equipment[preview.slot] || !weaponAllows(preview, p.weapon)) return false;
+      const carried =
+        Object.values(p.equipment).some((i) => i?.defId === preview.id) ||
+        p.inventory.some((i) => i.defId === preview.id);
+      if (carried) return false;
+      if (
+        p.inventory.length >= INVENTORY_SLOTS &&
+        (p.equipment[preview.slot] || !weaponAllows(preview, p.weapon))
+      )
+        return false;
     }
     p.shards -= item.cost;
     switch (itemId) {
@@ -636,7 +646,9 @@ export class World implements Arena {
     source: DamageSource,
     crit: boolean,
     knockback: number,
-    preScaled = false
+    preScaled = false,
+    knockDirX?: number,
+    knockDirY?: number
   ): number {
     if (enemy.state === 'spawning' || enemy.state === 'dying') return 0;
     // A rage stance hits harder; its price is paid when the walker is struck.
@@ -674,10 +686,26 @@ export class World implements Arena {
     enemy.health -= dealt;
     enemy.flash = 0.1;
     const p = this.player;
-    const away = Math.atan2(enemy.y - p.y, enemy.x - p.x);
+    // Knockback follows the blow when the caller supplies a direction
+    // (dash strike, spear pierce, shockwave, bolt); radial sources fall
+    // back to away-from-the-walker. Berserker's 1.5x applies to contact
+    // sources centrally, so no call site can double it.
+    const kbScale =
+      p.rage === 'berserker' && (source === 'melee' || source === 'shockwave' || source === 'dash')
+        ? 1.5
+        : 1;
+    const hasDir =
+      knockDirX !== undefined &&
+      knockDirY !== undefined &&
+      Number.isFinite(knockDirX) &&
+      Number.isFinite(knockDirY) &&
+      (knockDirX !== 0 || knockDirY !== 0);
+    const away = hasDir
+      ? Math.atan2(knockDirY ?? 0, knockDirX ?? 0)
+      : Math.atan2(enemy.y - p.y, enemy.x - p.x);
     const resist = enemy.isBoss ? 0.15 : enemy.def.archetype === 'brute' ? 0.4 : 1;
-    enemy.knockX += Math.cos(away) * knockback * resist;
-    enemy.knockY += Math.sin(away) * knockback * resist;
+    enemy.knockX += Math.cos(away) * knockback * kbScale * resist;
+    enemy.knockY += Math.sin(away) * knockback * kbScale * resist;
     this.run.stats.damageDealt += dealt;
     this.emit({
       type: 'hit',
@@ -716,7 +744,9 @@ export class World implements Arena {
         }
       }
     } else {
-      staggerEnemy(enemy);
+      // Chip hazard ticks (1-damage burn) must not cancel telegraphed
+      // windups; real hazard blows still interrupt.
+      if (source !== 'hazard' || amount >= 15) staggerEnemy(enemy);
       // A single big hit can cross both phase thresholds; announce each one
       // so audio and shake never lag the aura the view already shows.
       for (const phase of updateBossPhase(enemy)) {
@@ -980,8 +1010,7 @@ export class World implements Arena {
           this.addInteractable('merchant', merchant.x, merchant.y, 35 + 8 * this.run.depth);
         }
       }
-      if (room.kind === 'shrine')
-        this.addInteractable('shrine', c.x, c.y, 25 + 15 * this.run.depth);
+      if (room.kind === 'shrine') this.addInteractable('shrine', c.x, c.y, 25 + 7 * this.run.depth);
       if (room.kind === 'start') this.addInteractable('fountain', c.x, c.y, 0);
       if (room.kind === 'library') {
         this.addInteractable('archive', c.x, c.y, 0);
@@ -1007,7 +1036,7 @@ export class World implements Arena {
     if (ferryRoom) {
       const ferryCentre = roomCentrePx(ferryRoom);
       const ferryman = this.clampToRoomInterior(ferryRoom, ferryCentre.x + 64, ferryCentre.y + 24);
-      this.addInteractable('ferryman', ferryman.x, ferryman.y, 40 + 12 * this.run.depth, {
+      this.addInteractable('ferryman', ferryman.x, ferryman.y, 40 + 6 * this.run.depth, {
         label: 'Ferryman',
       });
     }
@@ -1344,7 +1373,7 @@ export class World implements Arena {
       }
       this.run.pendingChoices.push({
         source: 'chest',
-        options: rollChoices(this.rng, p.upgrades, 3, 'generous'),
+        options: rollChoices(this.rng, p.upgrades, 3, 'generous', p.weapon),
       });
       this.giveChestLoot(target, 1);
       this.emit({ type: 'interact', kind: 'chest', x: target.x, y: target.y });
@@ -1403,7 +1432,7 @@ export class World implements Arena {
       target.used = true;
       this.run.pendingChoices.push({
         source: 'wayfarer',
-        options: rollChoices(this.rng, p.upgrades, 3, 'generous'),
+        options: rollChoices(this.rng, p.upgrades, 3, 'generous', p.weapon),
       });
       this.emit({ type: 'notice', text: this.rng.pick(WAYFARER_LINES) });
       this.emit({ type: 'interact', kind: 'wayfarer', x: target.x, y: target.y });
@@ -1477,7 +1506,7 @@ export class World implements Arena {
       p.potions = p.stats.maxPotions;
       this.run.pendingChoices.push({
         source: 'shrine',
-        options: rollChoices(this.rng, p.upgrades, 3, 'generous'),
+        options: rollChoices(this.rng, p.upgrades, 3, 'generous', p.weapon),
       });
       this.emit({ type: 'interact', kind: 'shrine', x: target.x, y: target.y });
     }
@@ -1564,22 +1593,20 @@ export class World implements Arena {
       // Multi-wave encounters scale with chamber area and expedition depth:
       // Smaller chambers (< 140): 1 wave.
       // Medium chambers (140-199): 1 wave on depth 0, 2 waves on depth >= 1.
-      // Large chambers (200-239): 2 waves on depth 0-2, 3 waves on depth >= 3.
-      // Grand halls (>= 240): 2 waves on depth 0, 3 waves on depth 1-5, 4 waves on depth >= 6.
+      // Large chambers (180-209): 2 waves on depth 0-2, 3 waves on depth >= 3.
+      // Grand halls (>= 210, the largest single-cell rooms): 2 waves on depth 0,
+      // 3 waves on depth 1-5, 4 waves on depth >= 6.
       let waves = 1;
       if (area >= 140 && depth >= 1) waves = 2;
       if (area >= 180) {
         waves = depth >= 3 ? 3 : 2;
       }
-      if (area >= 210 && depth >= 4) {
-        waves = depth >= 6 ? 4 : 3;
-      }
-      if (area >= 240) {
-        waves = depth >= 7 ? 4 : depth >= 1 ? 3 : 2;
+      if (area >= 210) {
+        waves = depth >= 6 ? 4 : depth >= 1 ? 3 : 2;
       }
       // Rooms can have up to 10 waves; the tail scales with chamber area so
       // small rooms stay snappy and grand halls keep their long chains.
-      let extraChance = area >= 240 ? 0.52 : area >= 180 ? 0.4 : area >= 140 ? 0.28 : 0.15;
+      let extraChance = area >= 210 ? 0.52 : area >= 180 ? 0.4 : area >= 140 ? 0.28 : 0.15;
       while (waves < 10 && this.rng.chance(extraChance)) {
         waves++;
         extraChance *= 0.62;
@@ -1932,7 +1959,7 @@ export class World implements Arena {
     const xp = Math.round(
       enemy.def.xp * (1 + 0.1 * run.depth) * (enemy.elite ? 2 : 1) * flow * ENEMY_XP_SCALE
     );
-    const levels = grantXp(run, xp, () => rollChoices(this.rng, p.upgrades));
+    const levels = grantXp(run, xp, () => rollChoices(this.rng, p.upgrades, 3, 'normal', p.weapon));
     if (levels > 0) this.emit({ type: 'levelUp', level: p.level });
 
     const base = enemy.isBoss ? 30 : this.rng.int(1, 3) + (enemy.elite ? 5 : 0);
@@ -2211,7 +2238,13 @@ export class World implements Arena {
       // Burn pays whole damage once enough has accumulated, so a 60 Hz tick
       // does not spam sixty damage numbers a second.
       if (tick.burnDamage > 0 && enemy.state !== 'dying' && enemy.state !== 'spawning') {
-        const carry = (enemy.burnCarry ?? 0) + tick.burnDamage;
+        // Enemy burn scales with the walker's melee growth (capped) so the
+        // ember identity does not evaporate by mid-game; player burn is flat.
+        const burnScale = Math.min(
+          2.5,
+          Math.max(1, this.player.stats.meleeDamage / BASE_STATS.meleeDamage)
+        );
+        const carry = (enemy.burnCarry ?? 0) + tick.burnDamage * burnScale;
         const whole = Math.floor(carry + 1e-9);
         enemy.burnCarry = carry - whole;
         if (whole > 0) this.damageEnemy(enemy, whole, 'hazard', false, 0);
@@ -2278,7 +2311,8 @@ export class World implements Arena {
           b.hitIds.push(e.id);
           const crit = this.rng.chance(p.stats.critChance);
           const amount = Math.round(b.damage * (crit ? p.stats.critMultiplier : 1));
-          this.damageEnemy(e, amount, 'bolt', crit, 90);
+          const bLen = Math.hypot(b.vx, b.vy) || 1;
+          this.damageEnemy(e, amount, 'bolt', crit, 90, false, b.vx / bLen, b.vy / bLen);
           if (b.pierce-- <= 0) {
             dead = true;
             break;
@@ -2880,7 +2914,17 @@ export class World implements Arena {
         const slot = def.slot;
         let auto = false;
         let sold: number | undefined;
-        if (!p.equipment[slot] && weaponAllows(def, p.weapon)) {
+        // An exact duplicate banks nothing at run end, so it sells on the
+        // spot instead of leaking a bag cell (the soul anchor is exempt:
+        // its spare is a second life).
+        const duplicate =
+          relic.defId !== 'soul_anchor' &&
+          (Object.values(p.equipment).some((i) => i?.defId === relic.defId) ||
+            p.inventory.some((i) => i.defId === relic.defId));
+        if (duplicate) {
+          sold = relicSellShards(def, relic.rank ?? 0);
+          p.shards += sold;
+        } else if (!p.equipment[slot] && weaponAllows(def, p.weapon)) {
           p.equipment[slot] = relic;
           refreshStats(p);
           auto = true;

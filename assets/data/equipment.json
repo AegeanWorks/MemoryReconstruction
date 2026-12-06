@@ -32,10 +32,11 @@
    "name": "Choir Glaive",
    "slot": "weapon",
    "rarity": "rare",
-   "description": "A hymn-blade on a long haft that strikes from beyond reply. +9 bolt damage, +12 max mana.",
+   "description": "A hymn-blade on a long haft that strikes from beyond reply. +9 bolt damage, +12 max mana, bolts cost 3 less mana.",
    "mods": {
     "boltDamage": 9,
-    "maxMana": 12
+    "maxMana": 12,
+    "boltCost": -3
    },
    "restrictTo": [
     "spear"
@@ -167,10 +168,11 @@
    "name": "Bog Crown",
    "slot": "trinket",
    "rarity": "rare",
-   "description": "+5 bolt damage, +2 mana per kill",
+   "description": "+5 bolt damage, +2 mana per kill, +1 bolt per cast",
    "mods": {
     "boltDamage": 5,
-    "manaOnKill": 2
+    "manaOnKill": 2,
+    "boltCount": 1
    }
   },
   {
@@ -328,11 +330,12 @@
    "name": "Ember Drape",
    "slot": "cape",
    "rarity": "rare",
-   "description": "+5% damage reduction, dashes recharge 0.15s faster, -2% move speed.",
+   "description": "+5% damage reduction, dashes recharge 0.15s faster, +1 dash charge, -2% move speed.",
    "mods": {
     "damageReduction": 0.05,
     "moveSpeed": -0.02,
-    "dashRecharge": -0.15
+    "dashRecharge": -0.15,
+    "dashCharges": 1
    }
   },
   {

@@ -24,8 +24,8 @@ describe('wave one report fixes', () => {
   });
 
   it('shows the same reforge payoff the sim grants for +1 mods', () => {
-    // Wave 36: a +1 integer mod grows by one per rank, so rank 3 shows +4.
-    expect(modSummary({ maxPotions: 1 }, reforgeScale(3))).toBe('+4 potion capacity');
+    // Wave 42: count-like +1 mods cap at one extra, so rank 3 shows +2.
+    expect(modSummary({ maxPotions: 1 }, reforgeScale(3))).toBe('+2 potion capacity');
     expect(modSummary({ boltPierce: 1 }, reforgeScale(1))).toBe('+2 bolt pierce');
   });
 

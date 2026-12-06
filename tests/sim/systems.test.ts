@@ -1093,6 +1093,8 @@ describe('engagement mechanics', () => {
     p.potions = 1;
     p.health = p.stats.maxHealth - 10;
     w.step({ ...NO_INPUT, potion: true }, DT);
+    // Flasks pressed mid-dash are queued until the dash lands (wave 42).
+    for (let i = 0; i < 15; i++) w.step(NO_INPUT, DT);
     expect(w.run.stats.onboarding & 8).toBe(8);
   });
 });

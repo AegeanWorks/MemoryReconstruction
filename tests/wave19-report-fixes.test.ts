@@ -50,9 +50,9 @@ describe('wave nineteen report fixes', () => {
     expect(readme).toContain('forty kills of the marked species');
   });
 
-  it('does not list vault relics as a quest objective source', () => {
+  it('lists vault relics as exactly one quest objective (the Far Armoury)', () => {
     const readme = readFileSync(join(__dirname, '../README.md'), 'utf8');
-    expect(QUESTS.some((q) => q.kind === 'relics')).toBe(false);
+    expect(QUESTS.filter((q) => q.kind === 'relics').map((q) => q.id)).toEqual(['the_far_gate']);
     expect(readme).not.toContain('vault relics or trust');
   });
 

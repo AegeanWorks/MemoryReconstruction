@@ -162,7 +162,7 @@ export const RELIC_SETS: readonly RelicSet[] = [
   {
     id: 'ashforged',
     name: 'Ashforged',
-    pieces: ['ember_core', 'ember_charm', 'ember_drape', 'sun_core'],
+    pieces: ['ember_core', 'ember_charm', 'ember_drape', 'sun_core', 'choir_staff'],
     two: { meleeDamage: 6 },
     three: { critMultiplier: 0.25 },
   },
@@ -256,7 +256,17 @@ export function setMods(
  * therefore always grows by at least one per rank (and by the full scaled
  * amount whenever that is more), in the mod's own direction.
  */
+/** Count-like mods gain at most one extra from reforging, never +1 per rank. */
+const COUNT_LIKE = new Set([
+  'maxPotions',
+  'maxManaFlask',
+  'boltPierce',
+  'boltCount',
+  'dashCharges',
+]);
+
 export function scaledModValue(key: string, raw: number, scale: number): number {
+  if (raw > 0 && COUNT_LIKE.has(key)) return scale > 1 ? raw + 1 : raw;
   // Penalties do not grow with rank: a forged relic must never pay for its
   // speed penalty twice over. Beneficial-direction negatives (dashRecharge
   // -0.22s) keep scaling as before.
@@ -318,12 +328,30 @@ export function rollEquipment(rng: Rng, depth: number, ctx: RollContext = {}): E
   const roll = rng.next();
   const rarity: EquipmentRarity = roll < epic ? 'epic' : roll < epic + rare ? 'rare' : 'common';
   const pool = EQUIPMENT.filter((def) => def.rarity === rarity);
+  // Slot-uniform picks: each worn slot earns an equal share of its rarity
+  // pool, so rare trinkets cannot crowd out head/cape by pool composition.
+  const slotCounts = new Map<EquipmentSlot, number>();
+  for (const d of pool) slotCounts.set(d.slot, (slotCounts.get(d.slot) ?? 0) + 1);
   const weightOf = (def: EquipmentDef): number => {
-    let w = 1;
+    let w = 1 / (slotCounts.get(def.slot) ?? 1);
     if (ctx.weapon && !weaponAllows(def, ctx.weapon)) w *= 0.3;
     if (ctx.emptySlots && !ctx.emptySlots.has(def.slot)) w *= 0.6;
     if (ctx.worn?.has(def.id)) w *= 0.15;
     else if (ctx.carried?.has(def.id)) w *= 0.35;
+    // Set-aware: a live piece that nears completion weighs more, so set
+    // bonuses can actually assemble from run loot (duplicate worn pieces
+    // get no boost and keep the 0.15 above).
+    const set = setForRelic(def.id);
+    if (set && ctx.worn && !ctx.worn.has(def.id)) {
+      let live = 0;
+      for (const piece of set.pieces) {
+        if (piece === def.id || !ctx.worn.has(piece)) continue;
+        if (ctx.weapon && !weaponAllows(equipmentDef(piece), ctx.weapon)) continue;
+        live++;
+      }
+      if (live === 1) w *= 1.6;
+      else if (live >= 2) w *= 3.0;
+    }
     return w;
   };
   const weightedPick = (defs: readonly EquipmentDef[]): EquipmentDef => {

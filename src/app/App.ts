@@ -1155,7 +1155,10 @@ export class App {
               render();
             },
             tributeCost:
-              trust < 3 && this.meta.echoes >= tributeCost(trust) ? tributeCost(trust) : undefined,
+              trust < 3 && this.meta.favour !== npcId && this.meta.echoes >= tributeCost(trust)
+                ? tributeCost(trust)
+                : undefined,
+            favourForThisNpc: this.meta.favour === npcId,
             stories,
             quest,
             epilogue: epilogueForNpc(npcId, this.meta.quests.claimed),
