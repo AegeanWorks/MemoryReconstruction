@@ -292,6 +292,9 @@ export type InteractableKind =
   /** A paid in-run ferryman who crosses the walker to the floor guardian. */
   | 'ferryman';
 
+/** Sanctuary station ids that dispatch to a hub panel. */
+export type StationId = 'armory' | 'hearth' | 'bulwark' | 'training';
+
 export interface Interactable {
   id: number;
   kind: InteractableKind;
@@ -303,7 +306,7 @@ export interface Interactable {
   /** Room a lever disables hazards in. */
   roomId?: number;
   /** Sanctuary structure id (hearth, armory, ...). */
-  structureId?: string;
+  structureId?: StationId;
   /** Sanctuary NPC id. */
   npcId?: string;
   /** Sanctuary building id a door belongs to. */

@@ -477,6 +477,11 @@ export const BOON_NAMES: Record<'vitality' | 'edge' | 'flow', string> = {
  * Cairn's banked shards and the meditation boon. Null when neither is waiting,
  * so a player who never bought one sees no extra line.
  */
+/** Difficulty enum as players see it everywhere ('Nightmare', not 'nightmare'). */
+export function titleCaseDifficulty(d: string): string {
+  return d.length > 0 ? d[0].toUpperCase() + d.slice(1) : d;
+}
+
 /** Hub best line: pooled best plus each played difficulty bucket. */
 export function bestLineText(meta: {
   bestScore: number;
@@ -484,12 +489,16 @@ export function bestLineText(meta: {
 }): string {
   const b = meta.bestScoreByDifficulty;
   const parts: string[] = [];
+  let maxBucket = 0;
   if (b) {
     if (b.story > 0) parts.push(`Story ${b.story}`);
     if (b.normal > 0) parts.push(`Normal ${b.normal}`);
     if (b.nightmare > 0) parts.push(`Nightmare ${b.nightmare}`);
+    maxBucket = Math.max(b.story, b.normal, b.nightmare);
   }
-  return parts.length > 0 ? `${meta.bestScore} · ${parts.join(' · ')}` : `${meta.bestScore}`;
+  const pooled = Math.max(meta.bestScore, maxBucket);
+  if (pooled > maxBucket) parts.push(`Best ever ${pooled}`);
+  return parts.length > 0 ? parts.join(' · ') : 'Best —';
 }
 
 /** Human text for a spill-aware grant, e.g. '+2 Aegis stacks' or '+1 Guard, +1 Aegis'. */
@@ -514,11 +523,16 @@ export function starterNote(
   boon: 'vitality' | 'edge' | 'flow' | null | undefined,
   favour?: string | null,
   favourPreview?: GrantPreview,
-  boonPreview?: GrantPreview
+  boonPreview?: GrantPreview,
+  difficulty?: 'story' | 'normal' | 'nightmare'
 ): string | null {
   const parts: string[] = [];
   if (offerings > 0) {
-    const shards = offerings * CAIRN_SHARDS;
+    const shards =
+      offerings *
+      (difficulty
+        ? Math.round(CAIRN_SHARDS * Math.sqrt(difficultyMultiplier(difficulty)))
+        : CAIRN_SHARDS);
     parts.push(
       `${shards} starting shards (${offerings} Cairn offering${offerings === 1 ? '' : 's'})`
     );
@@ -1087,9 +1101,9 @@ export function sanctuaryScreen(opts: {
       ? h(
           'div',
           { class: 'meta-line' },
-          `Last expedition · Section ${meta.lastRun.depth + 1} · score ${meta.lastRun.score} · ${
-            meta.lastRun.won ? 'the world remembers' : 'forgotten — the deep keeps the rest'
-          }`
+          `Last expedition · Section ${meta.lastRun.depth + 1} · score ${meta.lastRun.score}${
+            meta.lastRun.difficulty ? ` · ${titleCaseDifficulty(meta.lastRun.difficulty)}` : ''
+          } · ${meta.lastRun.won ? 'the world remembers' : 'forgotten — the deep keeps the rest'}`
         )
       : null,
     meta.runHistory.length > 0
@@ -1112,7 +1126,7 @@ export function sanctuaryScreen(opts: {
                 h(
                   'span',
                   { class: entry.won ? 'feat unlocked' : 'feat locked', title: entry.date },
-                  `S${entry.depth + 1} · ${entry.score} ${entry.won ? '✓' : ''}${entry.difficulty ? ` · ${entry.difficulty}` : ''}`
+                  `S${entry.depth + 1} · ${entry.score} ${entry.won ? '✓' : ''}${entry.difficulty ? ` · ${titleCaseDifficulty(entry.difficulty)}` : ''}`
                 ),
                 entry.seed !== undefined
                   ? (() => {
@@ -1122,14 +1136,16 @@ export function sanctuaryScreen(opts: {
                         'btn small'
                       );
                       replay.title = entry.difficulty
-                        ? `Run it back on ${entry.difficulty} on the same seed`
+                        ? `Run it back on ${titleCaseDifficulty(entry.difficulty)} on the same seed`
                         : 'Run it back on the same seed at current settings';
                       replay.setAttribute(
                         'aria-label',
                         rowActionLabel(
                           'Replay',
                           `Section ${entry.depth + 1}, score ${entry.score}`,
-                          `seed ${entry.seed}`
+                          entry.difficulty
+                            ? `seed ${entry.seed} on ${titleCaseDifficulty(entry.difficulty)}`
+                            : `seed ${entry.seed} at current settings`
                         )
                       );
                       return replay;
@@ -1897,7 +1913,8 @@ export function expeditionScreen(opts: {
     opts.meta.boon,
     opts.meta.favour,
     favourGrantPreview(opts.meta),
-    boonGrantPreview(opts.meta)
+    boonGrantPreview(opts.meta),
+    opts.meta.settings.difficulty
   );
   return h(
     'div',
@@ -4164,8 +4181,8 @@ function legacyLines(
         {},
         difficulty
           ? best > 0
-            ? ` · best (${difficulty}) ${best}`
-            : ` · best (${difficulty}) unplayed`
+            ? ` · best (${titleCaseDifficulty(difficulty)}) ${best}`
+            : ` · best (${titleCaseDifficulty(difficulty)}) unplayed`
           : ` · best ${best}`
       )
     ),

@@ -52,7 +52,7 @@ describe('every interactable draws a prop the atlas holds', () => {
     // own comment promises "every restored station has its own silhouette".
     const missing: string[] = [];
     for (const def of RESTORATIONS) {
-      const { prop } = interactableLook(fake('structure', { structureId: def.id }));
+      const { prop } = interactableLook(fake('structure', { structureId: def.id as never }));
       if (!(prop in props)) missing.push(`${def.id} -> ${prop}`);
       expect(prop.startsWith('station_'), `${def.id} fell back to shared art`).toBe(true);
     }

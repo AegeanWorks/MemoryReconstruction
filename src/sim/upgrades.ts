@@ -462,7 +462,7 @@ export function rollChoices(
   // a dead epic for that stance and never offered to it. Damage reduction
   // caps at 0.6, so guard/aegis offers at the cap would pay nothing.
   const drCapped =
-    liveDr !== undefined ? liveDr >= 0.6 : computeStats(taken).damageReduction >= 0.55;
+    computeStats(taken).damageReduction >= 0.55 || (liveDr !== undefined && liveDr >= 0.6);
   const pool = UPGRADES.filter(
     (u) =>
       !u.featOnly &&

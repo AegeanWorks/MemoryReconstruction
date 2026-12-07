@@ -36,7 +36,7 @@ describe('long lists keep their place across a re-render', () => {
   });
 
   it('wires it into the relic market too', () => {
-    const market = body('onSellRelic: (defId) => {', 'onBack: () => this.click(() => this.closeHubPanel()),');
+    const market = body('onSellRelic: (defId) => {', 'onBack: () => this.click(() => wrapped()),');
     expect(market).toContain('const list = this.captureListState();');
     expect(market).toContain('this.restoreListState(list);');
   });

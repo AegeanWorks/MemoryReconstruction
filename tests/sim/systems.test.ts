@@ -1177,7 +1177,7 @@ describe('trust and the friends share', () => {
   });
 
   it('trades echoes for trust, one heart at a time', () => {
-    const base = { echoes: 500, vault: [], trust: {}, trustGifted: [] };
+    const base = { echoes: 500, vault: [], trust: {}, trustGifted: [], quests: { claimed: [] } };
     const once = applyTribute(base, 'smith')!;
     expect(once.echoes).toBe(400);
     expect(once.trust).toEqual({ smith: 1 });
@@ -1192,7 +1192,7 @@ describe('trust and the friends share', () => {
     // tributeCost is 100 x (trust + 1): the page quotes it, so the ladder has to
     // hold at every step, not just the first.
     expect([0, 1, 2, 3].map(tributeCost)).toEqual([100, 200, 300, 400]);
-    const wallet = { echoes: 1000, vault: [], trust: {}, trustGifted: [] };
+    const wallet = { echoes: 1000, vault: [], trust: {}, trustGifted: [], quests: { claimed: [] } };
     const second = applyTribute({ ...wallet, trust: { smith: 1 } }, 'smith')!;
     expect(second.echoes).toBe(800);
     expect(second.trust).toEqual({ smith: 2 });

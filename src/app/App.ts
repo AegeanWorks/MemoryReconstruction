@@ -37,6 +37,7 @@ import {
   applyQuestClaim,
   applyTrustFavour,
   giftPoolExhausted,
+  giftReserveIds,
   applyRelicRequest,
   applyTribute,
   bountyChoiceIndex,
@@ -556,6 +557,11 @@ export class App {
 
   /** Save slots: play, export, import or delete one. Reached from the title only, never mid-run. */
   private showSaves(status = ''): void {
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      this.showTitle();
+    };
+    this.screenBack = wrapped;
     this.saveStatus.textContent = status;
     const reloadIfActive = (slot: number): void => {
       if (slot !== this.store.activeSlot) return;
@@ -707,7 +713,7 @@ export class App {
             const run = this.restSavedRun(restPrice);
             if (run) this.startRun(run);
           }),
-        onExpedition: () => this.click(() => this.showExpedition()),
+        onExpedition: () => this.click(() => this.showExpedition(back)),
         onContinue: () =>
           this.click(() => {
             const run = this.store.loadRun();
@@ -840,7 +846,12 @@ export class App {
     this.restoreListState(state);
   }
 
-  private showExpedition(): void {
+  private showExpedition(back?: () => void): void {
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      (back ?? ((): void => this.closeHubPanel()))();
+    };
+    this.screenBack = wrapped;
     this.state = 'hub';
     this.input.releaseAll();
     const render = (): void => {
@@ -898,7 +909,7 @@ export class App {
             render();
             this.restoreListState(list);
           },
-          onBack: () => this.click(() => this.closeHubPanel()),
+          onBack: () => this.click(() => wrapped()),
         })
       );
     };
@@ -1318,11 +1329,10 @@ export class App {
                 : undefined,
             favourForThisNpc: this.meta.favour === npcId,
             trustGiftedForThisNpc: this.meta.trustGifted.includes(npcId),
-            giftPoolExhausted: giftPoolExhausted(
-              trust === 2 && quest?.rewardItem
-                ? [...this.meta.vault, quest.rewardItem]
-                : this.meta.vault
-            ),
+            giftPoolExhausted: giftPoolExhausted([
+              ...this.meta.vault,
+              ...giftReserveIds(npcId, this.meta.quests.claimed),
+            ]),
             stories,
             quest,
             epilogue: epilogueForNpc(npcId, this.meta.quests.claimed),
@@ -1843,6 +1853,11 @@ export class App {
     confirmLabel = 'Begin the descent',
     onBack = () => this.showTitle()
   ): void {
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      onBack();
+    };
+    this.screenBack = wrapped;
     this.state = 'hub';
     this.screens.show(
       prologueScreen(

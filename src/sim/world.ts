@@ -68,7 +68,10 @@ import type {
   Mine,
   Pickup,
   Projectile,
+  StationId,
 } from './entities';
+
+export type { StationId };
 import type { SimEvent } from './events';
 import { FlowField } from './pathing';
 import { hasLineOfSight, moveAndCollide, separate } from './physics';
@@ -211,10 +214,7 @@ export const STATION_DISPATCH = {
   hearth: { label: 'Restore the Sanctuary' },
   bulwark: { label: 'Aspect Shrine' },
   training: { label: 'Training Yard' },
-} as const;
-
-/** Station ids that dispatch to a hub panel (compile-time exhaustive). */
-export type StationId = keyof typeof STATION_DISPATCH;
+} as const satisfies Record<StationId, { label: string }>;
 
 /** Dispatch entry for a station id, or undefined for undispatched props. */
 export function stationDef(id: string): { label: string } | undefined {
@@ -442,7 +442,13 @@ export class World implements Arena {
   nearbyInteractable(): Interactable | undefined {
     const p = this.player;
     const tierOf = (kind: Interactable['kind']): number =>
-      kind === 'ferryman' ? 1 : kind === 'portal' || kind === 'waystone' ? 2 : 0;
+      kind === 'merchant'
+        ? 1
+        : kind === 'ferryman'
+          ? 2
+          : kind === 'portal' || kind === 'waystone'
+            ? 3
+            : 0;
     let best: Interactable | undefined;
     let bestTier = Infinity;
     let bestDist = Infinity;
@@ -1149,9 +1155,10 @@ export class World implements Arena {
 
   /**
    * The open tile nearest a preferred point that no interactable already
-   * claims. `nearbyInteractable` resolves the first fresh thing in range, so a
-   * second prompt within one interact radius would shadow the first: the
-   * walker could never reach whichever one sits later in the list.
+   * claims. `nearbyInteractable` resolves by tier then nearest, so a second
+   * prompt within one interact radius would shadow the first in its tier:
+   * the walker could never reach whichever one sits farther from every
+   * approach side.
    */
   private unclaimedSpot(room: Room, x: number, y: number): { x: number; y: number } {
     const loX = room.x + 1;
@@ -1260,10 +1267,9 @@ export class World implements Arena {
           ? leverCandidates.reduce((best, r) => (r.distance > best.distance ? r : best))
           : start;
       const hostCentre = roomCentrePx(host);
-      const lever = this.findWallLeverSpot(host) ?? {
-        x: hostCentre.x,
-        y: hostCentre.y + TILE_SIZE * 2,
-      };
+      const lever =
+        this.findWallLeverSpot(host) ??
+        this.unclaimedSpot(host, hostCentre.x, hostCentre.y + TILE_SIZE * 2);
       this.addInteractable('lever', lever.x, lever.y, 0, {
         roomId: vault.id,
         label: 'Sealed vault',
@@ -1362,7 +1368,7 @@ export class World implements Arena {
         const station = stationDef(structureId);
         if (station) {
           this.addInteractable('structure', p.x, p.y, 0, {
-            structureId,
+            structureId: structureId as StationId,
             label: station.label,
           });
           continue;
@@ -2492,6 +2498,7 @@ export class World implements Arena {
           enemy.chill = CHILL_PERIOD;
           if (
             this.player.action !== 'dead' &&
+            enemy.state !== 'stagger' &&
             this.player.invulnerable <= 0 &&
             Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y) <= CHILL_RADIUS &&
             hasLineOfSight(this.grid, enemy.x, enemy.y, this.player.x, this.player.y, 'enemy')
@@ -2504,6 +2511,7 @@ export class World implements Arena {
         enemy.def.behavior === 'slow_aura' &&
         enemy.state !== 'dying' &&
         enemy.state !== 'spawning' &&
+        this.player.invulnerable <= 0 &&
         Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y) <= SLOW_AURA_RADIUS &&
         hasLineOfSight(this.grid, enemy.x, enemy.y, this.player.x, this.player.y, 'enemy')
       )
@@ -2557,6 +2565,16 @@ export class World implements Arena {
         for (const bomb of this.bombs) {
           if (circlesTouch(b.x, b.y, b.radius, bomb.x, bomb.y, 14)) {
             bomb.fuse = Math.min(bomb.fuse, 0.03);
+            dead = true;
+            break;
+          }
+        }
+        // Breakable props block player shots like bombs do.
+        if (!dead) {
+          for (const h of this.hazards) {
+            if (!isBreakable(h.kind) || h.disabled) continue;
+            if (!circlesTouch(b.x, b.y, b.radius, h.x, h.y, h.radius)) continue;
+            this.damageHazard(h, b.damage);
             dead = true;
             break;
           }
@@ -2628,7 +2646,11 @@ export class World implements Arena {
       // Ice holds a shorter timer than mud, or the walker would crawl forever.
       const effect = h.kind === 'ice' ? 'freeze' : 'mud';
       const hold = h.kind === 'ice' ? 1.2 : 0.35;
-      if (p.action !== 'dead' && Math.hypot(p.x - h.x, p.y - h.y) <= h.radius + p.radius)
+      if (
+        p.action !== 'dead' &&
+        p.invulnerable <= 0 &&
+        Math.hypot(p.x - h.x, p.y - h.y) <= h.radius + p.radius
+      )
         p.status = applyStatus(p.status ?? NO_STATUS, effect, hold);
       for (const e of this.enemies)
         if (
@@ -3003,6 +3025,7 @@ export class World implements Arena {
     const baseShards = 4 + this.run.depth;
     const shards = Math.round(baseShards * surge.factor);
     const paidShards = this.dropShards(at.x, at.y, shards);
+    if (!surge.kind) this.emit({ type: 'notice', text: `+${paidShards} shards` });
     if (surge.kind) {
       this.run.stats.surges++;
       this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: paidShards });
@@ -3019,6 +3042,7 @@ export class World implements Arena {
     const baseShards = 2 + Math.round(this.run.depth * 0.6) + this.rng.int(0, 1);
     const shards = Math.round(baseShards * surge.factor);
     const paidShards = this.dropShards(at.x, at.y, shards);
+    if (!surge.kind) this.emit({ type: 'notice', text: `+${paidShards} shards` });
     if (surge.kind) {
       this.run.stats.surges++;
       this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: paidShards });
@@ -3045,6 +3069,7 @@ export class World implements Arena {
     const baseShards = 3 + Math.round(this.run.depth * 0.75);
     const shards = Math.round(baseShards * surge.factor);
     const paidShards = this.dropShards(at.x, at.y, shards);
+    if (!surge.kind) this.emit({ type: 'notice', text: `+${paidShards} shards` });
     if (surge.kind) {
       this.run.stats.surges++;
       this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: paidShards });

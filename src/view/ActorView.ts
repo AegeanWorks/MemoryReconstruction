@@ -1622,6 +1622,12 @@ export class ActorView {
           .arc(x, y, reach, angle - 0.95, angle + 0.95)
           .lineTo(x, y)
           .fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.45 });
+        // Contact-radius edge rays: the arc test slack bulges past ±0.95.
+        for (const edge of [angle - 0.95, angle + 0.95]) {
+          g.moveTo(x, y)
+            .lineTo(x + Math.cos(edge) * reach, y + Math.sin(edge) * reach)
+            .stroke({ width: 22, color: TELEGRAPH_COLOR, alpha: urgency * 0.45 });
+        }
         // Advancing arc contour as the swing readies
         const progressReach = reach * (0.3 + 0.7 * progress);
         g.arc(x, y, progressReach, angle - 0.95, angle + 0.95).stroke({
@@ -1633,11 +1639,17 @@ export class ActorView {
       }
       case 'combo': {
         // A player-style three-hit chain: the full arc plus its three lanes.
+        // The sim union spans the outer lanes' ±0.9 arcs (±1.4 total).
         const reach = e.def.attackRange + 18 + 12;
         g.moveTo(x, y)
-          .arc(x, y, reach, angle - 1, angle + 1)
+          .arc(x, y, reach, angle - 1.4, angle + 1.4)
           .lineTo(x, y)
           .fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.38 });
+        for (const edge of [angle - 1.4, angle + 1.4]) {
+          g.moveTo(x, y)
+            .lineTo(x + Math.cos(edge) * reach, y + Math.sin(edge) * reach)
+            .stroke({ width: 22, color: TELEGRAPH_COLOR, alpha: urgency * 0.38 });
+        }
         for (let i = 0; i < 3; i++) {
           const a = angle + (i - 1) * 0.4;
           g.moveTo(x + Math.cos(a - 0.9) * reach, y + Math.sin(a - 0.9) * reach)
@@ -2003,26 +2015,17 @@ export class ActorView {
       }
       case 'sweep': {
         const span = SWEEP_SPAN;
-        // Sample the sim's own lane lengths across the span so the warning
-        // never promises less ground than the beam can actually hit.
-        let radius = 0;
-        for (let i = 0; i <= 8; i++) {
-          const ray = angle - span / 2 + (span * i) / 8;
-          radius = Math.max(radius, sweepLaneLength(this.world.grid, x, y, ray));
-        }
         const cap = sweepBeamWidth(e.isBoss) / 2 + 11;
-        const grown = radius + cap;
-        const widen = Math.asin(Math.min(1, cap / Math.max(grown, cap)));
-        g.moveTo(x, y)
-          .arc(x, y, grown, angle - span / 2 - widen, angle + span / 2 + widen)
-          .lineTo(x, y)
-          .fill({ color: 0xff6a4a, alpha: urgency * 0.22 });
-        g.moveTo(
-          x + Math.cos(angle - span / 2 - widen) * grown,
-          y + Math.sin(angle - span / 2 - widen) * grown
-        )
-          .arc(x, y, grown, angle - span / 2 - widen, angle + span / 2 + widen)
-          .stroke({ width: 3, color: 0xffb060, alpha: urgency });
+        // Lane-profile polygon: sample the sim lane every ~2 degrees and
+        // fill out to lane+cap per ray, so doorways and pillars shape the
+        // warning instead of a max-radius pie overdrawing them.
+        const points: number[] = [x, y];
+        for (let i = 0; i <= 52; i++) {
+          const ray = angle - span / 2 + (span * i) / 52;
+          const r = sweepLaneLength(this.world.grid, x, y, ray) + cap;
+          points.push(x + Math.cos(ray) * r, y + Math.sin(ray) * r);
+        }
+        g.poly(points).fill({ color: 0xff6a4a, alpha: urgency * 0.22 });
         // Capsule edges: the hit cone bulges by asin(cap/r) past the span
         // edge near the boss, so stroke both edge capsules and cap discs.
         g.circle(x, y, cap).fill({ color: 0xff6a4a, alpha: urgency * 0.22 });

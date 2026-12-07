@@ -15,6 +15,13 @@ import {
 import { rageDamageScale, rageLabel, normalizeRage } from '../sim/rage';
 import { ENGAGEMENT_TUNING } from '../sim/tuning';
 
+/** Displayed boss percent: ceil, but never 100% below full. */
+export function displayPercent(health: number, max: number): number {
+  if (max <= 0) return 0;
+  if (health >= max) return 100;
+  return Math.min(99, Math.ceil((health / max) * 100));
+}
+
 /** Displayed current health: ceil, but never a full bar below a full pool. */
 export function displayHealth(health: number, max: number): number {
   if (max <= 1) return Math.ceil(health);
@@ -309,8 +316,8 @@ export class Hud {
     this.setText(this.level, `Level ${p.level}`);
     const found = world.run.fragmentsFound.length;
     this.setText(this.levelNote, `${found} memor${found === 1 ? 'y' : 'ies'} this run`);
-    this.setWidth(this.hp.fill, p.health / s.maxHealth);
-    if (this.hp.lag) this.setWidth(this.hp.lag, p.health / s.maxHealth);
+    this.setWidth(this.hp.fill, displayHealth(p.health, s.maxHealth) / s.maxHealth);
+    if (this.hp.lag) this.setWidth(this.hp.lag, displayHealth(p.health, s.maxHealth) / s.maxHealth);
     this.setText(this.hp.text!, `${displayHealth(p.health, s.maxHealth)} / ${s.maxHealth}`);
     this.setWidth(this.mana.fill, p.mana / s.maxMana);
     this.setText(this.mana.text!, `${Math.floor(p.mana)} / ${s.maxMana}`);
@@ -373,7 +380,7 @@ export class Hud {
       const ratio = boss.health / boss.maxHealth;
       this.setWidth(this.boss.fill, ratio);
       this.setWidth(this.boss.lag!, ratio);
-      this.setText(this.boss.text!, `${Math.max(0, Math.ceil(ratio * 100))}%`);
+      this.setText(this.boss.text!, `${displayPercent(boss.health, boss.maxHealth)}%`);
       this.bossBar.classList.toggle(
         'enraged',
         bossBarEnraged(boss.health, boss.maxHealth, boss.def)
@@ -417,7 +424,7 @@ export class Hud {
           break;
         case 'cache':
           label = near.armed
-            ? `Break the seal: double loot, -${Math.round(ENGAGEMENT_TUNING.cacheHealthCost * 100)}% max HP and collectors`
+            ? `Break the seal: double loot, -${Math.max(1, Math.round(p.stats.maxHealth * ENGAGEMENT_TUNING.cacheHealthCost))} HP and collectors`
             : this.touch
               ? 'Strain the sealed cache (tap again to break it)'
               : 'Strain the sealed cache (E again breaks it)';

@@ -376,7 +376,13 @@ describe('wave48 sanctuary', () => {
     ];
     const missing = ['echo_dagger', 'scavenger_vest', 'ember_charm', 'thorn_ring'];
     const vault = pool.filter((id) => !missing.includes(id));
-    const base = { echoes: 9999, vault: [...vault], trust: { smith: 2 }, trustGifted: [] as string[] };
+    const base = {
+      echoes: 9999,
+      vault: [...vault],
+      trust: { smith: 2 },
+      trustGifted: [] as string[],
+      quests: { claimed: [] },
+    };
     const tribute = applyTribute({ ...base, vault: [...vault] }, 'smith');
     const quest = QUESTS.find((q) => q.id === 'edges');
     expect(tribute?.gift).toBeDefined();

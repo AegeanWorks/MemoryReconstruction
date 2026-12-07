@@ -238,6 +238,12 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       p.dashBuffer = 0;
       arena.run.stats.onboarding |= 4;
       startDash(arena, len > 1e-6 ? moveX : Math.cos(p.aim), len > 1e-6 ? moveY : Math.sin(p.aim));
+      // Co-taps on the chaining frame queue exactly like a fresh dash's.
+      if (input.attack) p.attackBuffer = ATTACK_BUFFER;
+      if (input.bolt) p.boltBuffer = BOLT_BUFFER;
+      if (input.art) p.artBuffer = ATTACK_BUFFER;
+      if (input.potion) p.potionBuffer = ATTACK_BUFFER;
+      if (input.manaPotion) p.manaPotionBuffer = ATTACK_BUFFER;
       updateDash(arena, dt);
       return;
     }
@@ -705,6 +711,8 @@ function resolveSwing(arena: Arena): void {
           (enemy.x - cx) / swLen,
           (enemy.y - cy) / swLen
         );
+        if (p.aspect === 'ember' && enemy.health > 0)
+          enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
       }
     }
   }

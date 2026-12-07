@@ -31,8 +31,8 @@ describe('combat tells match what combat does', () => {
   it('clips a sweep arc over its whole span, not just its centre ray', () => {
     const start = view.indexOf("case 'sweep':");
     const sweep = view.slice(start, start + 1200);
-    expect(sweep, 'sample nine rays across the span').toContain('i <= 8');
-    expect(sweep).toContain('Math.max(');
+    expect(sweep, 'sample nine rays across the span').toContain('i <= 52');
+    expect(sweep).toContain('g.poly(points)');
     expect(sweep).toContain('sweepLaneLength(');
   });
 });

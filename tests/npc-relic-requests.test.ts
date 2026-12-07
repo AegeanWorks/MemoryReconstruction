@@ -16,6 +16,7 @@ const base = (overrides: Partial<TributeMeta> = {}): TributeMeta => ({
   vault: [],
   trust: {},
   trustGifted: [],
+  quests: { claimed: [] },
   relicRequests: [],
   ...overrides,
 });

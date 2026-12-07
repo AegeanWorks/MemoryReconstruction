@@ -388,6 +388,7 @@ describe('wave42 sanctuary contracts and favours', () => {
       vault: [] as string[],
       trust: { smith: 2 },
       trustGifted: [] as string[],
+      quests: { claimed: [] },
       favour: 'smith' as string | null,
     };
     expect(applyTribute(meta, 'smith')).toBeUndefined();

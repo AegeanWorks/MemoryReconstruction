@@ -826,22 +826,29 @@ export function giftPoolExhausted(vault: readonly string[]): boolean {
   return giftPoolIds().every((id) => held.has(id));
 }
 
+/** Reward items of this resident's unclaimed quests (reserved from gifts). */
+export function giftReserveIds(npcId: string, claimed: readonly string[]): string[] {
+  return questsForNpcList(npcId)
+    .filter((q) => !claimed.includes(q.id) && q.rewardItem)
+    .map((q) => q.rewardItem!);
+}
+
 function maybeTrustGift(
   vault: Set<string>,
   gifted: Set<string>,
   npcId: string,
   newTrust: number,
-  excludeId?: string
+  excludeIds: ReadonlySet<string> = new Set()
 ): string | undefined {
   if (newTrust < 3 || gifted.has(npcId)) return undefined;
-  // A parting gift must never be the relic just handed over or just awarded,
-  // and never a commission relic another resident is waiting on. The scan
-  // rotates by a stable per-resident offset so gifts vary by resident.
+  // A parting gift must never be a relic a resident is still waiting on as a
+  // quest reward (or just handed over), and never a commission relic. The
+  // scan rotates by a stable per-resident offset so gifts vary by resident.
   const pool = giftPoolIds();
   const residentIndex = Math.max(0, Object.keys(NPCS).indexOf(npcId));
   const start = pool.length > 0 ? (residentIndex * 5) % pool.length : 0;
   const gift = [...pool.slice(start), ...pool.slice(0, start)].find(
-    (id) => id !== excludeId && !vault.has(id)
+    (id) => !excludeIds.has(id) && !vault.has(id)
   );
   if (gift) {
     vault.add(gift);
@@ -865,7 +872,13 @@ export function applyQuestClaim(
   if (quest.rewardItem) vault.add(quest.rewardItem);
   const gifted = new Set(meta.trustGifted);
   const newTrust = Math.min(3, trust + 1);
-  const gift = maybeTrustGift(vault, gifted, npcId, newTrust, quest.rewardItem);
+  const gift = maybeTrustGift(
+    vault,
+    gifted,
+    npcId,
+    newTrust,
+    new Set(giftReserveIds(npcId, [...meta.quests.claimed, quest.id]))
+  );
   // A stamped next-run contract replaces the wall-clock rush when the
   // caller supplies the claim snapshot; unstamped claims keep legacy rush.
   const rush =
@@ -913,8 +926,8 @@ export interface TributeMeta {
   attunedRelic?: string | null;
   /** Resident whose favour is held; their heart cannot be tribute-bought back. */
   favour?: string | null;
-  /** Claimed chapters; the next quest's reward is reserved from gifts. */
-  quests?: { claimed: readonly string[] };
+  /** Claimed chapters; unclaimed quest rewards are reserved from gifts. */
+  quests: { claimed: readonly string[] };
 }
 
 /** A resident's specific-relic request: one relic from the vault, handed over for good. */
@@ -1062,7 +1075,7 @@ export function applyRelicRequest(
     gifted,
     npcId,
     newTrust,
-    nextQuestForNpc(npcId, meta.quests?.claimed ?? [])?.rewardItem ?? request.defId
+    new Set([...giftReserveIds(npcId, meta.quests?.claimed ?? []), request.defId])
   );
   // The relic leaves for good, so its reforge rank and any attunement to it go
   // with it, exactly as selling it at Set Out does. Otherwise a later copy of
@@ -1084,6 +1097,7 @@ export function applyRelicRequest(
       request.stage === 2 ? [...(meta.relicRequests2 ?? []), npcId] : (meta.relicRequests2 ?? []),
     relicRanks,
     attunedRelic: meta.attunedRelic === request.defId ? null : (meta.attunedRelic ?? null),
+    quests: meta.quests,
     gift,
   };
 }
@@ -1128,13 +1142,14 @@ export function applyTribute(
     gifted,
     npcId,
     newTrust,
-    nextQuestForNpc(npcId, meta.quests?.claimed ?? [])?.rewardItem
+    new Set(giftReserveIds(npcId, meta.quests?.claimed ?? []))
   );
   return {
     echoes: meta.echoes - cost,
     vault: [...vault],
     trust: { ...meta.trust, [npcId]: newTrust },
     trustGifted: [...gifted],
+    quests: meta.quests,
     gift,
   };
 }

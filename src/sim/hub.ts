@@ -22,7 +22,7 @@ import {
 import { refreshStats } from './player';
 import { Rng } from './rng';
 import { createRun, rollOmen, type Difficulty, type RunState } from './run';
-import { isAspectId, type AspectId } from './aspects';
+import { applyAspect, isAspectId, type AspectId } from './aspects';
 import {
   BOON_SPILL,
   FAVOUR_SPILL,
@@ -31,7 +31,8 @@ import {
   permanentBonusStacks,
 } from './bonuses';
 import { difficultyMultiplier } from './feats';
-import { UPGRADES, rollChoices } from './upgrades';
+import { UPGRADES, computeStats, rollChoices } from './upgrades';
+import { applyEquipment, type EquipmentSlots } from './equipment';
 
 export {
   ASPECTS,
@@ -1061,6 +1062,28 @@ export function createExpedition(
   if (progress.startingWeapon) p.weapon = progress.startingWeapon;
   const vestige = run.depth;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
+  // Planned-kit live DR for the draft gate: the worn board startingKitPlan
+  // would choose, so vestige guard/aegis picks are never live-zero.
+  const plannedSlots: EquipmentSlots = {
+    weapon: null,
+    armor: null,
+    trinket: null,
+    head: null,
+    cape: null,
+  };
+  for (const [slot, defId] of Object.entries(
+    startingKitPlan(progress.vault ?? [], {
+      weapon: p.weapon,
+      relicRanks: progress.relicRanks,
+      attunedRelic: progress.attunedRelic,
+    }).worn
+  ))
+    if (defId)
+      plannedSlots[slot as keyof EquipmentSlots] = {
+        uid: 0,
+        defId,
+        rank: relicRank(progress, defId),
+      };
   for (let i = 0; i < vestige; i++) {
     // Capacity cards pay their items in applyChoice, which this loop
     // bypasses — an unchosen vestige pick granting them would still be a
@@ -1068,7 +1091,11 @@ export function createExpedition(
     const vestigeTaken = { ...p.upgrades };
     for (const capId of ['mana_rack', 'bomb_rig', 'trap_kit'])
       vestigeTaken[capId] = UPGRADES.find((u) => u.id === capId)?.maxStacks ?? 99;
-    const [id] = rollChoices(rng, vestigeTaken, 1, 'normal', p.weapon, (i + 1) % 12 === 0);
+    const liveDr = applyAspect(
+      applyEquipment(computeStats(vestigeTaken), plannedSlots, p.weapon),
+      progress.aspect ?? 'none'
+    ).damageReduction;
+    const [id] = rollChoices(rng, vestigeTaken, 1, 'normal', p.weapon, (i + 1) % 12 === 0, liveDr);
     if (!id) break;
     p.upgrades[id] = (p.upgrades[id] ?? 0) + 1;
   }
@@ -1113,7 +1140,12 @@ export function createExpedition(
   p.mana = p.stats.maxMana;
   p.potions = p.stats.maxPotions;
   // The Cairn's banked offerings are spent shards, not saved echoes.
-  p.shards = cairnOfferings(progress) * CAIRN_SHARDS;
+  // Sqrt-scaled by difficulty (40/45/50): faucets scale linearly, but an
+  // unspent Cairn bank rebates echoes at settlement, so linear scaling
+  // would refund the full offering cost on Nightmare.
+  p.shards =
+    cairnOfferings(progress) *
+    Math.round(CAIRN_SHARDS * Math.sqrt(difficultyMultiplier(difficulty)));
   p.resonance = 0;
   p.resonanceTime = 0;
   run.pendingChoices = [];

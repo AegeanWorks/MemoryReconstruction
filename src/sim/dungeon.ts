@@ -1059,13 +1059,60 @@ function assignKinds(
   const deadEnds = (): number[] => free().filter((i) => degree[i] === 1);
   // Reserve the farthest spare dead end for the secret vault (depth >= 1)
   // BEFORE any other kind pick, so nothing can eat the vault's host room.
+  // Expandability (2x2 growth) of each cell, shared by the vault reserve
+  // tie-break below and the colosseum pick.
+  const occupiedCells = new Set(cells.map(cellKey));
+  const corridorCells = new Set<number>();
+  for (const [a, b] of links) {
+    const ca = cells[a];
+    const cb = cells[b];
+    const [f, s] = ca.x < cb.x || ca.y < cb.y ? [ca, cb] : [cb, ca];
+    if (f.y === s.y) {
+      const [lo, hi] = f.x < s.x ? [f.x, s.x] : [s.x, f.x];
+      for (let x = lo; x <= hi; x++) corridorCells.add(cellKey({ x, y: f.y }));
+    } else {
+      const [lo, hi] = f.y < s.y ? [f.y, s.y] : [s.y, f.y];
+      for (let y = lo; y <= hi; y++) corridorCells.add(cellKey({ x: f.x, y }));
+    }
+  }
+  const canExpand = (idx: number): boolean => {
+    const { x: cx, y: cy } = cells[idx];
+    for (const [dx, dy] of [
+      [0, 0],
+      [-1, 0],
+      [0, -1],
+      [-1, -1],
+    ] as const) {
+      const bx = cx + dx;
+      const by = cy + dy;
+      if (bx < 0 || by < 0 || bx + 1 >= GRID_W || by + 1 >= GRID_H) continue;
+      const block = [
+        { x: bx, y: by },
+        { x: bx + 1, y: by },
+        { x: bx, y: by + 1 },
+        { x: bx + 1, y: by + 1 },
+      ];
+      if (
+        !block.some(
+          (c) =>
+            (c.x !== cx || c.y !== cy) &&
+            (occupiedCells.has(cellKey(c)) || corridorCells.has(cellKey(c)))
+        )
+      )
+        return true;
+    }
+    return false;
+  };
   let reservedDead = -1;
   if (depth >= 1) {
     const rest = deadEnds();
     if (rest.length > 0) {
+      // At equal distance, spare the expandable dead ends for the colosseum:
+      // the vault takes a non-expandable cell first (wave 50).
       reservedDead = [...rest].sort(
         (a, b) =>
           (distances[b] ?? 0) - (distances[a] ?? 0) ||
+          Number(canExpand(a)) - Number(canExpand(b)) ||
           Number(b === spurIndex) - Number(a === spurIndex) ||
           b - a
       )[0];
@@ -1096,50 +1143,6 @@ function assignKinds(
     const pool = (deadExcl().length > 0 ? deadExcl() : freeExcl()).filter((i) =>
       firstOccurrence.has(i)
     );
-    // Prefer dead ends the 2x2 expansion can actually grow: spur rooms sit
-    // beside free cells far more often than original corridor cells.
-    const occupiedCells = new Set(cells.map(cellKey));
-    const corridorCells = new Set<number>();
-    for (const [a, b] of links) {
-      const ca = cells[a];
-      const cb = cells[b];
-      const [f, s] = ca.x < cb.x || ca.y < cb.y ? [ca, cb] : [cb, ca];
-      if (f.y === s.y) {
-        const [lo, hi] = f.x < s.x ? [f.x, s.x] : [s.x, f.x];
-        for (let x = lo; x <= hi; x++) corridorCells.add(cellKey({ x, y: f.y }));
-      } else {
-        const [lo, hi] = f.y < s.y ? [f.y, s.y] : [s.y, f.y];
-        for (let y = lo; y <= hi; y++) corridorCells.add(cellKey({ x: f.x, y }));
-      }
-    }
-    const canExpand = (idx: number): boolean => {
-      const { x: cx, y: cy } = cells[idx];
-      for (const [dx, dy] of [
-        [0, 0],
-        [-1, 0],
-        [0, -1],
-        [-1, -1],
-      ] as const) {
-        const bx = cx + dx;
-        const by = cy + dy;
-        if (bx < 0 || by < 0 || bx + 1 >= GRID_W || by + 1 >= GRID_H) continue;
-        const block = [
-          { x: bx, y: by },
-          { x: bx + 1, y: by },
-          { x: bx, y: by + 1 },
-          { x: bx + 1, y: by + 1 },
-        ];
-        if (
-          !block.some(
-            (c) =>
-              (c.x !== cx || c.y !== cy) &&
-              (occupiedCells.has(cellKey(c)) || corridorCells.has(cellKey(c)))
-          )
-        )
-          return true;
-      }
-      return false;
-    };
     const eligible = pool.filter(canExpand);
     // Dead-pool only by design: expansion-eligible through-rooms exist on
     // unexpanded floors but are deliberately not used — the colosseum stays

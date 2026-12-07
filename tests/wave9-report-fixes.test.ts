@@ -60,6 +60,7 @@ describe('wave nine art report fixes', () => {
         vault: ['rusted_edge', 'echo_dagger', 'choir_staff'],
         trust: { archivist: 2 },
         trustGifted: [],
+        quests: { claimed: [] },
         relicRequests: [],
       },
       'archivist'

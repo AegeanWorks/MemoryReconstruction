@@ -462,6 +462,7 @@ describe('wave43 sanctuary: commissions, masterwork, board', () => {
       vault: ['ember_core'],
       trust: { smith: 2 } as Record<string, number>,
       trustGifted: [] as string[],
+      quests: { claimed: [] },
       relicRequests: ['smith'],
       relicRanks: { ember_core: 2 } as Record<string, number>,
       attunedRelic: null as string | null,

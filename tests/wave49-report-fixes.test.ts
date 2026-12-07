@@ -326,7 +326,9 @@ describe('wave49 sanctuary', () => {
       { echoes: 99999, vault: [...vault], trust: { lamplighter: 2 }, trustGifted: [], quests: { claimed: [] } } as never,
       'lamplighter'
     );
-    expect(t?.gift).toBe('storm_dial');
+    // Wave 50: both missing ids are unclaimed lamplighter rewards, so the
+    // gift defers (unmarked) instead of duplicating a later reward.
+    expect(t?.gift).toBeUndefined();
   });
 
   it('registers a wrapped back for the quest log and clears it at roots', () => {

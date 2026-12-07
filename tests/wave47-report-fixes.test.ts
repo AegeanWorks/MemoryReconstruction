@@ -325,7 +325,13 @@ describe('wave47 sanctuary', () => {
   });
 
   it('rotates trust gifts by resident and never gifts commissions', () => {
-    const base = { echoes: 9999, vault: [] as string[], trust: { smith: 2 }, trustGifted: [] as string[] };
+    const base = {
+      echoes: 9999,
+      vault: [] as string[],
+      trust: { smith: 2 },
+      trustGifted: [] as string[],
+      quests: { claimed: [] },
+    };
     const smith = applyTribute({ ...base }, 'smith');
     const warden = applyTribute({ ...base, trust: { warden: 2 } }, 'warden');
     expect(smith?.gift).toBeDefined();
