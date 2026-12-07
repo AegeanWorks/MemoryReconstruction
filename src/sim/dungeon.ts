@@ -365,7 +365,9 @@ function atollCells(target = 13): Cell[] {
   for (let x = 1; x <= 5; x++) cells.push({ x, y: 1 });
   cells.push({ x: 1, y: 2 }, { x: 1, y: 3 }, { x: 5, y: 2 });
   for (let x = 1; x <= 5; x++) cells.push({ x, y: 4 });
-  // Honour the plan target by trimming the mouth ends first, then the bulge.
+  // Honour the plan target by trimming the bulge first (its only neighbour is
+  // the north mouth end), then the two mouth ends — removing an end before
+  // its leaf bulge would strand the bulge with no orthogonal neighbour.
   for (const mouth of [
     { x: 5, y: 2 },
     { x: 5, y: 1 },
@@ -988,9 +990,12 @@ function assignKinds(
   }
   kinds[0] = 'start';
   const farthest = Math.max(...distances);
+  // The spur may host the boss at the farthest tier (wave 47): excluding it
+  // cost boss distance and sometimes boss-room dead-endedness; the vault
+  // reserve below recomputes over whatever dead ends remain.
   const bossCandidates = distances
     .map((d, i) => i)
-    .filter((i) => i !== 0 && i !== spurIndex && distances[i] === farthest);
+    .filter((i) => i !== 0 && distances[i] === farthest);
   // Never leave a floor without a guardian: if distance ties produce nothing
   // (a one-cell or degenerate layout), fall back to the most remote room.
   let boss = bossCandidates.find((i) => degree[i] === 1) ?? bossCandidates[0];

@@ -20,6 +20,7 @@ import {
   purchaseOffering,
   purchaseMasterwork,
   purchaseRestoration,
+  favourGrantPreview,
   reforgeSpendEchoes,
   relicRank,
   sectionNumber,
@@ -34,6 +35,7 @@ import {
   ROAD_HINTS,
   applyQuestClaim,
   applyTrustFavour,
+  giftPoolExhausted,
   applyRelicRequest,
   applyTribute,
   bountyChoiceIndex,
@@ -72,11 +74,12 @@ import {
   equipmentDef,
   isJunkCommon,
   relicsExhaustedFor,
+  weaponAllows,
 } from '../sim/equipment';
 import { FEATS, flowMilestone, scoreRun } from '../sim/feats';
 import { buildingById } from '../sim/sanctuary';
 import { WEAPONS } from '../sim/weapons';
-import { World } from '../sim/world';
+import { STATION_DISPATCH, World } from '../sim/world';
 import {
   SaveStore,
   DAILY_MODIFIERS,
@@ -125,6 +128,7 @@ import {
   checkpointToast,
   titleScreen,
   victoryScreen,
+  grantText,
 } from '../ui/Screens';
 import { exportFileName, savesScreen } from '../ui/SavesScreen';
 import { createSaveIndicator } from '../ui/saveIndicator';
@@ -1285,13 +1289,14 @@ export class App {
               (this.meta.contractBaseline?.[quest.id] ?? Number.MAX_SAFE_INTEGER) < quest.target
             ),
             favourHeld: !!this.meta.favour,
+            favourPreview: favourGrantPreview(this.meta),
             onFavour: () => {
               const settled = applyTrustFavour(this.meta, npcId);
               if (!settled) return;
               this.sound.click();
               this.meta = { ...this.meta, ...settled };
               this.screens.notice(
-                `Favour called in · trust ${'♥'.repeat(trustLevel(this.meta, npcId))} · +2 stacks next expedition only`
+                `Favour called in · trust ${'♥'.repeat(trustLevel(this.meta, npcId))} · ${grantText(favourGrantPreview(this.meta))} next expedition only`
               );
               this.store.saveMeta(this.meta);
               render();
@@ -1302,6 +1307,7 @@ export class App {
                 : undefined,
             favourForThisNpc: this.meta.favour === npcId,
             trustGiftedForThisNpc: this.meta.trustGifted.includes(npcId),
+            giftPoolExhausted: giftPoolExhausted(this.meta.vault),
             stories,
             quest,
             epilogue: epilogueForNpc(npcId, this.meta.quests.claimed),
@@ -1681,6 +1687,8 @@ export class App {
         this.showAspects(back);
         break;
       default:
+        // Undispatched station ids get a notice instead of a silent swallow.
+        if (!STATION_DISPATCH[id]) this.screens.notice('Nothing answers here… yet.');
         break;
     }
   }
@@ -2100,6 +2108,14 @@ export class App {
               maxWornSlots: EQUIPMENT_SLOTS.length,
               relicsExhausted: relicsExhaustedFor(this.meta.vault, carriedRelicIds(world.run)),
               bagHasJunk: world.player.inventory.some(isJunkCommon),
+              relicFits: (() => {
+                const preview = world.merchantRelicPreview();
+                return (
+                  !!preview &&
+                  !world.player.equipment[preview.slot] &&
+                  weaponAllows(preview, world.player.weapon)
+                );
+              })(),
             },
             onBuy: (id) => {
               if (world.buyFromShop(targetId, id)) this.sound.click();
@@ -2149,6 +2165,8 @@ export class App {
 
   /** Closes the in-room menu and hands control back to the room. */
   private resumeRoom(): void {
+    // A wrapped back is single-use; never let it outlive the room resume.
+    this.screenBack = undefined;
     this.sound.setSuspended(false);
     this.screens.close();
     this.input.releaseAll();

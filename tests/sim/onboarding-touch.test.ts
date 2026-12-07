@@ -62,7 +62,10 @@ describe('field manual follows the device', () => {
   it('re-shows the manual above the move stick, where the generic hint is hidden', () => {
     const start = css.indexOf('@media (pointer: coarse) {');
     expect(start).toBeGreaterThanOrEqual(0);
-    const block = css.slice(start, css.indexOf('@media (pointer: coarse) and (max-width: 560px)'));
+    const block = css.slice(
+      start,
+      css.indexOf('@media (pointer: coarse) and (max-width: 560px)', start)
+    );
     expect(block).toContain('.hint {\n    display: none;');
     expect(block).toContain('.hint.checklist {\n    display: block;');
     expect(block).toContain('left: calc(12px + var(--safe-left))');

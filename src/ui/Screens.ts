@@ -87,6 +87,9 @@ import {
   sectionNumber,
   startingKitPlan,
   type AspectId,
+  favourGrantPreview,
+  boonGrantPreview,
+  type GrantPreview,
   type SanctuaryProgress,
 } from '../sim/hub';
 import { bankSummary, resonanceMultiplier, type RunState, type UpgradeChoice } from '../sim/run';
@@ -466,10 +469,28 @@ export const BOON_NAMES: Record<'vitality' | 'edge' | 'flow', string> = {
  * Cairn's banked shards and the meditation boon. Null when neither is waiting,
  * so a player who never bought one sees no extra line.
  */
+/** Human text for a spill-aware grant, e.g. '+2 Aegis stacks' or '+1 Guard, +1 Aegis'. */
+export function grantText(preview: GrantPreview): string {
+  const name = (id: string): string => {
+    try {
+      return upgradeDef(id).name;
+    } catch {
+      return id;
+    }
+  };
+  const parts: string[] = [];
+  if (preview.primaryCount > 0)
+    parts.push(`+${preview.primaryCount} ${name(preview.primary)} stacks`);
+  if (preview.spill && preview.spillCount > 0)
+    parts.push(`+${preview.spillCount} ${name(preview.spill)} stacks`);
+  return parts.length > 0 ? parts.join(', ') : '+2 stacks';
+}
+
 export function starterNote(
   offerings: number,
   boon: 'vitality' | 'edge' | 'flow' | null | undefined,
-  favour?: string | null
+  favour?: string | null,
+  favourPreview?: GrantPreview
 ): string | null {
   const parts: string[] = [];
   if (offerings > 0) {
@@ -479,7 +500,10 @@ export function starterNote(
     );
   }
   if (boon) parts.push(`the ${BOON_NAMES[boon]} boon`);
-  if (favour) parts.push(`${NPCS[favour]?.name ?? 'A resident'}'s favour (+2 stacks)`);
+  if (favour)
+    parts.push(
+      `${NPCS[favour]?.name ?? 'A resident'}'s favour (${favourPreview ? grantText(favourPreview) : '+2 stacks'})`
+    );
   if (parts.length === 0) return null;
   const what =
     parts.length <= 2
@@ -1332,7 +1356,9 @@ export function reliquaryScreen(opts: {
                 shownAttuned
                   ? `The attuned relic is equipped first; worn slots and bag fill first.${homeNote}`
                   : attuned
-                    ? `The attuned relic is dark for your starting stance, so it stays home. Switch stance or attune a live relic.${homeNote}`
+                    ? vaultCarryPlan(opts.meta).get(attuned) === 'bag'
+                      ? `The attuned relic is dark for your starting stance, so it rides in your bag — switch stance in the expedition to wear it.${homeNote}`
+                      : `The attuned relic is dark for your starting stance, so it stays home. Switch stance or attune a live relic.${homeNote}`
                     : `No relic is attuned. Your best relics fill the worn slots first.${homeNote}`
               )
             )
@@ -1820,7 +1846,12 @@ export function expeditionScreen(opts: {
     });
   const dailyBest = opts.meta.daily.best[opts.dailyKey];
   const mod = dailyModifier(opts.dailyKey);
-  const starters = starterNote(opts.meta.offerings ?? 0, opts.meta.boon, opts.meta.favour);
+  const starters = starterNote(
+    opts.meta.offerings ?? 0,
+    opts.meta.boon,
+    opts.meta.favour,
+    favourGrantPreview(opts.meta)
+  );
   return h(
     'div',
     { class: 'screen hub set-out' },
@@ -1960,8 +1991,12 @@ export function dialogueScreen(opts: {
   favourHeld?: boolean;
   /** This resident's favour is the one held. */
   favourForThisNpc?: boolean;
+  /** Spill-aware preview of what calling in the favour grants. */
+  favourPreview?: GrantPreview;
   /** The once-only parting gift was already given by this resident. */
   trustGiftedForThisNpc?: boolean;
+  /** The vault already holds every giftable relic, so no gift can follow. */
+  giftPoolExhausted?: boolean;
   stories: readonly string[];
   /** The chapter currently on offer; undefined once every chapter is claimed. */
   quest?: QuestDef;
@@ -2170,7 +2205,7 @@ export function dialogueScreen(opts: {
             h(
               'div',
               { class: 'dialogue-tribute-note' },
-              opts.trustGiftedForThisNpc
+              opts.trustGiftedForThisNpc || opts.giftPoolExhausted
                 ? `A gift of ${opts.tributeCost} echoes earns a heart.`
                 : `A gift of ${opts.tributeCost} echoes earns a heart. Full trust earns a parting gift.`
             )
@@ -2181,9 +2216,10 @@ export function dialogueScreen(opts: {
               opts.onTribute,
               'btn small'
             );
-            tribute.title = opts.trustGiftedForThisNpc
-              ? 'A gift of echoes deepens trust.'
-              : 'A gift of echoes deepens trust. Full trust earns a parting gift.';
+            tribute.title =
+              opts.trustGiftedForThisNpc || opts.giftPoolExhausted
+                ? 'A gift of echoes deepens trust.'
+                : 'A gift of echoes deepens trust. Full trust earns a parting gift.';
             return tribute;
           })()
         )
@@ -2193,7 +2229,7 @@ export function dialogueScreen(opts: {
     ? h(
         'div',
         { class: 'dialogue-tribute-note' },
-        'Favour called in — +2 stacks next expedition; the permanent full-trust stack resumes after it.'
+        `Favour called in — ${opts.favourPreview ? grantText(opts.favourPreview) : '+2 stacks'} next expedition; the permanent full-trust stack resumes after it.`
       )
     : null;
 
@@ -2209,7 +2245,7 @@ export function dialogueScreen(opts: {
             h(
               'div',
               { class: 'dialogue-tribute-note' },
-              "Spend a heart (3 to 2). Next expedition only: +2 stacks of this resident's full-trust upgrade. Your permanent full-trust stack pauses until after that expedition."
+              `Spend a heart (3 to 2). Next expedition only: ${opts.favourPreview ? grantText(opts.favourPreview) : "+2 stacks of this resident's full-trust upgrade"}. Your permanent full-trust stack pauses until after that expedition.`
             )
           ),
           confirmButton('Call in a favour', 'Spend a heart?', opts.onFavour, 'btn small')
@@ -2968,6 +3004,14 @@ export function meditationScreen(
     },
   ];
   const rows = options.map((option) => {
+    const preview = boonGrantPreview({ ...meta, boon: option.id });
+    if (preview.spillCount > 0 && preview.spill) {
+      try {
+        option.text = `+1 ${upgradeDef(preview.spill).name} stack next expedition (${BOON_NAMES[option.id]} is full)`;
+      } catch {
+        /* keep the primary text */
+      }
+    }
     const active = meta.boon === option.id;
     const switching = !!meta.boon && !active;
     const buy = button(
@@ -3658,6 +3702,8 @@ export interface ShopRacks {
   relicsExhausted?: boolean;
   /** The bag holds a plain common the collect path would swap-sell. */
   bagHasJunk?: boolean;
+  /** The deterministic merchant preview fits a worn slot (bag-full gate). */
+  relicFits?: boolean;
 }
 
 /**
@@ -3712,7 +3758,12 @@ export function shopLineState(
   racks: ShopRacks
 ): { label: string; disabled: boolean } {
   if (item.sold) return { label: 'Sold', disabled: true };
-  if (item.id === 'relic' && racks.bagSlots >= racks.maxBagSlots && !racks.bagHasJunk) {
+  if (
+    item.id === 'relic' &&
+    racks.bagSlots >= racks.maxBagSlots &&
+    !racks.bagHasJunk &&
+    !racks.relicFits
+  ) {
     return { label: 'Bag full', disabled: true };
   }
   if (item.id === 'relic' && racks.relicsExhausted) {

@@ -1080,7 +1080,7 @@
    "type": "clockwork_regent",
    "biome": "foundry",
    "stats": {
-    "health": 235,
+    "health": 250,
     "maxHealth": 270,
     "damage": 44,
     "speed": 68,

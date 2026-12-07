@@ -81,9 +81,17 @@ export function dashStrikeSpeed(def: EnemyDef): number {
 
 /** How far a dash strike actually travels before its attack phase ends. */
 /** Charge threat reach: centre travel plus contact radii, shared with the telegraph. */
-export function chargeRange(def: EnemyDef): number {
-  return 520 * ACTIVE.charge + def.radius + 15;
+export function chargeRange(def: EnemyDef, radius: number = def.radius): number {
+  return 520 * ACTIVE.charge + radius + 15;
 }
+
+/** Threat radius of a ground zone: blast radius plus the player contact radius. */
+export function zoneThreatRadius(radius: number): number {
+  return radius + 11;
+}
+
+/** Hook tether tolerance from the locked segment: player radius + 20 slop. */
+export const HOOK_TOLERANCE = 31;
 
 export function dashStrikeRange(def: EnemyDef): number {
   return Math.round(dashStrikeSpeed(def) * ACTIVE.dashStrike);
@@ -100,13 +108,13 @@ export function lungeRange(def: EnemyDef): number {
 }
 
 /** Lunge threat reach: centre travel plus contact radii, for the telegraph lane. */
-export function lungeThreatRange(def: EnemyDef): number {
-  return lungeRange(def) + def.radius + 15;
+export function lungeThreatRange(def: EnemyDef, radius: number = def.radius): number {
+  return lungeRange(def) + radius + 15;
 }
 
 /** Dash-strike threat reach: centre travel plus contact radii, for the lane. */
-export function dashStrikeThreatRange(def: EnemyDef): number {
-  return dashStrikeRange(def) + def.radius + 15;
+export function dashStrikeThreatRange(def: EnemyDef, radius: number = def.radius): number {
+  return dashStrikeRange(def) + radius + 15;
 }
 
 /** Bosses that fight at blade range instead of caster distance. */
@@ -421,12 +429,24 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
       break;
     }
     case 'skirmisher': {
-      // Circle at mid range, then dart in.
-      const circling = dist < 150;
+      // Circle at mid range, then dart in. Ambushers lurk wide and dart only
+      // from close; hit-and-runners circle faster, so pinning one takes
+      // cornering, not just spacing.
+      const lurk = def.behavior === 'ambush';
+      const dartRun = def.behavior === 'hit_and_run';
+      const circling = dist < (lurk ? 210 : 150);
       if (arena.rng.chance(dt * 0.5)) enemy.strafe *= -1;
-      if (circling) step(arena, enemy, -ny * enemy.strafe, nx * enemy.strafe, def.speed * 0.9, dt);
+      if (circling)
+        step(
+          arena,
+          enemy,
+          -ny * enemy.strafe,
+          nx * enemy.strafe,
+          def.speed * (dartRun ? 1.15 : 0.9),
+          dt
+        );
       else step(arena, enemy, toward.x, toward.y, def.speed, dt);
-      if (enemy.cooldown <= 0 && sight && dist < 175) {
+      if (enemy.cooldown <= 0 && sight && dist < (lurk ? 115 : 175)) {
         // A charger always answers range with a head-down run.
         const kind =
           def.behavior === 'charger'
@@ -914,7 +934,7 @@ function launch(arena: Arena, enemy: Enemy): void {
       const endY = enemy.y + ((aimY - enemy.y) / aimDist) * reach;
       if (
         hasLineOfSight(arena.grid, enemy.x, enemy.y, endX, endY, 'enemy') &&
-        segmentDistance(p.x, p.y, enemy.x, enemy.y, endX, endY) <= p.radius + 20
+        segmentDistance(p.x, p.y, enemy.x, enemy.y, endX, endY) <= HOOK_TOLERANCE
       ) {
         arena.damagePlayer(Math.round(def.damage * 0.6), enemy.x, enemy.y, 40, true);
         p.knockX += (enemy.x - p.x) * 3.4;

@@ -28,6 +28,8 @@ import {
   wallGapIndex,
   WALL_BOLT_OFFSETS,
   windupDuration,
+  HOOK_TOLERANCE,
+  zoneThreatRadius,
   ENEMY_PROJECTILE_LIFE,
   phaseTuning,
 } from '../sim/enemies';
@@ -1651,7 +1653,7 @@ export class ActorView {
           y,
           e.dirX,
           e.dirY,
-          dashStrikeThreatRange(e.def),
+          dashStrikeThreatRange(e.def, e.radius),
           this.world.currentRoom()
         );
         const w = e.radius * 1.1;
@@ -1674,7 +1676,7 @@ export class ActorView {
         break;
       }
       case 'slam': {
-        const r = slamRadius(e);
+        const r = zoneThreatRadius(slamRadius(e));
         g.circle(x, y, r).fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.35 });
         g.circle(x, y, r).stroke({ width: 2, color: TELEGRAPH_COLOR, alpha: 0.8 });
         // Expanding inner shockwave indicator ring
@@ -1689,7 +1691,7 @@ export class ActorView {
           y,
           e.dirX,
           e.dirY,
-          e.attack === 'charge' ? chargeRange(e.def) : lungeThreatRange(e.def),
+          e.attack === 'charge' ? chargeRange(e.def, e.radius) : lungeThreatRange(e.def, e.radius),
           this.world.currentRoom()
         );
         const w = e.radius * 1.6;
@@ -1763,7 +1765,7 @@ export class ActorView {
           BEAM_LENGTH,
           this.world.currentRoom()
         );
-        const width = e.isBoss ? 34 : 24;
+        const width = (e.isBoss ? 34 : 24) + 22;
         // Taper to nothing well before the far end: a lane leaving the screen
         // should read as "danger continues", not as a hard bright border.
         const segments = 8;
@@ -1794,9 +1796,13 @@ export class ActorView {
         const aim = Math.atan2(ay - y, ax - x);
         const perp = aim + Math.PI / 2;
         const ring = mortarRadius(e.isBoss);
+        const threat = zoneThreatRadius(ring);
         for (const point of mortarRingPoints(ax, ay, perp, ring, this.world.currentRoom())) {
-          g.circle(point.x, point.y, ring).fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.12 });
-          g.circle(point.x, point.y, ring).stroke({
+          g.circle(point.x, point.y, threat).fill({
+            color: TELEGRAPH_COLOR,
+            alpha: urgency * 0.12,
+          });
+          g.circle(point.x, point.y, threat).stroke({
             width: 2,
             color: TELEGRAPH_COLOR,
             alpha: urgency,
@@ -1814,7 +1820,7 @@ export class ActorView {
           g.circle(
             ax + Math.cos(a) * MINE_DISTANCE,
             ay + Math.sin(a) * MINE_DISTANCE,
-            MINE_RADIUS
+            zoneThreatRadius(MINE_RADIUS)
           ).fill({
             color: 0xffb060,
             alpha: urgency * 0.1,
@@ -1822,7 +1828,7 @@ export class ActorView {
           g.circle(
             ax + Math.cos(a) * MINE_DISTANCE,
             ay + Math.sin(a) * MINE_DISTANCE,
-            MINE_RADIUS
+            zoneThreatRadius(MINE_RADIUS)
           ).stroke({
             width: 2,
             color: 0xffb060,
@@ -1920,6 +1926,9 @@ export class ActorView {
         const reach = Math.min(330, dist);
         const hx = x + (dx / (dist || 1)) * reach;
         const hy = y + (dy / (dist || 1)) * reach;
+        g.moveTo(x, y)
+          .lineTo(hx, hy)
+          .stroke({ width: 2 * HOOK_TOLERANCE, color: 0xff8a8a, alpha: urgency * 0.18 });
         g.moveTo(x, y).lineTo(hx, hy).stroke({ width: 3, color: 0xff8a8a, alpha: urgency });
         g.circle(hx, hy, 24).stroke({ width: 2, color: 0xffb060, alpha: urgency });
         break;
@@ -1935,7 +1944,7 @@ export class ActorView {
           this.world.currentRoom()
         );
         for (const [index, point] of points.entries()) {
-          g.circle(point.x, point.y, QUAKE_RADIUS).stroke({
+          g.circle(point.x, point.y, zoneThreatRadius(QUAKE_RADIUS)).stroke({
             width: 2,
             color: 0xff8a5a,
             alpha: urgency * (1 - (index + 1) * 0.12),
@@ -1979,7 +1988,7 @@ export class ActorView {
           g.circle(
             x + Math.cos(angle) * 58 * i + Math.cos(angle + Math.PI / 2) * side,
             y + Math.sin(angle) * 58 * i + Math.sin(angle + Math.PI / 2) * side,
-            PILLARS_RADIUS
+            zoneThreatRadius(PILLARS_RADIUS)
           ).stroke({ width: 2, color: 0xff9a5a, alpha: urgency * (1 - i * 0.1) });
         }
         break;

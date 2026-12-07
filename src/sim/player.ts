@@ -103,9 +103,7 @@ export function refreshStats(player: Player, equipped?: EquipmentSlots): void {
     player.aspect
   );
   const scalePool = (cur: number, beforeMax: number, afterMax: number): number =>
-    beforeMax > 0
-      ? Math.min(afterMax, Math.round((cur * afterMax) / beforeMax))
-      : Math.min(afterMax, cur);
+    beforeMax > 0 ? Math.min(afterMax, (cur * afterMax) / beforeMax) : Math.min(afterMax, cur);
   player.health = scalePool(
     player.health,
     player.stats?.maxHealth ?? after.maxHealth,
@@ -247,8 +245,13 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (staggered) {
     if (input.art) p.artBuffer = ATTACK_BUFFER;
   } else if (input.art || (p.artBuffer ?? 0) > 0) {
-    if ((p.guardTime ?? 0) > 0) p.artBuffer = ATTACK_BUFFER;
-    else {
+    if ((p.guardTime ?? 0) > 0) {
+      if (p.artCooldown > (p.guardTime ?? 0)) {
+        // Denial is mathematically certain at guard end: buzz now, not later.
+        p.artBuffer = 0;
+        arena.emit({ type: 'actionDenied', action: 'art' });
+      } else p.artBuffer = ATTACK_BUFFER;
+    } else {
       p.artBuffer = 0;
       useWeaponArt(arena);
     }
@@ -390,6 +393,10 @@ function updateDash(arena: Arena, dt: number): void {
   const fromX = p.x;
   const fromY = p.y;
   moveAndCollide(arena.grid, p, p.dashDirX * speed * dt, p.dashDirY * speed * dt);
+  // Knock sheds during the dash at the grounded rate instead of banking.
+  const knockDecay = Math.exp(-12 * dt);
+  p.knockX *= knockDecay;
+  p.knockY *= knockDecay;
   arena.hitHazards(p.x, p.y, p.radius + 10, p.stats.meleeDamage * 0.35);
   for (const enemy of arena.enemies) {
     if (enemy.state === 'spawning' || enemy.state === 'dying') continue;

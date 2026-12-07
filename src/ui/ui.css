@@ -2140,6 +2140,17 @@
 .sanctuary-prompt.hidden {
   display: none;
 }
+@media (max-width: 560px), (max-height: 460px) {
+  .sanctuary-prompt {
+    max-width: calc(100vw - 24px);
+    font-size: 12px;
+  }
+}
+@media (pointer: coarse) and (max-width: 560px) {
+  .sanctuary-prompt {
+    bottom: max(16%, calc(var(--touch-bottom) + 48px + var(--safe-bottom, 0px)));
+  }
+}
 /* NPC talk menu (wave 37): one conversation card. Body copy is sentence-case
    sans — the display serif (Cinzel) has no true lowercase, which made every
    line of dialogue read as shouting caps. */

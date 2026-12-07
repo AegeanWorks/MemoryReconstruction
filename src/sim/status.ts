@@ -35,12 +35,12 @@ export const SHATTER_BONUS = 1.5;
 
 /** Reads a saved status, tolerating older saves and junk values. */
 export function normalizeStatus(raw: Partial<StatusTimers> | undefined): StatusTimers {
-  const read = (value: number | undefined): number =>
-    typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.min(60, value) : 0;
+  const read = (value: number | undefined, cap: number): number =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.min(cap, value) : 0;
   return {
-    burn: read(raw?.burn),
-    freeze: read(raw?.freeze),
-    mud: read(raw?.mud),
+    burn: read(raw?.burn, STATUS_DURATION.burn),
+    freeze: read(raw?.freeze, STATUS_DURATION.freeze),
+    mud: read(raw?.mud, STATUS_DURATION.mud),
   };
 }
 

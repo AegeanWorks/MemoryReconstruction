@@ -48,6 +48,7 @@ import {
   relicSellShards,
   rollEquipment,
   weaponAllows,
+  type EquipmentDef,
   type EquipmentItem,
   type EquipmentSlot,
   type RollContext,
@@ -204,6 +205,14 @@ export function eliteChance(depth: number, difficulty: string): number {
   );
 }
 
+/** Station props that dispatch to a hub panel in the sanctuary rooms. */
+export const STATION_DISPATCH: Readonly<Record<string, { label: string }>> = {
+  armory: { label: 'Reforge' },
+  hearth: { label: 'Restore the Sanctuary' },
+  bulwark: { label: 'Aspect Shrine' },
+  training: { label: 'Training Yard' },
+};
+
 export class World implements Arena {
   readonly floor: FloorMap;
   readonly plan: FloorPlan;
@@ -320,6 +329,9 @@ export class World implements Arena {
       run.player.action = 'idle';
       run.player.knockX = 0;
       run.player.knockY = 0;
+      // Home cleanses combat status instead of pausing its timers forever.
+      run.player.status = NO_STATUS;
+      run.player.burnCarry = 0;
       this.placeBuilding(building, restorationLevel);
       return;
     }
@@ -624,7 +636,7 @@ export class World implements Arena {
         id: 'relic',
         name: 'Merchant relic',
         detail: 'A relic from the road.',
-        cost: 60 + 12 * Math.min(d, 12),
+        cost: Math.round((60 + 12 * Math.min(d, 12)) * difficultyMultiplier(this.run.difficulty)),
       },
     ];
     return lines.map((item) => ({
@@ -638,6 +650,25 @@ export class World implements Arena {
    * the whole purchase. A bundle is refused whole: the stall charges one price,
    * so a rack with room for one of two bombs must not half-fill at full price.
    */
+  /**
+   * The relic the next merchant purchase will roll, peeked on a cloned RNG
+   * stream so the shop line can gate on it without advancing the loot stream.
+   * Null when every def is already owned, carried or banked.
+   */
+  merchantRelicPreview(): EquipmentDef | null {
+    const excluded = new Set([
+      ...carriedRelicIds(this.run),
+      ...(this.vaultRelics ?? []),
+      ...this.run.bankedRelics,
+    ]);
+    if (EQUIPMENT.every((d) => excluded.has(d.id))) return null;
+    return rollEquipment(
+      new Rng(this.rng.getState()),
+      this.run.depth,
+      this.rollContext('merchant')
+    );
+  }
+
   buyFromShop(targetId: number, itemId: ShopItemId): boolean {
     const target = this.interactables.find((i) => i.id === targetId && i.kind === 'merchant');
     const item = this.shopStock(targetId).find((line) => line.id === itemId);
@@ -656,17 +687,17 @@ export class World implements Arena {
       // can only land on something new; refuse cleanly when nothing is left
       // to sell. Peek at the roll on a clone for the bag-full check: a refused
       // purchase must not advance the seeded loot stream.
-      const excluded = new Set([...carriedRelicIds(this.run), ...(this.vaultRelics ?? [])]);
+      const excluded = new Set([
+        ...carriedRelicIds(this.run),
+        ...(this.vaultRelics ?? []),
+        ...this.run.bankedRelics,
+      ]);
       if (EQUIPMENT.every((d) => excluded.has(d.id))) return false;
       // At a full bag the collect path swap-sells junk commons deterministically
       // (the pool excludes duplicates), so only the no-junk case can refuse.
       if (p.inventory.length >= INVENTORY_SLOTS && !p.inventory.some(isJunkCommon)) {
-        const preview = rollEquipment(
-          new Rng(this.rng.getState()),
-          this.run.depth,
-          this.rollContext('merchant')
-        );
-        if (p.equipment[preview.slot] || !weaponAllows(preview, p.weapon)) return false;
+        const preview = this.merchantRelicPreview();
+        if (!preview || p.equipment[preview.slot] || !weaponAllows(preview, p.weapon)) return false;
       }
     }
     p.shards -= item.cost;
@@ -1171,7 +1202,7 @@ export class World implements Arena {
     const baseShards = (8 + 4 * this.run.depth) * mult;
     const shards = Math.round(baseShards * surge.factor);
     this.dropFragment(target.x + 40, target.y);
-    this.dropShards(target.x, target.y, shards);
+    const paidShards = this.dropShards(target.x, target.y, shards);
     if (surge.kind) {
       this.run.stats.surges++;
       this.emit({
@@ -1179,7 +1210,7 @@ export class World implements Arena {
         x: target.x,
         y: target.y,
         kind: surge.kind,
-        amount: shards,
+        amount: paidShards,
       });
     }
     this.dropPickup('bomb', target.x - 38, target.y + 10, mult);
@@ -1227,21 +1258,19 @@ export class World implements Arena {
 
   /** Places the resident and the doorway back to the hub in this one room. */
   private placeBuilding(building: SanctuaryBuilding, restorationLevel = 0): void {
-    const STATION_LABELS: Record<string, string> = {
-      armory: 'Reforge',
-      hearth: 'Restore the Sanctuary',
-      bulwark: 'Aspect Shrine',
-      training: 'Training Yard',
-    };
     for (const item of [...building.decor, ...restorationDecor(building, restorationLevel)]) {
       const p = spotToPixels(item);
       if (item.prop.startsWith('station_')) {
         const structureId = item.prop.slice('station_'.length);
-        this.addInteractable('structure', p.x, p.y, 0, {
-          structureId,
-          label: STATION_LABELS[structureId] ?? structureId,
-        });
-        continue;
+        const station = STATION_DISPATCH[structureId];
+        if (station) {
+          this.addInteractable('structure', p.x, p.y, 0, {
+            structureId,
+            label: station.label,
+          });
+          continue;
+        }
+        // Undispatched station props stay plain decor (visible, inert).
       }
       this.decor.push({
         x: p.x,
@@ -1488,8 +1517,8 @@ export class World implements Arena {
       this.giveChestLoot(target, 2);
       this.emit({ type: 'interact', kind: 'chest', x: target.x, y: target.y });
       for (let i = 0; i < 2; i++) {
-        // Pinned to a normal spawn before the deliberate 1.5x, so collectors
-        // cannot accidentally stack the section's elite roll on top.
+        // Pinned true elites: the override IS the no-stack mechanism, so
+        // collectors get the full elite profile (health, damage, speed).
         const elite = this.spawnEnemy(
           this.rng.pick(this.plan.roster),
           target.x,
@@ -1497,12 +1526,9 @@ export class World implements Arena {
           target.roomId ?? -1,
           false,
           1,
-          false
+          true
         );
         elite.state = 'chase';
-        elite.elite = true;
-        elite.maxHealth = Math.round(elite.maxHealth * 1.5);
-        elite.health = elite.maxHealth;
       }
       this.emit({ type: 'notice', text: 'The seal breaks. The dark sends collectors.' });
       this.emit({ type: 'shake', strength: 10 });
@@ -1932,8 +1958,8 @@ export class World implements Arena {
     if (this.roomDamage === 0) {
       const shards =
         ENGAGEMENT_TUNING.flawlessBase + ENGAGEMENT_TUNING.flawlessPerDepth * this.run.depth;
-      this.dropShards(c.x, c.y, shards);
-      this.emit({ type: 'flawlessRoom', roomId: room.id, shards });
+      const paidShards = this.dropShards(c.x, c.y, shards);
+      this.emit({ type: 'flawlessRoom', roomId: room.id, shards: paidShards });
     }
     if (room.kind === 'boss') {
       if (this.plan.bossOnly) this.dropEquipment(c.x - 28, c.y, 'boss');
@@ -1987,9 +2013,9 @@ export class World implements Arena {
     this.run.stats.floorsRestored++;
     const shards =
       ENGAGEMENT_TUNING.floorBonusBase + ENGAGEMENT_TUNING.floorBonusPerDepth * this.run.depth;
-    this.dropShards(c.x, c.y, shards);
+    const paidShards = this.dropShards(c.x, c.y, shards);
     this.dropPickup('potion', c.x - 30, c.y, 1);
-    this.emit({ type: 'objectiveComplete', shards });
+    this.emit({ type: 'objectiveComplete', shards: paidShards });
   }
 
   private setRoomLocked(room: Room, locked: boolean): void {
@@ -2010,8 +2036,8 @@ export class World implements Arena {
       run.stats.clutchKills++;
       const bonus =
         ENGAGEMENT_TUNING.clutchBase + this.run.depth * ENGAGEMENT_TUNING.clutchPerDepth;
-      this.dropShards(enemy.x, enemy.y, bonus);
-      this.emit({ type: 'notice', text: `Clutch! +${bonus} shards` });
+      const paidBonus = this.dropShards(enemy.x, enemy.y, bonus);
+      this.emit({ type: 'notice', text: `Clutch! +${paidBonus} shards` });
     }
     this.emit({
       type: 'enemyDied',
@@ -2061,7 +2087,7 @@ export class World implements Arena {
     const surge = this.rollSurge();
     const shards = Math.round(base * flow * surge.factor);
     const dropPos = this.safeDropPosition(enemy.x, enemy.y);
-    this.dropShards(dropPos.x, dropPos.y, shards);
+    const paidShards = this.dropShards(dropPos.x, dropPos.y, shards);
     if (surge.kind) {
       run.stats.surges++;
       // Only a jackpot is worth a potion; a rich vein is just extra shards.
@@ -2077,7 +2103,7 @@ export class World implements Arena {
         x: dropPos.x,
         y: dropPos.y,
         kind: surge.kind,
-        amount: shards,
+        amount: paidShards,
       });
     }
     if (!enemy.isBoss && this.rng.chance(0.07)) this.dropPickup('health', dropPos.x, dropPos.y, 12);
@@ -2209,7 +2235,9 @@ export class World implements Arena {
       source,
       // The merchant never offers a def the walker carries or already banks.
       ...(source === 'merchant'
-        ? { exclude: new Set([...carried, ...(this.vaultRelics ?? [])]) }
+        ? {
+            exclude: new Set([...carried, ...(this.vaultRelics ?? []), ...this.run.bankedRelics]),
+          }
         : {}),
     };
   }
@@ -2249,9 +2277,10 @@ export class World implements Arena {
     return Math.min(2.5, Math.max(1, this.player.stats.meleeDamage / BASE_STATS.meleeDamage));
   }
 
-  private dropShards(x: number, y: number, total: number): void {
+  private dropShards(x: number, y: number, total: number): number {
     // Every shard faucet (kills, chests, rooms, hazards) scales by difficulty
-    // at this one point; kill shards no longer pre-multiply.
+    // at this one point; kill shards no longer pre-multiply. Returns the
+    // applied total so toasts quote what actually landed.
     total = Math.round(total * difficultyMultiplier(this.run.difficulty));
     // Ember Tide (daily or omen) fences every drop a little richer.
     if (activeModifier(this.run) === 'ember_tide') total = Math.round(total * 1.25);
@@ -2261,6 +2290,7 @@ export class World implements Arena {
       const share = Math.floor(total / pieces) + (i < total % pieces ? 1 : 0);
       this.dropPickup('shard', x, y, share);
     }
+    return total;
   }
 
   private dropPickup(
@@ -2502,7 +2532,10 @@ export class World implements Arena {
         h.timer -= dt;
         if (h.timer > 0) continue;
         const armed = this.enemies.some(
-          (e) => e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius
+          (e) =>
+            e.state !== 'dying' &&
+            e.state !== 'spawning' &&
+            Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius
         );
         const playerInside = Math.hypot(p.x - h.x, p.y - h.y) <= h.radius + p.radius;
         if (!playerInside) h.safePlayer = false;
@@ -2565,7 +2598,11 @@ export class World implements Arena {
       if (h.kind === 'poison') p.status = applyStatus(p.status ?? NO_STATUS, 'mud');
     }
     for (const e of this.enemies)
-      if (e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius) {
+      if (
+        e.state !== 'dying' &&
+        e.state !== 'spawning' &&
+        Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius
+      ) {
         this.hazardHit(
           e,
           h.x,
@@ -2768,10 +2805,10 @@ export class World implements Arena {
     const surge = this.rollSurge();
     const baseShards = 4 + this.run.depth;
     const shards = Math.round(baseShards * surge.factor);
-    this.dropShards(at.x, at.y, shards);
+    const paidShards = this.dropShards(at.x, at.y, shards);
     if (surge.kind) {
       this.run.stats.surges++;
-      this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: shards });
+      this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: paidShards });
     }
     if (this.rng.chance(0.4)) this.dropPickup('bomb', at.x + 18, at.y, 1);
     if (this.rng.chance(0.35)) this.dropPickup('trap', at.x - 18, at.y, 1);
@@ -2784,10 +2821,10 @@ export class World implements Arena {
     const surge = this.rollSurge();
     const baseShards = 2 + Math.round(this.run.depth * 0.6) + this.rng.int(0, 1);
     const shards = Math.round(baseShards * surge.factor);
-    this.dropShards(at.x, at.y, shards);
+    const paidShards = this.dropShards(at.x, at.y, shards);
     if (surge.kind) {
       this.run.stats.surges++;
-      this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: shards });
+      this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: paidShards });
     }
     if (this.rng.chance(0.3)) this.dropPickup('bomb', at.x + 16, at.y, 1);
     else if (this.rng.chance(0.2)) this.dropPickup('trap', at.x - 16, at.y, 1);
@@ -2810,10 +2847,10 @@ export class World implements Arena {
     const surge = this.rollSurge();
     const baseShards = 3 + Math.round(this.run.depth * 0.75);
     const shards = Math.round(baseShards * surge.factor);
-    this.dropShards(at.x, at.y, shards);
+    const paidShards = this.dropShards(at.x, at.y, shards);
     if (surge.kind) {
       this.run.stats.surges++;
-      this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: shards });
+      this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: paidShards });
     }
     if (this.rng.chance(0.22)) this.dropPickup('potion', at.x, at.y, 1);
     if (this.rng.chance(0.12)) this.dropPickup('mana', at.x, at.y, 1);
@@ -2825,10 +2862,10 @@ export class World implements Arena {
     const surge = this.rollSurge();
     const baseShards = 1 + this.rng.int(0, 2);
     const shards = Math.round(baseShards * surge.factor);
-    this.dropShards(at.x, at.y, shards);
+    const paidShards = this.dropShards(at.x, at.y, shards);
     if (surge.kind) {
       this.run.stats.surges++;
-      this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: shards });
+      this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: paidShards });
     }
     if (this.rng.chance(0.25)) this.dropPickup('health', at.x, at.y, 10 + this.run.depth);
     if (this.rng.chance(0.15)) this.dropPickup('potion', at.x, at.y, 1);

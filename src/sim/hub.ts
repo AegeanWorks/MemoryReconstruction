@@ -505,9 +505,9 @@ export const ECHO_RULES = {
 /** The rule sentence shown before a run; its numbers are the ones echoBreakdown pays. */
 export function echoRuleNote(): string {
   return (
-    'An expedition banks half the shards you carry home (up to 600 carried, 300 echoes), plus ' +
+    'An expedition banks half the shards you carry home (up to 600 carried — 300 echoes before the difficulty modifier, 375 on Nightmare), plus ' +
     `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.depthPerSection} for each section advanced beyond where you set out, ${ECHO_RULES.perGraze} per graze (up to ${ECHO_RULES.grazeEchoCap} echoes from grazes), ` +
-    `${ECHO_RULES.perFlowStep} per ${ECHO_RULES.flowStep}-flow peak and ` +
+    '10 echoes for reaching flow 5 and 20 at flow 10 (best streak) and ' +
     `${ECHO_RULES.victory} for a victory. Nightmare expeditions bank 25% more echoes; story expeditions bank 20% less.`
   );
 }
@@ -658,12 +658,10 @@ export function attuneBreaksSet(
   const current = setPrefix(
     startingKitPlan(vault, { weapon, relicRanks, attunedRelic: currentAttuned ?? null }).worn
   );
+  // Thresholds only: a stray-piece loss with ge3/ge2 intact breaks nothing.
   return (
     withCandidate[0] < current[0] ||
-    (withCandidate[0] === current[0] && withCandidate[1] < current[1]) ||
-    (withCandidate[0] === current[0] &&
-      withCandidate[1] === current[1] &&
-      withCandidate[2] < current[2])
+    (withCandidate[0] === current[0] && withCandidate[1] < current[1])
   );
 }
 
@@ -851,6 +849,76 @@ function byBestFirst(
  * raises the starting level by one per section, so a deep start is playable
  * rather than a trap while most of the build stays player-authored.
  */
+/** Effective stacks a favour (2) or boon (1) will grant, honouring spill. */
+export interface GrantPreview {
+  primary: string;
+  spill?: string;
+  primaryCount: number;
+  spillCount: number;
+}
+
+function preGrantStacks(progress: SanctuaryProgress): Record<string, number> {
+  const stacks: Record<string, number> = {};
+  for (const [upgrade, count] of Object.entries(
+    permanentBonusStacks(
+      progress.quests?.claimed ?? [],
+      progress.trust,
+      progress.feats ?? [],
+      progress.favour ?? null
+    )
+  ))
+    stacks[upgrade] = (stacks[upgrade] ?? 0) + count;
+  for (const u of UPGRADES) {
+    if (u.featOnly) continue;
+    if ((stacks[u.id] ?? 0) > PERMANENT_STACK_CAP) stacks[u.id] = PERMANENT_STACK_CAP;
+  }
+  for (const def of RESTORATIONS) {
+    const level = restorationLevel(progress, def.id);
+    if (level > 0) stacks[def.upgrade] = (stacks[def.upgrade] ?? 0) + level * def.perLevel;
+  }
+  for (const def of RESTORATIONS)
+    if (masterworkLevel(progress, def.id) >= 1)
+      stacks[def.upgrade] = (stacks[def.upgrade] ?? 0) + def.perLevel;
+  return stacks;
+}
+
+function previewGrant(
+  progress: SanctuaryProgress,
+  primary: string,
+  spill: string | undefined,
+  count: number
+): GrantPreview {
+  const stacks = preGrantStacks(progress);
+  const room = (id: string): boolean =>
+    (stacks[id] ?? 0) < (UPGRADES.find((u) => u.id === id)?.maxStacks ?? 0);
+  let primaryCount = 0;
+  let spillCount = 0;
+  for (let i = 0; i < count; i++) {
+    if (room(primary)) {
+      stacks[primary] = (stacks[primary] ?? 0) + 1;
+      primaryCount++;
+    } else if (spill && room(spill)) {
+      stacks[spill] = (stacks[spill] ?? 0) + 1;
+      spillCount++;
+    }
+  }
+  return { primary, spill, primaryCount, spillCount };
+}
+
+/** What a held favour will actually grant next expedition (spill-aware). */
+export function favourGrantPreview(progress: SanctuaryProgress): GrantPreview {
+  const bonus = progress.favour ? HEART_MAX_BONUSES[progress.favour] : undefined;
+  if (!bonus) return { primary: '', primaryCount: 0, spillCount: 0 };
+  return previewGrant(progress, bonus.upgrade, FAVOUR_SPILL[progress.favour ?? ''], 2);
+}
+
+/** What a meditation boon will actually grant next expedition (spill-aware). */
+export function boonGrantPreview(progress: SanctuaryProgress): GrantPreview {
+  const boon = progress.boon ?? undefined;
+  if (!boon) return { primary: '', primaryCount: 0, spillCount: 0 };
+  return previewGrant(progress, boon, BOON_SPILL[boon], 1);
+}
+
 export function createExpedition(
   seed: number,
   knownFragments: readonly string[],

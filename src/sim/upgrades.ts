@@ -427,6 +427,7 @@ const UPGRADE_FAMILIES: ReadonlyArray<readonly string[]> = [
   ['dash_charge', 'dash_reach', 'dash_strike'],
   ['precision', 'brutal', 'deadeye'],
   ['guard', 'aegis', 'leech', 'siphon', 'vitality', 'vigor'],
+  ['edge', 'haste', 'frenzy'],
 ];
 
 function familyWeight(id: string, taken: Readonly<Record<string, number>>): number {
@@ -457,12 +458,15 @@ export function rollChoices(
   epicPity = false
 ): string[] {
   // Echo Strike only fires shockwaves the greatsword already has, so it is
-  // a dead epic for that stance and never offered to it.
+  // a dead epic for that stance and never offered to it. Damage reduction
+  // caps at 0.6, so guard/aegis offers at the cap would pay nothing.
+  const drCapped = computeStats(taken).damageReduction >= 0.6;
   const pool = UPGRADES.filter(
     (u) =>
       !u.featOnly &&
       (taken[u.id] ?? 0) < u.maxStacks &&
-      !(weapon === 'greatsword' && u.id === 'shockwave')
+      !(weapon === 'greatsword' && u.id === 'shockwave') &&
+      !(drCapped && (u.id === 'guard' || u.id === 'aegis'))
   );
   const weights = RARITY_WEIGHTS[luck];
   const picked: string[] = [];

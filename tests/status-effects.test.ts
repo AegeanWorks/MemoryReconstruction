@@ -62,7 +62,7 @@ describe('status effects', () => {
     expect(normalizeStatus({ burn: -4, freeze: Number.NaN, mud: 500 })).toEqual({
       burn: 0,
       freeze: 0,
-      mud: 60,
+      mud: 3.5,
     });
   });
 

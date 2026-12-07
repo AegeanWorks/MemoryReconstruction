@@ -153,6 +153,14 @@ const MetaSchema = z.object({
   lastSettledRunId: z.string().nullable().default(null),
   /** Best transparent run score across all settlements. */
   bestScore: z.number().int().min(0).default(0),
+  /** Best score per difficulty; the pooled bestScore stays the cross-difficulty max. */
+  bestScoreByDifficulty: z
+    .object({
+      story: z.number().int().min(0).default(0),
+      normal: z.number().int().min(0).default(0),
+      nightmare: z.number().int().min(0).default(0),
+    })
+    .default({ story: 0, normal: 0, nightmare: 0 }),
   /** Best flow streak ever held (career combo, cyberpulse ADR-012). */
   bestResonance: z.number().int().min(0).default(0),
   /** Last settled expedition, for the hub's unfinished-business reminder. */
@@ -213,6 +221,7 @@ export function defaultMeta(): Meta {
     feats: [],
     lastSettledRunId: null,
     bestScore: 0,
+    bestScoreByDifficulty: { story: 0, normal: 0, nightmare: 0 },
     bestResonance: 0,
     lastRun: null,
     runHistory: [],
@@ -722,6 +731,15 @@ function recoverMeta(raw: unknown): Meta {
   out.dailyBounty = recoverFields(obj.dailyBounty, BountySchema.shape, base.dailyBounty);
   out.weeklyBounty = recoverFields(obj.weeklyBounty, BountySchema.shape, base.weeklyBounty);
   out.daily = recoverFields(obj.daily, DailySchema.shape, base.daily);
+  out.bestScoreByDifficulty = recoverFields(
+    obj.bestScoreByDifficulty,
+    z.object({
+      story: z.number().int().min(0).default(0),
+      normal: z.number().int().min(0).default(0),
+      nightmare: z.number().int().min(0).default(0),
+    }).shape,
+    base.bestScoreByDifficulty
+  );
   // A list fails as a unit in the schema above, so one bad entry must not cost
   // the rest of it.
   out.fragments = fragmentList(obj.fragments);
@@ -1015,8 +1033,14 @@ export function recordRun(meta: Meta, run: RunState, won: boolean): Meta {
   const score = scoreRun(run, won).total;
   // A zero-play abandon banks no best score: only runs that killed,
   // restored, or won count toward the persistent record.
-  if (won || run.stats.kills > 0 || run.stats.floorsRestored > 0)
+  if (won || run.stats.kills > 0 || run.stats.floorsRestored > 0) {
     next.bestScore = Math.max(next.bestScore, score);
+    const prevBest = next.bestScoreByDifficulty ?? { story: 0, normal: 0, nightmare: 0 };
+    next.bestScoreByDifficulty = {
+      ...prevBest,
+      [run.difficulty]: Math.max(prevBest[run.difficulty] ?? 0, score),
+    };
+  }
   next.bestResonance = Math.max(next.bestResonance, run.stats.bestResonance);
   next.lastRun = { depth: run.depth, score, won, feats: fresh };
   next.runHistory = [

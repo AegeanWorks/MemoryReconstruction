@@ -21,7 +21,6 @@
     "meleeArc": 120,
     "meleeOffset": 20,
     "meleeRange": 35,
-    "eliteMinDepth": 10,
     "depthScaling": {
       "healthPerDepth": 0.05,
       "damagePerDepth": 0.025,

@@ -218,7 +218,7 @@ describe('wave46 enemies', () => {
       crystal_golem: 190,
       crystal_guardian: 210,
       cinder_warden: 200,
-      clockwork_regent: 235,
+      clockwork_regent: 250,
       drowned_blademaster: 280,
       leviathan: 342,
       mire_sovereign: 410,
@@ -455,7 +455,7 @@ describe('wave46 sanctuary', () => {
     expect(funnel.slice(0, 2600)).toContain('QUESTS');
     const quests = read('src/sim/quests.ts');
     const gift = quests.slice(quests.indexOf('maybeTrustGift'), quests.indexOf('maybeTrustGift') + 1400);
-    expect(gift).toContain('RELIC_REQUEST');
+    expect(gift).toContain('giftPoolIds');
   });
 
   it('dispatches station props from the sanctuary case with prompts', () => {

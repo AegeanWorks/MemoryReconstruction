@@ -148,9 +148,9 @@ export const SANCTUARY_BUILDINGS: readonly SanctuaryBuilding[] = [
       { tx: 12, ty: 5, work: 3 },
       { tx: 11, ty: 8, work: 5 },
       { tx: 12, ty: 5, work: 2 },
-      { tx: 17, ty: 6, work: 4 },
+      { tx: 16, ty: 6, work: 4 },
       { tx: 12, ty: 5, work: 2 },
-      { tx: 7, ty: 6, work: 4 },
+      { tx: 8, ty: 6, work: 4 },
     ],
     cardProp: 'furn_anvil',
     decor: [
@@ -252,7 +252,7 @@ export const SANCTUARY_BUILDINGS: readonly SanctuaryBuilding[] = [
     residentSprite: 'npc_warden',
     route: [
       { tx: 12, ty: 5, work: 3 },
-      { tx: 7, ty: 6, work: 5 },
+      { tx: 8, ty: 6, work: 5 },
       { tx: 12, ty: 5, work: 2 },
       { tx: 17, ty: 8, work: 5 },
     ],

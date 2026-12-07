@@ -313,6 +313,9 @@ export function applyChoice(run: RunState, upgradeId: string): void {
   p.upgrades[upgradeId] = (p.upgrades[upgradeId] ?? 0) + 1;
   refreshStats(p);
   if (upgradeId === 'flask') p.potions = Math.min(p.stats.maxPotions, p.potions + 1);
+  if (upgradeId === 'mana_rack') p.manaPotions = Math.min(p.stats.maxManaFlask, p.manaPotions + 1);
+  if (upgradeId === 'bomb_rig') p.bombs = Math.min(p.stats.maxBombs, p.bombs + 2);
+  if (upgradeId === 'trap_kit') p.traps = Math.min(p.stats.maxTraps, p.traps + 2);
 }
 
 /**
@@ -592,16 +595,17 @@ export function restoreRun(data: unknown): RunState | undefined {
   // A corrupt knockback would make moveAndCollide step NaN times and freeze
   // the walker in place; the remaining timers gate dashes and i-frames.
   const signed = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-  run.player.knockX = signed(run.player.knockX);
-  run.player.knockY = signed(run.player.knockY);
+  const clampSigned = (v: unknown, cap: number): number => Math.max(-cap, Math.min(cap, signed(v)));
+  run.player.knockX = clampSigned(run.player.knockX, 1200);
+  run.player.knockY = clampSigned(run.player.knockY, 1200);
   run.player.radius =
     typeof run.player.radius === 'number' &&
     Number.isFinite(run.player.radius) &&
     run.player.radius > 0
-      ? run.player.radius
+      ? Math.min(run.player.radius, 11)
       : 11;
-  run.player.dashDirX = signed(run.player.dashDirX);
-  run.player.dashDirY = signed(run.player.dashDirY);
+  run.player.dashDirX = clampSigned(run.player.dashDirX, 1);
+  run.player.dashDirY = clampSigned(run.player.dashDirY, 1);
   run.player.dashTime = capped(run.player.dashTime, 0.17);
   run.player.invulnerable = capped(run.player.invulnerable, 2);
   run.player.hurtFlash = capped(run.player.hurtFlash, 0.25);

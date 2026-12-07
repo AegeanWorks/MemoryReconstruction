@@ -37,7 +37,9 @@ describe('the Set Out echo rules', () => {
     ]);
     expect(note).toContain(`${ECHO_RULES.perFloor} for each floor restored`);
     expect(note).toContain(`${ECHO_RULES.perGraze} per graze`);
-    expect(note).toContain(`${ECHO_RULES.perFlowStep} per ${ECHO_RULES.flowStep}-flow peak`);
+    expect(note).toContain(
+      `${ECHO_RULES.perFlowStep} echoes for reaching flow ${ECHO_RULES.flowStep} and ${ECHO_RULES.perFlowStep * 2} at flow ${ECHO_RULES.flowStep * 2} (best streak)`
+    );
     expect(note).toContain(`${ECHO_RULES.victory} for a victory`);
   });
 

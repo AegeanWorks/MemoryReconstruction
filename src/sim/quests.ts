@@ -811,6 +811,21 @@ export function tributeCost(trust: number): number {
   return 100 * (trust + 1);
 }
 
+/** Trust-giftable relic ids: every def except the twelve commission relics. */
+export function giftPoolIds(): string[] {
+  const commissionIds = new Set([
+    ...Object.values(RELIC_REQUESTS).map((r) => r.defId),
+    ...Object.values(RELIC_REQUESTS_2).map((r) => r.defId),
+  ]);
+  return EQUIPMENT.map((def) => def.id).filter((id) => !commissionIds.has(id));
+}
+
+/** True when the vault already holds every giftable relic. */
+export function giftPoolExhausted(vault: readonly string[]): boolean {
+  const held = new Set(vault);
+  return giftPoolIds().every((id) => held.has(id));
+}
+
 function maybeTrustGift(
   vault: Set<string>,
   gifted: Set<string>,
@@ -820,14 +835,12 @@ function maybeTrustGift(
 ): string | undefined {
   if (newTrust < 3 || gifted.has(npcId)) return undefined;
   // A parting gift must never be the relic just handed over or just awarded,
-  // and never a commission relic another resident is waiting on.
-  const commissionIds = new Set([
-    ...Object.values(RELIC_REQUESTS).map((r) => r.defId),
-    ...Object.values(RELIC_REQUESTS_2).map((r) => r.defId),
-  ]);
-  const gift = EQUIPMENT.map((def) => def.id).find(
-    (id) => id !== excludeId && !vault.has(id) && !commissionIds.has(id)
-  );
+  // and never a commission relic another resident is waiting on. The scan
+  // rotates by a stable per-resident offset so gifts vary by resident.
+  const pool = giftPoolIds().filter((id) => id !== excludeId);
+  const residentIndex = Math.max(0, Object.keys(NPCS).indexOf(npcId));
+  const start = pool.length > 0 ? (residentIndex * 5) % pool.length : 0;
+  const gift = [...pool.slice(start), ...pool.slice(0, start)].find((id) => !vault.has(id));
   if (gift) {
     vault.add(gift);
     gifted.add(npcId);
