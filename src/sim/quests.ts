@@ -837,10 +837,12 @@ function maybeTrustGift(
   // A parting gift must never be the relic just handed over or just awarded,
   // and never a commission relic another resident is waiting on. The scan
   // rotates by a stable per-resident offset so gifts vary by resident.
-  const pool = giftPoolIds().filter((id) => id !== excludeId);
+  const pool = giftPoolIds();
   const residentIndex = Math.max(0, Object.keys(NPCS).indexOf(npcId));
   const start = pool.length > 0 ? (residentIndex * 5) % pool.length : 0;
-  const gift = [...pool.slice(start), ...pool.slice(0, start)].find((id) => !vault.has(id));
+  const gift = [...pool.slice(start), ...pool.slice(0, start)].find(
+    (id) => id !== excludeId && !vault.has(id)
+  );
   if (gift) {
     vault.add(gift);
     gifted.add(npcId);
@@ -863,7 +865,7 @@ export function applyQuestClaim(
   if (quest.rewardItem) vault.add(quest.rewardItem);
   const gifted = new Set(meta.trustGifted);
   const newTrust = Math.min(3, trust + 1);
-  const gift = maybeTrustGift(vault, gifted, npcId, newTrust);
+  const gift = maybeTrustGift(vault, gifted, npcId, newTrust, quest.rewardItem);
   // A stamped next-run contract replaces the wall-clock rush when the
   // caller supplies the claim snapshot; unstamped claims keep legacy rush.
   const rush =

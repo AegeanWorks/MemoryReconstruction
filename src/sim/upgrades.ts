@@ -230,7 +230,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'mana_rack',
     name: 'Mana Rack',
-    description: '+1 mana flask capacity',
+    description: '+1 mana flask now, +1 capacity',
     rarity: 'common',
     maxStacks: 3,
     apply: (s) => void (s.maxManaFlask += 1),
@@ -238,7 +238,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'bomb_rig',
     name: 'Bomb Rig',
-    description: '+2 bomb capacity',
+    description: '+2 bombs now, +2 capacity',
     rarity: 'common',
     maxStacks: 3,
     apply: (s) => void (s.maxBombs += 2),
@@ -246,7 +246,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'trap_kit',
     name: 'Trap Kit',
-    description: '+2 trap capacity',
+    description: '+2 traps now, +2 capacity',
     rarity: 'common',
     maxStacks: 3,
     apply: (s) => void (s.maxTraps += 2),
@@ -441,8 +441,8 @@ function familyWeight(id: string, taken: Readonly<Record<string, number>>): numb
  * A 3-card draft always opens with a rare-or-better card (no all-common
  * drafts), and cards from a family already taken weigh double.
  */
-/** Conditional capacity cards only pay through merchant bundles, so they
- * weigh half in every draft (flask and surge stay full weight). */
+/** Capacity cards pay their items on draft (wave 47) but stay at quarter
+ * weight deliberately: measured EV still trails the flask per slot. */
 const CAPACITY_WEIGHT: Readonly<Record<string, number>> = {
   mana_rack: 0.25,
   bomb_rig: 0.25,
@@ -460,7 +460,7 @@ export function rollChoices(
   // Echo Strike only fires shockwaves the greatsword already has, so it is
   // a dead epic for that stance and never offered to it. Damage reduction
   // caps at 0.6, so guard/aegis offers at the cap would pay nothing.
-  const drCapped = computeStats(taken).damageReduction >= 0.6;
+  const drCapped = computeStats(taken).damageReduction >= 0.55;
   const pool = UPGRADES.filter(
     (u) =>
       !u.featOnly &&

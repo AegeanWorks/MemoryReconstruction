@@ -109,8 +109,8 @@ describe('wave five report fixes', () => {
   });
 
   it('replays a recorded run from its first section', () => {
-    expect(screens).toContain('opts.onReplay(entry.seed!)');
-    expect(read('src/app/App.ts')).toContain('this.startExpedition(0, seed)');
+    expect(screens).toContain('opts.onReplay(entry.seed!, entry.difficulty)');
+    expect(read('src/app/App.ts')).toContain('this.startExpedition(0, seed, difficulty)');
     expect(screens).not.toContain('opts.onReplay(entry.seed!, entry.depth)');
   });
 

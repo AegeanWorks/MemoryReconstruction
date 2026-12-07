@@ -21,6 +21,7 @@ import {
   purchaseMasterwork,
   purchaseRestoration,
   favourGrantPreview,
+  favourGrantPreviewFor,
   reforgeSpendEchoes,
   relicRank,
   sectionNumber,
@@ -79,7 +80,8 @@ import {
 import { FEATS, flowMilestone, scoreRun } from '../sim/feats';
 import { buildingById } from '../sim/sanctuary';
 import { WEAPONS } from '../sim/weapons';
-import { STATION_DISPATCH, World } from '../sim/world';
+import type { STATION_DISPATCH } from '../sim/world';
+import { World } from '../sim/world';
 import {
   SaveStore,
   DAILY_MODIFIERS,
@@ -647,7 +649,8 @@ export class App {
         onSettings: () => this.click(() => this.showSettings(() => this.showHub())),
         onControls: () => this.click(() => this.showControls(() => this.showHub())),
         onTitle: () => this.click(() => this.showTitle()),
-        onReplay: (seed: number) => this.click(() => this.startExpedition(0, seed)),
+        onReplay: (seed: number, difficulty) =>
+          this.click(() => this.startExpedition(0, seed, difficulty)),
       })
     );
   }
@@ -1289,7 +1292,7 @@ export class App {
               (this.meta.contractBaseline?.[quest.id] ?? Number.MAX_SAFE_INTEGER) < quest.target
             ),
             favourHeld: !!this.meta.favour,
-            favourPreview: favourGrantPreview(this.meta),
+            favourPreview: favourGrantPreviewFor(this.meta, npcId),
             onFavour: () => {
               const settled = applyTrustFavour(this.meta, npcId);
               if (!settled) return;
@@ -1307,7 +1310,11 @@ export class App {
                 : undefined,
             favourForThisNpc: this.meta.favour === npcId,
             trustGiftedForThisNpc: this.meta.trustGifted.includes(npcId),
-            giftPoolExhausted: giftPoolExhausted(this.meta.vault),
+            giftPoolExhausted: giftPoolExhausted(
+              trust === 2 && quest?.rewardItem
+                ? [...this.meta.vault, quest.rewardItem]
+                : this.meta.vault
+            ),
             stories,
             quest,
             epilogue: epilogueForNpc(npcId, this.meta.quests.claimed),
@@ -1470,7 +1477,11 @@ export class App {
     this.store.saveMeta(this.meta);
   }
 
-  private startExpedition(startDepth: number, replaySeed?: number): void {
+  private startExpedition(
+    startDepth: number,
+    replaySeed?: number,
+    difficulty?: 'story' | 'normal' | 'nightmare'
+  ): void {
     // First descent goes through the prologue: story first, controls fresh.
     // Backing out leaves it unseen so the next descent still shows it.
     if (!this.meta.seenTutorial) {
@@ -1490,7 +1501,7 @@ export class App {
       this.meta.fragments,
       startDepth,
       this.meta,
-      this.meta.settings.difficulty
+      difficulty ?? this.meta.settings.difficulty
     );
     // The meditation boon and the Cairn's offerings are spent by this run.
     // Spend + first snapshot are one transaction: snapshot first, then the
@@ -1515,12 +1526,17 @@ export class App {
 
   /** Opens the Codex at the last chosen tab and bestiary filter. */
   private openCodex(back: () => void): void {
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      back();
+    };
+    this.screenBack = wrapped;
     this.screens.show(
       memoriesScreen(
         this.meta.fragments,
         this.meta.bestiary,
         this.meta.bestiaryKills,
-        () => this.click(back),
+        () => this.click(wrapped),
         this.codexView,
         (state) => {
           this.codexView = state;
@@ -1673,24 +1689,15 @@ export class App {
       if (this.world?.mode === 'sanctuary') this.resumeRoom();
       else this.showHub();
     };
-    switch (id) {
-      case 'armory':
-        this.showReforge(back);
-        break;
-      case 'training':
-        this.showTraining(back);
-        break;
-      case 'hearth':
-        this.openHubPanel(back);
-        break;
-      case 'bulwark':
-        this.showAspects(back);
-        break;
-      default:
-        // Undispatched station ids get a notice instead of a silent swallow.
-        if (!STATION_DISPATCH[id]) this.screens.notice('Nothing answers here… yet.');
-        break;
-    }
+    const handlers: Record<keyof typeof STATION_DISPATCH, (back: () => void) => void> = {
+      armory: (b) => this.showReforge(b),
+      training: (b) => this.showTraining(b),
+      hearth: (b) => this.openHubPanel(b),
+      bulwark: (b) => this.showAspects(b),
+    };
+    const handler = (handlers as Record<string, ((back: () => void) => void) | undefined>)[id];
+    if (handler) handler(back);
+    else this.screens.notice('Nothing answers here… yet.');
   }
 
   /** Prompt for whatever the Walker is standing next to in the Sanctuary. */
@@ -2059,7 +2066,8 @@ export class App {
             echoParts: echoes.parts,
             score: score.total,
             scoreParts: score.parts,
-            best: this.meta.bestScore,
+            best: this.meta.bestScoreByDifficulty?.[run.difficulty] ?? this.meta.bestScore,
+            difficulty: run.difficulty,
             victories: this.meta.victories,
             newFeats: freshFeats,
             onSanctuary: sanctuary,
@@ -2069,7 +2077,8 @@ export class App {
             echoParts: echoes.parts,
             score: score.total,
             scoreParts: score.parts,
-            best: this.meta.bestScore,
+            best: this.meta.bestScoreByDifficulty?.[run.difficulty] ?? this.meta.bestScore,
+            difficulty: run.difficulty,
             newFeats: freshFeats,
             checkpoint: sectionNumber(checkpoint),
             hasCheckpoint: checkpoint > 0,
@@ -2106,7 +2115,10 @@ export class App {
               maxBagSlots: INVENTORY_SLOTS,
               wornSlots: EQUIPMENT_SLOTS.filter((slot) => !!world.player.equipment[slot]).length,
               maxWornSlots: EQUIPMENT_SLOTS.length,
-              relicsExhausted: relicsExhaustedFor(this.meta.vault, carriedRelicIds(world.run)),
+              relicsExhausted: relicsExhaustedFor(this.meta.vault, [
+                ...carriedRelicIds(world.run),
+                ...world.run.bankedRelics,
+              ]),
               bagHasJunk: world.player.inventory.some(isJunkCommon),
               relicFits: (() => {
                 const preview = world.merchantRelicPreview();
@@ -2156,6 +2168,7 @@ export class App {
   }
 
   private resume(): void {
+    this.screenBack = undefined;
     this.sound.setSuspended(false);
     this.screens.close();
     this.input.releaseAll();
@@ -2243,7 +2256,8 @@ export class App {
           this.state === 'paused' ||
           this.state === 'map' ||
           this.state === 'inventory' ||
-          this.state === 'quests')
+          this.state === 'quests' ||
+          this.state === 'hub')
       ) {
         const back = this.screenBack;
         this.screenBack = undefined;

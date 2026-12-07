@@ -169,6 +169,8 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   let moveX = input.moveX;
   let moveY = input.moveY;
   const len = Math.hypot(moveX, moveY);
+  // Analog magnitude survives normalization: a partial tilt walks partially.
+  const moveMag = Math.min(1, len);
   if (len > 1e-6) {
     moveX /= len;
     moveY /= len;
@@ -201,6 +203,8 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (input.dash) {
     if (p.dashTime > 0) {
       if (p.dashCharges >= 1) p.dashBuffer = DASH_BUFFER;
+      else if (p.dashCharges + (p.dashTime + DASH_BUFFER) / s.dashRecharge >= 1)
+        p.dashBuffer = DASH_BUFFER;
     } else if (!staggered && p.dashCharges >= 1) {
       arena.run.stats.onboarding |= 4;
       startDash(arena, len > 1e-6 ? moveX : Math.cos(p.aim), len > 1e-6 ? moveY : Math.sin(p.aim));
@@ -321,7 +325,7 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     (p.swingTime >= 0 ? weaponDef(p.weapon).moveFactor : 1) *
     (staggered ? 0.45 : 1) *
     moveScale(p.status ?? NO_STATUS);
-  const speed = s.moveSpeed * slow;
+  const speed = s.moveSpeed * slow * moveMag;
   moveAndCollide(arena.grid, p, (moveX * speed + p.knockX) * dt, (moveY * speed + p.knockY) * dt);
   const decay = Math.exp(-12 * dt);
   p.knockX *= decay;
@@ -510,6 +514,8 @@ function useWeaponArt(arena: Arena): void {
     return;
   }
   const weapon = weaponDef(p.weapon);
+  let landed = 0;
+  let struck = 0;
   p.artCooldown = ART_COOLDOWN[weapon.id];
   p.swingTime = -1;
   p.combo = 0;
@@ -532,9 +538,9 @@ function useWeaponArt(arena: Arena): void {
         p.stats.critChance,
         p.stats.critMultiplier
       );
-      arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, 300, false, dx, dy);
+      if (arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, 300, false, dx, dy) > 0) landed++;
     }
-    arena.hitHazards((ox + ex) / 2, (oy + ey) / 2, 62, p.stats.meleeDamage * 1.5);
+    struck += arena.hitHazards((ox + ex) / 2, (oy + ey) / 2, 62, p.stats.meleeDamage * 1.5);
     moveAndCollide(arena.grid, p, dx * 150, dy * 150);
     // The pierce travels into the pack; grant the same i-frames as a dash.
     p.invulnerable = Math.max(p.invulnerable, DASH_IFRAMES);
@@ -562,9 +568,9 @@ function useWeaponArt(arena: Arena): void {
         p.stats.critChance,
         p.stats.critMultiplier
       );
-      arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, heavy ? 620 : 420);
+      if (arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, heavy ? 620 : 420) > 0) landed++;
     }
-    arena.hitHazards(p.x, p.y, radius, p.stats.meleeDamage * power);
+    struck += arena.hitHazards(p.x, p.y, radius, p.stats.meleeDamage * power);
     arena.emit({
       type: 'weaponArt',
       weapon: weapon.id,
@@ -574,8 +580,10 @@ function useWeaponArt(arena: Arena): void {
     });
   }
   const impact = WEAPON_ART_IMPACT[weapon.id];
-  arena.hitstop(impact.hitstop);
-  arena.emit({ type: 'shake', strength: impact.shake });
+  if (landed > 0 || struck > 0) {
+    arena.hitstop(impact.hitstop);
+    arena.emit({ type: 'shake', strength: impact.shake });
+  }
   arena.emit({ type: 'notice', text: `${weapon.name} art` });
 }
 

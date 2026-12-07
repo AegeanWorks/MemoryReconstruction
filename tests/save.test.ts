@@ -287,7 +287,13 @@ describe('SaveStore', () => {
     expect(first.feats).not.toContain('victor');
     expect(first.bestScore).toBeGreaterThan(0);
     expect(first.bestResonance).toBe(run.stats.bestResonance);
-    expect(first.lastRun).toEqual({ depth: run.depth, score: first.bestScore, won: false, feats: first.feats });
+    expect(first.lastRun).toEqual({
+      depth: run.depth,
+      score: first.bestScore,
+      won: false,
+      feats: first.feats,
+      difficulty: 'normal',
+    });
     expect(first.runHistory).toHaveLength(1);
     expect(first.runHistory[0]).toMatchObject({ depth: run.depth, score: first.bestScore, won: false });
     expect(first.runHistory[0].seed).toBe(run.seed >>> 0);

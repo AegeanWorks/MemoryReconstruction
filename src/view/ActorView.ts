@@ -27,6 +27,7 @@ import {
   sweepBeamAngle,
   wallGapIndex,
   WALL_BOLT_OFFSETS,
+  sweepBeamWidth,
   windupDuration,
   HOOK_TOLERANCE,
   zoneThreatRadius,
@@ -1900,17 +1901,23 @@ export class ActorView {
         break;
       }
       case 'bomb': {
-        const bombLen = clipLaneToRoom(
-          x,
-          y,
-          Math.cos(angle),
-          Math.sin(angle),
-          260 * 1.55,
-          this.world.currentRoom()
+        // The lane ends where the drag actually stops the bomb, and the
+        // blast disc is drawn at its threat radius around that landing.
+        const landing = this.world.predictBombLanding(
+          x + Math.cos(angle) * 18,
+          y + Math.sin(angle) * 18,
+          Math.cos(angle) * 260,
+          Math.sin(angle) * 260,
+          1.55
         );
         g.moveTo(x, y)
-          .lineTo(x + Math.cos(angle) * bombLen, y + Math.sin(angle) * bombLen)
+          .lineTo(landing.x, landing.y)
           .stroke({ width: 10, color: 0xffa060, alpha: urgency * 0.3 });
+        g.circle(landing.x, landing.y, zoneThreatRadius(62)).stroke({
+          width: 2,
+          color: 0xffa060,
+          alpha: urgency,
+        });
         g.circle(x, y, 26).stroke({ width: 2, color: 0xffa060, alpha: urgency });
         break;
       }
@@ -2007,12 +2014,18 @@ export class ActorView {
             clipLaneToRoom(x, y, Math.cos(ray), Math.sin(ray), SWEEP_RANGE, room)
           );
         }
+        const cap = sweepBeamWidth(e.isBoss) / 2 + 11;
+        const grown = radius + cap;
+        const widen = Math.asin(Math.min(1, cap / Math.max(grown, cap)));
         g.moveTo(x, y)
-          .arc(x, y, radius, angle - span / 2, angle + span / 2)
+          .arc(x, y, grown, angle - span / 2 - widen, angle + span / 2 + widen)
           .lineTo(x, y)
           .fill({ color: 0xff6a4a, alpha: urgency * 0.22 });
-        g.moveTo(x + Math.cos(angle - span / 2) * radius, y + Math.sin(angle - span / 2) * radius)
-          .arc(x, y, radius, angle - span / 2, angle + span / 2)
+        g.moveTo(
+          x + Math.cos(angle - span / 2 - widen) * grown,
+          y + Math.sin(angle - span / 2 - widen) * grown
+        )
+          .arc(x, y, grown, angle - span / 2 - widen, angle + span / 2 + widen)
           .stroke({ width: 3, color: 0xffb060, alpha: urgency });
         break;
       }
@@ -2031,11 +2044,13 @@ export class ActorView {
       this.world.currentRoom()
     );
     const g = this.telegraphs;
+    const cap = sweepBeamWidth(e.isBoss) / 2 + 11;
+    const reach = range + cap;
     g.moveTo(x, y)
-      .lineTo(x + Math.cos(angle) * range, y + Math.sin(angle) * range)
-      .stroke({ width: e.isBoss ? 30 : 22, color: 0xff7a4a, alpha: 0.4 });
+      .lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach)
+      .stroke({ width: sweepBeamWidth(e.isBoss) + 22, color: 0xff7a4a, alpha: 0.4 });
     g.moveTo(x, y)
-      .lineTo(x + Math.cos(angle) * range, y + Math.sin(angle) * range)
+      .lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach)
       .stroke({ width: 3, color: 0xffe0c0, alpha: 0.9 });
   }
 

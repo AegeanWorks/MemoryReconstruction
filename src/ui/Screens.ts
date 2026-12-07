@@ -82,6 +82,7 @@ import {
   relicSellEchoes,
   restorationLevel,
   attuneBreaksSet,
+  attunePieceCounts,
   attunedIsLive,
   restoredLevels,
   sectionNumber,
@@ -483,14 +484,15 @@ export function grantText(preview: GrantPreview): string {
     parts.push(`+${preview.primaryCount} ${name(preview.primary)} stacks`);
   if (preview.spill && preview.spillCount > 0)
     parts.push(`+${preview.spillCount} ${name(preview.spill)} stacks`);
-  return parts.length > 0 ? parts.join(', ') : '+2 stacks';
+  return parts.length > 0 ? parts.join(', ') : preview.primary ? 'no stacks (maxed)' : '+2 stacks';
 }
 
 export function starterNote(
   offerings: number,
   boon: 'vitality' | 'edge' | 'flow' | null | undefined,
   favour?: string | null,
-  favourPreview?: GrantPreview
+  favourPreview?: GrantPreview,
+  boonPreview?: GrantPreview
 ): string | null {
   const parts: string[] = [];
   if (offerings > 0) {
@@ -499,7 +501,8 @@ export function starterNote(
       `${shards} starting shards (${offerings} Cairn offering${offerings === 1 ? '' : 's'})`
     );
   }
-  if (boon) parts.push(`the ${BOON_NAMES[boon]} boon`);
+  if (boon)
+    parts.push(`the ${BOON_NAMES[boon]} boon${boonPreview ? ` (${grantText(boonPreview)})` : ''}`);
   if (favour)
     parts.push(
       `${NPCS[favour]?.name ?? 'A resident'}'s favour (${favourPreview ? grantText(favourPreview) : '+2 stacks'})`
@@ -767,7 +770,7 @@ export function hubScreen(opts: {
       ? h(
           'div',
           { class: 'hub-saved' },
-          `Expedition waiting · Section ${saved.depth + 1} · ${Math.round(saved.health)}/${Math.round(saved.maxHealth)} HP`
+          `Expedition waiting · Section ${saved.depth + 1} · ${Math.ceil(saved.health)}/${Math.round(saved.maxHealth)} HP`
         )
       : null,
     h(
@@ -809,7 +812,7 @@ export function sanctuaryScreen(opts: {
   onSettings: () => void;
   onControls: () => void;
   onTitle: () => void;
-  onReplay: (seed: number) => void;
+  onReplay: (seed: number, difficulty?: 'story' | 'normal' | 'nightmare') => void;
   /** Opens the dedicated Feats menu; omitted by older callers/tests. */
   onFeats?: () => void;
 }): HTMLElement {
@@ -993,7 +996,22 @@ export function sanctuaryScreen(opts: {
           h('b', {}, `${memoriesProgress(meta.fragments).fragments}/${MEMORY_FRAGMENTS.length}`)
         ),
         h('span', {}, 'Checkpoint ', h('b', {}, `Section ${sectionNumber(meta.checkpoint)}`)),
-        h('span', {}, 'Best ', h('b', {}, `${meta.bestScore}`)),
+        h(
+          'span',
+          {},
+          'Best ',
+          h(
+            'b',
+            {},
+            meta.bestScoreByDifficulty &&
+              meta.bestScoreByDifficulty.story +
+                meta.bestScoreByDifficulty.normal +
+                meta.bestScoreByDifficulty.nightmare >
+                0
+              ? `Story ${meta.bestScoreByDifficulty.story} · Normal ${meta.bestScoreByDifficulty.normal} · Nightmare ${meta.bestScoreByDifficulty.nightmare}`
+              : `${meta.bestScore}`
+          )
+        ),
         h('span', {}, 'Best flow ', h('b', {}, flowLabel(meta.bestResonance))),
         h(
           'span',
@@ -1093,7 +1111,7 @@ export function sanctuaryScreen(opts: {
                   ? (() => {
                       const replay = button(
                         'Replay',
-                        () => opts.onReplay(entry.seed!),
+                        () => opts.onReplay(entry.seed!, entry.difficulty),
                         'btn small'
                       );
                       replay.title = 'Run it back on the same seed';
@@ -1132,7 +1150,7 @@ export function sanctuaryScreen(opts: {
             ? h(
                 'div',
                 { class: 'hub-saved' },
-                `Expedition waiting · Section ${opts.saved.depth + 1} · ${Math.round(
+                `Expedition waiting · Section ${opts.saved.depth + 1} · ${Math.ceil(
                   opts.saved.health
                 )}/${Math.round(opts.saved.maxHealth)} HP`
               )
@@ -1263,6 +1281,15 @@ export function reliquaryScreen(opts: {
           opts.meta.attunedRelic,
           defId
         );
+      const [piecesFrom, piecesTo] = live
+        ? attunePieceCounts(
+            realIds,
+            opts.meta.startingWeapon ?? 'sword',
+            opts.meta.relicRanks,
+            opts.meta.attunedRelic,
+            defId
+          )
+        : [0, 0];
       const stanceName = opts.meta.startingWeapon ?? 'sword';
       const attune = live
         ? button('Attune', () => opts.onAttune(defId), 'btn small')
@@ -1300,7 +1327,18 @@ export function reliquaryScreen(opts: {
               )
             : breaksSet
               ? h('span', {}, h('span', { class: 'attuned-chip' }, 'Breaks a set bonus'), attune)
-              : attune
+              : piecesTo < piecesFrom
+                ? h(
+                    'span',
+                    {},
+                    h(
+                      'span',
+                      { class: 'attuned-chip neutral' },
+                      `Set pieces ${piecesFrom} → ${piecesTo}`
+                    ),
+                    attune
+                  )
+                : attune
         )
       );
     });
@@ -1850,7 +1888,8 @@ export function expeditionScreen(opts: {
     opts.meta.offerings ?? 0,
     opts.meta.boon,
     opts.meta.favour,
-    favourGrantPreview(opts.meta)
+    favourGrantPreview(opts.meta),
+    boonGrantPreview(opts.meta)
   );
   return h(
     'div',
@@ -1868,7 +1907,7 @@ export function expeditionScreen(opts: {
           h(
             'div',
             { class: 'cp-name' },
-            `Expedition waiting · Section ${saved.depth + 1} · ${Math.round(saved.health)}/${Math.round(saved.maxHealth)} HP`
+            `Expedition waiting · Section ${saved.depth + 1} · ${Math.ceil(saved.health)}/${Math.round(saved.maxHealth)} HP`
           ),
           h(
             'div',
@@ -4091,9 +4130,19 @@ function runStats(run: RunState): HTMLElement {
 }
 
 /** One settled run's legacy: score, best and freshly earned feats. */
-function legacyLines(score: number, best: number, newFeats: readonly FeatDef[]): HTMLElement[] {
+function legacyLines(
+  score: number,
+  best: number,
+  newFeats: readonly FeatDef[],
+  difficulty?: string
+): HTMLElement[] {
   const rows: HTMLElement[] = [
-    h('div', { class: 'legacy-score' }, `Score ${score}`, h('span', {}, ` · best ${best}`)),
+    h(
+      'div',
+      { class: 'legacy-score' },
+      `Score ${score}`,
+      h('span', {}, difficulty ? ` · best (${difficulty}) ${best}` : ` · best ${best}`)
+    ),
   ];
   if (newFeats.length > 0)
     rows.push(
@@ -4137,6 +4186,7 @@ export function deathScreen(
     scoreParts?: ReadonlyArray<{ label: string; value: number }>;
     score: number;
     best: number;
+    difficulty?: string;
     newFeats: readonly FeatDef[];
     checkpoint: number;
     /** False before the first checkpoint, when Retry would be a second Start from the Beginning. */
@@ -4166,7 +4216,7 @@ export function deathScreen(
         'aria-label': 'Run summary',
       },
       runStats(run),
-      ...legacyLines(opts.score, opts.best, opts.newFeats),
+      ...legacyLines(opts.score, opts.best, opts.newFeats, opts.difficulty),
       opts.scoreParts && opts.scoreParts.length > 0
         ? h('div', { class: 'score-parts' }, scorePartsLine(opts.scoreParts))
         : null
@@ -4208,6 +4258,7 @@ export function victoryScreen(
     scoreParts?: ReadonlyArray<{ label: string; value: number }>;
     score: number;
     best: number;
+    difficulty?: string;
     victories: number;
     newFeats: readonly FeatDef[];
     onSanctuary: () => void;
@@ -4236,7 +4287,7 @@ export function victoryScreen(
         'aria-label': 'Run summary',
       },
       runStats(run),
-      ...legacyLines(opts.score, opts.best, opts.newFeats),
+      ...legacyLines(opts.score, opts.best, opts.newFeats, opts.difficulty),
       opts.scoreParts && opts.scoreParts.length > 0
         ? h('div', { class: 'score-parts' }, scorePartsLine(opts.scoreParts))
         : null

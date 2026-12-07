@@ -205,7 +205,7 @@ describe('wave45 enemies and bosses', () => {
       forgotten: 440,
       mire_sovereign: 410,
       thorn_matriarch: 330,
-      storm_warlord: 360,
+      storm_warlord: 324,
       hive_queen: 350,
       dread_champion: 327,
       ruin_warlord: 374,

@@ -421,7 +421,7 @@ describe('wave46 relics', () => {
 
   it('fixes reliquary honesty leftovers', () => {
     const chip = hubSrc.slice(hubSrc.indexOf('attuneBreaksSet'), hubSrc.indexOf('attuneBreaksSet') + 1600);
-    expect(chip).toContain('pieces');
+    expect(chip).toContain('attunePieceCounts');
     expect(read('src/sim/equipment.ts')).not.toContain('0..3');
     expect(hubSrc).not.toContain('up to three');
     expect(screensSrc).not.toContain('up to three ranks');

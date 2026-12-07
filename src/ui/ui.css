@@ -2123,6 +2123,7 @@
 
 /* ----- Sanctuary walkable map ----- */
 .sanctuary-prompt {
+  box-sizing: border-box;
   position: absolute;
   left: 50%;
   bottom: 16%;
@@ -2148,7 +2149,7 @@
 }
 @media (pointer: coarse) and (max-width: 560px) {
   .sanctuary-prompt {
-    bottom: max(16%, calc(var(--touch-bottom) + 48px + var(--safe-bottom, 0px)));
+    bottom: max(16%, calc(var(--touch-bottom, 16px) + 124px + var(--safe-bottom, 0px)));
   }
 }
 /* NPC talk menu (wave 37): one conversation card. Body copy is sentence-case

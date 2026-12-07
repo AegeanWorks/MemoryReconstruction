@@ -36,6 +36,10 @@ describe('weapon art impact (the 7s nuke must hit harder than a swing)', () => {
       p.weapon = weapon;
       p.artCooldown = 0;
       p.aim = 0;
+      // Wave 48: impact freeze is sold only on contact, so put a target in reach.
+      const target = w.spawnEnemy('scavenger', p.x + 70, p.y, -1);
+      target.state = 'chase';
+      target.cooldown = 9999;
       const events = w.step(
         { ...NO_INPUT, aimX: p.x + 100, aimY: p.y, art: true },
         DT

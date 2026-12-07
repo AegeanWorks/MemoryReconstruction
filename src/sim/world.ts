@@ -332,6 +332,24 @@ export class World implements Arena {
       // Home cleanses combat status instead of pausing its timers forever.
       run.player.status = NO_STATUS;
       run.player.burnCarry = 0;
+      // Live combat transients do not cross the threshold either: no home
+      // dash, swing, stagger spending or buffered item use in the quiet room.
+      run.player.swingTime = -1;
+      run.player.dashTime = 0;
+      run.player.guardTime = 0;
+      run.player.invulnerable = 0;
+      run.player.stagger = 0;
+      run.player.comboWindow = 0;
+      run.player.attackBuffer = 0;
+      run.player.boltBuffer = 0;
+      run.player.dashBuffer = 0;
+      run.player.artBuffer = 0;
+      run.player.potionBuffer = 0;
+      run.player.manaPotionBuffer = 0;
+      run.player.pendingWeapon = undefined;
+      run.player.pendingBomb = undefined;
+      run.player.pendingTrap = undefined;
+      run.player.pendingRage = undefined;
       this.placeBuilding(building, restorationLevel);
       return;
     }
@@ -409,12 +427,20 @@ export class World implements Arena {
       : undefined;
   }
 
-  /** The interactable in reach, for the UI's prompt. */
+  /** The nearest interactable in reach, for the UI's prompt. */
   nearbyInteractable(): Interactable | undefined {
     const p = this.player;
-    return this.interactables.find(
-      (i) => !i.used && Math.hypot(i.x - p.x, i.y - p.y) <= INTERACT_RADIUS
-    );
+    let best: Interactable | undefined;
+    let bestDist = Infinity;
+    for (const i of this.interactables) {
+      if (i.used) continue;
+      const dist = Math.hypot(i.x - p.x, i.y - p.y);
+      if (dist <= INTERACT_RADIUS && dist < bestDist) {
+        best = i;
+        bestDist = dist;
+      }
+    }
+    return best;
   }
 
   /** Living boss of the current floor, for the boss health bar. */
@@ -477,7 +503,15 @@ export class World implements Arena {
     if (this.mode === 'sanctuary') {
       updatePlayer(
         this,
-        { ...input, bolt: false, bomb: false, trap: false, potion: false, manaPotion: false },
+        {
+          ...input,
+          bolt: false,
+          bomb: false,
+          trap: false,
+          potion: false,
+          manaPotion: false,
+          art: false,
+        },
         dt
       );
       this.updateResident(dt);
@@ -628,10 +662,30 @@ export class World implements Arena {
     if (!target) return [];
     const d = this.run.depth;
     const lines: Array<Omit<ShopItem, 'sold'>> = [
-      { id: 'health', name: 'Healing draught', detail: 'One red flask.', cost: 24 + 3 * d },
-      { id: 'mana', name: 'Mana draught', detail: 'One blue flask.', cost: 30 + 4 * d },
-      { id: 'bomb', name: 'Bomb bundle', detail: 'Two bombs.', cost: 40 + 4 * d },
-      { id: 'trap', name: 'Trap bundle', detail: 'Two traps.', cost: 40 + 4 * d },
+      {
+        id: 'health',
+        name: 'Healing draught',
+        detail: 'One red flask.',
+        cost: Math.round((24 + 3 * d) * difficultyMultiplier(this.run.difficulty)),
+      },
+      {
+        id: 'mana',
+        name: 'Mana draught',
+        detail: 'One blue flask.',
+        cost: Math.round((30 + 4 * d) * difficultyMultiplier(this.run.difficulty)),
+      },
+      {
+        id: 'bomb',
+        name: 'Bomb bundle',
+        detail: 'Two bombs.',
+        cost: Math.round((40 + 4 * d) * difficultyMultiplier(this.run.difficulty)),
+      },
+      {
+        id: 'trap',
+        name: 'Trap bundle',
+        detail: 'Two traps.',
+        cost: Math.round((40 + 4 * d) * difficultyMultiplier(this.run.difficulty)),
+      },
       {
         id: 'relic',
         name: 'Merchant relic',
@@ -1512,7 +1566,7 @@ export class World implements Arena {
       }
       target.used = true;
       const cost = Math.max(1, Math.round(p.stats.maxHealth * ENGAGEMENT_TUNING.cacheHealthCost));
-      p.health = Math.max(1, p.health - cost);
+      p.health = Math.max(Math.min(1, p.health), p.health - cost);
       p.invulnerable = Math.max(p.invulnerable, 0.5);
       this.giveChestLoot(target, 2);
       this.emit({ type: 'interact', kind: 'chest', x: target.x, y: target.y });
@@ -1595,10 +1649,14 @@ export class World implements Arena {
       if (fragment) {
         this.run.fragmentsFound.push(fragment);
         this.emit({ type: 'fragmentFound', fragmentId: fragment });
+        this.emit({ type: 'notice', text: 'You read a page that was not meant to survive.' });
       } else {
-        this.dropShards(target.x, target.y, 20 + this.run.depth * 5);
+        const paidShards = this.dropShards(target.x, target.y, 20 + this.run.depth * 5);
+        this.emit({
+          type: 'notice',
+          text: `You read a page that was not meant to survive. +${paidShards} shards`,
+        });
       }
-      this.emit({ type: 'notice', text: 'You read a page that was not meant to survive.' });
       this.emit({ type: 'interact', kind: 'archive', x: target.x, y: target.y });
     } else if (target.kind === 'structure' || target.kind === 'npc' || target.kind === 'gate') {
       this.emit({
@@ -1973,18 +2031,24 @@ export class World implements Arena {
       // Solo boss, rich payoff: two relics and a shard cache.
       this.dropEquipment(c.x - 28, c.y, 'boss');
       this.dropEquipment(c.x + 28, c.y, 'cache');
-      this.dropShards(c.x, c.y, 40 + this.run.depth * 6);
+      const paidShards = this.dropShards(c.x, c.y, 40 + this.run.depth * 6);
       this.dropPickup('potion', c.x, c.y - 24, 1);
-      this.emit({ type: 'notice', text: 'The echo guardian falls. The arena yields.' });
+      this.emit({
+        type: 'notice',
+        text: `The echo guardian falls. The arena yields. +${paidShards} shards`,
+      });
       return;
     }
     if (room.kind === 'colosseum') {
       // Surviving six-plus waves pays like a boss: a relic, a shard cache
       // scaled to the fight, and a potion for the road.
       this.dropEquipment(c.x, c.y - 20, 'boss');
-      this.dropShards(c.x, c.y, 50 + this.run.depth * 8);
+      const paidShards = this.dropShards(c.x, c.y, 50 + this.run.depth * 8);
       this.dropPickup('potion', c.x, c.y + 24, 1);
-      this.emit({ type: 'notice', text: 'Champion of the colosseum! The crowd showers you.' });
+      this.emit({
+        type: 'notice',
+        text: `Champion of the colosseum! The crowd showers you. +${paidShards} shards`,
+      });
       return;
     }
     if (this.rng.chance(0.35)) this.dropPickup('health', c.x, c.y, 15);
@@ -2365,6 +2429,7 @@ export class World implements Arena {
           enemy.chill = CHILL_PERIOD;
           if (
             this.player.action !== 'dead' &&
+            this.player.invulnerable <= 0 &&
             Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y) <= CHILL_RADIUS
           )
             this.player.status = applyStatus(this.player.status ?? NO_STATUS, 'freeze', CHILL_HOLD);
@@ -2593,9 +2658,10 @@ export class World implements Arena {
     if (!damage) return;
     const p = this.player;
     if (Math.hypot(p.x - h.x, p.y - h.y) <= h.radius + p.radius) {
+      const vulnerable = p.invulnerable <= 0;
       this.damagePlayer(h.damage, h.x, h.y, 140);
-      if (h.kind === 'flame') p.status = applyStatus(p.status ?? NO_STATUS, 'burn');
-      if (h.kind === 'poison') p.status = applyStatus(p.status ?? NO_STATUS, 'mud');
+      if (vulnerable && h.kind === 'flame') p.status = applyStatus(p.status ?? NO_STATUS, 'burn');
+      if (vulnerable && h.kind === 'poison') p.status = applyStatus(p.status ?? NO_STATUS, 'mud');
     }
     for (const e of this.enemies)
       if (
@@ -2688,6 +2754,39 @@ export class World implements Arena {
   }
 
   /** Bombs bounce off walls, chain with each other, and hurt both sides. */
+  /**
+   * Where a bomb launched now will come to rest, mirroring updateBombs'
+   * step order exactly (move/bounce per axis, then drag) at 60 Hz.
+   */
+  predictBombLanding(
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
+    fuse: number
+  ): { x: number; y: number } {
+    let px = x;
+    let py = y;
+    let pvx = vx;
+    let pvy = vy;
+    let f = fuse;
+    const dt = 1 / 60;
+    while (f > 0) {
+      f -= dt;
+      const nx = px + pvx * dt;
+      const ny = py + pvy * dt;
+      if (this.grid.isSolidAtPixel(nx, py)) pvx *= -0.55;
+      else px = nx;
+      if (this.grid.isSolidAtPixel(px, ny)) pvy *= -0.55;
+      else py = ny;
+      const drag = Math.exp(-1.9 * dt);
+      pvx *= drag;
+      pvy *= drag;
+      if (f <= 0) break;
+    }
+    return { x: px, y: py };
+  }
+
   private updateBombs(dt: number): void {
     for (let i = this.bombs.length - 1; i >= 0; i--) {
       const b = this.bombs[i];

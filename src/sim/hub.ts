@@ -505,7 +505,7 @@ export const ECHO_RULES = {
 /** The rule sentence shown before a run; its numbers are the ones echoBreakdown pays. */
 export function echoRuleNote(): string {
   return (
-    'An expedition banks half the shards you carry home (up to 600 carried — 300 echoes before the difficulty modifier, 375 on Nightmare), plus ' +
+    'An expedition banks half the shards you carry home (up to 600 carried — 300 echoes before the difficulty modifier, 375 on Nightmare, 240 on Story), plus ' +
     `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.depthPerSection} for each section advanced beyond where you set out, ${ECHO_RULES.perGraze} per graze (up to ${ECHO_RULES.grazeEchoCap} echoes from grazes), ` +
     '10 echoes for reaching flow 5 and 20 at flow 10 (best streak) and ' +
     `${ECHO_RULES.victory} for a victory. Nightmare expeditions bank 25% more echoes; story expeditions bank 20% less.`
@@ -663,6 +663,35 @@ export function attuneBreaksSet(
     withCandidate[0] < current[0] ||
     (withCandidate[0] === current[0] && withCandidate[1] < current[1])
   );
+}
+
+/** Worn set-piece counts [current, candidate] for an attunement choice. */
+export function attunePieceCounts(
+  vault: readonly string[],
+  weapon: string,
+  relicRanks: Readonly<Record<string, number>> | undefined,
+  currentAttuned: string | null | undefined,
+  candidate: string
+): [number, number] {
+  const withCandidate = setPrefix(
+    startingKitPlan(vault, { weapon, relicRanks, attunedRelic: candidate }).worn
+  );
+  const current = setPrefix(
+    startingKitPlan(vault, { weapon, relicRanks, attunedRelic: currentAttuned ?? null }).worn
+  );
+  return [current[2], withCandidate[2]];
+}
+
+/** Worn set-piece delta a candidate attunement would cause (negative = loss). */
+export function attunePieceDelta(
+  vault: readonly string[],
+  weapon: string,
+  relicRanks: Readonly<Record<string, number>> | undefined,
+  currentAttuned: string | null | undefined,
+  candidate: string
+): number {
+  const [from, to] = attunePieceCounts(vault, weapon, relicRanks, currentAttuned, candidate);
+  return to - from;
 }
 
 export interface StartingKitPlan {
@@ -912,11 +941,41 @@ export function favourGrantPreview(progress: SanctuaryProgress): GrantPreview {
   return previewGrant(progress, bonus.upgrade, FAVOUR_SPILL[progress.favour ?? ''], 2);
 }
 
+/** What a held favour will grant if called in now (pre-call shape). */
+export function favourGrantPreviewFor(progress: SanctuaryProgress, npcId: string): GrantPreview {
+  const settled: SanctuaryProgress = {
+    ...progress,
+    trust: {
+      ...(progress.trust ?? {}),
+      [npcId]: Math.max(0, (progress.trust?.[npcId] ?? 0) - 1),
+    },
+    favour: npcId,
+  };
+  return favourGrantPreview(settled);
+}
+
 /** What a meditation boon will actually grant next expedition (spill-aware). */
 export function boonGrantPreview(progress: SanctuaryProgress): GrantPreview {
   const boon = progress.boon ?? undefined;
   if (!boon) return { primary: '', primaryCount: 0, spillCount: 0 };
-  return previewGrant(progress, boon, BOON_SPILL[boon], 1);
+  // Expedition order is favour first, boon second: simulate the held
+  // favour's two stacks before judging the boon's room.
+  const favourBonus = progress.favour ? HEART_MAX_BONUSES[progress.favour] : undefined;
+  if (!favourBonus) return previewGrant(progress, boon, BOON_SPILL[boon], 1);
+  const stacks = preGrantStacks(progress);
+  const room = (id: string): boolean =>
+    (stacks[id] ?? 0) < (UPGRADES.find((u) => u.id === id)?.maxStacks ?? 0);
+  const grantOne = (primary: string, spill?: string): void => {
+    if (room(primary)) stacks[primary] = (stacks[primary] ?? 0) + 1;
+    else if (spill && room(spill)) stacks[spill] = (stacks[spill] ?? 0) + 1;
+  };
+  const favourSpill = FAVOUR_SPILL[progress.favour ?? ''];
+  grantOne(favourBonus.upgrade, favourSpill);
+  grantOne(favourBonus.upgrade, favourSpill);
+  const spill = BOON_SPILL[boon];
+  if (room(boon)) return { primary: boon, spill, primaryCount: 1, spillCount: 0 };
+  if (spill && room(spill)) return { primary: boon, spill, primaryCount: 0, spillCount: 1 };
+  return { primary: boon, spill, primaryCount: 0, spillCount: 0 };
 }
 
 export function createExpedition(
@@ -1003,9 +1062,9 @@ export function createExpedition(
   const vestige = run.depth;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
   for (let i = 0; i < vestige; i++) {
-    // Capacity cards only pay via optional in-run bundles; an unchosen
-    // vestige pick granting them is a dead stack, so the vestige pool
-    // excludes the capacity ids (in-run drafting is unchanged).
+    // Capacity cards pay their items in applyChoice, which this loop
+    // bypasses — an unchosen vestige pick granting them would still be a
+    // dead stack, so the vestige pool excludes the capacity ids.
     const vestigeTaken = { ...p.upgrades };
     for (const capId of ['mana_rack', 'bomb_rig', 'trap_kit'])
       vestigeTaken[capId] = UPGRADES.find((u) => u.id === capId)?.maxStacks ?? 99;

@@ -275,7 +275,10 @@ export class Hud {
       // lives in the flow label, so a second toast here would only contradict it.
       if (e.type === 'resonanceBreak' && e.count >= 3) this.toast('Flow lost', true);
       if (e.type === 'lootSurge')
-        this.toast(e.kind === 'jackpot' ? 'Memory surge!' : 'A rich vein', e.kind === 'jackpot');
+        this.toast(
+          `${e.kind === 'jackpot' ? 'Memory surge!' : 'A rich vein'} +${e.amount} shards`,
+          e.kind === 'jackpot'
+        );
       if (e.type === 'objectiveComplete') this.toast(`Floor restored · +${e.shards} shards`);
       if (e.type === 'flawlessRoom') this.toast(`Flawless · +${e.shards} shards`);
       if (e.type === 'equipment')

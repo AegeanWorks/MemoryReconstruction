@@ -394,7 +394,8 @@ describe('wave47 relics', () => {
 
   it('keeps an attune chip predicate on thresholds only', () => {
     const at = hubSrc.indexOf('export function attuneBreaksSet');
-    const body = hubSrc.slice(at, at + 1400);
+    const end = hubSrc.indexOf('export function attunePieceCounts', at);
+    const body = hubSrc.slice(at, end > at ? end : at + 1400);
     expect(body).not.toContain('withCandidate[2]');
   });
 

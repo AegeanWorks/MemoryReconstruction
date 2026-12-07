@@ -63,12 +63,19 @@ describe('every enemy the game marks elite also has elite stats', () => {
       press(w, cache);
       press(w, cache);
       expect(w.enemies).toHaveLength(2);
+      const pinned = w.spawnEnemy('scavenger', w.player.x, w.player.y, -1, false, 1, true);
       for (const e of w.enemies) {
         expect(e.elite, `seed ${seed} flag`).toBe(true);
         ratios.add(+(e.maxHealth / BASE).toFixed(2));
+        // Full pinned-elite profile, not a lone HP multiple (wave 48).
+        expect(e.maxHealth).toBe(pinned.maxHealth);
+        expect(e.def.damage).toBe(pinned.def.damage);
+        expect(e.def.speed).toBe(pinned.def.speed);
+        expect(e.radius).toBe(pinned.radius);
       }
     }
     expect([...ratios]).toHaveLength(1);
+    expect([...ratios][0]).toBeCloseTo(3.01, 1);
   });
 
   it('a mimic chest wakes as a real elite', () => {

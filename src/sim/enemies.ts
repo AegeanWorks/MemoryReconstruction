@@ -93,6 +93,11 @@ export function zoneThreatRadius(radius: number): number {
 /** Hook tether tolerance from the locked segment: player radius + 20 slop. */
 export const HOOK_TOLERANCE = 31;
 
+/** Live sweep beam width (boss/trash); shared by resolution and the tell. */
+export function sweepBeamWidth(isBoss: boolean): number {
+  return isBoss ? 30 : 22;
+}
+
 export function dashStrikeRange(def: EnemyDef): number {
   return Math.round(dashStrikeSpeed(def) * ACTIVE.dashStrike);
 }
@@ -396,7 +401,7 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
                 ? 165
                 : def.behavior === 'storm_caller'
                   ? 205
-                  : 190;
+                  : Math.max(150, Math.min(250, def.attackRange * 0.75));
       const radial = dist < preferred - 40 ? -1 : dist > preferred + 50 ? 1 : 0;
       if (arena.rng.chance(dt * 0.4)) enemy.strafe *= -1;
       if (!sight) step(arena, enemy, toward.x, toward.y, def.speed, dt);
@@ -1150,7 +1155,7 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
     const sweepLen = laneLength(arena.grid, enemy.x, enemy.y, angle, SWEEP_RANGE);
     const ex = enemy.x + Math.cos(angle) * sweepLen;
     const ey = enemy.y + Math.sin(angle) * sweepLen;
-    const width = enemy.isBoss ? 30 : 22;
+    const width = sweepBeamWidth(enemy.isBoss);
     if (
       !enemy.attackLanded &&
       segmentDistance(p.x, p.y, enemy.x, enemy.y, ex, ey) <= width / 2 + p.radius

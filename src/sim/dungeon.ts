@@ -389,6 +389,8 @@ function spireCells(rng: Rng): Cell[] {
   cells.push({ x: 3, y: 5 });
   for (let y = 4; y >= 0; y--) cells.push({ x: 3, y });
   cells.push({ x: 2, y: 1 }, { x: 4, y: 2 }, { x: 2, y: 3 }, { x: 4, y: 4 });
+  // Top corners widen the spire crown into a T (wave 48).
+  cells.push({ x: 2, y: 0 }, { x: 4, y: 0 });
   // Shuffle the non-start cells (the spine pattern): array order breaks
   // distance ties, so the boss and vault cells vary per seed.
   return [cells[0], ...rng.shuffle(cells.slice(1))];
@@ -440,7 +442,7 @@ function terraceCells(target = 14): Cell[] {
   push(1, 4);
   for (let x = 1; x <= 3; x++) push(x, 4);
   // Honour the plan target: the tail drops first (builder order is path order).
-  return cells.slice(0, Math.max(11, Math.min(14, target)));
+  return cells.slice(0, Math.max(10, Math.min(14, target)));
 }
 
 /** Hollow rectangle: a loop the player can circle, with a far opposite corner. */
@@ -998,6 +1000,8 @@ function assignKinds(
     .filter((i) => i !== 0 && distances[i] === farthest);
   // Never leave a floor without a guardian: if distance ties produce nothing
   // (a one-cell or degenerate layout), fall back to the most remote room.
+  // Accepted residual (wave 48): when no farthest-tier cell is a dead end, a
+  // farthest-tier through-room hosts the boss (2/400 floors at d16, 0 elsewhere).
   let boss = bossCandidates.find((i) => degree[i] === 1) ?? bossCandidates[0];
   if (boss === undefined) {
     const pool = distances.map((_, i) => i).filter((i) => i !== 0 && i !== spurIndex);
@@ -1094,6 +1098,9 @@ function assignKinds(
       return false;
     };
     const eligible = pool.filter(canExpand);
+    // Dead-pool only by design: expansion-eligible through-rooms exist on
+    // unexpanded floors but are deliberately not used — the colosseum stays
+    // a detour (wave 48 lock-in; through == 0 measured).
     if (pool.length > 0) kinds[rng.pick(eligible.length > 0 ? eligible : pool)] = 'colosseum';
   }
 

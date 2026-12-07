@@ -170,6 +170,7 @@ const MetaSchema = z.object({
       score: z.number().int().min(0),
       won: z.boolean(),
       feats: z.array(z.string()),
+      difficulty: z.enum(['story', 'normal', 'nightmare']).optional(),
     })
     .nullable()
     .default(null),
@@ -185,6 +186,7 @@ const MetaSchema = z.object({
         won: z.boolean(),
         date: z.string(),
         seed: z.number().int().min(0).optional(),
+        difficulty: z.enum(['story', 'normal', 'nightmare']).optional(),
       })
     )
     .default([]),
@@ -793,7 +795,18 @@ function recoverMeta(raw: unknown): Meta {
         typeof e.seed === 'number' && Number.isFinite(e.seed) && e.seed >= 0
           ? Math.floor(e.seed)
           : undefined;
-      return { depth, score, won: e.won, date: e.date, ...(seed === undefined ? {} : { seed }) };
+      const difficulty =
+        e.difficulty === 'story' || e.difficulty === 'normal' || e.difficulty === 'nightmare'
+          ? e.difficulty
+          : undefined;
+      return {
+        depth,
+        score,
+        won: e.won,
+        date: e.date,
+        ...(seed === undefined ? {} : { seed }),
+        ...(difficulty === undefined ? {} : { difficulty }),
+      };
     })
     .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
   const lastRaw =
@@ -806,6 +819,11 @@ function recoverMeta(raw: unknown): Meta {
         score: Math.floor(whole(typeof lastRaw.score === 'number' ? lastRaw.score : 0)),
         won: lastRaw.won === true,
         feats: stringList(lastRaw.feats),
+        ...(lastRaw.difficulty === 'story' ||
+        lastRaw.difficulty === 'normal' ||
+        lastRaw.difficulty === 'nightmare'
+          ? { difficulty: lastRaw.difficulty }
+          : {}),
       }
     : null;
   const dailyRaw = (obj.daily ?? {}) as Record<string, unknown>;
@@ -1042,10 +1060,17 @@ export function recordRun(meta: Meta, run: RunState, won: boolean): Meta {
     };
   }
   next.bestResonance = Math.max(next.bestResonance, run.stats.bestResonance);
-  next.lastRun = { depth: run.depth, score, won, feats: fresh };
+  next.lastRun = { depth: run.depth, score, won, feats: fresh, difficulty: run.difficulty };
   next.runHistory = [
     ...next.runHistory,
-    { depth: run.depth, score, won, date: run.dailyKey ?? dailyKey(), seed: run.seed >>> 0 },
+    {
+      depth: run.depth,
+      score,
+      won,
+      date: run.dailyKey ?? dailyKey(),
+      seed: run.seed >>> 0,
+      difficulty: run.difficulty,
+    },
   ].slice(-12);
   next.daily = settleDaily(next.daily, run.dailyKey, score);
   return next;
