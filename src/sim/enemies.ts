@@ -660,8 +660,14 @@ function laneLength(
 }
 
 /** Sweep lane length to solid geometry (sim truth, shared with the tell). */
-export function sweepLaneLength(grid: Arena['grid'], x: number, y: number, angle: number): number {
-  return laneLength(grid, x, y, angle, SWEEP_RANGE);
+export function sweepLaneLength(
+  grid: Arena['grid'],
+  x: number,
+  y: number,
+  angle: number,
+  maxLen: number = SWEEP_RANGE
+): number {
+  return laneLength(grid, x, y, angle, maxLen);
 }
 
 function beginWindup(arena: Arena, enemy: Enemy, kind: AttackKind): void {

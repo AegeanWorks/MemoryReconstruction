@@ -209,8 +209,10 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       arena.run.stats.onboarding |= 4;
       startDash(arena, len > 1e-6 ? moveX : Math.cos(p.aim), len > 1e-6 ? moveY : Math.sin(p.aim));
     } else if (staggered) {
-      // Taps during stagger buffer fresh and fire on the recovery frame.
-      p.dashBuffer = DASH_BUFFER;
+      // Hold only when a charge lands inside the held window; else buzz.
+      if (p.dashCharges + (p.stagger + DASH_BUFFER) / s.dashRecharge >= 1)
+        p.dashBuffer = DASH_BUFFER;
+      else arena.emit({ type: 'actionDenied', action: 'dash' });
     } else if (p.dashCharges + DASH_BUFFER / s.dashRecharge >= 1) {
       // A charge that refills inside the buffer window is not a miss: hold the press for it.
       p.dashBuffer = DASH_BUFFER;
@@ -551,6 +553,8 @@ function useWeaponArt(arena: Arena): void {
         p.stats.critMultiplier
       );
       if (arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, 300, false, dx, dy) > 0) landed++;
+      if (p.aspect === 'ember' && enemy.health > 0)
+        enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
     }
     struck += arena.hitHazards((ox + ex) / 2, (oy + ey) / 2, 62, p.stats.meleeDamage * 1.5);
     moveAndCollide(arena.grid, p, dx * 150, dy * 150);
@@ -581,6 +585,8 @@ function useWeaponArt(arena: Arena): void {
         p.stats.critMultiplier
       );
       if (arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, heavy ? 620 : 420) > 0) landed++;
+      if (p.aspect === 'ember' && enemy.health > 0)
+        enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
     }
     struck += arena.hitHazards(p.x, p.y, radius, p.stats.meleeDamage * power);
     arena.emit({
@@ -694,7 +700,7 @@ function resolveSwing(arena: Arena): void {
   if (finisher && (p.stats.shockwave || weapon.finisherShockwave)) {
     const cx = p.x + Math.cos(aim) * 30;
     const cy = p.y + Math.sin(aim) * 30;
-    if (landed > 0) {
+    if (landed + struck > 0) {
       arena.emit({ type: 'shockwave', x: cx, y: cy, radius: SHOCKWAVE_RADIUS });
       for (const enemy of arena.enemies) {
         if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
@@ -714,6 +720,7 @@ function resolveSwing(arena: Arena): void {
         if (p.aspect === 'ember' && enemy.health > 0)
           enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
       }
+      arena.hitHazards(cx, cy, SHOCKWAVE_RADIUS, Math.round(p.stats.meleeDamage * 0.7));
     }
   }
   p.swingLanded = landed + struck;

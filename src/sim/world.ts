@@ -441,14 +441,13 @@ export class World implements Arena {
    */
   nearbyInteractable(): Interactable | undefined {
     const p = this.player;
-    const tierOf = (kind: Interactable['kind']): number =>
-      kind === 'merchant'
-        ? 1
-        : kind === 'ferryman'
-          ? 2
-          : kind === 'portal' || kind === 'waystone'
-            ? 3
-            : 0;
+    const tierOf = (i: Interactable): number => {
+      const unaffordable = p.shards < (i.cost ?? 0);
+      if (i.kind === 'merchant') return 2;
+      if (i.kind === 'ferryman') return unaffordable ? 3 : 1;
+      if (i.kind === 'shrine') return unaffordable ? 2 : 0;
+      return 0;
+    };
     let best: Interactable | undefined;
     let bestTier = Infinity;
     let bestDist = Infinity;
@@ -456,7 +455,7 @@ export class World implements Arena {
       if (i.used) continue;
       const dist = Math.hypot(i.x - p.x, i.y - p.y);
       if (dist > INTERACT_RADIUS) continue;
-      const tier = tierOf(i.kind);
+      const tier = tierOf(i);
       if (tier < bestTier || (tier === bestTier && dist < bestDist)) {
         best = i;
         bestTier = tier;
@@ -1042,6 +1041,7 @@ export class World implements Arena {
       p.equipment.trinket = null;
       refreshStats(p);
       p.health = Math.round(p.stats.maxHealth * 0.4);
+      p.clutchUsed = false;
       p.invulnerable = Math.max(p.invulnerable, 2);
       p.soulTime = Math.max(p.soulTime ?? 0, 2);
       p.stagger = 0;
@@ -2217,6 +2217,8 @@ export class World implements Arena {
     const shards = Math.round(base * flow * surge.factor);
     const dropPos = this.safeDropPosition(enemy.x, enemy.y);
     const paidShards = this.dropShards(dropPos.x, dropPos.y, shards);
+    if (!surge.kind && (enemy.isBoss || enemy.elite))
+      this.emit({ type: 'notice', text: `+${paidShards} shards` });
     if (surge.kind) {
       run.stats.surges++;
       // Only a jackpot is worth a potion; a rich vein is just extra shards.
@@ -3085,6 +3087,7 @@ export class World implements Arena {
     const baseShards = 1 + this.rng.int(0, 2);
     const shards = Math.round(baseShards * surge.factor);
     const paidShards = this.dropShards(at.x, at.y, shards);
+    if (!surge.kind) this.emit({ type: 'notice', text: `+${paidShards} shards` });
     if (surge.kind) {
       this.run.stats.surges++;
       this.emit({ type: 'lootSurge', x: at.x, y: at.y, kind: surge.kind, amount: paidShards });
@@ -3260,6 +3263,10 @@ export class World implements Arena {
       case 'shard':
         p.shards += item.amount;
         break;
+      // Overflow conversions below pay the difficulty-scaled minimum:
+      // consumables convert 2/2/3 shards by difficulty (exact 1.6/2/2.5
+      // rounds) — pinned intentionally, a deliberate small sink for
+      // over-capacity pickups rather than a rework (wave 51).
       case 'health':
         if (p.health >= p.stats.maxHealth) {
           // Never leave a full-health heart orbiting the player: convert it

@@ -8,6 +8,6 @@ describe('beam telegraph clipping', () => {
   it('clips the beam lane to the arena wall', () => {
     const start = view.indexOf("case 'beam'");
     expect(start).toBeGreaterThanOrEqual(0);
-    expect(view.slice(start, start + 700)).toContain('clipLaneToRoom');
+    expect(view.slice(start, start + 700)).toContain('sweepLaneLength');
   });
 });

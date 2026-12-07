@@ -7,7 +7,15 @@
  * smooth on displays faster than the 60 Hz simulation.
  */
 import { AnimatedSprite, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
-import type { Enemy, Hazard, Interactable, Pickup, Player, Projectile } from '../sim/entities';
+import type {
+  Enemy,
+  Hazard,
+  Interactable,
+  Pickup,
+  Player,
+  Projectile,
+  StationId,
+} from '../sim/entities';
 import { SANCTUARY_BUILDINGS } from '../sim/sanctuary';
 import {
   dashStrikeThreatRange,
@@ -184,7 +192,10 @@ export function interactableLook(it: Interactable): { prop: string; size: number
       meditation: 'station_meditation',
       noticeboard: 'station_notice',
     };
-    const prop = STATION_PROPS[it.structureId ?? ''] ?? 'memory_fountain';
+    // Every dispatch id must have art (compile-time assertion).
+    const _dispatchArt: Record<StationId, string> = STATION_PROPS;
+    void _dispatchArt;
+    const prop = (it.structureId ? STATION_PROPS[it.structureId] : undefined) ?? 'memory_fountain';
     const size =
       (
         { armory: 84, hearth: 80, bulwark: 84, training: 84, watchtower: 84, vault: 80 } as Record<
@@ -1638,23 +1649,27 @@ export class ActorView {
         break;
       }
       case 'combo': {
-        // A player-style three-hit chain: the full arc plus its three lanes.
-        // The sim union spans the outer lanes' ±0.9 arcs (±1.4 total).
+        // A player-style three-hit chain: each swing resolves from the
+        // centre the sim advances to (14px steps), so draw all three
+        // advancing sectors plus the full-union edge rays.
         const reach = e.def.attackRange + 18 + 12;
+        for (let k = 0; k < 3; k++) {
+          const cx = x + e.dirX * 14 * k;
+          const cy = y + e.dirY * 14 * k;
+          const a = angle + (k - 1) * 0.4;
+          g.moveTo(cx, cy)
+            .arc(cx, cy, reach, a - 0.9, a + 0.9)
+            .lineTo(cx, cy)
+            .stroke({ width: 1.5, color: 0xffb0c8, alpha: urgency * (0.45 + k * 0.15) });
+        }
         g.moveTo(x, y)
           .arc(x, y, reach, angle - 1.4, angle + 1.4)
           .lineTo(x, y)
-          .fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.38 });
+          .fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.2 });
         for (const edge of [angle - 1.4, angle + 1.4]) {
           g.moveTo(x, y)
             .lineTo(x + Math.cos(edge) * reach, y + Math.sin(edge) * reach)
             .stroke({ width: 22, color: TELEGRAPH_COLOR, alpha: urgency * 0.38 });
-        }
-        for (let i = 0; i < 3; i++) {
-          const a = angle + (i - 1) * 0.4;
-          g.moveTo(x + Math.cos(a - 0.9) * reach, y + Math.sin(a - 0.9) * reach)
-            .arc(x, y, reach, a - 0.9, a + 0.9)
-            .stroke({ width: 1.5, color: 0xffb0c8, alpha: urgency * (0.45 + i * 0.15) });
         }
         break;
       }
@@ -1669,7 +1684,7 @@ export class ActorView {
           dashStrikeThreatRange(e.def, e.radius),
           this.world.currentRoom()
         );
-        const w = e.radius * 1.1;
+        const w = e.radius + 15;
         const nx = -e.dirY * w;
         const ny = e.dirX * w;
         const ex = x + e.dirX * length;
@@ -1707,7 +1722,7 @@ export class ActorView {
           e.attack === 'charge' ? chargeRange(e.def, e.radius) : lungeThreatRange(e.def, e.radius),
           this.world.currentRoom()
         );
-        const w = e.radius * 1.6;
+        const w = e.radius + 15;
         const nx = -e.dirY * w;
         const ny = e.dirX * w;
         const ex = x + e.dirX * length;
@@ -1770,14 +1785,7 @@ export class ActorView {
         g.circle(x, y, 70).stroke({ width: 2, color: this.accent, alpha: urgency });
         break;
       case 'beam': {
-        const length = clipLaneToRoom(
-          x,
-          y,
-          Math.cos(angle),
-          Math.sin(angle),
-          BEAM_LENGTH,
-          this.world.currentRoom()
-        );
+        const length = sweepLaneLength(this.world.grid, x, y, angle, BEAM_LENGTH);
         const width = (e.isBoss ? 34 : 24) + 22;
         // Taper to nothing well before the far end: a lane leaving the screen
         // should read as "danger continues", not as a hard bright border.
@@ -2020,12 +2028,29 @@ export class ActorView {
         // fill out to lane+cap per ray, so doorways and pillars shape the
         // warning instead of a max-radius pie overdrawing them.
         const points: number[] = [x, y];
+        const jambStrokes: Array<[number, number, number, number]> = [];
+        let prevR = -1;
+        let prevPx = x;
+        let prevPy = y;
         for (let i = 0; i <= 52; i++) {
           const ray = angle - span / 2 + (span * i) / 52;
           const r = sweepLaneLength(this.world.grid, x, y, ray) + cap;
-          points.push(x + Math.cos(ray) * r, y + Math.sin(ray) * r);
+          const px = x + Math.cos(ray) * r;
+          const py = y + Math.sin(ray) * r;
+          // Lane discontinuity (doorway jamb/pillar edge): the radial
+          // polygon cuts the corner, so capsule-stroke the jump segment.
+          if (prevR >= 0 && Math.abs(r - prevR) > 24) jambStrokes.push([prevPx, prevPy, px, py]);
+          prevR = r;
+          prevPx = px;
+          prevPy = py;
+          points.push(px, py);
         }
         g.poly(points).fill({ color: 0xff6a4a, alpha: urgency * 0.22 });
+        for (const [jx0, jy0, jx1, jy1] of jambStrokes) {
+          g.moveTo(jx0, jy0)
+            .lineTo(jx1, jy1)
+            .stroke({ width: 2 * cap, color: 0xff6a4a, alpha: urgency * 0.22 });
+        }
         // Capsule edges: the hit cone bulges by asin(cap/r) past the span
         // edge near the boss, so stroke both edge capsules and cap discs.
         g.circle(x, y, cap).fill({ color: 0xff6a4a, alpha: urgency * 0.22 });

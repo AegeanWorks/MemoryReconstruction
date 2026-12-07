@@ -73,6 +73,7 @@ import {
   CAIRN_COST,
   CAIRN_MAX,
   CAIRN_SHARDS,
+  cairnGrantPerOffering,
   REFORGE_RANKS,
   RESTORATIONS,
   TOTAL_RESTORATION_LEVELS,
@@ -498,7 +499,7 @@ export function bestLineText(meta: {
   }
   const pooled = Math.max(meta.bestScore, maxBucket);
   if (pooled > maxBucket) parts.push(`Best ever ${pooled}`);
-  return parts.length > 0 ? parts.join(' · ') : 'Best —';
+  return parts.length > 0 ? parts.join(' · ') : '—';
 }
 
 /** Human text for a spill-aware grant, e.g. '+2 Aegis stacks' or '+1 Guard, +1 Aegis'. */
@@ -528,11 +529,7 @@ export function starterNote(
 ): string | null {
   const parts: string[] = [];
   if (offerings > 0) {
-    const shards =
-      offerings *
-      (difficulty
-        ? Math.round(CAIRN_SHARDS * Math.sqrt(difficultyMultiplier(difficulty)))
-        : CAIRN_SHARDS);
+    const shards = offerings * (difficulty ? cairnGrantPerOffering(difficulty) : CAIRN_SHARDS);
     parts.push(
       `${shards} starting shards (${offerings} Cairn offering${offerings === 1 ? '' : 's'})`
     );
@@ -1447,6 +1444,7 @@ export function cairnScreen(opts: {
   onBack: () => void;
 }): HTMLElement {
   const banked = cairnOfferings(opts.meta);
+  const perOffering = cairnGrantPerOffering(opts.meta.settings.difficulty);
   const cost = cairnCost(opts.meta);
   const offer =
     cost === undefined
@@ -1488,7 +1486,7 @@ export function cairnScreen(opts: {
           'div',
           { class: 'place-art-caption' },
           banked > 0
-            ? `${banked} offering${banked === 1 ? '' : 's'} stacked here, ${banked * CAIRN_SHARDS} shards strong.`
+            ? `${banked} offering${banked === 1 ? '' : 's'} stacked here, ${banked * perOffering} shards strong.`
             : 'Offerings rest here until the road calls.'
         )
       ),
@@ -1502,14 +1500,14 @@ export function cairnScreen(opts: {
           h(
             'div',
             { class: 'cairn-total' },
-            `${banked * CAIRN_SHARDS} starting shards`,
+            `${banked * perOffering} starting shards`,
             h('span', { class: 'cairn-sub' }, ` · ${banked}/${CAIRN_MAX} offerings banked`)
           ),
           offer,
           h(
             'div',
             { class: 'place-note' },
-            `Each offering costs ${CAIRN_COST} echoes and carries ${CAIRN_SHARDS} shards into the next expedition only. Offerings are spent when you set out.`
+            `Each offering costs ${CAIRN_COST} echoes and carries ${perOffering} shards into the next expedition only (${cairnGrantPerOffering('story')}/${cairnGrantPerOffering('normal')}/${cairnGrantPerOffering('nightmare')} on Story/Normal/Nightmare). Offerings are spent when you set out.`
           )
         ),
         h('div', { class: 'menu' }, button('Back', opts.onBack))

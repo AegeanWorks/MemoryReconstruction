@@ -128,7 +128,7 @@ describe('README counts match the data', () => {
   it('states the sanctuary place cap and the Cairn and Reforge numbers', () => {
     expect(readme).toContain(`capped at exactly ${words(SANCTUARY_STATIONS.length)} places`);
     expect(readme).toContain(
-      `banks up to ${words(CAIRN_MAX)} echo offerings, each carrying ${CAIRN_SHARDS} starting shards`
+      `banks up to ${words(CAIRN_MAX)} echo offerings, each carrying 40/45/50 starting shards into the next run (Story/Normal/Nightmare)`
     );
     expect(readme).toContain(
       `up to ${words(REFORGE_MAX)} ranks for +${Math.round(REFORGE_STEP * 100)}% per rank`

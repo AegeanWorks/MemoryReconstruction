@@ -202,6 +202,11 @@ export const CAIRN_COST = 35;
 export const CAIRN_MAX = 3;
 /** Starting shards each offering grants. */
 export const CAIRN_SHARDS = 45;
+
+/** Shards one Cairn offering grants, sqrt-scaled by difficulty (40/45/50). */
+export function cairnGrantPerOffering(difficulty: Difficulty): number {
+  return Math.round(CAIRN_SHARDS * Math.sqrt(difficultyMultiplier(difficulty)));
+}
 /** Echoes per reforge step by rarity, indexed by current rank. Epics keep a premium ceiling; commons are cheap collection sinks. */
 export const REFORGE_COSTS: Readonly<Record<EquipmentRarity, readonly number[]>> = {
   common: [10, 20, 35, 50, 75],
@@ -1071,13 +1076,12 @@ export function createExpedition(
     head: null,
     cape: null,
   };
-  for (const [slot, defId] of Object.entries(
-    startingKitPlan(progress.vault ?? [], {
-      weapon: p.weapon,
-      relicRanks: progress.relicRanks,
-      attunedRelic: progress.attunedRelic,
-    }).worn
-  ))
+  const plannedKit = startingKitPlan(progress.vault ?? [], {
+    weapon: p.weapon,
+    relicRanks: progress.relicRanks,
+    attunedRelic: progress.attunedRelic,
+  });
+  for (const [slot, defId] of Object.entries(plannedKit.worn))
     if (defId)
       plannedSlots[slot as keyof EquipmentSlots] = {
         uid: 0,
@@ -1103,18 +1107,12 @@ export function createExpedition(
   // Quest rewards live in a permanent vault; each expedition takes as many as
   // the worn slots and bag hold, with the attuned relic equipped before the
   // rest so its slot is reserved. Overflow relics wait at home in the vault.
-  const vault = progress.vault ?? [];
-  const attuned = progress.attunedRelic;
   // The starting stance was set before the vestige loop above, so a
   // stance-locked relic cannot occupy a slot it would be dark in.
   // Best per slot wins: rarity, then reforge rank, then set membership,
   // then acquisition order. A stance-dark attuned relic rides in the bag
   // (it cannot reserve a worn slot) rather than staying home.
-  const ordered = startingKitPlan(vault, {
-    weapon: p.weapon,
-    relicRanks: progress.relicRanks,
-    attunedRelic: attuned,
-  }).ordered;
+  const ordered = plannedKit.ordered;
   for (const defId of ordered) {
     try {
       const def = equipmentDef(defId);
@@ -1143,9 +1141,7 @@ export function createExpedition(
   // Sqrt-scaled by difficulty (40/45/50): faucets scale linearly, but an
   // unspent Cairn bank rebates echoes at settlement, so linear scaling
   // would refund the full offering cost on Nightmare.
-  p.shards =
-    cairnOfferings(progress) *
-    Math.round(CAIRN_SHARDS * Math.sqrt(difficultyMultiplier(difficulty)));
+  p.shards = cairnOfferings(progress) * cairnGrantPerOffering(difficulty);
   p.resonance = 0;
   p.resonanceTime = 0;
   run.pendingChoices = [];

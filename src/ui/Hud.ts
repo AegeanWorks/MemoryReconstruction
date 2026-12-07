@@ -321,6 +321,7 @@ export class Hud {
     this.setText(this.hp.text!, `${displayHealth(p.health, s.maxHealth)} / ${s.maxHealth}`);
     this.setWidth(this.mana.fill, p.mana / s.maxMana);
     this.setText(this.mana.text!, `${Math.floor(p.mana)} / ${s.maxMana}`);
+    this.setWidth(this.mana.fill, Math.floor(p.mana) / s.maxMana);
     this.setWidth(this.xp.fill, p.xp / xpForLevel(p.level));
     this.setText(this.potions, `${p.potions}/${s.maxPotions}`);
     this.setText(this.manaPotions, `${p.manaPotions}/${s.maxManaFlask}`);
@@ -377,9 +378,9 @@ export class Hud {
       );
       this.phaseTick.style.display = beats?.[2] ? '' : 'none';
       this.bossLore.classList.toggle('hidden', boss.def.description.length === 0);
-      const ratio = boss.health / boss.maxHealth;
-      this.setWidth(this.boss.fill, ratio);
-      this.setWidth(this.boss.lag!, ratio);
+      const shownRatio = displayPercent(boss.health, boss.maxHealth) / 100;
+      this.setWidth(this.boss.fill, shownRatio);
+      this.setWidth(this.boss.lag!, shownRatio);
       this.setText(this.boss.text!, `${displayPercent(boss.health, boss.maxHealth)}%`);
       this.bossBar.classList.toggle(
         'enraged',

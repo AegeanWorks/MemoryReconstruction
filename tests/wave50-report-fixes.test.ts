@@ -252,7 +252,7 @@ describe('wave50 progression', () => {
   it('prints the pooled best once, labelled, beside played buckets', () => {
     expect(bestLineText({ bestScore: 140, bestScoreByDifficulty: { story: 140, normal: 0, nightmare: 0 } })).toBe('Story 140');
     expect(bestLineText({ bestScore: 6050, bestScoreByDifficulty: { story: 0, normal: 435, nightmare: 0 } })).toContain('Best ever 6050');
-    expect(bestLineText({ bestScore: 0, bestScoreByDifficulty: { story: 0, normal: 0, nightmare: 0 } })).toBe('Best —');
+    expect(bestLineText({ bestScore: 0, bestScoreByDifficulty: { story: 0, normal: 0, nightmare: 0 } })).toBe('—');
   });
 
   it('names difficulty on the last-run line and replay labels', () => {
@@ -290,7 +290,8 @@ describe('wave50 sanctuary', () => {
       { echoes: 99999, vault: [...vault], trust: { lamplighter: 2 }, trustGifted: [], quests: { claimed: [] } } as never,
       'lamplighter'
     );
-    expect(t?.gift).toBe('duelist_mantle');
+    // Wave 51: duelist_mantle is itself an unclaimed reward, globally reserved.
+    expect(t?.gift).toBeUndefined();
   });
 
   it('registers wrapped backs for prologue, saves and expedition prep', () => {

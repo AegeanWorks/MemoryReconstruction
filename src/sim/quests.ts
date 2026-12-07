@@ -826,11 +826,9 @@ export function giftPoolExhausted(vault: readonly string[]): boolean {
   return giftPoolIds().every((id) => held.has(id));
 }
 
-/** Reward items of this resident's unclaimed quests (reserved from gifts). */
-export function giftReserveIds(npcId: string, claimed: readonly string[]): string[] {
-  return questsForNpcList(npcId)
-    .filter((q) => !claimed.includes(q.id) && q.rewardItem)
-    .map((q) => q.rewardItem!);
+/** Reward items of every unclaimed quest, any resident (reserved from gifts). */
+export function giftReserveIds(claimed: readonly string[]): string[] {
+  return QUESTS.filter((q) => !claimed.includes(q.id) && q.rewardItem).map((q) => q.rewardItem!);
 }
 
 function maybeTrustGift(
@@ -877,7 +875,7 @@ export function applyQuestClaim(
     gifted,
     npcId,
     newTrust,
-    new Set(giftReserveIds(npcId, [...meta.quests.claimed, quest.id]))
+    new Set(giftReserveIds([...meta.quests.claimed, quest.id]))
   );
   // A stamped next-run contract replaces the wall-clock rush when the
   // caller supplies the claim snapshot; unstamped claims keep legacy rush.
@@ -1066,7 +1064,11 @@ export function applyRelicRequest(
   if (!request) return undefined;
   if (!meta.vault.includes(request.defId)) return undefined;
   const vault = new Set(meta.vault);
-  vault.delete(request.defId);
+  // Converge delivery/claim ordering (wave 51): when the wanted relic is
+  // this resident's own quest reward, delivery does not delete the only
+  // copy — claim-then-deliver ends with the def vaulted, like deliver-then-claim.
+  const isQuestReward = questsForNpcList(npcId).some((q) => q.rewardItem === request.defId);
+  if (!isQuestReward) vault.delete(request.defId);
   const gifted = new Set(meta.trustGifted);
   const trust = trustLevel({ trust: meta.trust }, npcId);
   const newTrust = Math.min(3, trust + 1);
@@ -1075,14 +1077,14 @@ export function applyRelicRequest(
     gifted,
     npcId,
     newTrust,
-    new Set([...giftReserveIds(npcId, meta.quests?.claimed ?? []), request.defId])
+    new Set([...giftReserveIds(meta.quests?.claimed ?? []), request.defId])
   );
   // The relic leaves for good, so its reforge rank and any attunement to it go
   // with it, exactly as selling it at Set Out does. Otherwise a later copy of
   // the same kind would come back already forged, and the Reliquary would keep
   // pointing at a relic the player no longer owns.
   const relicRanks = { ...(meta.relicRanks ?? {}) };
-  delete relicRanks[request.defId];
+  if (!isQuestReward) delete relicRanks[request.defId];
   // Delivery refunds the FULL reforge spend (selling refunds half):
   // handing a forged relic over must not silently burn its ranks.
   const refund = reforgeSpendEchoes(meta, request.defId);
@@ -1096,7 +1098,8 @@ export function applyRelicRequest(
     relicRequests2:
       request.stage === 2 ? [...(meta.relicRequests2 ?? []), npcId] : (meta.relicRequests2 ?? []),
     relicRanks,
-    attunedRelic: meta.attunedRelic === request.defId ? null : (meta.attunedRelic ?? null),
+    attunedRelic:
+      !isQuestReward && meta.attunedRelic === request.defId ? null : (meta.attunedRelic ?? null),
     quests: meta.quests,
     gift,
   };
@@ -1142,7 +1145,7 @@ export function applyTribute(
     gifted,
     npcId,
     newTrust,
-    new Set(giftReserveIds(npcId, meta.quests?.claimed ?? []))
+    new Set(giftReserveIds(meta.quests?.claimed ?? []))
   );
   return {
     echoes: meta.echoes - cost,

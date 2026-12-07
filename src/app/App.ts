@@ -83,6 +83,7 @@ import { buildingById } from '../sim/sanctuary';
 import { WEAPONS } from '../sim/weapons';
 import type { STATION_DISPATCH } from '../sim/world';
 import { World } from '../sim/world';
+import { refreshStats } from '../sim/player';
 import {
   SaveStore,
   DAILY_MODIFIERS,
@@ -1203,7 +1204,10 @@ export class App {
             const list = this.captureListState();
             this.sound.click();
             this.meta = { ...this.meta, startingWeapon: id };
-            if (this.world) this.world.player.weapon = id;
+            if (this.world) {
+              this.world.player.weapon = id;
+              refreshStats(this.world.player);
+            }
             this.store.saveMeta(this.meta);
             render();
             this.restoreListState(list);
@@ -1331,7 +1335,7 @@ export class App {
             trustGiftedForThisNpc: this.meta.trustGifted.includes(npcId),
             giftPoolExhausted: giftPoolExhausted([
               ...this.meta.vault,
-              ...giftReserveIds(npcId, this.meta.quests.claimed),
+              ...giftReserveIds(this.meta.quests.claimed),
             ]),
             stories,
             quest,
@@ -1870,6 +1874,7 @@ export class App {
   }
 
   private startRun(run: RunState): void {
+    this.screenBack = undefined;
     this.sound.setSuspended(false);
     this.run = run;
     this.runSettled = false;
