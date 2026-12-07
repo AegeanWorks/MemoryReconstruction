@@ -59,9 +59,14 @@ describe('run scoring', () => {
     story.stats.kills = 40;
     story.depth = 5;
 
+    // Wave 46: the Depth yardstick is exempt from the difficulty multiplier;
+    // only performance parts scale, so identical-stat runs score by content.
     const raw = scoreRun(normal, false).total;
-    expect(scoreRun(nightmare, false).total).toBe(Math.round(raw * 1.25));
-    expect(scoreRun(story, false).total).toBe(Math.round(raw * 0.8));
+    const depthPart = 600; // (depth 5 + 1) * 100
+    expect(scoreRun(nightmare, false).total).toBe(
+      depthPart + Math.round((raw - depthPart) * 1.25)
+    );
+    expect(scoreRun(story, false).total).toBe(depthPart + Math.round((raw - depthPart) * 0.8));
   });
 
   it('shows a breakdown whose parts add up to the total', () => {

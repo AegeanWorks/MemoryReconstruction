@@ -250,7 +250,7 @@
    "type": "crystalGolem",
    "biome": "caves",
    "stats": {
-    "health": 225,
+    "health": 190,
     "maxHealth": 300,
     "damage": 30,
     "speed": 40,
@@ -343,7 +343,7 @@
    "type": "crystalGuardian",
    "biome": "crystal",
    "stats": {
-    "health": 225,
+    "health": 210,
     "maxHealth": 180,
     "damage": 28,
     "speed": 85,
@@ -857,7 +857,7 @@
    "type": "warden",
    "biome": "ash",
    "stats": {
-    "health": 180,
+    "health": 200,
     "maxHealth": 180,
     "damage": 34,
     "speed": 70,
@@ -896,7 +896,7 @@
    "type": "leviathan",
    "biome": "abyss",
    "stats": {
-    "health": 360,
+    "health": 342,
     "maxHealth": 360,
     "damage": 38,
     "speed": 58,
@@ -974,7 +974,7 @@
    "type": "matriarch",
    "biome": "bloom",
    "stats": {
-    "health": 312,
+    "health": 330,
     "maxHealth": 250,
     "damage": 42,
     "speed": 62,
@@ -1080,7 +1080,7 @@
    "type": "clockwork_regent",
    "biome": "foundry",
    "stats": {
-    "health": 270,
+    "health": 235,
     "maxHealth": 270,
     "damage": 44,
     "speed": 68,
@@ -1179,7 +1179,7 @@
    "type": "mire_sovereign",
    "biome": "mire",
    "stats": {
-    "health": 348,
+    "health": 410,
     "maxHealth": 290,
     "damage": 46,
     "speed": 60,
@@ -2494,7 +2494,7 @@
    "type": "drowned_blademaster",
    "biome": "tide",
    "stats": {
-    "health": 320,
+    "health": 280,
     "maxHealth": 420,
     "damage": 30,
     "speed": 130,

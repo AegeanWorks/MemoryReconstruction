@@ -92,18 +92,29 @@ export function createPlayer(x: number, y: number): Player {
 }
 
 /**
- * Recomputes stats after an upgrade, stance or equip change. Health, mana
- * and dash charges are clamp-only: a rising maximum never grants the delta,
- * so reversible sources (stance-dark relics) cannot manufacture healing.
+ * Recomputes stats after an upgrade, stance or equip change. Health and
+ * mana preserve their fraction of the old maximum (a zero-damage stance
+ * visit cannot tax the walker, and a dance can never raise the fraction),
+ * dash charges stay clamp-only, and consumable counts clamp to their caps.
  */
 export function refreshStats(player: Player, equipped?: EquipmentSlots): void {
   const after = applyAspect(
     applyEquipment(computeStats(player.upgrades), equipped ?? player.equipment, player.weapon),
     player.aspect
   );
-  player.health = Math.min(after.maxHealth, player.health);
-  player.mana = Math.min(after.maxMana, player.mana);
+  const scalePool = (cur: number, beforeMax: number, afterMax: number): number =>
+    beforeMax > 0
+      ? Math.min(afterMax, Math.round((cur * afterMax) / beforeMax))
+      : Math.min(afterMax, cur);
+  player.health = scalePool(
+    player.health,
+    player.stats?.maxHealth ?? after.maxHealth,
+    after.maxHealth
+  );
+  player.mana = scalePool(player.mana, player.stats?.maxMana ?? after.maxMana, after.maxMana);
   player.dashCharges = Math.min(after.dashCharges, player.dashCharges);
+  player.potions = Math.min(after.maxPotions, player.potions);
+  player.manaPotions = Math.min(after.maxManaFlask, player.manaPotions);
   player.stats = after;
 }
 
@@ -121,7 +132,12 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   // Hold the buffer while a swing resolves. The greatsword's arcs last
   // 0.42-0.54s, so a tap early in the swing must survive longer than the
   // 0.18s window instead of being dropped before the swing ends.
-  if (p.swingTime < 0 && p.dashTime <= 0 && p.stagger <= 0)
+  if (
+    p.swingTime < 0 &&
+    p.dashTime <= 0 &&
+    p.stagger <= 0 &&
+    !((p.guardTime ?? 0) > 0 && (p.artBuffer ?? 0) > 0)
+  )
     p.attackBuffer = Math.max(0, p.attackBuffer - dt);
   p.boltDeniedCd = Math.max(0, (p.boltDeniedCd ?? 0) - dt);
   // A bolt pressed during a dash waits for the dash to finish, just like a
@@ -243,7 +259,7 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     const boltTapped = input.bolt || p.boltBuffer > 0;
     if (fireBolt(arena)) {
       p.boltBuffer = 0;
-    } else if ((p.manaPotionBuffer ?? 0) > 0) {
+    } else if (input.manaPotion || (p.manaPotionBuffer ?? 0) > 0) {
       // A mana flask queued behind this bolt funds it: hold the tap silently.
       p.boltBuffer = BOLT_BUFFER;
     } else if (p.boltCooldown <= 0) {
@@ -259,7 +275,7 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     }
   }
   if (input.attack) {
-    if (!staggered && p.swingTime < 0) {
+    if (!staggered && p.swingTime < 0 && (p.artBuffer ?? 0) <= 0) {
       arena.run.stats.onboarding |= 1;
       startSwing(arena);
       p.attackBuffer = 0;

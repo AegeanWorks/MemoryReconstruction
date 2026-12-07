@@ -1630,7 +1630,7 @@ export function reforgeScreen(opts: {
               h(
                 'div',
                 { class: 'place-note' },
-                `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to three ranks; count mods (pierce, potion capacity, flasks, bolts, dash charges) gain one extra at rank two, and speed penalties stay flat.`
+                `Ranks add +${Math.round(REFORGE_STEP * 100)}% to the relic’s numeric mods, up to 5 ranks; count mods (pierce, potion capacity, flasks, bolts, dash charges) gain one extra at rank two, and speed penalties stay flat.`
               )
             )
           : h(
@@ -1976,8 +1976,8 @@ export function dialogueScreen(opts: {
     done: boolean;
     /** No heart is paid once the resident is at three. */
     trustFull?: boolean;
-    /** Echoes refunded for the relic's reforge ranks on delivery. */
-    rankRefund?: number;
+    /** Echoes refunded for the relic's reforge spend on delivery. */
+    rankSpend?: number;
     rank?: number;
     stage?: number;
   };
@@ -2240,7 +2240,7 @@ export function dialogueScreen(opts: {
           { class: 'cp-note' },
           opts.wantedRelic.done
             ? 'Delivered. The Sanctuary remembers.'
-            : `Reward ${opts.wantedRelic.echoes} echoes · ${opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'}${(opts.wantedRelic.rankRefund ?? 0) > 0 ? ` · includes +${opts.wantedRelic.rankRefund} echoes for its rank-${opts.wantedRelic.rank} forging back` : ''}${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
+            : `Reward ${opts.wantedRelic.echoes} echoes · ${opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'}${(opts.wantedRelic.rankSpend ?? 0) > 0 ? ` · includes +${opts.wantedRelic.rankSpend} echoes for its rank-${opts.wantedRelic.rank} forging back` : ''}${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
         ),
         opts.wantedRelic.done || !opts.wantedRelic.owned
           ? null
@@ -3048,7 +3048,13 @@ export function noticeBoardScreen(
       progress: { kills: number; claimed: boolean };
       onClaim: () => void;
     };
-    relicReady?: Array<{ npcId: string; relicName: string; stage: number; echoes: number }>;
+    relicReady?: Array<{
+      npcId: string;
+      relicName: string;
+      stage: number;
+      echoes: number;
+      rankSpend?: number;
+    }>;
   }
 ): HTMLElement {
   const entries = questBoardEntries(meta, snapshot);
@@ -3198,7 +3204,7 @@ export function noticeBoardScreen(
             h(
               'div',
               { class: 'notice-reward' },
-              `${NPCS[row.npcId]?.name ?? row.npcId} wants the ${row.relicName} — commission ${row.stage} of 2 · ${row.echoes} echoes — you hold it · `,
+              `${NPCS[row.npcId]?.name ?? row.npcId} wants the ${row.relicName} — commission ${row.stage} of 2 · ${row.echoes} echoes${(row.rankSpend ?? 0) > 0 ? ` · +${row.rankSpend} forging back` : ''} — you hold it · `,
               button('Visit', () => opts.onVisit(row.npcId), 'btn small')
             )
           )
@@ -3656,11 +3662,15 @@ export interface ShopRacks {
 
 /**
  * True when a bought relic is certain to be converted to shards on the floor:
- * the bag is full and every worn slot is taken, so the pickup has nowhere to go
- * but the sell-on-the-spot path.
+ * the bag is full with no junk to swap-sell and every worn slot is taken, so
+ * the pickup has nowhere to go but the sell-on-the-spot path.
  */
 export function relicSureToBeSold(racks: ShopRacks): boolean {
-  return racks.bagSlots >= racks.maxBagSlots && racks.wornSlots >= racks.maxWornSlots;
+  return (
+    racks.bagSlots >= racks.maxBagSlots &&
+    racks.wornSlots >= racks.maxWornSlots &&
+    !racks.bagHasJunk
+  );
 }
 
 /** How many of a line the walker can still carry, and what a full purchase costs them. */

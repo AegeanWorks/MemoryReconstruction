@@ -10,8 +10,8 @@ import { AnimatedSprite, Container, Graphics, Sprite, Text, type Texture } from 
 import type { Enemy, Hazard, Interactable, Pickup, Player, Projectile } from '../sim/entities';
 import { SANCTUARY_BUILDINGS } from '../sim/sanctuary';
 import {
-  dashStrikeRange,
-  lungeRange,
+  dashStrikeThreatRange,
+  lungeThreatRange,
   BEAM_LENGTH,
   MINE_DISTANCE,
   MINE_RADIUS,
@@ -182,7 +182,13 @@ export function interactableLook(it: Interactable): { prop: string; size: number
       noticeboard: 'station_notice',
     };
     const prop = STATION_PROPS[it.structureId ?? ''] ?? 'memory_fountain';
-    const size = it.structureId === 'watchtower' ? 84 : it.structureId === 'vault' ? 80 : 76;
+    const size =
+      (
+        { armory: 84, hearth: 80, bulwark: 84, training: 84, watchtower: 84, vault: 80 } as Record<
+          string,
+          number
+        >
+      )[it.structureId ?? ''] ?? 76;
     return { prop, size, glow: 0xffd98a };
   }
   return { prop: 'memory_fountain', size: 78, glow: 0x6fe7ff };
@@ -1645,7 +1651,7 @@ export class ActorView {
           y,
           e.dirX,
           e.dirY,
-          dashStrikeRange(e.def),
+          dashStrikeThreatRange(e.def),
           this.world.currentRoom()
         );
         const w = e.radius * 1.1;
@@ -1683,7 +1689,7 @@ export class ActorView {
           y,
           e.dirX,
           e.dirY,
-          e.attack === 'charge' ? chargeRange(e.def) : lungeRange(e.def),
+          e.attack === 'charge' ? chargeRange(e.def) : lungeThreatRange(e.def),
           this.world.currentRoom()
         );
         const w = e.radius * 1.6;

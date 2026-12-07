@@ -17,6 +17,6 @@ describe('lunge telegraph (the lane is the real travel)', () => {
     const end = view.indexOf("case 'shot'", start);
     expect(start).toBeGreaterThanOrEqual(0);
     expect(end).toBeGreaterThan(start);
-    expect(view.slice(start, end)).toContain('lungeRange(e.def)');
+    expect(view.slice(start, end)).toContain('lungeThreatRange(e.def)');
   });
 });

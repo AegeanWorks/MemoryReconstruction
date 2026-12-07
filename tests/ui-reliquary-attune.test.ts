@@ -21,7 +21,7 @@ describe('Reliquary attunement feedback', () => {
   it('uses the dedicated attunement chime, not the generic menu click', () => {
     const start = app.indexOf('private showReliquary()');
     expect(start).toBeGreaterThanOrEqual(0);
-    const body = app.slice(start, app.indexOf('private showAspects()', start));
+    const body = app.slice(start, app.indexOf('private showAspects(', start));
     expect(body).toContain('this.sound.attune();');
     expect(body).not.toContain('this.sound.click();');
   });

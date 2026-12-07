@@ -20,7 +20,7 @@ import {
   purchaseOffering,
   purchaseMasterwork,
   purchaseRestoration,
-  reforgeRefundEchoes,
+  reforgeSpendEchoes,
   relicRank,
   sectionNumber,
   sellRelic,
@@ -466,6 +466,7 @@ export class App {
           return;
         case 'sanctuary':
           if (e.kind === 'npc') this.showNpc(e.id);
+          else if (e.kind === 'structure') this.showStationProp(e.id);
           return;
         case 'buildingExit':
           this.click(() => this.showHub());
@@ -672,12 +673,13 @@ export class App {
   }
 
   /** The rebuild ledger, opened by walking up to any structure. */
-  private openHubPanel(): void {
+  private openHubPanel(back?: () => void): void {
     this.state = 'hub';
     this.input.releaseAll();
     const saved = this.store.loadRun();
     const restPrice = saved ? restCost(saved.depth) : 0;
-    const reopen = (): void => this.openHubPanel();
+    const goBack = back ?? ((): void => this.closeHubPanel());
+    const reopen = (): void => this.openHubPanel(back);
     this.screens.show(
       hubScreen({
         meta: this.meta,
@@ -701,12 +703,12 @@ export class App {
             const run = this.store.loadRun();
             if (run) this.startRun(run);
           }),
-        onRebuild: (id) => this.buyRestoration(id),
-        onMasterwork: (id) => this.buyMasterwork(id),
+        onRebuild: (id) => this.buyRestoration(id, back),
+        onMasterwork: (id) => this.buyMasterwork(id, back),
         onMemories: () => this.click(() => this.openCodex(reopen)),
         onSettings: () => this.click(() => this.showSettings(() => reopen())),
         onControls: () => this.click(() => this.showControls(() => reopen())),
-        onBack: () => this.click(() => this.closeHubPanel()),
+        onBack: () => this.click(() => goBack()),
       })
     );
   }
@@ -1140,12 +1142,20 @@ export class App {
                       relicName: equipmentDef(current.defId).name,
                       stage: current.stage,
                       echoes: current.echoes,
+                      rankSpend: reforgeSpendEchoes(this.meta, current.defId),
                     }
                   : undefined;
               })
               .filter(
-                (row): row is { npcId: string; relicName: string; stage: 1 | 2; echoes: number } =>
-                  !!row
+                (
+                  row
+                ): row is {
+                  npcId: string;
+                  relicName: string;
+                  stage: 1 | 2;
+                  echoes: number;
+                  rankSpend: number;
+                } => !!row
               ),
             onOpenLog: () => this.showQuestLog(() => this.showNoticeBoard()),
             onBack: () => this.showHub(),
@@ -1156,7 +1166,7 @@ export class App {
   }
 
   /** Pick the weapon every expedition starts with. Dash reach is earned in-run. */
-  private showTraining(): void {
+  private showTraining(back?: () => void): void {
     this.state = 'hub';
     this.input.releaseAll();
     const render = (): void => {
@@ -1172,7 +1182,7 @@ export class App {
             render();
             this.restoreListState(list);
           },
-          () => this.click(() => this.closeHubPanel())
+          () => this.click(() => (back ? back() : this.closeHubPanel()))
         )
       );
     };
@@ -1238,7 +1248,7 @@ export class App {
               owned: this.meta.vault.includes(request.defId),
               done: false,
               trustFull: trust >= 3,
-              rankRefund: reforgeRefundEchoes(this.meta, request.defId),
+              rankSpend: reforgeSpendEchoes(this.meta, request.defId),
               rank: relicRank(this.meta, request.defId),
               stage: request.stage,
             }
@@ -1250,7 +1260,7 @@ export class App {
                 owned: false,
                 done: true,
                 trustFull: true,
-                rankRefund: 0,
+                rankSpend: 0,
                 rank: 0,
                 stage: 2,
               }
@@ -1539,12 +1549,12 @@ export class App {
   }
 
   /** Choose the long-term aspect applied to every expedition. */
-  private showAspects(): void {
+  private showAspects(back?: () => void): void {
     this.state = 'hub';
     this.input.releaseAll();
     const reopen = (): void => {
       const list = this.captureListState();
-      this.showAspects();
+      this.showAspects(back);
       this.restoreListState(list);
     };
     this.screens.show(
@@ -1558,18 +1568,18 @@ export class App {
           this.store.saveMeta(this.meta);
           reopen();
         },
-        onBack: () => this.click(() => this.showHub()),
+        onBack: () => this.click(() => (back ? back() : this.showHub())),
       })
     );
   }
 
   /** Reinforce one vault relic permanently. */
-  private showReforge(): void {
+  private showReforge(back?: () => void): void {
     this.state = 'hub';
     this.input.releaseAll();
     const reopen = (): void => {
       const list = this.captureListState();
-      this.showReforge();
+      this.showReforge(back);
       this.restoreListState(list);
     };
     this.screens.show(
@@ -1587,7 +1597,7 @@ export class App {
           this.store.saveMeta(this.meta);
           reopen();
         },
-        onBack: () => this.click(() => this.showHub()),
+        onBack: () => this.click(() => (back ? back() : this.showHub())),
       })
     );
   }
@@ -1633,22 +1643,46 @@ export class App {
     );
   }
 
-  private buyMasterwork(id: string): void {
+  private buyMasterwork(id: string, back?: () => void): void {
     const next = purchaseMasterwork(this.meta, id);
     if (!next) return;
     this.meta = { ...this.meta, echoes: next.echoes, masterwork: next.masterwork ?? {} };
     this.store.saveMeta(this.meta);
     this.sound.click();
-    this.renderWithState(() => this.openHubPanel());
+    this.renderWithState(() => this.openHubPanel(back));
   }
 
-  private buyRestoration(id: string): void {
+  private buyRestoration(id: string, back?: () => void): void {
     const next = purchaseRestoration(this.meta, id);
     if (!next) return;
     this.meta = { ...this.meta, echoes: next.echoes, restorations: next.restorations };
     this.store.saveMeta(this.meta);
     this.sound.click();
-    this.renderWithState(() => this.openHubPanel());
+    this.renderWithState(() => this.openHubPanel(back));
+  }
+
+  /** Opens the hub panel a station prop stands for, returning to the room. */
+  private showStationProp(id: string): void {
+    const back = (): void => {
+      if (this.world?.mode === 'sanctuary') this.resumeRoom();
+      else this.showHub();
+    };
+    switch (id) {
+      case 'armory':
+        this.showReforge(back);
+        break;
+      case 'training':
+        this.showTraining(back);
+        break;
+      case 'hearth':
+        this.openHubPanel(back);
+        break;
+      case 'bulwark':
+        this.showAspects(back);
+        break;
+      default:
+        break;
+    }
   }
 
   /** Prompt for whatever the Walker is standing next to in the Sanctuary. */
@@ -1668,6 +1702,8 @@ export class App {
         label = `${NPCS[target.npcId ?? '']?.name ?? 'Resident'}${this.coarsePointer ? '' : '  ·  E'}`;
       } else if (target.kind === 'door') {
         label = `Return to the Sanctuary${this.coarsePointer ? '' : '  ·  E'}`;
+      } else if (target.kind === 'structure') {
+        label = `${target.label ?? 'Station'}${this.coarsePointer ? '' : '  ·  E'}`;
       }
     }
     this.prompt.textContent = label;

@@ -23,7 +23,13 @@ import { refreshStats } from './player';
 import { Rng } from './rng';
 import { createRun, rollOmen, type Difficulty, type RunState } from './run';
 import { isAspectId, type AspectId } from './aspects';
-import { HEART_MAX_BONUSES, PERMANENT_STACK_CAP, permanentBonusStacks } from './bonuses';
+import {
+  BOON_SPILL,
+  FAVOUR_SPILL,
+  HEART_MAX_BONUSES,
+  PERMANENT_STACK_CAP,
+  permanentBonusStacks,
+} from './bonuses';
 import { difficultyMultiplier } from './feats';
 import { UPGRADES, rollChoices } from './upgrades';
 
@@ -149,7 +155,7 @@ export interface SanctuaryProgress {
   boon?: 'vitality' | 'edge' | 'flow' | null;
   /** Playstyle aspect chosen at the Shrine. */
   aspect?: AspectId;
-  /** Permanent reforge ranks per vault relic id, 0..3. */
+  /** Permanent reforge ranks per vault relic id, 0..5. */
   relicRanks?: Readonly<Record<string, number>>;
   /** Claimed resident chapters; each pays a permanent starting bonus. */
   quests?: { claimed: readonly string[] };
@@ -486,6 +492,7 @@ export interface EchoBreakdown {
 /** The one owner of the echo settlement factors, shared by the payout and the Set Out prose. */
 export const ECHO_RULES = {
   shardFraction: 0.5,
+  shardEchoCap: 300,
   perFloor: 10,
   perGraze: 1,
   grazeEchoCap: 100,
@@ -498,7 +505,7 @@ export const ECHO_RULES = {
 /** The rule sentence shown before a run; its numbers are the ones echoBreakdown pays. */
 export function echoRuleNote(): string {
   return (
-    'An expedition banks half the shards you carry home, plus ' +
+    'An expedition banks half the shards you carry home (up to 600 carried, 300 echoes), plus ' +
     `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.depthPerSection} for each section advanced beyond where you set out, ${ECHO_RULES.perGraze} per graze (up to ${ECHO_RULES.grazeEchoCap} echoes from grazes), ` +
     `${ECHO_RULES.perFlowStep} per ${ECHO_RULES.flowStep}-flow peak and ` +
     `${ECHO_RULES.victory} for a victory. Nightmare expeditions bank 25% more echoes; story expeditions bank 20% less.`
@@ -514,7 +521,13 @@ export function echoRuleNote(): string {
 export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
   const s = run.stats;
   const parts = [
-    { label: 'Shards', value: Math.floor(run.player.shards * ECHO_RULES.shardFraction) },
+    {
+      label: 'Shards',
+      value: Math.min(
+        Math.floor(run.player.shards * ECHO_RULES.shardFraction),
+        ECHO_RULES.shardEchoCap
+      ),
+    },
     { label: 'Floors', value: s.floorsRestored * ECHO_RULES.perFloor },
     {
       label: 'Depth',
@@ -613,15 +626,19 @@ export function attunedIsLive(
   }
 }
 
-/** Set-threshold prefix (sets at 3, then at 2) of a plan's worn board. */
-function setPrefix(worn: Partial<Record<EquipmentSlot, string>>): [number, number] {
+/** Set-threshold prefix (sets at 3, then at 2, then worn set pieces) of a board. */
+function setPrefix(worn: Partial<Record<EquipmentSlot, string>>): [number, number, number] {
   const counts = RELIC_SETS.map(() => 0);
   for (const defId of Object.values(worn)) {
     if (!defId) continue;
     const idx = RELIC_SETS.findIndex((s) => s.pieces.includes(defId));
     if (idx >= 0) counts[idx]++;
   }
-  return [counts.filter((c) => c >= 3).length, counts.filter((c) => c >= 2).length];
+  return [
+    counts.filter((c) => c >= 3).length,
+    counts.filter((c) => c >= 2).length,
+    counts.reduce((sum, c) => sum + c, 0),
+  ];
 }
 
 /**
@@ -643,7 +660,10 @@ export function attuneBreaksSet(
   );
   return (
     withCandidate[0] < current[0] ||
-    (withCandidate[0] === current[0] && withCandidate[1] < current[1])
+    (withCandidate[0] === current[0] && withCandidate[1] < current[1]) ||
+    (withCandidate[0] === current[0] &&
+      withCandidate[1] === current[1] &&
+      withCandidate[2] < current[2])
   );
 }
 
@@ -664,8 +684,8 @@ interface KitCandidate {
 /**
  * The starting board: maximise set thresholds first (sets at 3, then at 2,
  * then worn set pieces, then worn slots), then rarity, rank and earliest
- * acquisition. A live attuned relic is forced; a dark one stays home and
- * never enters the carry order. One helper owns the rule for expeditions
+ * acquisition. A live attuned relic is forced; a dark one flows into the
+ * bag order like any other relic for a free stance switch. One helper owns
  * and the carry preview alike.
  */
 export function startingKitPlan(
@@ -776,7 +796,7 @@ export function startingKitPlan(
   });
   const wornSet = new Set(Object.values(worn));
   const rest = byBestFirst(vault, opts.relicRanks).filter((id) => {
-    if (wornSet.has(id) || id === (opts.attunedRelic ?? null)) return false;
+    if (wornSet.has(id) || id === attuned) return false;
     try {
       equipmentDef(id);
       return true;
@@ -882,17 +902,25 @@ export function createExpedition(
 
   // A called-in favour pays two stacks of that resident's full-trust upgrade
   // for this expedition only; the permanent heart stack already paused when
-  // the heart was spent (trust now reads below three).
+  // the heart was spent (trust now reads below three). A saturated primary
+  // spills each stack to its secondary so the paid favour never lands void.
+  const grantStack = (primary: string, spill?: string): void => {
+    const room = (id: string): boolean =>
+      (p.upgrades[id] ?? 0) < (UPGRADES.find((u) => u.id === id)?.maxStacks ?? 0);
+    if (room(primary)) p.upgrades[primary] = (p.upgrades[primary] ?? 0) + 1;
+    else if (spill && room(spill)) p.upgrades[spill] = (p.upgrades[spill] ?? 0) + 1;
+  };
   if (progress.favour) {
     const bonus = HEART_MAX_BONUSES[progress.favour];
-    if (bonus) p.upgrades[bonus.upgrade] = (p.upgrades[bonus.upgrade] ?? 0) + 2;
+    if (bonus) {
+      grantStack(bonus.upgrade, FAVOUR_SPILL[progress.favour]);
+      grantStack(bonus.upgrade, FAVOUR_SPILL[progress.favour]);
+    }
   }
 
   // The meditation boon lands before vestige rolls so the rolls see (and
   // respect) the stacks it grants instead of spending the last cap slot.
-  if (progress.boon === 'vitality') p.upgrades.vitality = (p.upgrades.vitality ?? 0) + 1;
-  if (progress.boon === 'edge') p.upgrades.edge = (p.upgrades.edge ?? 0) + 1;
-  if (progress.boon === 'flow') p.upgrades.flow = (p.upgrades.flow ?? 0) + 1;
+  if (progress.boon) grantStack(progress.boon, BOON_SPILL[progress.boon]);
 
   // No record may exceed its draft cap before vestige rolls respect it.
   for (const u of UPGRADES) {
@@ -907,7 +935,13 @@ export function createExpedition(
   const vestige = run.depth;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
   for (let i = 0; i < vestige; i++) {
-    const [id] = rollChoices(rng, p.upgrades, 1, 'normal', p.weapon, (i + 1) % 12 === 0);
+    // Capacity cards only pay via optional in-run bundles; an unchosen
+    // vestige pick granting them is a dead stack, so the vestige pool
+    // excludes the capacity ids (in-run drafting is unchanged).
+    const vestigeTaken = { ...p.upgrades };
+    for (const capId of ['mana_rack', 'bomb_rig', 'trap_kit'])
+      vestigeTaken[capId] = UPGRADES.find((u) => u.id === capId)?.maxStacks ?? 99;
+    const [id] = rollChoices(rng, vestigeTaken, 1, 'normal', p.weapon, (i + 1) % 12 === 0);
     if (!id) break;
     p.upgrades[id] = (p.upgrades[id] ?? 0) + 1;
   }
@@ -920,8 +954,8 @@ export function createExpedition(
   // The starting stance was set before the vestige loop above, so a
   // stance-locked relic cannot occupy a slot it would be dark in.
   // Best per slot wins: rarity, then reforge rank, then set membership,
-  // then acquisition order. A stance-dark attuned relic stays home instead
-  // of reserving a slot it can never wear or burning a bag cell.
+  // then acquisition order. A stance-dark attuned relic rides in the bag
+  // (it cannot reserve a worn slot) rather than staying home.
   const ordered = startingKitPlan(vault, {
     weapon: p.weapon,
     relicRanks: progress.relicRanks,

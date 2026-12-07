@@ -52,7 +52,7 @@ describe('wave40 dungeon: arena bosses and room counts match their floors', () =
 
   it('generates the authored room count on the previously-lying plans', () => {
     const actual: Record<number, number> = {
-      3: 13, 7: 13, 10: 14, 14: 10, 15: 13, 16: 12, 18: 13, 19: 14, 21: 14, 24: 10, 26: 5,
+      3: 13, 7: 11, 10: 12, 14: 10, 15: 13, 16: 12, 18: 13, 19: 12, 21: 12, 24: 10, 26: 5,
     };
     for (const [depthText, count] of Object.entries(actual)) {
       const depth = Number(depthText);

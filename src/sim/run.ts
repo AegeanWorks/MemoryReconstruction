@@ -320,6 +320,10 @@ export function applyChoice(run: RunState, upgradeId: string): void {
  * null and undefined, so an array or object left the field as-is and `elapsed
  * += dt` then concatenated strings, growing without bound every frame.
  */
+function capped(value: unknown, max: number): number {
+  return Math.min(counter(value), max);
+}
+
 function counter(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
 }
@@ -506,8 +510,8 @@ export function restoreRun(data: unknown): RunState | undefined {
   if (!isWeaponId(run.player.weapon)) run.player.weapon = 'sword';
   run.player.bombs ??= 0;
   run.player.traps ??= 0;
-  run.player.artCooldown = counter(run.player.artCooldown);
-  run.player.boltCooldown = counter(run.player.boltCooldown);
+  run.player.artCooldown = capped(run.player.artCooldown, 9);
+  run.player.boltCooldown = capped(run.player.boltCooldown, 0.3);
   run.player.equipment ??= emptyEquipment();
   run.player.inventory ??= [];
   run.player.nextEquipmentId ??= 1;
@@ -554,14 +558,14 @@ export function restoreRun(data: unknown): RunState | undefined {
   // ??= only covers null and undefined; a hand-edited string or NaN here would
   // poison the flow timer and dash tracking for the whole run.
   run.player.resonance = counter(run.player.resonance);
-  run.player.resonanceTime = counter(run.player.resonanceTime);
-  run.player.attackBuffer = counter(run.player.attackBuffer);
-  run.player.guardTime = counter(run.player.guardTime);
-  run.player.soulTime = counter(run.player.soulTime);
-  run.player.artBuffer = counter(run.player.artBuffer);
-  run.player.potionBuffer = counter(run.player.potionBuffer);
-  run.player.manaPotionBuffer = counter(run.player.manaPotionBuffer);
-  run.player.boltDeniedCd = counter(run.player.boltDeniedCd);
+  run.player.resonanceTime = capped(run.player.resonanceTime, 6);
+  run.player.attackBuffer = capped(run.player.attackBuffer, 0.18);
+  run.player.guardTime = capped(run.player.guardTime, 0.24);
+  run.player.soulTime = capped(run.player.soulTime, 2);
+  run.player.artBuffer = capped(run.player.artBuffer, 0.18);
+  run.player.potionBuffer = capped(run.player.potionBuffer, 0.18);
+  run.player.manaPotionBuffer = capped(run.player.manaPotionBuffer, 0.18);
+  run.player.boltDeniedCd = capped(run.player.boltDeniedCd, 0.25);
   run.player.pendingWeapon =
     typeof run.player.pendingWeapon === 'number' &&
     Number.isInteger(run.player.pendingWeapon) &&
@@ -572,17 +576,17 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.pendingBomb = run.player.pendingBomb === true ? true : undefined;
   run.player.pendingTrap = run.player.pendingTrap === true ? true : undefined;
   run.player.pendingRage = run.player.pendingRage === true ? true : undefined;
-  run.player.boltBuffer = counter(run.player.boltBuffer);
-  run.player.dashBuffer = counter(run.player.dashBuffer);
-  run.player.stagger = counter(run.player.stagger);
+  run.player.boltBuffer = capped(run.player.boltBuffer, 0.18);
+  run.player.dashBuffer = capped(run.player.dashBuffer, 0.18);
+  run.player.stagger = capped(run.player.stagger, 0.45);
   // Combo state indexes weapon.steps on the first swing; a fractional or
   // string index from a hand-edited save would throw on that attack.
   const steps = weaponDef(run.player.weapon).steps.length;
   const combo = Math.floor(counter(run.player.combo));
   run.player.combo = Math.min(combo, Math.max(0, steps - 1));
-  run.player.comboWindow = counter(run.player.comboWindow);
-  run.player.swingTime = counter(run.player.swingTime);
-  run.player.swingDuration = counter(run.player.swingDuration);
+  run.player.comboWindow = capped(run.player.comboWindow, 0.4);
+  run.player.swingDuration = capped(run.player.swingDuration, 1.35);
+  run.player.swingTime = Math.min(counter(run.player.swingTime), run.player.swingDuration);
   run.player.swingHitDone = run.player.swingHitDone === true;
   run.player.clutchUsed = run.player.clutchUsed === true;
   // A corrupt knockback would make moveAndCollide step NaN times and freeze
@@ -598,9 +602,9 @@ export function restoreRun(data: unknown): RunState | undefined {
       : 11;
   run.player.dashDirX = signed(run.player.dashDirX);
   run.player.dashDirY = signed(run.player.dashDirY);
-  run.player.dashTime = counter(run.player.dashTime);
-  run.player.invulnerable = counter(run.player.invulnerable);
-  run.player.hurtFlash = counter(run.player.hurtFlash);
+  run.player.dashTime = capped(run.player.dashTime, 0.17);
+  run.player.invulnerable = capped(run.player.invulnerable, 2);
+  run.player.hurtFlash = capped(run.player.hurtFlash, 0.25);
   run.player.aim = signed(run.player.aim);
   run.player.swingAim = signed(run.player.swingAim);
   run.player.dashGrazes = idList(run.player.dashGrazes);
@@ -652,7 +656,7 @@ export function restoreRun(data: unknown): RunState | undefined {
     run.player.traps = supply(run.player.traps, caps.maxTraps ?? 3);
   }
   run.player.status = normalizeStatus(run.player.status);
-  run.player.burnCarry = counter(run.player.burnCarry);
+  run.player.burnCarry = counter(run.player.burnCarry) % 1;
   run.player.rage = normalizeRage(run.player.rage);
   // A snapshot written before checkpoint banking has no bank; treat it as empty.
   run.bankedRelics = Array.isArray(run.bankedRelics)

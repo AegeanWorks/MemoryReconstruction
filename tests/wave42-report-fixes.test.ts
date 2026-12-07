@@ -436,7 +436,7 @@ describe('wave42 relics: kit, rolls, sets, mods', () => {
     expect(vaultCarryPlan(meta).get('scavenger_vest')).toBe('bag');
   });
 
-  it('refuses to attune a stance-dark relic, and dark attuned stays home', () => {
+  it('refuses to attune a stance-dark relic, and dark attuned rides in the bag', () => {
     expect(attuneRelic(progress({ vault: ['void_cleaver'], startingWeapon: 'sword' }), 'void_cleaver')).toBeUndefined();
     const run = createExpedition(
       7,
@@ -445,7 +445,7 @@ describe('wave42 relics: kit, rolls, sets, mods', () => {
       progress({ vault: ['void_cleaver'], attunedRelic: 'void_cleaver', startingWeapon: 'sword' })
     );
     expect(run.player.equipment.weapon?.defId).not.toBe('void_cleaver');
-    expect(run.player.inventory.some((i) => i.defId === 'void_cleaver')).toBe(false);
+    expect(run.player.inventory.some((i) => i.defId === 'void_cleaver')).toBe(true);
   });
 
   it('rolls slot-uniform shares inside rarity pools', () => {

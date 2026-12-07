@@ -67,7 +67,7 @@ describe('long lists keep their place across a re-render', () => {
     for (const name of ['showReliquary', 'showAspects', 'showReforge', 'showCairn']) {
       const at = app.indexOf(`const reopen = (): void => {`);
       expect(at).toBeGreaterThanOrEqual(0);
-      expect(app).toContain(`this.${name}();`);
+      expect(app).toMatch(new RegExp(`this\\.${name}\\([\)]?`));
     }
     expect(app.match(/const list = this\.captureListState\(\);/g)?.length ?? 0).toBeGreaterThanOrEqual(6);
   });

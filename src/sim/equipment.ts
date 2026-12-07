@@ -24,7 +24,7 @@ export interface EquipmentDef {
 export interface EquipmentItem {
   uid: number;
   defId: string;
-  /** Permanent reforge ranks from the Sanctuary, 0..3. */
+  /** Permanent reforge ranks from the Sanctuary, 0..5. */
   rank?: number;
 }
 
@@ -49,7 +49,7 @@ export interface SparkleLookData {
   size: number;
 }
 
-/** Sparkle for a reforge rank (0..3): no sparkle unranked, then ever brighter. */
+/** Sparkle for a reforge rank (0..5): no sparkle unranked, then ever brighter. */
 export function reforgeSparkle(rank: number): SparkleLookData {
   const level = Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank)));
   return { stars: level * 2, size: 6 + level * 2 };

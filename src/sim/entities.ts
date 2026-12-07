@@ -361,6 +361,8 @@ export interface Hazard {
    * them; they arm once the player steps clear, then treat everyone equally.
    */
   safePlayer?: boolean;
+  /** True for traps the player laid: enemy-side damage scales with melee. */
+  playerPlaced?: boolean;
 }
 
 /** One frame of player intent, produced by the input layer or a test. */

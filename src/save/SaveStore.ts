@@ -932,6 +932,10 @@ export function dropPhantomRelics(meta: Meta): Meta {
     meta.attunedRelic && equipmentExists(meta.attunedRelic) && vault.includes(meta.attunedRelic)
       ? meta.attunedRelic
       : null;
+  // A phantom favour id would invisibly lock the favour slot until the next
+  // expedition; only real residents may hold it.
+  const NPC_IDS = new Set(QUESTS.map((q) => q.npcId));
+  const favour = meta.favour && NPC_IDS.has(meta.favour) ? meta.favour : null;
   // A rank belongs to a relic the vault still holds: selling or handing one
   // over deletes its rank, and an older save could keep the rank of a relic it
   // no longer owns, which would hand the next copy back already forged.
@@ -949,9 +953,10 @@ export function dropPhantomRelics(meta: Meta): Meta {
   const unchanged =
     vault.length === meta.vault.length &&
     attunedRelic === meta.attunedRelic &&
+    favour === meta.favour &&
     Object.keys(relicRanks).length === Object.keys(meta.relicRanks).length &&
     Object.entries(relicRanks).every(([id, rank]) => meta.relicRanks[id] === rank);
-  const base = unchanged ? meta : { ...meta, vault, attunedRelic, relicRanks };
+  const base = unchanged ? meta : { ...meta, vault, attunedRelic, favour, relicRanks };
   // Legacy fixups, applied on every load (idempotent because the tier/
   // checkpoint they read are zeroed/raised in the returned object):
   // paid dash tiers from the old Training Yard are refunded, and a v1

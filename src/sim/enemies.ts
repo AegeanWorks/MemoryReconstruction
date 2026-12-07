@@ -99,6 +99,16 @@ export function lungeRange(def: EnemyDef): number {
   return Math.round(lungeSpeed(def) * ACTIVE.lunge);
 }
 
+/** Lunge threat reach: centre travel plus contact radii, for the telegraph lane. */
+export function lungeThreatRange(def: EnemyDef): number {
+  return lungeRange(def) + def.radius + 15;
+}
+
+/** Dash-strike threat reach: centre travel plus contact radii, for the lane. */
+export function dashStrikeThreatRange(def: EnemyDef): number {
+  return dashStrikeRange(def) + def.radius + 15;
+}
+
 /** Bosses that fight at blade range instead of caster distance. */
 export function isMeleeBossId(defId: string): boolean {
   return (
@@ -523,9 +533,19 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
       break;
     }
     default: {
-      // melee and brute close in.
-      if (dist > reach * 0.75) step(arena, enemy, toward.x, toward.y, def.speed, dt);
-      if (enemy.cooldown <= 0 && dist <= reach + (def.archetype === 'brute' ? 30 : 8)) {
+      // Melee and brute close in; three behaviors keep their names meaningful:
+      // relentless presses through the trade band, territorial guards its
+      // patch, and sound hunters search slower without line of sight.
+      const press = def.behavior === 'relentless';
+      const holdGround = def.behavior === 'territorial';
+      const searchSlow = def.behavior === 'sound_hunter' && !sight;
+      const stopAt = reach * (press ? 0.45 : 0.75);
+      if (dist > stopAt && !(holdGround && dist > 300))
+        step(arena, enemy, toward.x, toward.y, def.speed * (searchSlow ? 0.6 : 1), dt);
+      if (
+        enemy.cooldown <= 0 &&
+        dist <= reach + (def.archetype === 'brute' ? 30 : press ? 18 : 8)
+      ) {
         beginWindup(arena, enemy, def.archetype === 'brute' ? 'slam' : 'strike');
       }
     }
@@ -554,8 +574,12 @@ function summonCount(arena: Arena, boss: Enemy): number {
 }
 
 /** A blink may only land on open floor inside the room the fight is in. */
-function validBlinkLanding(arena: Arena, x: number, y: number): boolean {
-  return !arena.grid.isSolidAtPixel(x, y) && arena.roomBoundsAt(x, y) !== undefined;
+function validBlinkLanding(arena: Arena, x: number, y: number, enemy?: Enemy): boolean {
+  if (arena.grid.isSolidAtPixel(x, y) || arena.roomBoundsAt(x, y) === undefined) return false;
+  if (!enemy) return true;
+  const home =
+    arena.roomBoundsAt(enemy.x, enemy.y) ?? arena.roomBoundsAt(arena.player.x, arena.player.y);
+  return !home || (x >= home.x && x <= home.x + home.w && y >= home.y && y <= home.y + home.h);
 }
 
 /**
@@ -567,12 +591,12 @@ export function blinkLanding(arena: Arena, enemy: Enemy): { x: number; y: number
   let a = arena.rng.range(0, Math.PI * 2);
   let tx = p.x + Math.cos(a) * 58;
   let ty = p.y + Math.sin(a) * 58;
-  for (let i = 0; i < 8 && !validBlinkLanding(arena, tx, ty); i++) {
+  for (let i = 0; i < 8 && !validBlinkLanding(arena, tx, ty, enemy); i++) {
     a = arena.rng.range(0, Math.PI * 2);
     tx = p.x + Math.cos(a) * 58;
     ty = p.y + Math.sin(a) * 58;
   }
-  if (!validBlinkLanding(arena, tx, ty)) return { x: enemy.x, y: enemy.y };
+  if (!validBlinkLanding(arena, tx, ty, enemy)) return { x: enemy.x, y: enemy.y };
   return { x: tx, y: ty };
 }
 
@@ -844,7 +868,7 @@ function launch(arena: Arena, enemy: Enemy): void {
       }
       const oldX = enemy.x;
       const oldY = enemy.y;
-      if (validBlinkLanding(arena, tx, ty)) {
+      if (validBlinkLanding(arena, tx, ty, enemy)) {
         enemy.x = tx;
         enemy.y = ty;
         arena.emit({ type: 'blink', x: oldX, y: oldY, toX: tx, toY: ty });

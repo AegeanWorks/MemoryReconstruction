@@ -620,7 +620,12 @@ export class World implements Arena {
       { id: 'mana', name: 'Mana draught', detail: 'One blue flask.', cost: 30 + 4 * d },
       { id: 'bomb', name: 'Bomb bundle', detail: 'Two bombs.', cost: 40 + 4 * d },
       { id: 'trap', name: 'Trap bundle', detail: 'Two traps.', cost: 40 + 4 * d },
-      { id: 'relic', name: 'Merchant relic', detail: 'A relic from the road.', cost: 60 + 12 * d },
+      {
+        id: 'relic',
+        name: 'Merchant relic',
+        detail: 'A relic from the road.',
+        cost: 60 + 12 * Math.min(d, 12),
+      },
     ];
     return lines.map((item) => ({
       ...item,
@@ -1222,8 +1227,22 @@ export class World implements Arena {
 
   /** Places the resident and the doorway back to the hub in this one room. */
   private placeBuilding(building: SanctuaryBuilding, restorationLevel = 0): void {
+    const STATION_LABELS: Record<string, string> = {
+      armory: 'Reforge',
+      hearth: 'Restore the Sanctuary',
+      bulwark: 'Aspect Shrine',
+      training: 'Training Yard',
+    };
     for (const item of [...building.decor, ...restorationDecor(building, restorationLevel)]) {
       const p = spotToPixels(item);
+      if (item.prop.startsWith('station_')) {
+        const structureId = item.prop.slice('station_'.length);
+        this.addInteractable('structure', p.x, p.y, 0, {
+          structureId,
+          label: STATION_LABELS[structureId] ?? structureId,
+        });
+        continue;
+      }
       this.decor.push({
         x: p.x,
         y: p.y,
@@ -1528,6 +1547,7 @@ export class World implements Arena {
       p.x = spot.x;
       p.y = spot.y;
       p.invulnerable = Math.max(p.invulnerable, 1);
+      p.soulTime = Math.max(p.soulTime ?? 0, 1);
       this.visited[boss.id] = true;
       this.emit({ type: 'blink', x: fromX, y: fromY, toX: spot.x, toY: spot.y });
       this.emit({ type: 'notice', text: this.rng.pick(FERRYMAN_LINES) });
@@ -2039,7 +2059,7 @@ export class World implements Arena {
 
     const base = enemy.isBoss ? 30 : this.rng.int(1, 3) + (enemy.elite ? 5 : 0);
     const surge = this.rollSurge();
-    const shards = Math.round(base * flow * surge.factor * difficultyMultiplier(run.difficulty));
+    const shards = Math.round(base * flow * surge.factor);
     const dropPos = this.safeDropPosition(enemy.x, enemy.y);
     this.dropShards(dropPos.x, dropPos.y, shards);
     if (surge.kind) {
@@ -2224,7 +2244,15 @@ export class World implements Arena {
     return { factor: 1 };
   }
 
+  /** Melee-growth scale (capped) for player-owned burn, bombs and traps. */
+  private playerMeleeScale(): number {
+    return Math.min(2.5, Math.max(1, this.player.stats.meleeDamage / BASE_STATS.meleeDamage));
+  }
+
   private dropShards(x: number, y: number, total: number): void {
+    // Every shard faucet (kills, chests, rooms, hazards) scales by difficulty
+    // at this one point; kill shards no longer pre-multiply.
+    total = Math.round(total * difficultyMultiplier(this.run.difficulty));
     // Ember Tide (daily or omen) fences every drop a little richer.
     if (activeModifier(this.run) === 'ember_tide') total = Math.round(total * 1.25);
     // Several small shards scatter and then home in, which reads better than one big drop.
@@ -2297,7 +2325,11 @@ export class World implements Arena {
       enemy.status = tick.status;
       // A frost caster sings a chilling verse: a frozen burst on a slow pulse,
       // so the walker is caught in bursts rather than rooted for the whole fight.
-      if (enemy.def.behavior === 'chill_caster' && enemy.state !== 'dying') {
+      if (
+        enemy.def.behavior === 'chill_caster' &&
+        enemy.state !== 'dying' &&
+        enemy.state !== 'spawning'
+      ) {
         enemy.chill = (enemy.chill ?? CHILL_PERIOD) - dt;
         if (enemy.chill <= 0) {
           enemy.chill = CHILL_PERIOD;
@@ -2312,6 +2344,7 @@ export class World implements Arena {
       if (
         enemy.def.behavior === 'slow_aura' &&
         enemy.state !== 'dying' &&
+        enemy.state !== 'spawning' &&
         Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y) <= SLOW_AURA_RADIUS
       )
         this.player.status = applyStatus(this.player.status ?? NO_STATUS, 'mud', 0.35);
@@ -2320,10 +2353,7 @@ export class World implements Arena {
       if (tick.burnDamage > 0 && enemy.state !== 'dying' && enemy.state !== 'spawning') {
         // Enemy burn scales with the walker's melee growth (capped) so the
         // ember identity does not evaporate by mid-game; player burn is flat.
-        const burnScale = Math.min(
-          2.5,
-          Math.max(1, this.player.stats.meleeDamage / BASE_STATS.meleeDamage)
-        );
+        const burnScale = this.playerMeleeScale();
         const carry = (enemy.burnCarry ?? 0) + tick.burnDamage * burnScale;
         const whole = Math.floor(carry + 1e-9);
         enemy.burnCarry = carry - whole;
@@ -2443,6 +2473,7 @@ export class World implements Arena {
       for (const e of this.enemies)
         if (
           e.state !== 'dying' &&
+          e.state !== 'spawning' &&
           !(effect === 'freeze' && (e.shatterGuard ?? 0) > 0) &&
           Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius
         )
@@ -2535,7 +2566,13 @@ export class World implements Arena {
     }
     for (const e of this.enemies)
       if (e.state !== 'dying' && Math.hypot(e.x - h.x, e.y - h.y) <= h.radius + e.radius) {
-        this.hazardHit(e, h.x, h.y, h.damage, 60);
+        this.hazardHit(
+          e,
+          h.x,
+          h.y,
+          h.playerPlaced ? Math.round(h.damage * this.playerMeleeScale()) : h.damage,
+          60
+        );
         if (h.kind === 'flame') e.status = applyStatus(e.status ?? NO_STATUS, 'burn');
         if (h.kind === 'poison') e.status = applyStatus(e.status ?? NO_STATUS, 'mud');
       }
@@ -2609,6 +2646,7 @@ export class World implements Arena {
       maxHp: 0,
       disabled: false,
       safePlayer: true,
+      playerPlaced: true,
     });
   }
 
@@ -2646,7 +2684,13 @@ export class World implements Arena {
       );
     for (const e of this.enemies)
       if (e.state !== 'dying' && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius)
-        this.hazardHit(e, b.x, b.y, Math.round(b.damage * (b.owner === 'player' ? 1 : 0.7)), 240);
+        this.hazardHit(
+          e,
+          b.x,
+          b.y,
+          Math.round(b.damage * (b.owner === 'player' ? this.playerMeleeScale() : 0.7)),
+          240
+        );
     // Chain reaction: nearby bombs light off almost immediately.
     for (const other of this.bombs)
       if (Math.hypot(other.x - b.x, other.y - b.y) <= b.radius * 1.2)
@@ -2873,6 +2917,7 @@ export class World implements Arena {
     this.player.x = spot.x;
     this.player.y = spot.y;
     this.player.invulnerable = Math.max(this.player.invulnerable, 1);
+    this.player.soulTime = Math.max(this.player.soulTime ?? 0, 1);
     this.visited[targetRoom.id] = true;
     target.used = true;
     this.emit({ type: 'blink', x: fromX, y: fromY, toX: spot.x, toY: spot.y });

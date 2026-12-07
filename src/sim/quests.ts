@@ -819,8 +819,15 @@ function maybeTrustGift(
   excludeId?: string
 ): string | undefined {
   if (newTrust < 3 || gifted.has(npcId)) return undefined;
-  // A parting gift must never be the relic just handed over or just awarded.
-  const gift = EQUIPMENT.map((def) => def.id).find((id) => id !== excludeId && !vault.has(id));
+  // A parting gift must never be the relic just handed over or just awarded,
+  // and never a commission relic another resident is waiting on.
+  const commissionIds = new Set([
+    ...Object.values(RELIC_REQUESTS).map((r) => r.defId),
+    ...Object.values(RELIC_REQUESTS_2).map((r) => r.defId),
+  ]);
+  const gift = EQUIPMENT.map((def) => def.id).find(
+    (id) => id !== excludeId && !vault.has(id) && !commissionIds.has(id)
+  );
   if (gift) {
     vault.add(gift);
     gifted.add(npcId);

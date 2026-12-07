@@ -114,7 +114,10 @@ describe('sanctuary rooms', () => {
       const resident = pixel(INTERIOR_RESIDENT);
       expect(npcs[0].x).toBeCloseTo(resident.x);
       expect(npcs[0].y).toBeCloseTo(resident.y);
-      expect(w.decor.length).toBe(building.decor.length);
+      // Station props are interactables now, not decor (wave 46).
+      expect(w.decor.length).toBe(
+        building.decor.filter((d) => !d.prop.startsWith('station_')).length
+      );
     }
   });
 

@@ -27,6 +27,7 @@ import {
   npcStories,
 } from '../src/sim/quests';
 import { permanentBonusStacks } from '../src/sim/bonuses';
+import { refreshStats } from '../src/sim/player';
 import { defaultMeta, recordRun } from '../src/save/SaveStore';
 import { EQUIPMENT, isJunkCommon } from '../src/sim/equipment';
 
@@ -198,12 +199,12 @@ describe('wave45 enemies and bosses', () => {
 
   it('smooths boss health within a quarter step', () => {
     const expected: Record<string, number> = {
-      crystal_golem: 225,
-      crystal_guardian: 225,
-      drowned_blademaster: 320,
+      crystal_golem: 190,
+      crystal_guardian: 210,
+      drowned_blademaster: 280,
       forgotten: 440,
-      mire_sovereign: 348,
-      thorn_matriarch: 312,
+      mire_sovereign: 410,
+      thorn_matriarch: 330,
       storm_warlord: 360,
       hive_queen: 350,
       dread_champion: 327,
@@ -516,20 +517,19 @@ describe('wave45 relics late fixes', () => {
     expect(isJunkCommon({ uid: 1, defId: 'scavenger_vest' })).toBe(true);
   });
 
-  it('does not heal from reversible max-stat dances', () => {
+  it('preserves the health fraction across reversible max-stat dances', () => {
     const w = freshWorld();
     const p = w.player;
     p.weapon = 'greatsword';
     p.equipment.armor = { uid: 1, defId: 'colossus_plate' };
-    const { refreshStats } = { refreshStats: (pl: typeof p) => undefined };
-    void refreshStats;
+    refreshStats(p);
     p.health = p.stats.maxHealth - 30;
-    const damaged = p.health;
-    // Switch away and back: the dance must not restore the damage.
+    const fraction = p.health / p.stats.maxHealth;
+    // Switch away and back: the dance must not raise the health fraction.
     w.step({ ...NO_INPUT, weapon: 0 }, DT);
     w.step({ ...NO_INPUT, weapon: 2 }, DT);
     for (let i = 0; i < 10; i++) w.step(NO_INPUT, DT);
-    expect(p.health).toBeLessThanOrEqual(damaged);
+    expect(p.health / p.stats.maxHealth).toBeLessThanOrEqual(fraction + 0.01);
   });
 
   it('buys the merchant relic when the bag holds junk to swap', () => {

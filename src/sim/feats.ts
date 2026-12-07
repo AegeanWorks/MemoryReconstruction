@@ -382,21 +382,27 @@ export function scoreRun(run: RunState, won: boolean): ScoreBreakdown {
     { label: 'Surges', value: s.surges * 50 },
   ];
   if (won) parts.push({ label: 'Victory', value: 1000 });
-  const raw = parts.reduce((sum, part) => sum + part.value, 0);
+  // The Depth part is a yardstick, not earnings: it stays unmultiplied so
+  // scores compare across difficulties. Only performance parts scale.
+  const depthPart = parts[0].value;
+  const perfRaw = parts.slice(1).reduce((sum, part) => sum + part.value, 0);
   const mult = difficultyMultiplier(run.difficulty);
-  const total = Math.round(raw * mult);
-  if (mult !== 1 && raw > 0) {
+  const total = depthPart + Math.round(perfRaw * mult);
+  if (mult !== 1 && perfRaw > 0) {
     // The end screens print these parts, so they must reconstruct the total
-    // exactly (ADR-035). Largest-remainder apportionment keeps every value
-    // non-negative while absorbing the rounding difference.
-    const exact = parts.map((part) => (part.value * total) / raw);
+    // exactly (ADR-035). Largest-remainder apportionment keeps every
+    // non-Depth value non-negative while absorbing the rounding difference.
+    const perfTotal = total - depthPart;
+    const exact = parts.slice(1).map((part) => (part.value * perfTotal) / perfRaw);
     const whole = exact.map(Math.floor);
-    const remainder = total - whole.reduce((sum, value) => sum + value, 0);
+    const remainder = perfTotal - whole.reduce((sum, value) => sum + value, 0);
     const ranked = exact
       .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
       .sort((a, b) => b.fraction - a.fraction);
     for (const { index } of ranked.slice(0, remainder)) whole[index]++;
-    parts.forEach((part, index) => (part.value = whole[index]));
+    parts.forEach((part, index) => {
+      if (index > 0) part.value = whole[index - 1];
+    });
   }
   return { total, parts };
 }

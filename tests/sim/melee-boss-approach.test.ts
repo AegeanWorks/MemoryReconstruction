@@ -3,6 +3,7 @@ import { NO_INPUT } from '../../src/sim/entities';
 import { BOSS_PATTERNS, isMeleeBossId } from '../../src/sim/enemies';
 import { createRun } from '../../src/sim/run';
 import { World } from '../../src/sim/world';
+import { Tile } from '../../src/sim/tiles';
 
 const DT = 1 / 60;
 const MELEE_MOVES = new Set(['combo', 'dashStrike']);
@@ -13,7 +14,8 @@ function holdDistance(bossId: string): number {
   run.depth = 7;
   const world = new World(run);
   world.enemies.length = 0;
-  const room = world.floor.rooms[world.floor.startRoom];
+  world.grid.tiles.fill(Tile.Floor);
+  const room = world.floor.rooms.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a));
   const cx = (room.x + room.w / 2) * 32;
   const cy = (room.y + room.h / 2) * 32;
   const p = world.player;

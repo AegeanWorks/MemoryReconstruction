@@ -41,6 +41,23 @@ export const QUEST_PERMANENT_BONUSES: Readonly<Record<string, PermanentBonus>> =
 };
 
 /** Carrying a resident to three full hearts pays this stack forever after. */
+/** Secondary upgrade a saturated favour stack spills into (per resident). */
+export const FAVOUR_SPILL: Readonly<Record<string, string>> = {
+  archivist: 'brutal',
+  smith: 'haste',
+  gardener: 'vigor',
+  warden: 'aegis',
+  lamplighter: 'channel',
+  hearthkeeper: 'vigor',
+};
+
+/** Secondary upgrade a saturated meditation-boon stack spills into. */
+export const BOON_SPILL: Readonly<Record<string, string>> = {
+  vitality: 'vigor',
+  edge: 'haste',
+  flow: 'channel',
+};
+
 export const HEART_MAX_BONUSES: Readonly<Record<string, PermanentBonus>> = {
   archivist: { upgrade: 'precision', text: 'Full trust: +8% critical chance every expedition' },
   smith: { upgrade: 'edge', text: 'Full trust: +18% melee damage every expedition' },

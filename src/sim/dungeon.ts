@@ -261,6 +261,7 @@ function ensureSpur(
     const distances = cellDistances(curCells.length, curLinks);
     const occupied = new Map(curCells.map((c, i) => [cellKey(c), i]));
     const candidates: Array<{ cell: Cell; host: number; score: number }> = [];
+    const secondPass: Array<{ cell: Cell; host: number; score: number }> = [];
     for (let y = 0; y < GRID_H; y++) {
       for (let x = 0; x < GRID_W; x++) {
         if (occupied.has(cellKey({ x, y }))) continue;
@@ -277,16 +278,34 @@ function ensureSpur(
           .filter(([dx, dy]) => x + dx >= 0 && y + dy >= 0 && x + dx < GRID_W && y + dy < GRID_H)
           .map(([dx, dy]) => occupied.get(cellKey({ x: x + dx, y: y + dy })))
           .filter((i): i is number => i !== undefined);
-        if (hosts.length !== 1) continue;
-        const host = hosts[0];
-        if ((deg[host] ?? 0) < 2) continue;
-        candidates.push({ cell: { x, y }, host, score: distances[host] ?? 0 });
+        const eligible = hosts.filter((h) => (deg[h] ?? 0) >= 2);
+        if (hosts.length === 1) {
+          if (eligible.length === 1)
+            candidates.push({ cell: { x, y }, host: hosts[0], score: distances[hosts[0]] ?? 0 });
+        } else if (hosts.length >= 2 && eligible.length > 0) {
+          // Second pass (stall floors only): a concavity cell touching two
+          // or more rooms links to its farthest degree>=2 neighbour; the
+          // other adjacencies stay unlinked, as grid loops already allow.
+          const host = eligible.reduce((bestH, h) =>
+            (distances[h] ?? 0) > (distances[bestH] ?? 0) ? h : bestH
+          );
+          secondPass.push({ cell: { x, y }, host, score: distances[host] ?? 0 });
+        }
       }
     }
     // Spread spurs over distinct hosts first, so one hub does not collect
-    // every detour; fall back to any host when none are unused.
+    // every detour; fall back to any host when none are unused. The
+    // multi-host pool only opens when no single-host candidate exists.
     const fresh = candidates.filter((c) => !usedHosts.has(c.host));
-    const pool = fresh.length > 0 ? fresh : candidates;
+    const freshSecond = secondPass.filter((c) => !usedHosts.has(c.host));
+    const pool =
+      fresh.length > 0
+        ? fresh
+        : candidates.length > 0
+          ? candidates
+          : freshSecond.length > 0
+            ? freshSecond
+            : secondPass;
     const chosen = pool.reduce<(typeof pool)[number] | undefined>(
       (bestC, c) => (!bestC || c.score > bestC.score ? c : bestC),
       undefined
@@ -319,9 +338,9 @@ function layoutCells(rng: Rng, layout: MapLayout, target: number): Cell[] {
             : layout === 'clover'
               ? cloverCells()
               : layout === 'terrace'
-                ? terraceCells()
+                ? terraceCells(target)
                 : layout === 'atoll'
-                  ? atollCells()
+                  ? atollCells(target)
                   : layout === 'spire'
                     ? spireCells(rng)
                     : spineCells(rng, target);
@@ -341,11 +360,21 @@ function layoutCells(rng: Rng, layout: MapLayout, target: number): Cell[] {
  * A drowned atoll: two arcs of islets around an open lagoon with a single
  * mouth to the east. Built for the Tideways, where the water took the middle.
  */
-function atollCells(): Cell[] {
+function atollCells(target = 13): Cell[] {
   const cells: Cell[] = [];
   for (let x = 1; x <= 5; x++) cells.push({ x, y: 1 });
   cells.push({ x: 1, y: 2 }, { x: 1, y: 3 }, { x: 5, y: 2 });
   for (let x = 1; x <= 5; x++) cells.push({ x, y: 4 });
+  // Honour the plan target by trimming the mouth ends first, then the bulge.
+  for (const mouth of [
+    { x: 5, y: 2 },
+    { x: 5, y: 1 },
+    { x: 5, y: 4 },
+  ]) {
+    if (cells.length <= target) break;
+    const at = cells.findIndex((c) => c.x === mouth.x && c.y === mouth.y);
+    if (at >= 0) cells.splice(at, 1);
+  }
   return cells;
 }
 
@@ -393,7 +422,7 @@ function cloverCells(): Cell[] {
 }
 
 /** A back-and-forth terrace: long runs joined at alternating ends. */
-function terraceCells(): Cell[] {
+function terraceCells(target = 14): Cell[] {
   const cells: Cell[] = [];
   const seen = new Set<number>();
   const push = (x: number, y: number): void => {
@@ -408,7 +437,8 @@ function terraceCells(): Cell[] {
   for (let x = 5; x >= 1; x--) push(x, 3);
   push(1, 4);
   for (let x = 1; x <= 3; x++) push(x, 4);
-  return cells;
+  // Honour the plan target: the tail drops first (builder order is path order).
+  return cells.slice(0, Math.max(11, Math.min(14, target)));
 }
 
 /** Hollow rectangle: a loop the player can circle, with a far opposite corner. */

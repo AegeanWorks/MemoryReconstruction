@@ -112,7 +112,9 @@ describe('wave36: restorations visibly change the interiors', () => {
       building: 'smith',
       restorations: { armory: 2 },
     });
-    expect(bare.decor.length).toBe(smith.decor.length);
+    expect(bare.decor.length).toBe(
+      smith.decor.filter((d) => !d.prop.startsWith('station_')).length
+    );
     expect(restored.decor.length).toBeGreaterThan(bare.decor.length);
     expect(app).toContain('restorations: this.meta.restorations');
   });
