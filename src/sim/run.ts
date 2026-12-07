@@ -607,6 +607,13 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.dashDirX = clampSigned(run.player.dashDirX, 1);
   run.player.dashDirY = clampSigned(run.player.dashDirY, 1);
   run.player.dashTime = capped(run.player.dashTime, 0.17);
+  run.player.interactBuffer = capped(run.player.interactBuffer, 0.18);
+  run.player.swingRage = Number.isFinite(run.player.swingRage)
+    ? Math.max(0, Number(run.player.swingRage))
+    : 1;
+  run.player.dashRage = Number.isFinite(run.player.dashRage)
+    ? Math.max(0, Number(run.player.dashRage))
+    : 1;
   run.player.invulnerable = capped(run.player.invulnerable, 2);
   run.player.hurtFlash = capped(run.player.hurtFlash, 0.25);
   run.player.aim = signed(run.player.aim);

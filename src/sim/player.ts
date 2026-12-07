@@ -5,7 +5,7 @@ import { angleBetween, inArc, rollDamage, type Arena } from './combat';
 import type { InputFrame, Player } from './entities';
 import { hasLineOfSight, moveAndCollide } from './physics';
 import { NO_STATUS, applyStatus, moveScale } from './status';
-import { cycleRage, normalizeRage, rageAttackScale } from './rage';
+import { cycleRage, normalizeRage, rageAttackScale, rageDamageScale } from './rage';
 import { applyAspect } from './aspects';
 import { applyEquipment, emptyEquipment, type EquipmentSlots } from './equipment';
 import { computeStats } from './upgrades';
@@ -415,6 +415,7 @@ function startDash(arena: Arena, dirX: number, dirY: number): void {
   p.dashTime = DASH_TIME;
   p.dashDirX = dirX;
   p.dashDirY = dirY;
+  p.dashRage = rageDamageScale(p.rage ?? 'none');
   p.dashHits = [];
   p.dashGrazes = [];
   p.invulnerable = Math.max(p.invulnerable, DASH_IFRAMES);
@@ -435,7 +436,8 @@ function updateDash(arena: Arena, dt: number): void {
   p.action = 'dash';
   // The Long Stride upgrade widens the same short dash instead of lengthening
   // its i-frames: the walker covers more ground in the same committed time.
-  const speed = DASH_SPEED * p.stats.dashDistance;
+  // A frozen or mudded walker dashes at their slowed rate, like enemy lunges.
+  const speed = DASH_SPEED * p.stats.dashDistance * moveScale(p.status ?? NO_STATUS);
   const fromX = p.x;
   const fromY = p.y;
   moveAndCollide(arena.grid, p, p.dashDirX * speed * dt, p.dashDirY * speed * dt);
@@ -458,7 +460,17 @@ function updateDash(arena: Arena, dt: number): void {
         p.stats.critChance,
         p.stats.critMultiplier
       );
-      arena.damageEnemy(enemy, hit.amount, 'dash', hit.crit, 120, false, p.dashDirX, p.dashDirY);
+      arena.damageEnemy(
+        enemy,
+        hit.amount,
+        'dash',
+        hit.crit,
+        120,
+        false,
+        p.dashDirX,
+        p.dashDirY,
+        p.dashRage
+      );
       continue;
     }
     // Slipping past a body without striking it is a near miss worth rewarding.
@@ -494,6 +506,7 @@ function fireBolt(arena: Arena): boolean {
       damage: s.boltDamage,
       life: 0.85,
       pierce: s.boltPierce,
+      rageScale: rageDamageScale(p.rage ?? 'none'),
     });
   }
   arena.emit({ type: 'bolt', x: p.x, y: p.y, angle: p.aim });
@@ -586,9 +599,13 @@ function useWeaponArt(arena: Arena): void {
     }
     struck += arena.hitHazards((ox + ex) / 2, (oy + ey) / 2, 62, p.stats.meleeDamage * 1.5);
     moveAndCollide(arena.grid, p, dx * 150, dy * 150);
-    // The pierce travels into the pack; grant the same i-frames as a dash.
-    p.invulnerable = Math.max(p.invulnerable, DASH_IFRAMES);
-    p.guardTime = Math.max(p.guardTime ?? 0, DASH_IFRAMES);
+    // The pierce travels into the pack; grant the same i-frames as a dash —
+    // but only when the walker actually travelled. A wall-hugging art that
+    // moves under a body's width is a stationary attack, not an evasion.
+    if (Math.hypot(p.x - ox, p.y - oy) >= 12) {
+      p.invulnerable = Math.max(p.invulnerable, DASH_IFRAMES);
+      p.guardTime = Math.max(p.guardTime ?? 0, DASH_IFRAMES);
+    }
     arena.emit({
       type: 'weaponArt',
       weapon: 'spear',
@@ -659,6 +676,8 @@ function startSwing(arena: Arena): void {
   p.combo = p.comboWindow > 0 ? (p.combo + 1) % weapon.steps.length : 0;
   p.swingDuration =
     weapon.steps[p.combo].duration / (p.stats.attackSpeed * rageAttackScale(p.rage ?? 'none'));
+  // Damage is committed with the swing, not read live at impact.
+  p.swingRage = rageDamageScale(p.rage ?? 'none');
   p.swingTime = 0;
   p.swingHitDone = false;
   p.swingLanded = 0;
@@ -710,7 +729,17 @@ function resolveSwing(arena: Arena): void {
       p.stats.critChance,
       p.stats.critMultiplier
     );
-    arena.damageEnemy(enemy, hit.amount, 'melee', hit.crit, step.knockback);
+    arena.damageEnemy(
+      enemy,
+      hit.amount,
+      'melee',
+      hit.crit,
+      step.knockback,
+      false,
+      undefined,
+      undefined,
+      p.swingRage
+    );
     if (p.aspect === 'ember' && p.combo === weapon.steps.length - 1 && enemy.health > 0)
       enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
     landed++;
@@ -743,7 +772,8 @@ function resolveSwing(arena: Arena): void {
           220,
           false,
           (enemy.x - cx) / swLen,
-          (enemy.y - cy) / swLen
+          (enemy.y - cy) / swLen,
+          p.swingRage
         );
         if (p.aspect === 'ember' && enemy.health > 0)
           enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);

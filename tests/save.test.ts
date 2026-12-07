@@ -229,10 +229,12 @@ describe('SaveStore', () => {
     run.player.shards = 100;
     run.stats.floorsRestored = 1;
     const meta = recordRun(defaultMeta(), run, false);
-    expect(meta.echoes).toBe(68);
+    // Wave 53: one restored floor unlocks 30 of the 50 shard-half cap,
+    // so the bank is 30 + 10 floors + 8 depth = 48.
+    expect(meta.echoes).toBe(48);
     expect(meta.checkpoint).toBe(3);
     const won = recordRun(defaultMeta(), run, true);
-    expect(won.echoes).toBe(168);
+    expect(won.echoes).toBe(148);
   });
 
   it('merges a run into meta progress', () => {

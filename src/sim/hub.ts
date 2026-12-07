@@ -512,7 +512,7 @@ export const ECHO_RULES = {
 /** The rule sentence shown before a run; its numbers are the ones echoBreakdown pays. */
 export function echoRuleNote(): string {
   return (
-    'An expedition banks half the shards you carry home (up to 600 carried — 300 echoes before the difficulty modifier, 375 on Nightmare, 240 on Story), plus ' +
+    'An expedition banks half the shards you carry home (up to 600 carried — 300 echoes before the difficulty modifier, 375 on Nightmare, 240 on Story; the shard cap grows with floors restored and reaches full after ten), plus ' +
     `${ECHO_RULES.perFloor} for each floor restored, ${ECHO_RULES.depthPerSection} for each section advanced beyond where you set out, ${ECHO_RULES.perGraze} per graze (up to ${ECHO_RULES.grazeEchoCap} echoes from grazes), ` +
     '10 echoes for reaching flow 5 and 20 at flow 10 (best streak) and ' +
     `${ECHO_RULES.victory} for a victory. Nightmare expeditions bank 25% more echoes; story expeditions bank 20% less.`
@@ -527,13 +527,14 @@ export function echoRuleNote(): string {
  */
 export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
   const s = run.stats;
+  // The shard cap is earned back by restoring floors: ten restored floors
+  // unlock the full cap, so a final-floor-only checkpoint run cannot farm a
+  // full bank home without playing the descent (wave 52 owner call).
+  const shardCap = Math.round(ECHO_RULES.shardEchoCap * Math.min(1, (s.floorsRestored ?? 0) / 10));
   const parts = [
     {
       label: 'Shards',
-      value: Math.min(
-        Math.floor(run.player.shards * ECHO_RULES.shardFraction),
-        ECHO_RULES.shardEchoCap
-      ),
+      value: Math.min(Math.floor(run.player.shards * ECHO_RULES.shardFraction), shardCap),
     },
     { label: 'Floors', value: s.floorsRestored * ECHO_RULES.perFloor },
     {

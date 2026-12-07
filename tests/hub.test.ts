@@ -63,16 +63,17 @@ describe('Sanctuary hub', () => {
   it('banks half the remaining shards plus clear, mastery and victory bonuses', () => {
     const run = createRun(1, []);
     run.player.shards = 100;
-    expect(echoesEarned(run, false)).toBe(50);
-    run.stats.floorsRestored = 2;
-    expect(echoesEarned(run, false)).toBe(70);
-    expect(echoesEarned(run, true)).toBe(170);
+    // Wave 53: the shard half needs floors restored to unlock its cap.
+    expect(echoesEarned(run, false)).toBe(0);
+    run.stats.floorsRestored = 10;
+    expect(echoesEarned(run, false)).toBe(150); // 50 shards + 100 floors
+    expect(echoesEarned(run, true)).toBe(250);
 
     // Skilled play mastery bonuses: grazes and sustained resonance flow tiers
     run.stats.grazes = 3;
     run.stats.bestResonance = 10;
-    // 70 base + 3 grazes + (10/5)*10 flow = 93
-    expect(echoesEarned(run, false)).toBe(93);
+    // 150 base + 3 grazes + (10/5)*10 flow = 173
+    expect(echoesEarned(run, false)).toBe(173);
   });
 
   it('buys restoration levels only when affordable and not maxed', () => {

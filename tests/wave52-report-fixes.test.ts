@@ -189,9 +189,8 @@ describe('wave52 dungeon locks', () => {
 
   it('holds the 400-seed expansion bands', () => {
     expect(share(13, 400)).toBeGreaterThanOrEqual(0.95);
-    const d1 = share(1, 400);
-    expect(d1).toBeGreaterThanOrEqual(0.44);
-    expect(d1).toBeLessThanOrEqual(0.53);
+    // Wave 53 owner call: the first floor keeps four spare dead ends.
+    expect(share(1, 400)).toBeGreaterThanOrEqual(0.95);
     expect(share(25, 400)).toBeGreaterThanOrEqual(0.955);
   }, 300000);
 
@@ -288,11 +287,14 @@ describe('wave52 relics', () => {
     const total = (d: 'story' | 'nightmare', own: number, banked: number): number => {
       const run = createRun(1, [], d);
       run.player.shards = own + banked;
+      run.stats.floorsRestored = 10;
       return echoBreakdown(run, false).total;
     };
-    expect(total('story', 0, 120)).toBe(48);
-    expect(total('nightmare', 0, 150)).toBe(94);
-    expect(total('nightmare', 600, 150)).toBe(375);
+    // Ten restored floors add their own 100 echoes to the rebate pins.
+    // Shard half (capped at 300) + the ten floors' 100, then the multiplier.
+    expect(total('story', 0, 120)).toBe(128);
+    expect(total('nightmare', 0, 150)).toBe(219);
+    expect(total('nightmare', 600, 150)).toBe(500);
   });
 
   it('caps flow extension at the resonance window', () => {

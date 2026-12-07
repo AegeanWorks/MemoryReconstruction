@@ -311,9 +311,10 @@ describe('wave46 dungeon', () => {
 });
 
 describe('wave46 progression', () => {
-  const banked = (shards: number, difficulty: 'normal' | 'nightmare' = 'normal') => {
+  const banked = (shards: number, difficulty: 'normal' | 'nightmare' = 'normal', floors = 10) => {
     const run = createRun(21, [], difficulty);
     run.player.shards = shards;
+    run.stats.floorsRestored = floors;
     return run;
   };
 
@@ -324,6 +325,9 @@ describe('wave46 progression', () => {
     expect(shardPart?.value).toBe(300);
     expect(parts.total).toBe(parts.parts.reduce((s, p) => s + p.value, 0));
     expect(echoBreakdown(banked(500), false).parts.find((p) => p.label === 'Shards')?.value).toBe(250);
+    // Wave 52: the cap is earned by restoring floors — one floor unlocks 30.
+    expect(echoBreakdown(banked(500, 'normal', 1), false).parts.find((p) => p.label === 'Shards')?.value).toBe(30);
+    expect(echoBreakdown(banked(500, 'normal', 0), false).parts.find((p) => p.label === 'Shards')).toBeUndefined();
     expect(echoRuleNote()).toContain('600');
   });
 

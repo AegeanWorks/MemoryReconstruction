@@ -33,9 +33,9 @@ describe('the echo settlement, line by line', () => {
   });
 
   it('leaves a bonus out rather than printing a zero row', () => {
-    const parts = echoBreakdown(banked(40), false);
-    expect(parts.parts.map((p) => p.label)).toEqual(['Shards']);
-    expect(parts.total).toBe(20);
+    const parts = echoBreakdown(banked(40, 1), false);
+    expect(parts.parts.map((p) => p.label)).toEqual(['Shards', 'Floors']);
+    expect(parts.total).toBe(30);
   });
 
   it('matches the number the end screens report', () => {

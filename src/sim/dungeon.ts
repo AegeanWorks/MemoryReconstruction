@@ -132,7 +132,9 @@ export function generateFloor(seed: number, depth: number, options: FloorOptions
   let links = options.bossOnly ? [] : linkCells(rng, cells, layout !== 'spine');
   let spurIndex = -1;
   if (!options.bossOnly && !options.finale && depth >= 1) {
-    const ensured = ensureSpur(cells, links, depth >= 2 ? 4 : 3);
+    // Every floor keeps four spare dead ends (wave 52 owner call): the first
+    // floor's three left its colosseum expanded on fewer than half of seeds.
+    const ensured = ensureSpur(cells, links, 4);
     cells = ensured.cells;
     links = ensured.links;
     spurIndex = ensured.spurIndex;

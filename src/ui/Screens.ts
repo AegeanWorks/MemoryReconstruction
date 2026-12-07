@@ -107,6 +107,7 @@ import {
   SANCTUARY_BUILDINGS,
   SANCTUARY_STATIONS,
   portraitForNpc,
+  type HubStationId,
 } from '../sim/sanctuary';
 import { computeStats, upgradeDef, type PlayerStats } from '../sim/upgrades';
 import { WEAPONS, weaponDef } from '../sim/weapons';
@@ -236,7 +237,7 @@ function stationHint(id: string, hint: string, restored: number): string {
 }
 
 /** The existing station sprite each Sanctuary place wears on its hub button. */
-const STATION_ART: Readonly<Record<string, string>> = {
+const STATION_ART: Readonly<Record<HubStationId, string>> = {
   restoration: 'hearth',
   training: 'training',
   meditation: 'meditation',
@@ -951,7 +952,7 @@ export function sanctuaryScreen(opts: {
     );
   });
 
-  const stationActions: Record<string, () => void> = {
+  const stationActions: Record<HubStationId, () => void> = {
     restoration: opts.onRestoration,
     training: opts.onTraining,
     meditation: opts.onMeditation,
@@ -963,7 +964,7 @@ export function sanctuaryScreen(opts: {
   };
 
   const stations = SANCTUARY_STATIONS.map((station) => {
-    const el = button('', () => stationActions[station.id]?.(), 'btn station-button');
+    const el = button('', () => stationActions[station.id](), 'btn station-button');
     el.dataset.station = station.id;
     el.setAttribute(
       'aria-label',

@@ -132,7 +132,12 @@ export interface RoomState {
   stormed?: boolean;
 }
 
+/** Station ids already reported as undispatched (one warning per id). */
+const WARNED_STATIONS = new Set<string>();
+
 const INTERACT_RADIUS = 44;
+/** How long a press made just out of reach waits for the walker to arrive. */
+const INTERACT_BUFFER = 0.18;
 /** Seconds between flow-field refreshes; the player moves under two tiles in that time. */
 const FLOW_REFRESH = 0.2;
 const HURT_IFRAMES = 0.75;
@@ -545,14 +550,14 @@ export class World implements Arena {
         dt
       );
       this.updateResident(dt);
-      if (input.interact) this.interact();
+      this.tryInteract(input.interact, dt);
       return;
     }
     this.run.stats.elapsed += dt;
 
     updatePlayer(this, input, dt);
     this.updatePlayerStatus(dt);
-    if (input.interact) this.interact();
+    this.tryInteract(input.interact, dt);
     this.updateRooms(dt);
     this.flowTimer -= dt;
     if (this.flowTimer <= 0 && this.enemies.length > 0) {
@@ -828,12 +833,15 @@ export class World implements Arena {
     knockback: number,
     preScaled = false,
     knockDirX?: number,
-    knockDirY?: number
+    knockDirY?: number,
+    rageScale?: number
   ): number {
     if (enemy.state === 'spawning' || enemy.state === 'dying') return 0;
     // A rage stance hits harder; its price is paid when the walker is struck.
+    // Committed attacks (swing/dash/bolt) pass the multiplier they captured,
+    // so toggling rage mid-flight cannot upgrade or downgrade them.
     if (source !== 'hazard' && !preScaled)
-      amount = Math.round(amount * rageDamageScale(this.player.rage ?? 'none'));
+      amount = Math.round(amount * (rageScale ?? rageDamageScale(this.player.rage ?? 'none')));
     // A frozen enemy takes a shatter bonus; melee spends the freeze, bolts
     // and other sources leave it up (they deal unscaled damage instead).
     const frost = normalizeStatus(enemy.status);
@@ -1383,7 +1391,14 @@ export class World implements Arena {
           });
           continue;
         }
-        // Undispatched station props stay plain decor (visible, inert).
+        // Undispatched station props stay plain decor (visible, inert) but
+        // warn once: a silent dead prop is the failure this gate exists for.
+        if (!WARNED_STATIONS.has(structureId)) {
+          WARNED_STATIONS.add(structureId);
+          console.warn(
+            `Sanctuary station '${structureId}' has no STATION_DISPATCH entry; it renders as inert decor.`
+          );
+        }
       }
       this.decor.push({
         x: p.x,
@@ -1581,6 +1596,28 @@ export class World implements Arena {
         disabled: false,
       });
       return;
+    }
+  }
+
+  /**
+   * Consumes an interact press now, or holds it briefly so a tap made a few
+   * pixels short of a chest or shrine still lands when the walker arrives.
+   * A consumed press never re-fires (cache arm-then-break stays two taps).
+   */
+  private tryInteract(pressed: boolean, dt: number): void {
+    const p = this.player;
+    const buffer = Math.max(0, (p.interactBuffer ?? 0) - dt);
+    p.interactBuffer = buffer;
+    if (pressed) {
+      if (this.nearbyInteractable()) {
+        p.interactBuffer = 0;
+        this.interact();
+      } else p.interactBuffer = INTERACT_BUFFER;
+      return;
+    }
+    if (buffer > 0 && this.nearbyInteractable()) {
+      p.interactBuffer = 0;
+      this.interact();
     }
   }
 
@@ -2614,7 +2651,17 @@ export class World implements Arena {
           const crit = this.rng.chance(p.stats.critChance);
           const amount = Math.round(b.damage * (crit ? p.stats.critMultiplier : 1));
           const bLen = Math.hypot(b.vx, b.vy) || 1;
-          this.damageEnemy(e, amount, 'bolt', crit, 90, false, b.vx / bLen, b.vy / bLen);
+          this.damageEnemy(
+            e,
+            amount,
+            'bolt',
+            crit,
+            90,
+            false,
+            b.vx / bLen,
+            b.vy / bLen,
+            b.rageScale
+          );
           if (b.pierce-- <= 0) {
             dead = true;
             break;

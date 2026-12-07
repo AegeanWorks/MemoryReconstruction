@@ -169,8 +169,9 @@ describe('wave51 dungeon', () => {
   it('locks post-F7 expansion bands', () => {
     expect(expandedShare(13)).toBeGreaterThanOrEqual(0.95);
     const d1 = expandedShare(1);
-    expect(d1).toBeGreaterThanOrEqual(0.44);
-    expect(d1).toBeLessThanOrEqual(0.53);
+    // Wave 52: the first floor keeps four spare dead ends, so its colosseum
+    // expands on essentially every seed (was 48.5%).
+    expect(d1).toBeGreaterThanOrEqual(0.95);
     expect(expandedShare(25)).toBeGreaterThanOrEqual(0.955);
   }, 300000);
 
@@ -253,10 +254,13 @@ describe('wave51 relics', () => {
     const mk = (d: 'story' | 'nightmare', shards: number) => {
       const run = createRun(1, [], d);
       run.player.shards = shards;
+      run.stats.floorsRestored = 10;
       return run;
     };
-    expect(echoBreakdown(mk('nightmare', 150), false).total).toBe(94);
-    expect(echoBreakdown(mk('story', 120), false).total).toBe(48);
+    // Ten restored floors add their own 100 echoes to the rebate pins.
+    // Shard half + the ten floors' 100, then the difficulty multiplier.
+    expect(echoBreakdown(mk('nightmare', 150), false).total).toBe(219);
+    expect(echoBreakdown(mk('story', 120), false).total).toBe(128);
   });
 
   it('drives the boss bar from the displayed percent', () => {

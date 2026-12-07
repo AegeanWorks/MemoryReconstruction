@@ -30,7 +30,9 @@ export interface Arena {
     knockback: number,
     preScaled?: boolean,
     knockDirX?: number,
-    knockDirY?: number
+    knockDirY?: number,
+    /** Rage multiplier captured when the attack committed (defaults live). */
+    rageScale?: number
   ): number;
   /**
    * Applies damage unless the player is invulnerable; knockback points away

@@ -62,6 +62,11 @@ export interface Player {
   swingLanded?: number;
   /** Seconds left on a queued strike pressed during a swing or dash. */
   attackBuffer: number;
+  /** Seconds left on a queued interact pressed just out of reach. */
+  interactBuffer?: number;
+  /** Rage multiplier captured when the current swing/dash committed. */
+  swingRage?: number;
+  dashRage?: number;
   /** Seconds left on a queued bolt pressed during a dash. */
   boltBuffer: number;
   /** Seconds left on a queued dash pressed during another dash. */
@@ -213,6 +218,8 @@ export interface Projectile {
   hitIds: number[];
   /** Player has already been rewarded for a near miss on this shot. */
   grazed?: boolean;
+  /** Rage multiplier captured when the shot was fired. */
+  rageScale?: number;
 }
 
 /** A delayed ground explosion (mortars, rockfall, mines). */

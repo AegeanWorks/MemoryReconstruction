@@ -181,29 +181,32 @@ export function interactableLook(it: Interactable): { prop: string; size: number
   if (it.kind === 'structure') {
     // Every restored station has its own silhouette, so the hall reads as a
     // rebuilt place rather than ten copies of the same plinth.
-    const STATION_PROPS: Record<string, string> = {
+    // Keyed by StationId: a new dispatch id without art stops compiling.
+    const DISPATCH_ART: Record<StationId, string> = {
       hearth: 'station_hearth',
       armory: 'station_armory',
+      bulwark: 'station_bulwark',
+      training: 'station_training',
+    };
+    const STATION_SIZES: Record<StationId, number> = {
+      hearth: 80,
+      armory: 84,
+      bulwark: 84,
+      training: 84,
+    };
+    // Restored-but-undispatched furniture still wears its own silhouette.
+    const RESTORATION_ART: Record<string, string> = {
       infirmary: 'station_infirmary',
       wellspring: 'station_wellspring',
       watchtower: 'station_watchtower',
-      bulwark: 'station_bulwark',
       vault: 'station_vault',
-      training: 'station_training',
       meditation: 'station_meditation',
       noticeboard: 'station_notice',
     };
-    // Every dispatch id must have art (compile-time assertion).
-    const _dispatchArt: Record<StationId, string> = STATION_PROPS;
-    void _dispatchArt;
-    const prop = (it.structureId ? STATION_PROPS[it.structureId] : undefined) ?? 'memory_fountain';
-    const size =
-      (
-        { armory: 84, hearth: 80, bulwark: 84, training: 84, watchtower: 84, vault: 80 } as Record<
-          string,
-          number
-        >
-      )[it.structureId ?? ''] ?? 76;
+    const prop = it.structureId
+      ? (DISPATCH_ART[it.structureId] ?? RESTORATION_ART[it.structureId] ?? 'memory_fountain')
+      : 'memory_fountain';
+    const size = it.structureId ? (STATION_SIZES[it.structureId] ?? 76) : 76;
     return { prop, size, glow: 0xffd98a };
   }
   return { prop: 'memory_fountain', size: 78, glow: 0x6fe7ff };
@@ -1659,20 +1662,22 @@ export class ActorView {
         const clone = { x, y, radius: e.radius };
         for (let k = 0; k < 3; k++) {
           const a = angle + (k - 1) * 0.4;
+          // Fill each swing's own sector at its advancing centre (±1.0 covers
+          // the contact slack); drawing the union at the origin overdraws.
+          g.moveTo(clone.x, clone.y)
+            .arc(clone.x, clone.y, reach, a - 1, a + 1)
+            .lineTo(clone.x, clone.y)
+            .fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.22 });
           g.moveTo(clone.x, clone.y)
             .arc(clone.x, clone.y, reach, a - 0.9, a + 0.9)
             .lineTo(clone.x, clone.y)
             .stroke({ width: 1.5, color: 0xffb0c8, alpha: urgency * (0.45 + k * 0.15) });
+          for (const edge of [a - 1, a + 1]) {
+            g.moveTo(clone.x, clone.y)
+              .lineTo(clone.x + Math.cos(edge) * reach, clone.y + Math.sin(edge) * reach)
+              .stroke({ width: 22, color: TELEGRAPH_COLOR, alpha: urgency * 0.38 });
+          }
           moveAndCollide(this.world.grid, clone, Math.cos(a) * 14, Math.sin(a) * 14, 'enemy');
-        }
-        g.moveTo(x, y)
-          .arc(x, y, reach, angle - 1.4, angle + 1.4)
-          .lineTo(x, y)
-          .fill({ color: TELEGRAPH_COLOR, alpha: urgency * 0.2 });
-        for (const edge of [angle - 1.4, angle + 1.4]) {
-          g.moveTo(x, y)
-            .lineTo(x + Math.cos(edge) * reach, y + Math.sin(edge) * reach)
-            .stroke({ width: 22, color: TELEGRAPH_COLOR, alpha: urgency * 0.38 });
         }
         break;
       }
@@ -2048,9 +2053,15 @@ export class ActorView {
         }
         g.poly(points).fill({ color: 0xff6a4a, alpha: urgency * 0.22 });
         for (const [jx0, jy0, jx1, jy1] of jambStrokes) {
-          g.moveTo(jx0, jy0)
-            .lineTo(jx1, jy1)
-            .stroke({ width: 2 * cap, color: 0xff6a4a, alpha: urgency * 0.22 });
+          // Refine the jump into sub-strokes so the capsule strip fills the
+          // jamb corner instead of chording across it.
+          for (let k = 0; k < 8; k++) {
+            const t0 = k / 8;
+            const t1 = (k + 1) / 8;
+            g.moveTo(jx0 + (jx1 - jx0) * t0, jy0 + (jy1 - jy0) * t0)
+              .lineTo(jx0 + (jx1 - jx0) * t1, jy0 + (jy1 - jy0) * t1)
+              .stroke({ width: 2 * cap, color: 0xff6a4a, alpha: urgency * 0.22 });
+          }
         }
         // Capsule edges: the hit cone bulges by asin(cap/r) past the span
         // edge near the boss, so stroke both edge capsules and cap discs.

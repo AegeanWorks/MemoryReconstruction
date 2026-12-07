@@ -81,7 +81,8 @@ import {
 import { FEATS, flowMilestone, scoreRun } from '../sim/feats';
 import { buildingById } from '../sim/sanctuary';
 import { WEAPONS } from '../sim/weapons';
-import type { STATION_DISPATCH } from '../sim/world';
+import { stationDef, type STATION_DISPATCH } from '../sim/world';
+import type { StationId } from '../sim/entities';
 import { World } from '../sim/world';
 import { refreshStats } from '../sim/player';
 import {
@@ -474,7 +475,8 @@ export class App {
           return;
         case 'sanctuary':
           if (e.kind === 'npc') this.showNpc(e.id);
-          else if (e.kind === 'structure') this.showStationProp(e.id);
+          else if (e.kind === 'structure' && stationDef(e.id))
+            this.showStationProp(e.id as StationId);
           return;
         case 'buildingExit':
           this.click(() => this.showHub());
@@ -597,7 +599,7 @@ export class App {
             this.showSaves(`Slot ${slot} deleted.`);
           }),
         onStatus: (message) => this.showSaves(message),
-        onBack: () => this.click(() => this.showTitle()),
+        onBack: () => this.click(wrapped),
       })
     );
     if (status) this.saveStatus.focus({ preventScroll: true });
@@ -1706,7 +1708,7 @@ export class App {
   }
 
   /** Opens the hub panel a station prop stands for, returning to the room. */
-  private showStationProp(id: string): void {
+  private showStationProp(id: StationId): void {
     const back = (): void => {
       if (this.world?.mode === 'sanctuary') this.resumeRoom();
       else this.showHub();
@@ -1866,7 +1868,7 @@ export class App {
     this.screens.show(
       prologueScreen(
         () => this.click(() => onDone()),
-        () => this.click(onBack),
+        () => this.click(wrapped),
         confirmLabel,
         typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
       )
@@ -1957,6 +1959,8 @@ export class App {
   private showInventory(): void {
     const world = this.world;
     if (!world) return;
+    // An overlay opened from a run owns Esc until it closes.
+    this.screenBack = undefined;
     const inSanctuary = world.mode === 'sanctuary';
     this.state = 'inventory';
     this.input.releaseAll();
@@ -2306,6 +2310,7 @@ export class App {
         closeOverlay();
     } else if (action === 'map') {
       if (this.state === 'playing' && this.world) {
+        this.screenBack = undefined;
         this.state = 'map';
         this.input.releaseAll();
         this.screens.show(mapScreen(this.world, () => this.resume()));

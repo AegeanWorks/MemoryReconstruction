@@ -485,8 +485,19 @@ export function portraitForNpc(id: string): string {
 }
 
 /** Stations that live in the hub UI rather than in a walkable room. */
+/** The eight hub places, exhaustive at compile time. */
+export type HubStationId =
+  | 'restoration'
+  | 'training'
+  | 'meditation'
+  | 'noticeboard'
+  | 'reliquary'
+  | 'cairn'
+  | 'aspect'
+  | 'reforge';
+
 export interface SanctuaryStation {
-  id: string;
+  id: HubStationId;
   name: string;
   /** Short line shown under the station name in the hub. */
   hint: string;
