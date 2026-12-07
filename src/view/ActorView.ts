@@ -22,12 +22,12 @@ import {
   QUAKE_RADIUS,
   slamRadius,
   spiralAngles,
-  SWEEP_RANGE,
   SWEEP_SPAN,
   sweepBeamAngle,
   wallGapIndex,
   WALL_BOLT_OFFSETS,
   sweepBeamWidth,
+  sweepLaneLength,
   windupDuration,
   HOOK_TOLERANCE,
   zoneThreatRadius,
@@ -1908,7 +1908,8 @@ export class ActorView {
           y + Math.sin(angle) * 18,
           Math.cos(angle) * 260,
           Math.sin(angle) * 260,
-          1.55
+          1.55,
+          this.world.bombs
         );
         g.moveTo(x, y)
           .lineTo(landing.x, landing.y)
@@ -2002,17 +2003,12 @@ export class ActorView {
       }
       case 'sweep': {
         const span = SWEEP_SPAN;
-        const room = this.world.currentRoom();
-        // One centre ray can understate the reach when an edge ray runs along
-        // a wall. Sample the whole span so the warning never promises less
-        // ground than the beam can actually hit.
+        // Sample the sim's own lane lengths across the span so the warning
+        // never promises less ground than the beam can actually hit.
         let radius = 0;
         for (let i = 0; i <= 8; i++) {
           const ray = angle - span / 2 + (span * i) / 8;
-          radius = Math.max(
-            radius,
-            clipLaneToRoom(x, y, Math.cos(ray), Math.sin(ray), SWEEP_RANGE, room)
-          );
+          radius = Math.max(radius, sweepLaneLength(this.world.grid, x, y, ray));
         }
         const cap = sweepBeamWidth(e.isBoss) / 2 + 11;
         const grown = radius + cap;
@@ -2027,6 +2023,18 @@ export class ActorView {
         )
           .arc(x, y, grown, angle - span / 2 - widen, angle + span / 2 + widen)
           .stroke({ width: 3, color: 0xffb060, alpha: urgency });
+        // Capsule edges: the hit cone bulges by asin(cap/r) past the span
+        // edge near the boss, so stroke both edge capsules and cap discs.
+        g.circle(x, y, cap).fill({ color: 0xff6a4a, alpha: urgency * 0.22 });
+        for (const edge of [angle - span / 2, angle + span / 2]) {
+          const edgeLen = sweepLaneLength(this.world.grid, x, y, edge);
+          const ex = x + Math.cos(edge) * edgeLen;
+          const ey = y + Math.sin(edge) * edgeLen;
+          g.moveTo(x, y)
+            .lineTo(ex, ey)
+            .stroke({ width: 2 * cap, color: 0xff6a4a, alpha: urgency * 0.22 });
+          g.circle(ex, ey, cap).fill({ color: 0xff6a4a, alpha: urgency * 0.22 });
+        }
         break;
       }
     }
@@ -2035,14 +2043,7 @@ export class ActorView {
   /** The live rotating beam while a sweep resolves. */
   private drawSweepBeam(e: Enemy, x: number, y: number): void {
     const angle = sweepBeamAngle(e);
-    const range = clipLaneToRoom(
-      x,
-      y,
-      Math.cos(angle),
-      Math.sin(angle),
-      SWEEP_RANGE,
-      this.world.currentRoom()
-    );
+    const range = sweepLaneLength(this.world.grid, x, y, angle);
     const g = this.telegraphs;
     const cap = sweepBeamWidth(e.isBoss) / 2 + 11;
     const reach = range + cap;

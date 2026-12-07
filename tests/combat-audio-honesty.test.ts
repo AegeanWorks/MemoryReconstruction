@@ -33,7 +33,7 @@ describe('combat tells match what combat does', () => {
     const sweep = view.slice(start, start + 1200);
     expect(sweep, 'sample nine rays across the span').toContain('i <= 8');
     expect(sweep).toContain('Math.max(');
-    expect(sweep).toContain('clipLaneToRoom(');
+    expect(sweep).toContain('sweepLaneLength(');
   });
 });
 

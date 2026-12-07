@@ -424,7 +424,7 @@ export function isStrictUpgrade(before: PlayerStats, after: PlayerStats): boolea
  * same +5 per rank the vault seller grants in echoes, so forged work is
  * never sold for a rank-0 price.
  */
-export function relicSellShards(def: EquipmentDef, rank = 0): number {
+export function relicSellShards(def: EquipmentDef, rank = 0, mult = 1): number {
   const base = def.rarity === 'epic' ? 24 : def.rarity === 'rare' ? 14 : 8;
-  return base + Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank))) * 5;
+  return Math.round((base + Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank))) * 5) * mult);
 }

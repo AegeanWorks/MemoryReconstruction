@@ -133,7 +133,11 @@ describe('wave41 combat feel', () => {
     w.step({ ...NO_INPUT, attack: true, aimX: p.x + 100, aimY: p.y }, DT);
     for (let i = 0; i < 6; i++) w.step({ ...NO_INPUT, aimX: p.x + 100, aimY: p.y }, DT);
     w.step({ ...NO_INPUT, attack: true, aimX: p.x + 100, aimY: p.y }, DT);
-    for (let i = 0; i < 14; i++) w.step({ ...NO_INPUT, aimX: p.x + 100, aimY: p.y }, DT);
+    for (let i = 0; i < 22; i++) {
+      e.x = p.x + 60;
+      e.y = p.y;
+      w.step({ ...NO_INPUT, aimX: p.x + 100, aimY: p.y }, DT);
+    }
     expect(e.status?.burn ?? 0).toBeGreaterThan(0);
   });
 

@@ -222,7 +222,7 @@ export const UPGRADES: readonly UpgradeDef[] = [
   {
     id: 'flask',
     name: 'Deep Flask',
-    description: '+1 potion capacity',
+    description: '+1 potion now, +1 capacity',
     rarity: 'common',
     maxStacks: 5,
     apply: (s) => void (s.maxPotions += 1),
@@ -455,12 +455,14 @@ export function rollChoices(
   count = 3,
   luck: 'normal' | 'generous' = 'normal',
   weapon?: string,
-  epicPity = false
+  epicPity = false,
+  liveDr?: number
 ): string[] {
   // Echo Strike only fires shockwaves the greatsword already has, so it is
   // a dead epic for that stance and never offered to it. Damage reduction
   // caps at 0.6, so guard/aegis offers at the cap would pay nothing.
-  const drCapped = computeStats(taken).damageReduction >= 0.55;
+  const drCapped =
+    liveDr !== undefined ? liveDr >= 0.6 : computeStats(taken).damageReduction >= 0.55;
   const pool = UPGRADES.filter(
     (u) =>
       !u.featOnly &&

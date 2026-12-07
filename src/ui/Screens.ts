@@ -18,7 +18,14 @@ import {
   type BestiaryFilter,
 } from '../sim/content';
 import { applyAspect } from '../sim/aspects';
-import { FEATS, earnedFeatCount, featProgress, type FeatDef } from '../sim/feats';
+import { displayHealth } from './Hud';
+import {
+  FEATS,
+  difficultyMultiplier,
+  earnedFeatCount,
+  featProgress,
+  type FeatDef,
+} from '../sim/feats';
 import { featPermanentBonus, heartMaxBonus, questPermanentBonus } from '../sim/bonuses';
 import {
   EQUIPMENT_SLOTS,
@@ -470,6 +477,21 @@ export const BOON_NAMES: Record<'vitality' | 'edge' | 'flow', string> = {
  * Cairn's banked shards and the meditation boon. Null when neither is waiting,
  * so a player who never bought one sees no extra line.
  */
+/** Hub best line: pooled best plus each played difficulty bucket. */
+export function bestLineText(meta: {
+  bestScore: number;
+  bestScoreByDifficulty?: { story: number; normal: number; nightmare: number };
+}): string {
+  const b = meta.bestScoreByDifficulty;
+  const parts: string[] = [];
+  if (b) {
+    if (b.story > 0) parts.push(`Story ${b.story}`);
+    if (b.normal > 0) parts.push(`Normal ${b.normal}`);
+    if (b.nightmare > 0) parts.push(`Nightmare ${b.nightmare}`);
+  }
+  return parts.length > 0 ? `${meta.bestScore} · ${parts.join(' · ')}` : `${meta.bestScore}`;
+}
+
 /** Human text for a spill-aware grant, e.g. '+2 Aegis stacks' or '+1 Guard, +1 Aegis'. */
 export function grantText(preview: GrantPreview): string {
   const name = (id: string): string => {
@@ -770,7 +792,7 @@ export function hubScreen(opts: {
       ? h(
           'div',
           { class: 'hub-saved' },
-          `Expedition waiting · Section ${saved.depth + 1} · ${Math.ceil(saved.health)}/${Math.round(saved.maxHealth)} HP`
+          `Expedition waiting · Section ${saved.depth + 1} · ${displayHealth(saved.health, saved.maxHealth)}/${Math.round(saved.maxHealth)} HP`
         )
       : null,
     h(
@@ -996,22 +1018,7 @@ export function sanctuaryScreen(opts: {
           h('b', {}, `${memoriesProgress(meta.fragments).fragments}/${MEMORY_FRAGMENTS.length}`)
         ),
         h('span', {}, 'Checkpoint ', h('b', {}, `Section ${sectionNumber(meta.checkpoint)}`)),
-        h(
-          'span',
-          {},
-          'Best ',
-          h(
-            'b',
-            {},
-            meta.bestScoreByDifficulty &&
-              meta.bestScoreByDifficulty.story +
-                meta.bestScoreByDifficulty.normal +
-                meta.bestScoreByDifficulty.nightmare >
-                0
-              ? `Story ${meta.bestScoreByDifficulty.story} · Normal ${meta.bestScoreByDifficulty.normal} · Nightmare ${meta.bestScoreByDifficulty.nightmare}`
-              : `${meta.bestScore}`
-          )
-        ),
+        h('span', {}, 'Best ', h('b', {}, bestLineText(meta))),
         h('span', {}, 'Best flow ', h('b', {}, flowLabel(meta.bestResonance))),
         h(
           'span',
@@ -1105,7 +1112,7 @@ export function sanctuaryScreen(opts: {
                 h(
                   'span',
                   { class: entry.won ? 'feat unlocked' : 'feat locked', title: entry.date },
-                  `S${entry.depth + 1} · ${entry.score} ${entry.won ? '✓' : ''}`
+                  `S${entry.depth + 1} · ${entry.score} ${entry.won ? '✓' : ''}${entry.difficulty ? ` · ${entry.difficulty}` : ''}`
                 ),
                 entry.seed !== undefined
                   ? (() => {
@@ -1114,7 +1121,9 @@ export function sanctuaryScreen(opts: {
                         () => opts.onReplay(entry.seed!, entry.difficulty),
                         'btn small'
                       );
-                      replay.title = 'Run it back on the same seed';
+                      replay.title = entry.difficulty
+                        ? `Run it back on ${entry.difficulty} on the same seed`
+                        : 'Run it back on the same seed at current settings';
                       replay.setAttribute(
                         'aria-label',
                         rowActionLabel(
@@ -1150,9 +1159,7 @@ export function sanctuaryScreen(opts: {
             ? h(
                 'div',
                 { class: 'hub-saved' },
-                `Expedition waiting · Section ${opts.saved.depth + 1} · ${Math.ceil(
-                  opts.saved.health
-                )}/${Math.round(opts.saved.maxHealth)} HP`
+                `Expedition waiting · Section ${opts.saved.depth + 1} · ${displayHealth(opts.saved.health, opts.saved.maxHealth)}/${Math.round(opts.saved.maxHealth)} HP`
               )
             : h('div', { class: 'hub-saved quiet' }, 'No expedition in progress.'),
           button('Set Out', opts.onExpedition, 'btn primary'),
@@ -1290,6 +1297,10 @@ export function reliquaryScreen(opts: {
             defId
           )
         : [0, 0];
+      const piecesSpan =
+        piecesTo !== piecesFrom
+          ? h('span', { class: 'attuned-chip neutral' }, `Set pieces ${piecesFrom} → ${piecesTo}`)
+          : null;
       const stanceName = opts.meta.startingWeapon ?? 'sword';
       const attune = live
         ? button('Attune', () => opts.onAttune(defId), 'btn small')
@@ -1326,18 +1337,15 @@ export function reliquaryScreen(opts: {
                 button('Clear', () => opts.onAttune(null), 'btn small')
               )
             : breaksSet
-              ? h('span', {}, h('span', { class: 'attuned-chip' }, 'Breaks a set bonus'), attune)
-              : piecesTo < piecesFrom
-                ? h(
-                    'span',
-                    {},
-                    h(
-                      'span',
-                      { class: 'attuned-chip neutral' },
-                      `Set pieces ${piecesFrom} → ${piecesTo}`
-                    ),
-                    attune
-                  )
+              ? h(
+                  'span',
+                  {},
+                  h('span', { class: 'attuned-chip' }, 'Breaks a set bonus'),
+                  piecesSpan,
+                  attune
+                )
+              : piecesSpan
+                ? h('span', {}, piecesSpan, attune)
                 : attune
         )
       );
@@ -1907,7 +1915,7 @@ export function expeditionScreen(opts: {
           h(
             'div',
             { class: 'cp-name' },
-            `Expedition waiting · Section ${saved.depth + 1} · ${Math.ceil(saved.health)}/${Math.round(saved.maxHealth)} HP`
+            `Expedition waiting · Section ${saved.depth + 1} · ${displayHealth(saved.health, saved.maxHealth)}/${Math.round(saved.maxHealth)} HP`
           ),
           h(
             'div',
@@ -2549,12 +2557,17 @@ export function inventoryScreen(
     sell: sellRelic,
     discard: discardRelic,
   };
-  let detail = relicDetail(p, selectedRelic, detailActions);
+  let detail = relicDetail(
+    p,
+    selectedRelic,
+    detailActions,
+    difficultyMultiplier(world.run.difficulty)
+  );
   // A pick updates the grid and the pane in place; rebuilding would break a double click on the box.
   const select = (key: string): void => {
     selectedRelic = key;
     markSelected(grid, key);
-    const next = relicDetail(p, key, detailActions);
+    const next = relicDetail(p, key, detailActions, difficultyMultiplier(world.run.difficulty));
     detail.replaceWith(next);
     detail = next;
     // The pane sits under the grid; on a short screen it starts below the panel's fold. Scrolling at
@@ -2729,7 +2742,12 @@ function weaponName(id: string): string {
  * is worn in its slot and offers Equip (Upgrade or Swap), Sell and Discard; a worn one offers
  * Unequip. Every action button carries a key so the re-render can keep focus on it.
  */
-function relicDetail(p: World['player'], key: string | null, act: DetailActions): HTMLElement {
+function relicDetail(
+  p: World['player'],
+  key: string | null,
+  act: DetailActions,
+  sellMult = 1
+): HTMLElement {
   const empty = (title: string, text: string): HTMLElement =>
     h(
       'div',
@@ -2794,7 +2812,7 @@ function relicDetail(p: World['player'], key: string | null, act: DetailActions)
     equipBtn.disabled = true;
     equipBtn.title = `${def.name} only works with the ${lockedTo.join(' or ')} stance`;
   }
-  const price = relicSellShards(def, item.rank ?? 0);
+  const price = relicSellShards(def, item.rank ?? 0, sellMult);
   const sell = confirmButton(
     `Sell · ${price}`,
     'Confirm sale',
@@ -3797,6 +3815,9 @@ export function shopLineState(
   racks: ShopRacks
 ): { label: string; disabled: boolean } {
   if (item.sold) return { label: 'Sold', disabled: true };
+  if (item.id === 'relic' && racks.relicsExhausted) {
+    return { label: 'All relics owned', disabled: true };
+  }
   if (
     item.id === 'relic' &&
     racks.bagSlots >= racks.maxBagSlots &&
@@ -3804,9 +3825,6 @@ export function shopLineState(
     !racks.relicFits
   ) {
     return { label: 'Bag full', disabled: true };
-  }
-  if (item.id === 'relic' && racks.relicsExhausted) {
-    return { label: 'All relics owned', disabled: true };
   }
   if (item.id === 'relic' && relicSureToBeSold(racks)) {
     return { label: 'Bag full', disabled: true };
@@ -4141,7 +4159,15 @@ function legacyLines(
       'div',
       { class: 'legacy-score' },
       `Score ${score}`,
-      h('span', {}, difficulty ? ` · best (${difficulty}) ${best}` : ` · best ${best}`)
+      h(
+        'span',
+        {},
+        difficulty
+          ? best > 0
+            ? ` · best (${difficulty}) ${best}`
+            : ` · best (${difficulty}) unplayed`
+          : ` · best ${best}`
+      )
     ),
   ];
   if (newFeats.length > 0)

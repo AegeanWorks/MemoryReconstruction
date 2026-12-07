@@ -167,7 +167,7 @@
    "type": "spirit",
    "biome": "forest",
    "stats": {
-    "health": 150,
+    "health": 165,
     "maxHealth": 150,
     "damage": 20,
     "speed": 70,

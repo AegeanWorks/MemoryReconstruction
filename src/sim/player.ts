@@ -255,6 +255,9 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
         p.artBuffer = 0;
         arena.emit({ type: 'actionDenied', action: 'art' });
       } else p.artBuffer = ATTACK_BUFFER;
+    } else if (p.artCooldown > 0 && p.artCooldown <= ATTACK_BUFFER) {
+      // Expiry falls inside the buffer window: hold the tap, do not buzz.
+      p.artBuffer = ATTACK_BUFFER;
     } else {
       p.artBuffer = 0;
       useWeaponArt(arena);
@@ -268,6 +271,9 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       p.boltBuffer = 0;
     } else if (input.manaPotion || (p.manaPotionBuffer ?? 0) > 0) {
       // A mana flask queued behind this bolt funds it: hold the tap silently.
+      p.boltBuffer = BOLT_BUFFER;
+    } else if (p.boltCooldown <= 0 && p.mana + s.manaRegen * BOLT_BUFFER >= s.boltCost) {
+      // A cast the regen funds inside the buffer window is not a miss: hold.
       p.boltBuffer = BOLT_BUFFER;
     } else if (p.boltCooldown <= 0) {
       // Mana-denied: buzz once (throttled) and clear the tap.
@@ -670,7 +676,14 @@ function resolveSwing(arena: Arena): void {
     landed++;
   }
   // Swings also break destructible props in the arc they carve, not behind the player.
-  arena.hitHazards(p.x, p.y, step.reach, p.stats.meleeDamage * step.damage, aim, step.halfArc);
+  const struck = arena.hitHazards(
+    p.x,
+    p.y,
+    step.reach,
+    p.stats.meleeDamage * step.damage,
+    aim,
+    step.halfArc
+  );
   const finisher = p.combo === weapon.steps.length - 1;
   if (finisher && (p.stats.shockwave || weapon.finisherShockwave)) {
     const cx = p.x + Math.cos(aim) * 30;
@@ -695,9 +708,9 @@ function resolveSwing(arena: Arena): void {
       }
     }
   }
-  p.swingLanded = landed;
-  if (landed > 0) {
-    const impact = swingImpact(weapon.id, finisher, landed);
+  p.swingLanded = landed + struck;
+  if (landed + struck > 0) {
+    const impact = swingImpact(weapon.id, finisher, landed + struck);
     arena.hitstop(impact.hitstop);
     arena.emit({ type: 'shake', strength: impact.shake });
   }

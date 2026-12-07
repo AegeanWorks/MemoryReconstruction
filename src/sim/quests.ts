@@ -913,6 +913,8 @@ export interface TributeMeta {
   attunedRelic?: string | null;
   /** Resident whose favour is held; their heart cannot be tribute-bought back. */
   favour?: string | null;
+  /** Claimed chapters; the next quest's reward is reserved from gifts. */
+  quests?: { claimed: readonly string[] };
 }
 
 /** A resident's specific-relic request: one relic from the vault, handed over for good. */
@@ -1055,7 +1057,13 @@ export function applyRelicRequest(
   const gifted = new Set(meta.trustGifted);
   const trust = trustLevel({ trust: meta.trust }, npcId);
   const newTrust = Math.min(3, trust + 1);
-  const gift = maybeTrustGift(vault, gifted, npcId, newTrust, request.defId);
+  const gift = maybeTrustGift(
+    vault,
+    gifted,
+    npcId,
+    newTrust,
+    nextQuestForNpc(npcId, meta.quests?.claimed ?? [])?.rewardItem ?? request.defId
+  );
   // The relic leaves for good, so its reforge rank and any attunement to it go
   // with it, exactly as selling it at Set Out does. Otherwise a later copy of
   // the same kind would come back already forged, and the Reliquary would keep
@@ -1115,7 +1123,13 @@ export function applyTribute(
   const vault = new Set(meta.vault);
   const gifted = new Set(meta.trustGifted);
   const newTrust = trust + 1;
-  const gift = maybeTrustGift(vault, gifted, npcId, newTrust);
+  const gift = maybeTrustGift(
+    vault,
+    gifted,
+    npcId,
+    newTrust,
+    nextQuestForNpc(npcId, meta.quests?.claimed ?? [])?.rewardItem
+  );
   return {
     echoes: meta.echoes - cost,
     vault: [...vault],

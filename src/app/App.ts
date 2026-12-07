@@ -518,6 +518,7 @@ export class App {
   // ----- flow -----
 
   private showTitle(): void {
+    this.screenBack = undefined;
     this.state = 'title';
     this.sound.setSuspended(false);
     this.hud.setVisible(false);
@@ -597,6 +598,7 @@ export class App {
 
   /** The Sanctuary hub: a UI screen with the residents, places and the gate. */
   private showHub(): void {
+    this.screenBack = undefined;
     this.state = 'hub';
     this.sound.setSuspended(false);
     this.screens.close();
@@ -657,6 +659,7 @@ export class App {
 
   /** Steps into a resident's room as a real walkable world. */
   private enterBuilding(id: string): void {
+    this.screenBack = undefined;
     const run = createExpedition(
       Math.floor(Math.random() * 2 ** 31),
       this.meta.fragments,
@@ -1016,6 +1019,11 @@ export class App {
   }
 
   private showQuestLog(back: () => void, overlay = false): void {
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      back();
+    };
+    this.screenBack = wrapped;
     if (overlay) {
       this.state = 'quests';
       this.sound.setSuspended(true);
@@ -1065,7 +1073,7 @@ export class App {
                 render();
               },
             },
-            () => this.click(back)
+            () => this.click(wrapped)
           )
         );
       });
@@ -1325,7 +1333,7 @@ export class App {
               const settled = applyRelicRequest(this.meta, npcId);
               if (!settled || !request) return;
               this.sound.click();
-              this.meta = { ...this.meta, ...settled };
+              this.meta = { ...this.meta, ...settled, quests: this.meta.quests };
               this.scrubPendingRun(request.defId);
               const lines = [
                 `Relic delivered · +${settled.echoes - echoesBefore} echoes · trust ${'♥'.repeat(
@@ -1349,7 +1357,7 @@ export class App {
               const settled = applyTribute(this.meta, npcId);
               if (!settled) return;
               this.sound.click();
-              this.meta = { ...this.meta, ...settled };
+              this.meta = { ...this.meta, ...settled, quests: this.meta.quests };
               const lines = [
                 `Tribute accepted · trust ${'♥'.repeat(trustLevel(this.meta, npcId))}`,
               ];

@@ -8,10 +8,10 @@ describe('sweep telegraph clipping', () => {
   it('clips both the warning arc and the live beam to the arena wall', () => {
     const telegraph = view.indexOf("case 'sweep'");
     expect(telegraph).toBeGreaterThanOrEqual(0);
-    expect(view.slice(telegraph, telegraph + 500)).toContain('clipLaneToRoom');
+    expect(view.slice(telegraph, telegraph + 500)).toContain('sweepLaneLength');
 
     const beam = view.indexOf('private drawSweepBeam');
     expect(beam).toBeGreaterThanOrEqual(0);
-    expect(view.slice(beam, beam + 700)).toContain('clipLaneToRoom');
+    expect(view.slice(beam, beam + 700)).toContain('sweepLaneLength');
   });
 });

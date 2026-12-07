@@ -659,6 +659,11 @@ function laneLength(
   return maxLen;
 }
 
+/** Sweep lane length to solid geometry (sim truth, shared with the tell). */
+export function sweepLaneLength(grid: Arena['grid'], x: number, y: number, angle: number): number {
+  return laneLength(grid, x, y, angle, SWEEP_RANGE);
+}
+
 function beginWindup(arena: Arena, enemy: Enemy, kind: AttackKind): void {
   // Trash casters rotate their mine/spiral patterns per cast; bosses advance
   // their pattern at the gate in chase() instead.
@@ -1152,7 +1157,7 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
   } else if (enemy.attack === 'sweep') {
     // A rotating beam: one clean hit per sweep, telegraphed by the full arc.
     const angle = sweepBeamAngle(enemy);
-    const sweepLen = laneLength(arena.grid, enemy.x, enemy.y, angle, SWEEP_RANGE);
+    const sweepLen = sweepLaneLength(arena.grid, enemy.x, enemy.y, angle);
     const ex = enemy.x + Math.cos(angle) * sweepLen;
     const ey = enemy.y + Math.sin(angle) * sweepLen;
     const width = sweepBeamWidth(enemy.isBoss);

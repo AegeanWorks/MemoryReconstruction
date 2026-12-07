@@ -287,8 +287,8 @@ describe('wave48 dungeon', () => {
     }
     expect(rooms).toBeGreaterThan(150);
     expect(through).toBe(0);
-    expect(expanded / rooms).toBeGreaterThanOrEqual(0.5);
-    expect(expanded / rooms).toBeLessThanOrEqual(0.65);
+    // Wave 49 F7 tie-break: expandable spurs win ties, so d8 now expands ~always.
+    expect(expanded / rooms).toBeGreaterThanOrEqual(0.95);
   }, 300000);
 });
 
@@ -394,7 +394,8 @@ describe('wave48 sanctuary', () => {
       expect(claimed.gift).toBeDefined();
     }
     const nearFull = pool.filter((id) => id !== 'echo_dagger');
-    expect(applyTribute({ ...base, vault: [...nearFull], trust: { smith: 2 } }, 'smith')?.gift).toBe('echo_dagger');
+    // Wave 49: echo_dagger is the pending edges reward, so the gift defers.
+    expect(applyTribute({ ...base, vault: [...nearFull], trust: { smith: 2 } }, 'smith')?.gift).toBeUndefined();
   });
 
   it('returns station panels on Esc from hub sub-screens', () => {
@@ -438,7 +439,7 @@ describe('wave48 relics', () => {
   });
 
   it('shows living fractional health as at least 1 HP', () => {
-    expect(screensSrc).toContain('Math.ceil(saved.health)');
+    expect(screensSrc).toContain('displayHealth(saved.health, saved.maxHealth)');
   });
 
   it('never heals when the cache takes its blood price', () => {

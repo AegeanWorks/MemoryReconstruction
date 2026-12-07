@@ -13,6 +13,13 @@ import {
   xpForLevel,
 } from '../sim/run';
 import { rageDamageScale, rageLabel, normalizeRage } from '../sim/rage';
+import { ENGAGEMENT_TUNING } from '../sim/tuning';
+
+/** Displayed current health: ceil, but never a full bar below a full pool. */
+export function displayHealth(health: number, max: number): number {
+  if (max <= 1) return Math.ceil(health);
+  return health >= max ? Math.round(max) : Math.min(Math.ceil(health), Math.round(max) - 1);
+}
 import { NO_STATUS, statusLabel } from '../sim/status';
 import { weaponDef } from '../sim/weapons';
 import type { World } from '../sim/world';
@@ -304,7 +311,7 @@ export class Hud {
     this.setText(this.levelNote, `${found} memor${found === 1 ? 'y' : 'ies'} this run`);
     this.setWidth(this.hp.fill, p.health / s.maxHealth);
     if (this.hp.lag) this.setWidth(this.hp.lag, p.health / s.maxHealth);
-    this.setText(this.hp.text!, `${Math.ceil(p.health)} / ${s.maxHealth}`);
+    this.setText(this.hp.text!, `${displayHealth(p.health, s.maxHealth)} / ${s.maxHealth}`);
     this.setWidth(this.mana.fill, p.mana / s.maxMana);
     this.setText(this.mana.text!, `${Math.floor(p.mana)} / ${s.maxMana}`);
     this.setWidth(this.xp.fill, p.xp / xpForLevel(p.level));
@@ -410,7 +417,7 @@ export class Hud {
           break;
         case 'cache':
           label = near.armed
-            ? 'Break the seal: double loot, blood and company'
+            ? `Break the seal: double loot, -${Math.round(ENGAGEMENT_TUNING.cacheHealthCost * 100)}% max HP and collectors`
             : this.touch
               ? 'Strain the sealed cache (tap again to break it)'
               : 'Strain the sealed cache (E again breaks it)';

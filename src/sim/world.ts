@@ -206,12 +206,20 @@ export function eliteChance(depth: number, difficulty: string): number {
 }
 
 /** Station props that dispatch to a hub panel in the sanctuary rooms. */
-export const STATION_DISPATCH: Readonly<Record<string, { label: string }>> = {
+export const STATION_DISPATCH = {
   armory: { label: 'Reforge' },
   hearth: { label: 'Restore the Sanctuary' },
   bulwark: { label: 'Aspect Shrine' },
   training: { label: 'Training Yard' },
-};
+} as const;
+
+/** Station ids that dispatch to a hub panel (compile-time exhaustive). */
+export type StationId = keyof typeof STATION_DISPATCH;
+
+/** Dispatch entry for a station id, or undefined for undispatched props. */
+export function stationDef(id: string): { label: string } | undefined {
+  return Object.hasOwn(STATION_DISPATCH, id) ? STATION_DISPATCH[id as StationId] : undefined;
+}
 
 export class World implements Arena {
   readonly floor: FloorMap;
@@ -427,16 +435,25 @@ export class World implements Arena {
       : undefined;
   }
 
-  /** The nearest interactable in reach, for the UI's prompt. */
+  /**
+   * The interactable in reach, for the UI's prompt: room one-shots first,
+   * then the paid ferryman teleport, then exits; nearest wins within a tier.
+   */
   nearbyInteractable(): Interactable | undefined {
     const p = this.player;
+    const tierOf = (kind: Interactable['kind']): number =>
+      kind === 'ferryman' ? 1 : kind === 'portal' || kind === 'waystone' ? 2 : 0;
     let best: Interactable | undefined;
+    let bestTier = Infinity;
     let bestDist = Infinity;
     for (const i of this.interactables) {
       if (i.used) continue;
       const dist = Math.hypot(i.x - p.x, i.y - p.y);
-      if (dist <= INTERACT_RADIUS && dist < bestDist) {
+      if (dist > INTERACT_RADIUS) continue;
+      const tier = tierOf(i.kind);
+      if (tier < bestTier || (tier === bestTier && dist < bestDist)) {
         best = i;
+        bestTier = tier;
         bestDist = dist;
       }
     }
@@ -612,7 +629,11 @@ export class World implements Arena {
   /** Shards a choice reroll costs on this floor (tunable); doubles per reroll spent on the same choice. */
   rerollCost(): number {
     const base = ENGAGEMENT_TUNING.rerollBase + ENGAGEMENT_TUNING.rerollPerDepth * this.run.depth;
-    return base * 2 ** (this.run.pendingChoices[0]?.rerolls ?? 0);
+    return Math.round(
+      base *
+        2 ** (this.run.pendingChoices[0]?.rerolls ?? 0) *
+        difficultyMultiplier(this.run.difficulty)
+    );
   }
 
   /**
@@ -628,7 +649,8 @@ export class World implements Arena {
       count,
       luck,
       this.player.weapon,
-      pity
+      pity,
+      this.player.stats.damageReduction
     );
     const hasEpic = options.some((id) => UPGRADES.find((u) => u.id === id)?.rarity === 'epic');
     this.run.stats.draftsSinceEpic = hasEpic ? 0 : this.run.stats.draftsSinceEpic + 1;
@@ -646,7 +668,15 @@ export class World implements Arena {
     // the counter; it resets only when pity actually fired.
     const luck = choice.source === 'level' ? 'normal' : 'generous';
     const pity = this.run.stats.draftsSinceEpic >= 11;
-    const options = rollChoices(this.rng, this.player.upgrades, 3, luck, this.player.weapon, pity);
+    const options = rollChoices(
+      this.rng,
+      this.player.upgrades,
+      3,
+      luck,
+      this.player.weapon,
+      pity,
+      this.player.stats.damageReduction
+    );
     if (options.length === 0) return false;
     this.player.shards -= cost;
     choice.options = options;
@@ -1169,7 +1199,13 @@ export class World implements Arena {
           this.addInteractable('merchant', merchant.x, merchant.y, 35 + 8 * this.run.depth);
         }
       }
-      if (room.kind === 'shrine') this.addInteractable('shrine', c.x, c.y, 25 + 7 * this.run.depth);
+      if (room.kind === 'shrine')
+        this.addInteractable(
+          'shrine',
+          c.x,
+          c.y,
+          Math.round((25 + 7 * this.run.depth) * difficultyMultiplier(this.run.difficulty))
+        );
       if (room.kind === 'start') this.addInteractable('fountain', c.x, c.y, 0);
       if (room.kind === 'library') {
         this.addInteractable('archive', c.x, c.y, 0);
@@ -1195,9 +1231,15 @@ export class World implements Arena {
     if (ferryRoom) {
       const ferryCentre = roomCentrePx(ferryRoom);
       const ferryman = this.clampToRoomInterior(ferryRoom, ferryCentre.x + 64, ferryCentre.y + 24);
-      this.addInteractable('ferryman', ferryman.x, ferryman.y, 40 + 6 * this.run.depth, {
-        label: 'Ferryman',
-      });
+      this.addInteractable(
+        'ferryman',
+        ferryman.x,
+        ferryman.y,
+        Math.round((40 + 6 * this.run.depth) * difficultyMultiplier(this.run.difficulty)),
+        {
+          label: 'Ferryman',
+        }
+      );
     }
     const vault = this.floor.rooms.find((r) => r.kind === 'vault');
     if (vault) {
@@ -1257,6 +1299,7 @@ export class World implements Arena {
     const shards = Math.round(baseShards * surge.factor);
     this.dropFragment(target.x + 40, target.y);
     const paidShards = this.dropShards(target.x, target.y, shards);
+    if (!surge.kind) this.emit({ type: 'notice', text: `+${paidShards} shards` });
     if (surge.kind) {
       this.run.stats.surges++;
       this.emit({
@@ -1316,7 +1359,7 @@ export class World implements Arena {
       const p = spotToPixels(item);
       if (item.prop.startsWith('station_')) {
         const structureId = item.prop.slice('station_'.length);
-        const station = STATION_DISPATCH[structureId];
+        const station = stationDef(structureId);
         if (station) {
           this.addInteractable('structure', p.x, p.y, 0, {
             structureId,
@@ -1403,7 +1446,11 @@ export class World implements Arena {
       if (this.grid.isSolid(tx, ty - 1) && !this.grid.isSolid(tx, ty)) {
         const px = (tx + 0.5) * TILE_SIZE;
         const py = ty * TILE_SIZE + 14;
-        if (this.isAwayFromDoorsAndGates(room, px, py)) candidates.push({ x: px, y: py });
+        if (
+          this.isAwayFromDoorsAndGates(room, px, py) &&
+          !this.interactables.some((i) => Math.hypot(i.x - px, i.y - py) <= 44)
+        )
+          candidates.push({ x: px, y: py });
       }
     }
     // South wall
@@ -1412,7 +1459,11 @@ export class World implements Arena {
       if (this.grid.isSolid(tx, ty + 1) && !this.grid.isSolid(tx, ty)) {
         const px = (tx + 0.5) * TILE_SIZE;
         const py = (ty + 1) * TILE_SIZE - 14;
-        if (this.isAwayFromDoorsAndGates(room, px, py)) candidates.push({ x: px, y: py });
+        if (
+          this.isAwayFromDoorsAndGates(room, px, py) &&
+          !this.interactables.some((i) => Math.hypot(i.x - px, i.y - py) <= 44)
+        )
+          candidates.push({ x: px, y: py });
       }
     }
     // West wall
@@ -1421,7 +1472,11 @@ export class World implements Arena {
       if (this.grid.isSolid(tx - 1, ty) && !this.grid.isSolid(tx, ty)) {
         const px = tx * TILE_SIZE + 14;
         const py = (ty + 0.5) * TILE_SIZE;
-        if (this.isAwayFromDoorsAndGates(room, px, py)) candidates.push({ x: px, y: py });
+        if (
+          this.isAwayFromDoorsAndGates(room, px, py) &&
+          !this.interactables.some((i) => Math.hypot(i.x - px, i.y - py) <= 44)
+        )
+          candidates.push({ x: px, y: py });
       }
     }
     // East wall
@@ -1430,7 +1485,11 @@ export class World implements Arena {
       if (this.grid.isSolid(tx + 1, ty) && !this.grid.isSolid(tx, ty)) {
         const px = (tx + 1) * TILE_SIZE - 14;
         const py = (ty + 0.5) * TILE_SIZE;
-        if (this.isAwayFromDoorsAndGates(room, px, py)) candidates.push({ x: px, y: py });
+        if (
+          this.isAwayFromDoorsAndGates(room, px, py) &&
+          !this.interactables.some((i) => Math.hypot(i.x - px, i.y - py) <= 44)
+        )
+          candidates.push({ x: px, y: py });
       }
     }
     return candidates.length > 0 ? this.rng.pick(candidates) : undefined;
@@ -1559,7 +1618,7 @@ export class World implements Arena {
         target.armed = true;
         this.emit({
           type: 'notice',
-          text: 'The seal strains. Break it (E) for double loot — it will cost blood and company.',
+          text: `The seal strains. Break it (E) for double loot - it will cost ${Math.round(ENGAGEMENT_TUNING.cacheHealthCost * 100)}% of your max health and company.`,
         });
         this.emit({ type: 'shake', strength: 3 });
         return;
@@ -2224,7 +2283,11 @@ export class World implements Arena {
     const index = p.inventory.findIndex((item) => item.uid === uid);
     if (index < 0) return undefined;
     const [item] = p.inventory.splice(index, 1);
-    const price = relicSellShards(equipmentDef(item.defId), item.rank ?? 0);
+    const price = relicSellShards(
+      equipmentDef(item.defId),
+      item.rank ?? 0,
+      difficultyMultiplier(this.run.difficulty)
+    );
     p.shards += price;
     return price;
   }
@@ -2430,7 +2493,8 @@ export class World implements Arena {
           if (
             this.player.action !== 'dead' &&
             this.player.invulnerable <= 0 &&
-            Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y) <= CHILL_RADIUS
+            Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y) <= CHILL_RADIUS &&
+            hasLineOfSight(this.grid, enemy.x, enemy.y, this.player.x, this.player.y, 'enemy')
           )
             this.player.status = applyStatus(this.player.status ?? NO_STATUS, 'freeze', CHILL_HOLD);
         }
@@ -2440,7 +2504,8 @@ export class World implements Arena {
         enemy.def.behavior === 'slow_aura' &&
         enemy.state !== 'dying' &&
         enemy.state !== 'spawning' &&
-        Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y) <= SLOW_AURA_RADIUS
+        Math.hypot(this.player.x - enemy.x, this.player.y - enemy.y) <= SLOW_AURA_RADIUS &&
+        hasLineOfSight(this.grid, enemy.x, enemy.y, this.player.x, this.player.y, 'enemy')
       )
         this.player.status = applyStatus(this.player.status ?? NO_STATUS, 'mud', 0.35);
       // Burn pays whole damage once enough has accumulated, so a 60 Hz tick
@@ -2763,28 +2828,60 @@ export class World implements Arena {
     y: number,
     vx: number,
     vy: number,
-    fuse: number
+    fuse: number,
+    others: ReadonlyArray<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      fuse: number;
+      radius: number;
+    }> = []
   ): { x: number; y: number } {
-    let px = x;
-    let py = y;
-    let pvx = vx;
-    let pvy = vy;
-    let f = fuse;
-    const dt = 1 / 60;
-    while (f > 0) {
-      f -= dt;
-      const nx = px + pvx * dt;
-      const ny = py + pvy * dt;
-      if (this.grid.isSolidAtPixel(nx, py)) pvx *= -0.55;
-      else px = nx;
-      if (this.grid.isSolidAtPixel(px, ny)) pvy *= -0.55;
-      else py = ny;
-      const drag = Math.exp(-1.9 * dt);
-      pvx *= drag;
-      pvy *= drag;
-      if (f <= 0) break;
+    interface SimBomb {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      fuse: number;
+      radius: number;
+      tracked: boolean;
     }
-    return { x: px, y: py };
+    const bombs: SimBomb[] = [
+      { x, y, vx, vy, fuse, radius: 62, tracked: true },
+      ...others.map((b) => ({ ...b, tracked: false })),
+    ];
+    const dt = 1 / 60;
+    const stepBomb = (b: SimBomb): void => {
+      b.fuse -= dt;
+      const nx = b.x + b.vx * dt;
+      const ny = b.y + b.vy * dt;
+      if (this.grid.isSolidAtPixel(nx, b.y)) b.vx *= -0.55;
+      else b.x = nx;
+      if (this.grid.isSolidAtPixel(b.x, ny)) b.vy *= -0.55;
+      else b.y = ny;
+      const drag = Math.exp(-1.9 * dt);
+      b.vx *= drag;
+      b.vy *= drag;
+    };
+    for (let guard = 0; guard < 600; guard++) {
+      for (const b of bombs) stepBomb(b);
+      const exploding = bombs.filter((b) => b.fuse <= 0);
+      const tracked = bombs.find((b) => b.tracked)!;
+      if (exploding.includes(tracked)) return { x: tracked.x, y: tracked.y };
+      for (const boom of exploding) {
+        for (const other of bombs) {
+          if (other === boom || other.fuse <= 0) continue;
+          if (Math.hypot(other.x - boom.x, other.y - boom.y) <= boom.radius * 1.2)
+            other.fuse = Math.min(other.fuse, 0.06);
+        }
+      }
+      if (exploding.length > 0)
+        for (let i = bombs.length - 1; i >= 0; i--) if (bombs[i].fuse <= 0) bombs.splice(i, 1);
+      if (bombs.length === 0) break;
+    }
+    const tracked = bombs.find((b) => b.tracked);
+    return tracked ? { x: tracked.x, y: tracked.y } : { x, y };
   }
 
   private updateBombs(dt: number): void {
@@ -2849,6 +2946,7 @@ export class World implements Arena {
       // A swing only breaks what it faces; a dash or a radial art passes no arc.
       if (angle !== undefined && halfArc !== undefined) {
         if (!inArc(x, y, angle, radius, halfArc, h.x, h.y, h.radius)) continue;
+        if (!hasLineOfSight(this.grid, x, y, h.x, h.y)) continue;
       } else if (Math.hypot(h.x - x, h.y - y) > radius + h.radius) continue;
       this.damageHazard(h, damage);
       hits++;
@@ -3141,7 +3239,10 @@ export class World implements Arena {
         if (p.health >= p.stats.maxHealth) {
           // Never leave a full-health heart orbiting the player: convert it
           // into a few shards instead.
-          p.shards += Math.max(1, Math.round(item.amount));
+          p.shards += Math.max(
+            1,
+            Math.round(item.amount * difficultyMultiplier(this.run.difficulty))
+          );
           break;
         }
         p.health = Math.min(p.stats.maxHealth, p.health + item.amount);
@@ -3149,28 +3250,28 @@ export class World implements Arena {
         break;
       case 'potion':
         if (p.potions >= p.stats.maxPotions) {
-          p.shards += 2;
+          p.shards += Math.max(1, Math.round(2 * difficultyMultiplier(this.run.difficulty)));
           break;
         }
         p.potions++;
         break;
       case 'mana':
         if (p.manaPotions >= p.stats.maxManaFlask) {
-          p.shards += 2;
+          p.shards += Math.max(1, Math.round(2 * difficultyMultiplier(this.run.difficulty)));
           break;
         }
         p.manaPotions = Math.min(p.stats.maxManaFlask, p.manaPotions + item.amount);
         break;
       case 'bomb':
         if (p.bombs >= p.stats.maxBombs) {
-          p.shards += 2;
+          p.shards += Math.max(1, Math.round(2 * difficultyMultiplier(this.run.difficulty)));
           break;
         }
         p.bombs = Math.min(p.stats.maxBombs, p.bombs + item.amount);
         break;
       case 'trap':
         if (p.traps >= p.stats.maxTraps) {
-          p.shards += 2;
+          p.shards += Math.max(1, Math.round(2 * difficultyMultiplier(this.run.difficulty)));
           break;
         }
         p.traps = Math.min(p.stats.maxTraps, p.traps + item.amount);
@@ -3197,7 +3298,7 @@ export class World implements Arena {
             : Object.values(p.equipment).some((i) => i?.defId === relic.defId) ||
               p.inventory.some((i) => i.defId === relic.defId);
         if (duplicate) {
-          sold = relicSellShards(def, relic.rank ?? 0);
+          sold = relicSellShards(def, relic.rank ?? 0, difficultyMultiplier(this.run.difficulty));
           p.shards += sold;
         } else if (!p.equipment[slot] && weaponAllows(def, p.weapon)) {
           p.equipment[slot] = relic;
@@ -3221,7 +3322,7 @@ export class World implements Arena {
           if (junk) {
             const junkDef = equipmentDef(junk.defId);
             p.inventory.splice(p.inventory.indexOf(junk), 1);
-            const price = relicSellShards(junkDef, 0);
+            const price = relicSellShards(junkDef, 0, difficultyMultiplier(this.run.difficulty));
             p.shards += price;
             this.emit({
               type: 'equipment',
@@ -3233,7 +3334,7 @@ export class World implements Arena {
             });
             p.inventory.push(relic);
           } else {
-            sold = relicSellShards(def, relic.rank ?? 0);
+            sold = relicSellShards(def, relic.rank ?? 0, difficultyMultiplier(this.run.difficulty));
             p.shards += sold;
           }
         }

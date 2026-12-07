@@ -306,10 +306,53 @@ function ensureSpur(
           : freshSecond.length > 0
             ? freshSecond
             : secondPass;
-    const chosen = pool.reduce<(typeof pool)[number] | undefined>(
-      (bestC, c) => (!bestC || c.score > bestC.score ? c : bestC),
-      undefined
-    );
+    // Prefer-expandable tie-break (wave 49): at the maximum score, a spur
+    // cell that would leave the colosseum pool an expandable member wins.
+    const expandableSpur = (cell: Cell, host: number): boolean => {
+      const occupiedKeys = new Set(curCells.map((c) => cellKey(c)));
+      occupiedKeys.add(cellKey(cell));
+      const corridor = new Set<number>();
+      const addCorridor = (a: Cell, b: Cell): void => {
+        if (a.y === b.y) {
+          const [lo, hi] = a.x < b.x ? [a.x, b.x] : [b.x, a.x];
+          for (let x = lo; x <= hi; x++) corridor.add(cellKey({ x, y: a.y }));
+        } else {
+          const [lo, hi] = a.y < b.y ? [a.y, b.y] : [b.y, a.y];
+          for (let y = lo; y <= hi; y++) corridor.add(cellKey({ x: a.x, y }));
+        }
+      };
+      for (const [a, b] of curLinks) addCorridor(curCells[a], curCells[b]);
+      addCorridor(curCells[host], cell);
+      const { x: cx, y: cy } = cell;
+      for (const [dx, dy] of [
+        [0, 0],
+        [-1, 0],
+        [0, -1],
+        [-1, -1],
+      ] as const) {
+        const bx = cx + dx;
+        const by = cy + dy;
+        if (bx < 0 || by < 0 || bx + 1 >= GRID_W || by + 1 >= GRID_H) continue;
+        const block = [
+          { x: bx, y: by },
+          { x: bx + 1, y: by },
+          { x: bx, y: by + 1 },
+          { x: bx + 1, y: by + 1 },
+        ];
+        if (
+          !block.some(
+            (c) =>
+              (c.x !== cx || c.y !== cy) &&
+              (occupiedKeys.has(cellKey(c)) || corridor.has(cellKey(c)))
+          )
+        )
+          return true;
+      }
+      return false;
+    };
+    const maxScore = pool.reduce((m, c) => Math.max(m, c.score), -Infinity);
+    const ties = pool.filter((c) => c.score === maxScore);
+    const chosen = ties.find((c) => expandableSpur(c.cell, c.host)) ?? ties[0];
     if (!chosen) break;
     const best = chosen.cell;
     const bestHost = chosen.host;
