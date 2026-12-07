@@ -292,7 +292,8 @@ describe('wave46 dungeon', () => {
     };
     expect(mean(8)).toBeLessThanOrEqual(10.8);
     expect(mean(13)).toBeLessThanOrEqual(12.8);
-    expect(mean(6)).toBeLessThanOrEqual(10.8);
+    // Wave 52: d6 plan returns to 10 (combat=1 tail), bound re-litigated.
+    expect(mean(6)).toBeLessThanOrEqual(11.6);
   }, 300000);
 
   it('lets terrace and atoll honour roomCount', () => {

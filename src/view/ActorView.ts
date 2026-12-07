@@ -7,6 +7,7 @@
  * smooth on displays faster than the 60 Hz simulation.
  */
 import { AnimatedSprite, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+import { moveAndCollide } from '../sim/physics';
 import type {
   Enemy,
   Hazard,
@@ -1653,14 +1654,16 @@ export class ActorView {
         // centre the sim advances to (14px steps), so draw all three
         // advancing sectors plus the full-union edge rays.
         const reach = e.def.attackRange + 18 + 12;
+        // Replay the sim's 14px advance steps on a collision clone so
+        // wall-blocked centres match where the swings actually resolve.
+        const clone = { x, y, radius: e.radius };
         for (let k = 0; k < 3; k++) {
-          const cx = x + e.dirX * 14 * k;
-          const cy = y + e.dirY * 14 * k;
           const a = angle + (k - 1) * 0.4;
-          g.moveTo(cx, cy)
-            .arc(cx, cy, reach, a - 0.9, a + 0.9)
-            .lineTo(cx, cy)
+          g.moveTo(clone.x, clone.y)
+            .arc(clone.x, clone.y, reach, a - 0.9, a + 0.9)
+            .lineTo(clone.x, clone.y)
             .stroke({ width: 1.5, color: 0xffb0c8, alpha: urgency * (0.45 + k * 0.15) });
+          moveAndCollide(this.world.grid, clone, Math.cos(a) * 14, Math.sin(a) * 14, 'enemy');
         }
         g.moveTo(x, y)
           .arc(x, y, reach, angle - 1.4, angle + 1.4)
@@ -1676,13 +1679,12 @@ export class ActorView {
       case 'dashStrike': {
         // A committed closing lane: leave it sideways, not backward. The lane
         // matches the real travel distance so it never over-promises danger.
-        const length = clipLaneToRoom(
+        const length = sweepLaneLength(
+          this.world.grid,
           x,
           y,
-          e.dirX,
-          e.dirY,
-          dashStrikeThreatRange(e.def, e.radius),
-          this.world.currentRoom()
+          Math.atan2(e.dirY, e.dirX),
+          dashStrikeThreatRange(e.def, e.radius)
         );
         const w = e.radius + 15;
         const nx = -e.dirY * w;
@@ -1714,13 +1716,12 @@ export class ActorView {
       }
       case 'lunge':
       case 'charge': {
-        const length = clipLaneToRoom(
+        const length = sweepLaneLength(
+          this.world.grid,
           x,
           y,
-          e.dirX,
-          e.dirY,
-          e.attack === 'charge' ? chargeRange(e.def, e.radius) : lungeThreatRange(e.def, e.radius),
-          this.world.currentRoom()
+          Math.atan2(e.dirY, e.dirX),
+          e.attack === 'charge' ? chargeRange(e.def, e.radius) : lungeThreatRange(e.def, e.radius)
         );
         const w = e.radius + 15;
         const nx = -e.dirY * w;
@@ -1785,8 +1786,8 @@ export class ActorView {
         g.circle(x, y, 70).stroke({ width: 2, color: this.accent, alpha: urgency });
         break;
       case 'beam': {
-        const length = sweepLaneLength(this.world.grid, x, y, angle, BEAM_LENGTH);
         const width = (e.isBoss ? 34 : 24) + 22;
+        const length = sweepLaneLength(this.world.grid, x, y, angle, BEAM_LENGTH + width / 2);
         // Taper to nothing well before the far end: a lane leaving the screen
         // should read as "danger continues", not as a hard bright border.
         const segments = 8;

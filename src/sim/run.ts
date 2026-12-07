@@ -561,7 +561,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   // ??= only covers null and undefined; a hand-edited string or NaN here would
   // poison the flow timer and dash tracking for the whole run.
   run.player.resonance = counter(run.player.resonance);
-  run.player.resonanceTime = capped(run.player.resonanceTime, 6);
+  run.player.resonanceTime = capped(run.player.resonanceTime, 3);
   run.player.attackBuffer = capped(run.player.attackBuffer, 0.18);
   run.player.guardTime = capped(run.player.guardTime, 0.24);
   run.player.soulTime = capped(run.player.soulTime, 2);

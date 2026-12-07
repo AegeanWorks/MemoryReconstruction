@@ -1084,7 +1084,7 @@ export function applyRelicRequest(
   // the same kind would come back already forged, and the Reliquary would keep
   // pointing at a relic the player no longer owns.
   const relicRanks = { ...(meta.relicRanks ?? {}) };
-  if (!isQuestReward) delete relicRanks[request.defId];
+  delete relicRanks[request.defId];
   // Delivery refunds the FULL reforge spend (selling refunds half):
   // handing a forged relic over must not silently burn its ranks.
   const refund = reforgeSpendEchoes(meta, request.defId);
@@ -1098,8 +1098,7 @@ export function applyRelicRequest(
     relicRequests2:
       request.stage === 2 ? [...(meta.relicRequests2 ?? []), npcId] : (meta.relicRequests2 ?? []),
     relicRanks,
-    attunedRelic:
-      !isQuestReward && meta.attunedRelic === request.defId ? null : (meta.attunedRelic ?? null),
+    attunedRelic: meta.attunedRelic === request.defId ? null : (meta.attunedRelic ?? null),
     quests: meta.quests,
     gift,
   };

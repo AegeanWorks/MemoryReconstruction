@@ -8,6 +8,6 @@ describe('dash-strike telegraph clipping', () => {
   it('clips the dash-strike lane to the arena wall', () => {
     const start = view.indexOf("case 'dashStrike'");
     expect(start).toBeGreaterThanOrEqual(0);
-    expect(view.slice(start, start + 700)).toContain('clipLaneToRoom');
+    expect(view.slice(start, start + 700)).toContain('sweepLaneLength');
   });
 });

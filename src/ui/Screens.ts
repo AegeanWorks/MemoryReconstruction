@@ -72,7 +72,6 @@ import {
   ASPECTS,
   CAIRN_COST,
   CAIRN_MAX,
-  CAIRN_SHARDS,
   cairnGrantPerOffering,
   REFORGE_RANKS,
   RESTORATIONS,
@@ -488,16 +487,20 @@ export function bestLineText(meta: {
   bestScore: number;
   bestScoreByDifficulty?: { story: number; normal: number; nightmare: number };
 }): string {
+  const finite = (v: number): number => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
   const b = meta.bestScoreByDifficulty;
   const parts: string[] = [];
   let maxBucket = 0;
   if (b) {
-    if (b.story > 0) parts.push(`Story ${b.story}`);
-    if (b.normal > 0) parts.push(`Normal ${b.normal}`);
-    if (b.nightmare > 0) parts.push(`Nightmare ${b.nightmare}`);
-    maxBucket = Math.max(b.story, b.normal, b.nightmare);
+    const story = finite(b.story);
+    const normal = finite(b.normal);
+    const nightmare = finite(b.nightmare);
+    if (story > 0) parts.push(`Story ${story}`);
+    if (normal > 0) parts.push(`Normal ${normal}`);
+    if (nightmare > 0) parts.push(`Nightmare ${nightmare}`);
+    maxBucket = Math.max(story, normal, nightmare);
   }
-  const pooled = Math.max(meta.bestScore, maxBucket);
+  const pooled = Math.max(finite(meta.bestScore), maxBucket);
   if (pooled > maxBucket) parts.push(`Best ever ${pooled}`);
   return parts.length > 0 ? parts.join(' · ') : '—';
 }
@@ -529,10 +532,16 @@ export function starterNote(
 ): string | null {
   const parts: string[] = [];
   if (offerings > 0) {
-    const shards = offerings * (difficulty ? cairnGrantPerOffering(difficulty) : CAIRN_SHARDS);
-    parts.push(
-      `${shards} starting shards (${offerings} Cairn offering${offerings === 1 ? '' : 's'})`
-    );
+    if (difficulty) {
+      const shards = offerings * cairnGrantPerOffering(difficulty);
+      parts.push(
+        `${shards} starting shards (${offerings} Cairn offering${offerings === 1 ? '' : 's'})`
+      );
+    } else {
+      parts.push(
+        `${offerings * cairnGrantPerOffering('story')}/${offerings * cairnGrantPerOffering('normal')}/${offerings * cairnGrantPerOffering('nightmare')} starting shards (Story/Normal/Nightmare, ${offerings} Cairn offering${offerings === 1 ? '' : 's'})`
+      );
+    }
   }
   if (boon)
     parts.push(`the ${BOON_NAMES[boon]} boon${boonPreview ? ` (${grantText(boonPreview)})` : ''}`);
@@ -1029,7 +1038,17 @@ export function sanctuaryScreen(opts: {
           h('b', {}, `${memoriesProgress(meta.fragments).fragments}/${MEMORY_FRAGMENTS.length}`)
         ),
         h('span', {}, 'Checkpoint ', h('b', {}, `Section ${sectionNumber(meta.checkpoint)}`)),
-        h('span', {}, 'Best ', h('b', {}, bestLineText(meta))),
+        h(
+          'span',
+          {},
+          h(
+            'b',
+            {},
+            bestLineText(meta).includes('Best ever')
+              ? bestLineText(meta)
+              : `Best ${bestLineText(meta)}`
+          )
+        ),
         h('span', {}, 'Best flow ', h('b', {}, flowLabel(meta.bestResonance))),
         h(
           'span',
@@ -1132,17 +1151,29 @@ export function sanctuaryScreen(opts: {
                         () => opts.onReplay(entry.seed!, entry.difficulty),
                         'btn small'
                       );
-                      replay.title = entry.difficulty
-                        ? `Run it back on ${titleCaseDifficulty(entry.difficulty)} on the same seed`
-                        : 'Run it back on the same seed at current settings';
+                      const spendNote = starterNote(
+                        meta.offerings ?? 0,
+                        meta.boon,
+                        meta.favour,
+                        favourGrantPreview(meta),
+                        boonGrantPreview(meta),
+                        entry.difficulty ?? meta.settings.difficulty
+                      );
+                      replay.title = `${
+                        entry.difficulty
+                          ? `Run it back on ${titleCaseDifficulty(entry.difficulty)} on the same seed`
+                          : 'Run it back on the same seed at current settings'
+                      }${spendNote ? ` · ${spendNote}` : ''}`;
                       replay.setAttribute(
                         'aria-label',
                         rowActionLabel(
                           'Replay',
                           `Section ${entry.depth + 1}, score ${entry.score}`,
-                          entry.difficulty
-                            ? `seed ${entry.seed} on ${titleCaseDifficulty(entry.difficulty)}`
-                            : `seed ${entry.seed} at current settings`
+                          `${
+                            entry.difficulty
+                              ? `seed ${entry.seed} on ${titleCaseDifficulty(entry.difficulty)}`
+                              : `seed ${entry.seed} at current settings`
+                          }${spendNote ? `, spends ${spendNote}` : ''}`
                         )
                       );
                       return replay;

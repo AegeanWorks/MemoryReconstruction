@@ -10,7 +10,7 @@ describe('the Set Out starter line', () => {
 
   it('names the shards a full bank will carry, in the same units the Cairn sells', () => {
     const note = starterNote(CAIRN_MAX, null)!;
-    expect(note).toContain(`${CAIRN_MAX * CAIRN_SHARDS} starting shards`);
+    expect(note).toContain('120/135/150 starting shards');
     expect(note).toContain(`${CAIRN_MAX} Cairn offerings`);
     // One offering is singular, so the line never reads "1 offerings".
     expect(starterNote(1, null)).toContain('1 Cairn offering)');

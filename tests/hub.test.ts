@@ -342,7 +342,9 @@ describe('Relic selling and the bag limit', () => {
       ...EQUIPMENT_SLOTS.map((slot) => run.player.equipment[slot]!.defId),
       ...run.player.inventory.map((item) => item.defId),
     ];
-    expect(carried.filter((id) => id === 'ember_ward')).toHaveLength(2);
+    // Wave 52: the vault is deduped at the plan boundary, so a duplicated
+    // vault id carries once and another def fills the cell.
+    expect(carried.filter((id) => id === 'ember_ward')).toHaveLength(1);
     expect(carried).toHaveLength(EQUIPMENT_SLOTS.length + INVENTORY_SLOTS);
   });
 });

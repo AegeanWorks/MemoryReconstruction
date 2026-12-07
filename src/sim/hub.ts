@@ -258,6 +258,7 @@ export function spendStarters<T extends SanctuaryProgress>(progress: T): T {
 /** Reforge rank of a vault relic, clamped to the legal range. */
 export function relicRank(progress: SanctuaryProgress, defId: string): number {
   const raw = Math.floor(progress.relicRanks?.[defId] ?? 0);
+  if (!Number.isFinite(raw)) return 0;
   return Math.max(0, Math.min(REFORGE_RANKS, raw));
 }
 
@@ -615,7 +616,8 @@ function clampRank(
   relicRanks: Readonly<Record<string, number>> | undefined,
   defId: string
 ): number {
-  return Math.max(0, Math.min(REFORGE_RANKS, Math.floor(relicRanks?.[defId] ?? 0)));
+  const raw = Math.floor(relicRanks?.[defId] ?? 0);
+  return Number.isFinite(raw) ? Math.max(0, Math.min(REFORGE_RANKS, raw)) : 0;
 }
 
 /** True when the attuned relic exists in the vault and is live for the stance. */
@@ -722,13 +724,14 @@ interface KitCandidate {
  * and the carry preview alike.
  */
 export function startingKitPlan(
-  vault: readonly string[],
+  vaultInput: readonly string[],
   opts: {
     weapon: string;
     relicRanks?: Readonly<Record<string, number>>;
     attunedRelic?: string | null;
   }
 ): StartingKitPlan {
+  const vault = [...new Set(vaultInput)];
   const live = attunedIsLive(vault, opts.attunedRelic, opts.weapon);
   const attuned = live ? opts.attunedRelic! : null;
   const rankOf = (defId: string): number => clampRank(opts.relicRanks, defId);
@@ -1064,7 +1067,13 @@ export function createExpedition(
   // The starting stance is set before vestige rolls so stance-filtered
   // cards (Echo Strike) are never granted dead, and pity cadence mirrors
   // the in-run twelve-offer guarantee positionally.
-  if (progress.startingWeapon) p.weapon = progress.startingWeapon;
+  if (
+    progress.startingWeapon &&
+    (['sword', 'spear', 'greatsword'] as const).includes(
+      progress.startingWeapon as 'sword' | 'spear' | 'greatsword'
+    )
+  )
+    p.weapon = progress.startingWeapon;
   const vestige = run.depth;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
   // Planned-kit live DR for the draft gate: the worn board startingKitPlan
@@ -1132,7 +1141,7 @@ export function createExpedition(
 
   p.level = 1 + run.depth;
   p.xp = 0;
-  p.aspect = progress.aspect ?? 'none';
+  p.aspect = progress.aspect && isAspectId(progress.aspect) ? progress.aspect : 'none';
   refreshStats(p);
   p.health = p.stats.maxHealth;
   p.mana = p.stats.maxMana;

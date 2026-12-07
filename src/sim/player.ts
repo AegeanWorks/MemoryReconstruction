@@ -255,7 +255,11 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   // stagger buffers instead of vanishing. Flasks execute after updateSwing
   // below so a heal queued beside an attack lands at the chain frame.
   if (staggered) {
-    if (input.art) p.artBuffer = ATTACK_BUFFER;
+    if (input.art) {
+      if (p.artCooldown > p.stagger + ATTACK_BUFFER)
+        arena.emit({ type: 'actionDenied', action: 'art' });
+      else p.artBuffer = ATTACK_BUFFER;
+    }
   } else if (input.art || (p.artBuffer ?? 0) > 0) {
     if ((p.guardTime ?? 0) > 0) {
       if (p.artCooldown > (p.guardTime ?? 0)) {
@@ -272,10 +276,34 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     }
   }
 
-  if (input.bolt && staggered) p.boltBuffer = BOLT_BUFFER;
+  if (input.bolt && staggered) {
+    const funded =
+      p.mana + s.manaRegen * (p.stagger + BOLT_BUFFER) >= s.boltCost || (p.manaPotions ?? 0) > 0;
+    if (p.boltCooldown > p.stagger + BOLT_BUFFER || !funded) {
+      if ((p.boltDeniedCd ?? 0) <= 0) {
+        p.boltDeniedCd = 0.25;
+        arena.emit({ type: 'actionDenied', action: 'bolt' });
+      }
+    } else p.boltBuffer = BOLT_BUFFER;
+  }
   if ((input.bolt || p.boltBuffer > 0) && !staggered) {
     const boltTapped = input.bolt || p.boltBuffer > 0;
-    if (fireBolt(arena)) {
+    const allSpawnsSolid = (): boolean => {
+      for (let i = 0; i < s.boltCount; i++) {
+        const offset = (i - (s.boltCount - 1) / 2) * BOLT_SPREAD;
+        const angle = p.aim + offset;
+        if (!arena.grid.isSolidAtPixel(p.x + Math.cos(angle) * 14, p.y + Math.sin(angle) * 14))
+          return false;
+      }
+      return s.boltCount > 0;
+    };
+    if (p.boltCooldown <= 0 && p.mana >= s.boltCost && allSpawnsSolid()) {
+      if (boltTapped && (p.boltDeniedCd ?? 0) <= 0) {
+        p.boltDeniedCd = 0.25;
+        arena.emit({ type: 'actionDenied', action: 'bolt' });
+      }
+      p.boltBuffer = 0;
+    } else if (fireBolt(arena)) {
       p.boltBuffer = 0;
     } else if (input.manaPotion || (p.manaPotionBuffer ?? 0) > 0) {
       // A mana flask queued behind this bolt funds it: hold the tap silently.

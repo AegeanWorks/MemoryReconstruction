@@ -441,11 +441,19 @@ export class World implements Arena {
    */
   nearbyInteractable(): Interactable | undefined {
     const p = this.player;
+    const startRoom = this.floor.rooms[this.floor.startRoom];
+    const currentRoom = this.currentRoom();
+    const waystoneLive =
+      (currentRoom && currentRoom.id !== startRoom.id) ||
+      this.floor.rooms.some(
+        (r) => this.visited[r.id] && r.id !== startRoom.id && r.kind !== 'vault'
+      );
     const tierOf = (i: Interactable): number => {
       const unaffordable = p.shards < (i.cost ?? 0);
       if (i.kind === 'merchant') return 2;
       if (i.kind === 'ferryman') return unaffordable ? 3 : 1;
-      if (i.kind === 'shrine') return unaffordable ? 2 : 0;
+      if (i.kind === 'shrine') return unaffordable ? 3 : 0;
+      if (i.kind === 'waystone') return waystoneLive ? 0 : 3;
       return 0;
     };
     let best: Interactable | undefined;
@@ -853,7 +861,7 @@ export class World implements Arena {
     if (crit) {
       const p = this.player;
       p.mana = Math.min(p.stats.maxMana, p.mana + 3);
-      p.resonanceTime = Math.min(RESONANCE_WINDOW * 2, p.resonanceTime + 0.5);
+      p.resonanceTime = Math.min(RESONANCE_WINDOW, p.resonanceTime + 0.5);
       this.hitstop(0.05);
     }
     const dealt = Math.min(enemy.health, amount);
@@ -1042,6 +1050,8 @@ export class World implements Arena {
       refreshStats(p);
       p.health = Math.round(p.stats.maxHealth * 0.4);
       p.clutchUsed = false;
+      p.status = NO_STATUS;
+      p.burnCarry = 0;
       p.invulnerable = Math.max(p.invulnerable, 2);
       p.soulTime = Math.max(p.soulTime ?? 0, 2);
       p.stagger = 0;
@@ -2416,9 +2426,11 @@ export class World implements Arena {
     // Every shard faucet (kills, chests, rooms, hazards) scales by difficulty
     // at this one point; kill shards no longer pre-multiply. Returns the
     // applied total so toasts quote what actually landed.
-    total = Math.round(total * difficultyMultiplier(this.run.difficulty));
-    // Ember Tide (daily or omen) fences every drop a little richer.
-    if (activeModifier(this.run) === 'ember_tide') total = Math.round(total * 1.25);
+    total = Math.round(
+      total *
+        difficultyMultiplier(this.run.difficulty) *
+        (activeModifier(this.run) === 'ember_tide' ? 1.25 : 1)
+    );
     // Several small shards scatter and then home in, which reads better than one big drop.
     const pieces = Math.min(total, 8);
     for (let i = 0; i < pieces; i++) {
@@ -3271,10 +3283,12 @@ export class World implements Arena {
         if (p.health >= p.stats.maxHealth) {
           // Never leave a full-health heart orbiting the player: convert it
           // into a few shards instead.
-          p.shards += Math.max(
+          const paid = Math.max(
             1,
             Math.round(item.amount * difficultyMultiplier(this.run.difficulty))
           );
+          p.shards += paid;
+          this.emit({ type: 'notice', text: `Heart overflow +${paid} shards` });
           break;
         }
         p.health = Math.min(p.stats.maxHealth, p.health + item.amount);

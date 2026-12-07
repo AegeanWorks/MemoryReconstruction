@@ -136,13 +136,13 @@ describe('wave51 enemies tells', () => {
     const view = read('src/view/ActorView.ts');
     const at = view.indexOf("case 'combo'");
     const slice = view.slice(at, at + 1600);
-    expect(slice).toContain('14 * k');
+    expect(slice).toContain('moveAndCollide');
   });
 
   it('draws lanes at contact halfwidth and beams at sim length', () => {
     const view = read('src/view/ActorView.ts');
     expect(view).toContain('e.radius + 15');
-    expect(view).toContain('sweepLaneLength(this.world.grid, x, y, angle, BEAM_LENGTH)');
+    expect(view).toContain('BEAM_LENGTH + width / 2');
   });
 });
 
@@ -224,8 +224,12 @@ describe('wave51 sanctuary', () => {
   });
 
   it('ranks exits above the merchant and broke shrines below ferries', () => {
-    const w = freshWorld(5, 7);
+    const w = freshWorld(3, 7);
     const p = w.player;
+    // Wave 52: a target-less waystone demotes; mark another room visited so
+    // this fixture's waystone has somewhere to lead.
+    const other = w.floor.rooms.find((r) => r.id !== w.floor.startRoom)!;
+    (w as any).visited[other.id] = true;
     w.interactables.push(
       { id: 8901, kind: 'waystone', x: p.x, y: p.y, roomId: 0 } as never,
       { id: 8902, kind: 'merchant', x: p.x + 72, y: p.y, roomId: 0 } as never

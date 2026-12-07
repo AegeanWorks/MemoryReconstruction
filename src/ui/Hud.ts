@@ -319,7 +319,6 @@ export class Hud {
     this.setWidth(this.hp.fill, displayHealth(p.health, s.maxHealth) / s.maxHealth);
     if (this.hp.lag) this.setWidth(this.hp.lag, displayHealth(p.health, s.maxHealth) / s.maxHealth);
     this.setText(this.hp.text!, `${displayHealth(p.health, s.maxHealth)} / ${s.maxHealth}`);
-    this.setWidth(this.mana.fill, p.mana / s.maxMana);
     this.setText(this.mana.text!, `${Math.floor(p.mana)} / ${s.maxMana}`);
     this.setWidth(this.mana.fill, Math.floor(p.mana) / s.maxMana);
     this.setWidth(this.xp.fill, p.xp / xpForLevel(p.level));
