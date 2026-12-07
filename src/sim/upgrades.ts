@@ -460,7 +460,8 @@ export function rollChoices(
 ): string[] {
   // Echo Strike only fires shockwaves the greatsword already has, so it is
   // a dead epic for that stance and never offered to it. Damage reduction
-  // caps at 0.6, so guard/aegis offers at the cap would pay nothing.
+  // caps at 0.65 after equipment and aspects, so the gate blocks a pick when
+  // either the computed stacks or the live total has little room left.
   const drCapped =
     computeStats(taken).damageReduction >= 0.55 || (liveDr !== undefined && liveDr >= 0.6);
   const pool = UPGRADES.filter(

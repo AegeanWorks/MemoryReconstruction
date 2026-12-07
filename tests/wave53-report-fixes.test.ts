@@ -8,7 +8,8 @@ import { generateFloor } from '../src/sim/dungeon';
 import { floorSeed } from '../src/sim/rng';
 import { floorPlan } from '../src/sim/content';
 import { Tile } from '../src/sim/tiles';
-import { echoBreakdown, type SanctuaryProgress } from '../src/sim/hub';
+import { createExpedition, echoBreakdown, startingKitPlan, type SanctuaryProgress } from '../src/sim/hub';
+import { EQUIPMENT } from '../src/sim/equipment';
 import { refreshStats } from '../src/sim/player';
 import { applyTribute, giftPoolIds } from '../src/sim/quests';
 import type { HubStationId } from '../src/sim/sanctuary';
@@ -281,4 +282,80 @@ describe('wave53 owner decisions', () => {
     expect(first.trustGifted).toEqual(['archivist']);
     expect(reverseFirst.trustGifted).toEqual(['smith']);
   });
+});
+describe('wave53 remaining pins', () => {
+  it('installs exactly the starting kit the plan previews', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const vault = EQUIPMENT.filter((_, i) => (i * 7 + seed) % 3 !== 0)
+        .map((d) => d.id)
+        .slice(0, 10);
+      const prog = {
+        echoes: 0,
+        restorations: {},
+        checkpoint: 0,
+        vault,
+        startingWeapon: 'sword' as const,
+      };
+      const run = createExpedition(seed, [], 0, prog as never);
+      const plan = startingKitPlan(vault, {
+        weapon: 'sword',
+        relicRanks: {},
+        attunedRelic: null,
+      });
+      const planned = Object.entries(plan.worn)
+        .filter(([, id]) => !!id)
+        .map(([slot, id]) => `${slot}:${id}`)
+        .sort();
+      const installed = Object.entries(run.player.equipment)
+        .filter(([, item]) => !!item)
+        .map(([slot, item]) => `${slot}:${item!.defId}`)
+        .sort();
+      expect(installed, `seed ${seed}`).toEqual(planned);
+    }
+  });
+
+  it('sells exactly the relic the merchant previewed', () => {
+    let checked = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      const w = freshWorld(0, seed);
+      const merchant = w.interactables.find((i) => i.kind === 'merchant');
+      if (!merchant) continue;
+      w.player.shards = 9999;
+      const preview = w.merchantRelicPreview();
+      expect(preview, `seed ${seed}`).not.toBeNull();
+      expect(w.buyFromShop(merchant.id, 'relic')).toBe(true);
+      const drop = [...w.pickups].reverse().find((p) => p.kind === 'equipment');
+      expect(drop?.equipment?.defId, `seed ${seed}`).toBe(preview!.id);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('refreshes stats when the Training Yard changes the stance', () => {
+    const at = appSrc.indexOf('private showTraining');
+    expect(appSrc.slice(at, at + 1400)).toContain('refreshStats(this.world.player)');
+  });
+
+  it('keeps the other expansion locks at their measured bands', () => {
+    const share = (depth: number, n: number): number => {
+      const plan = floorPlan(depth);
+      let rooms = 0;
+      let expanded = 0;
+      for (let s = 1; s <= n; s++) {
+        const f = generateFloor(floorSeed(s * 104729, depth), depth, {
+          roomCount: plan.roomCount, layout: plan.layout, bossOnly: plan.bossOnly, finale: plan.finale,
+        });
+        const colo = f.rooms.find((r) => r.kind === 'colosseum');
+        if (!colo) continue;
+        rooms++;
+        if (colo.w >= 30) expanded++;
+      }
+      return rooms > 0 ? expanded / rooms : 0;
+    };
+    // Measured at HEAD: d3 95.5%, d4 95.5%, d12 97.0%, d23 94.5% (200 seeds).
+    expect(share(3, 200)).toBeGreaterThanOrEqual(0.94);
+    expect(share(23, 200)).toBeGreaterThanOrEqual(0.94);
+    expect(share(12, 200)).toBeGreaterThanOrEqual(0.96);
+    expect(share(4, 200)).toBeGreaterThanOrEqual(0.94);
+  }, 300000);
 });

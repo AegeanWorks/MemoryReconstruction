@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CORE_MEMORIES, FLOOR_PLANS, MEMORY_FRAGMENTS } from '../src/sim/content';
 import { REFORGE_MAX, REFORGE_STEP } from '../src/sim/equipment';
-import { CAIRN_MAX, CAIRN_SHARDS, checkpointDepths } from '../src/sim/hub';
+import { CAIRN_MAX, CAIRN_SHARDS, ECHO_RULES, checkpointDepths } from '../src/sim/hub';
 import { SANCTUARY_STATIONS } from '../src/sim/sanctuary';
 import { UPGRADES } from '../src/sim/upgrades';
 
@@ -133,6 +133,17 @@ describe('README counts match the data', () => {
     expect(readme).toContain(
       `up to ${words(REFORGE_MAX)} ranks for +${Math.round(REFORGE_STEP * 100)}% per rank`
     );
+  });
+});
+
+describe('README quotes the settlement factors it pays', () => {
+  it('matches the echo rules for floors, grazes, flow and victory', () => {
+    expect(readme).toContain(`${ECHO_RULES.perFloor} for each floor restored`);
+    expect(readme).toContain(`${ECHO_RULES.perGraze} per graze`);
+    expect(readme).toContain(
+      `${ECHO_RULES.perFlowStep} per ${ECHO_RULES.flowStep}-flow peak and ${ECHO_RULES.victory} for a victory`
+    );
+    expect(readme).toContain('grows with floors restored');
   });
 });
 
