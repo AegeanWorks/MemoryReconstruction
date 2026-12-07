@@ -1,0 +1,225 @@
+{
+  "generated": "wave-53 soak v1",
+  "cells": [
+    {
+      "depth": 0,
+      "seed": 1,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 3,
+      "frames": 198,
+      "shards": 25,
+      "levels": 1,
+      "timedOut": false
+    },
+    {
+      "depth": 0,
+      "seed": 1,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 3,
+      "frames": 276,
+      "shards": 30,
+      "levels": 1,
+      "timedOut": false
+    },
+    {
+      "depth": 0,
+      "seed": 2,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 0,
+      "frames": 645,
+      "shards": 74,
+      "levels": 1,
+      "timedOut": true
+    },
+    {
+      "depth": 0,
+      "seed": 2,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 0,
+      "frames": 918,
+      "shards": 108,
+      "levels": 1,
+      "timedOut": true
+    },
+    {
+      "depth": 6,
+      "seed": 1,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 3,
+      "frames": 894,
+      "shards": 32,
+      "levels": 4,
+      "timedOut": false
+    },
+    {
+      "depth": 6,
+      "seed": 1,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 3,
+      "frames": 834,
+      "shards": 9,
+      "levels": 2,
+      "timedOut": false
+    },
+    {
+      "depth": 6,
+      "seed": 2,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 67,
+      "levels": 5,
+      "timedOut": true
+    },
+    {
+      "depth": 6,
+      "seed": 2,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 88,
+      "levels": 6,
+      "timedOut": true
+    },
+    {
+      "depth": 12,
+      "seed": 1,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 3,
+      "frames": 1092,
+      "shards": 27,
+      "levels": 4,
+      "timedOut": false
+    },
+    {
+      "depth": 12,
+      "seed": 1,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 74,
+      "levels": 4,
+      "timedOut": true
+    },
+    {
+      "depth": 12,
+      "seed": 2,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 75,
+      "levels": 6,
+      "timedOut": true
+    },
+    {
+      "depth": 12,
+      "seed": 2,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 3,
+      "frames": 1373,
+      "shards": 49,
+      "levels": 5,
+      "timedOut": false
+    },
+    {
+      "depth": 18,
+      "seed": 1,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 3,
+      "frames": 1606,
+      "shards": 15,
+      "levels": 4,
+      "timedOut": false
+    },
+    {
+      "depth": 18,
+      "seed": 1,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 0,
+      "levels": 0,
+      "timedOut": true
+    },
+    {
+      "depth": 18,
+      "seed": 2,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 1,
+      "frames": 1800,
+      "shards": 25,
+      "levels": 2,
+      "timedOut": true
+    },
+    {
+      "depth": 18,
+      "seed": 2,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 28,
+      "levels": 0,
+      "timedOut": true
+    },
+    {
+      "depth": 25,
+      "seed": 1,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 36,
+      "levels": 4,
+      "timedOut": true
+    },
+    {
+      "depth": 25,
+      "seed": 1,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 180,
+      "levels": 4,
+      "timedOut": true
+    },
+    {
+      "depth": 25,
+      "seed": 2,
+      "difficulty": "normal",
+      "sample": 3,
+      "killed": 1,
+      "frames": 1800,
+      "shards": 89,
+      "levels": 5,
+      "timedOut": true
+    },
+    {
+      "depth": 25,
+      "seed": 2,
+      "difficulty": "nightmare",
+      "sample": 3,
+      "killed": 0,
+      "frames": 1800,
+      "shards": 1,
+      "levels": 2,
+      "timedOut": true
+    }
+  ]
+}

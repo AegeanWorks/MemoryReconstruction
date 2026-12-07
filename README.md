@@ -198,6 +198,8 @@ npm test            # all tests
 npm run lint        # ESLint + Prettier
 npm run typecheck   # tsc --noEmit
 npm run build       # typecheck + production bundle
+npm run soak        # print the combat-load soak table (pacing baseline)
+npm run soak:write  # regenerate tests/fixtures/soak-baseline.json
 
 # Regenerate sprites and the sprite atlas (Python + Pillow)
 python scripts/generate_art_assets.py
