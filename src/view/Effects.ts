@@ -3,6 +3,7 @@
  * shockwave rings, damage numbers and camera shake. Everything is pooled or
  * short-lived, and nothing here feeds back into the simulation.
  */
+import { weaponDef } from '../sim/weapons';
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import type { HazardKind } from '../sim/entities';
 import type { SimEvent } from '../sim/events';
@@ -36,6 +37,7 @@ interface Slash {
   weapon: 'sword' | 'spear' | 'greatsword';
   /** A hostile swing, drawn in a spectral rose instead of the player's cyan. */
   hostile?: boolean;
+  life: number;
   age: number;
 }
 
@@ -85,6 +87,8 @@ interface ViewRect {
 const MAX_PARTICLES = 500;
 const SLASH_LIFE = 0.16;
 
+const EXPLOSION = 0xffa040;
+
 /** Burst tint per hazard, shared by the ring, the sparks and the label. */
 const HAZARD_BURST: Record<
   HazardKind,
@@ -94,7 +98,7 @@ const HAZARD_BURST: Record<
   flame: { color: 0xff8a5a, sparks: 14, debris: 0 },
   poison: { color: 0x9ef06a, sparks: 6, debris: 0 },
   rockfall: { color: 0xff8a5a, sparks: 14, debris: 6 },
-  barrel: { color: 0xffa040, sparks: 14, debris: 14, label: 'BOOM' },
+  barrel: { color: EXPLOSION, sparks: 14, debris: 14, label: 'BOOM' },
   trap: { color: 0xff8a5a, sparks: 14, debris: 0 },
   crate: { color: 0xd8a05a, sparks: 10, debris: 16 },
   crystal: { color: 0xb89cff, sparks: 20, debris: 18, label: 'SHATTER' },
@@ -165,6 +169,7 @@ export class Effects {
             angle: e.angle,
             combo: e.combo,
             weapon: e.weapon,
+            life: weaponDef(e.weapon).steps[e.combo].duration * 0.38 + 0.06,
             age: 0,
           });
           const isFinisher =
@@ -203,6 +208,16 @@ export class Effects {
           );
           break;
         case 'hit':
+          if (e.dot) {
+            if (e.target === 'enemy') {
+              this.burst(e.x, e.y, 0xff8a5a, 4, 70, 0.22, 2);
+              if (this.showDamageNumbers) this.number(e.x, e.y, `${e.amount}`, 0xff8a5a, 12);
+            } else {
+              this.burst(e.x, e.y, 0xff5a5a, 4, 70, 0.2, 2);
+              if (this.showDamageNumbers) this.number(e.x, e.y, `-${e.amount}`, 0xff5a5a, 12);
+            }
+            break;
+          }
           if (e.target === 'enemy') {
             this.directionalSparks(
               e.x,
@@ -232,7 +247,7 @@ export class Effects {
           }
           break;
         case 'shockwave':
-          this.ring(e.x, e.y, e.radius, 0x6fe7ff, 0.3);
+          this.ring(e.x, e.y, e.radius, e.alert ? 0xff5a3a : 0x6fe7ff, 0.3);
           break;
         case 'enemySlash':
           this.slashes.push({
@@ -242,6 +257,7 @@ export class Effects {
             combo: e.combo,
             weapon: e.weapon,
             hostile: true,
+            life: SLASH_LIFE,
             age: 0,
           });
           break;
@@ -357,7 +373,7 @@ export class Effects {
         }
         case 'bossPhase': {
           if (!prefersReducedMotion()) {
-            const color = e.phase >= 3 ? 0xff1830 : e.phase >= 2 ? 0xff6a3a : 0xffc84a;
+            const color = e.phase >= 3 ? 0xff1830 : e.phase >= 2 ? 0xff3b3b : 0xff7a3a;
             this.ring(e.x, e.y, e.phase >= 3 ? 140 : e.phase >= 2 ? 112 : 84, color, 0.55);
             this.ring(e.x, e.y, 36, 0xffffff, 0.3);
             this.star(e.x, e.y, color, 64, 0.45);
@@ -409,14 +425,14 @@ export class Effects {
           this.burst(e.x, e.y, HAZARD_BURST[e.kind].color, 4, 70, 0.2, 2);
           break;
         case 'blast':
-          this.ring(e.x, e.y, e.radius, 0xffa060, 0.4);
-          this.burst(e.x, e.y, 0xffb070, 12, 160, 0.32, 4);
+          this.ring(e.x, e.y, e.radius, EXPLOSION, 0.4);
+          this.burst(e.x, e.y, EXPLOSION, 12, 160, 0.32, 4);
           break;
         case 'bombExploded':
-          this.ring(e.x, e.y, e.radius, 0xffb060, 0.55);
+          this.ring(e.x, e.y, e.radius, EXPLOSION, 0.55);
           this.ring(e.x, e.y, e.radius * 0.6, 0xfff0c0, 0.35);
-          this.burst(e.x, e.y, 0xffa040, 24, 220, 0.45, 5);
-          this.number(e.x, e.y - 26, 'BOOM', 0xffd98a, 18);
+          this.burst(e.x, e.y, EXPLOSION, 24, 220, 0.45, 5);
+          this.number(e.x, e.y - 26, 'BOOM', EXPLOSION, 18);
           break;
         case 'bombThrown':
           this.burst(e.x, e.y, e.owner === 'player' ? 0x9df3ff : 0xff8a6a, 4, 50, 0.2, 3);
@@ -437,6 +453,7 @@ export class Effects {
             angle: e.angle ?? 0,
             combo: e.weapon === 'greatsword' || e.weapon === 'spear' ? 1 : 2,
             weapon: e.weapon,
+            life: SLASH_LIFE,
             age: 0,
           });
           this.ring(e.x, e.y, e.radius, color, 0.6);
@@ -484,7 +501,15 @@ export class Effects {
           this.burst(e.toX, e.toY, 0x9df3ff, 8, 90, 0.3, 3);
           break;
         case 'interact':
-          this.burst(e.x, e.y, 0xffd98a, 24, 120, 0.8, 5);
+          this.burst(
+            e.x,
+            e.y,
+            e.kind === 'fountain' || e.kind === 'waystone' ? 0x6fe7ff : 0xffd98a,
+            24,
+            120,
+            0.8,
+            5
+          );
           break;
         case 'soulAnchor':
           this.ring(e.x, e.y, 70, 0xfff3c4, 0.55);
@@ -754,11 +779,11 @@ export class Effects {
     for (let i = this.slashes.length - 1; i >= 0; i--) {
       const s = this.slashes[i];
       s.age += dt;
-      if (s.age >= SLASH_LIFE) {
+      if (s.age >= s.life) {
         this.slashes.splice(i, 1);
         continue;
       }
-      const t = s.age / SLASH_LIFE;
+      const t = s.age / s.life;
       const alpha = 1 - t;
       // One finisher rule for every stance: the two-step stances finish on combo 1.
       const finisher = s.combo === (s.weapon === 'greatsword' || s.weapon === 'spear' ? 1 : 2);

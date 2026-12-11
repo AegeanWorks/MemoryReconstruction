@@ -114,7 +114,8 @@ export class LevelView {
     private readonly propTextures: Record<string, Texture>,
     backdrop?: Texture,
     dressRooms = false,
-    private readonly roomPhase?: (roomId: number) => RoomState['phase'] | undefined
+    private readonly roomPhase?: (roomId: number) => RoomState['phase'] | undefined,
+    private readonly blockedTiles: ReadonlySet<string> = new Set<string>()
   ) {
     this.biome = biome;
     this.accent = hex(BIOME_ART[biome].accent);
@@ -156,6 +157,7 @@ export class LevelView {
           if (grid.get(tx, ty - 1) !== Tile.Wall) continue;
           const deco = grid.deco[grid.index(tx, ty)] as Deco;
           if (deco === Deco.Glyph) continue;
+          if (this.blockedTiles.has(tx + ',' + ty)) continue;
           candidates.push([tx, ty]);
         }
       }

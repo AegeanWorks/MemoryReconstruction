@@ -4,6 +4,8 @@
   /* Lifted from #a69fb8: small dim text failed contrast on dark panels. */
   --ink-dim: #c2b8d2;
   --gold: #ffd98a;
+  --gold-pale: #fff3cf;
+  --rarity-common: #8fa6b8;
   --gold-deep: #c9973b;
   --cyan: #6fe7ff;
   --violet: #b89cff;
@@ -81,7 +83,7 @@
   height: 46px;
   margin: -23px 0 0 -23px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff3cf, var(--gold) 60%, var(--gold-deep));
+  background: radial-gradient(circle at 35% 30%, var(--gold-pale), var(--gold) 60%, var(--gold-deep));
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
   pointer-events: none;
 }
@@ -454,7 +456,7 @@
   text-shadow: 0 1px 3px #000;
 }
 .boss-bar .bar-fill {
-  background: linear-gradient(180deg, #ff7a88 0%, #db2a42 55%, #8c0f20 100%);
+  background: linear-gradient(180deg, #ff7a86 0%, #e2293f 55%, #9c1223 100%);
   box-shadow: 0 0 12px rgba(255, 74, 94, 0.45);
 }
 .boss-bar.enraged .bar {
@@ -781,7 +783,7 @@
   background:
     linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.85) 50%, transparent 62%) 0 0 /
       240% 100% no-repeat,
-    linear-gradient(180deg, #fff3cf, var(--gold) 55%, var(--gold-deep));
+    linear-gradient(180deg, var(--gold-pale), var(--gold) 55%, var(--gold-deep));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -912,7 +914,7 @@
 .btn.primary {
   background: linear-gradient(180deg, #6b5420, #3e2f10);
   border-color: var(--gold);
-  color: #fff3cf;
+  color: var(--gold-pale);
 }
 .btn.primary:hover {
   box-shadow:
@@ -1301,12 +1303,13 @@
   width: 8px;
   height: 8px;
   transform: rotate(45deg);
+  border-radius: 2px;
   border: 1px solid rgba(255, 217, 138, 0.35);
   background: transparent;
 }
 .memory-pips .pip.on {
   border-color: #ffe9b0;
-  background: linear-gradient(135deg, #fff3cf, var(--gold));
+  background: linear-gradient(135deg, var(--gold-pale), var(--gold));
   box-shadow: 0 0 8px rgba(255, 217, 138, 0.7);
 }
 .memory.complete {
@@ -1712,7 +1715,8 @@
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
-.restoration:hover {
+.restoration:hover,
+.restoration:focus-within {
   transform: translateY(-2px);
   border-color: rgba(255, 217, 138, 0.35);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
@@ -1924,7 +1928,7 @@
   background: rgba(255, 255, 255, 0.02);
 }
 .gear-row.common {
-  border-left-color: #8fa6b8;
+  border-left-color: var(--rarity-common);
 }
 .gear-row.rare {
   border-left-color: var(--cyan);
@@ -2159,12 +2163,12 @@
   gap: 10px;
 }
 .dialogue-card {
-  width: min(620px, 94vw);
+  width: min(640px, 94vw);
   display: grid;
   gap: 14px;
-  padding: 22px 24px;
+  padding: 20px 24px;
   border: 1px solid var(--panel-edge);
-  border-radius: 16px;
+  border-radius: 12px;
   background: linear-gradient(180deg, rgba(26, 21, 46, 0.97), rgba(12, 10, 24, 0.98));
   box-shadow:
     0 18px 48px rgba(0, 0, 0, 0.8),
@@ -2229,7 +2233,7 @@
 .dialogue-line {
   margin: 0;
   font-family: var(--sans);
-  font-size: 15.5px;
+  font-size: 16px;
   font-style: normal;
   line-height: 1.6;
   color: var(--ink);
@@ -2337,13 +2341,13 @@
   color: #ff9ecf;
 }
 .dialogue-tribute-note {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--ink-dim);
   margin-top: 2px;
 }
 .dialogue-story {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.55;
   color: #cfc8e2;
   border-left: 2px dashed rgba(255, 217, 138, 0.25);
@@ -2809,7 +2813,7 @@
   background: rgba(0, 0, 0, 0.35);
 }
 .cairn-pip.filled {
-  border-color: #ffd98a;
+  border-color: var(--gold);
   background: radial-gradient(circle at 35% 30%, #ffe9b0, #d89a3d 70%);
   box-shadow: 0 0 12px rgba(255, 200, 120, 0.45);
 }
@@ -2994,7 +2998,9 @@
 }
 .chip.stalked {
   color: #ff8a8a;
-  border-color: rgba(255, 90, 90, 0.55);
+  border: 1px solid rgba(255, 90, 90, 0.55);
+  padding: 2px 9px;
+  border-radius: 999px;
   background: rgba(255, 60, 60, 0.1);
   animation: quest-pulse 1.4s ease-in-out infinite;
 }
@@ -3394,7 +3400,7 @@
 }
 @keyframes attune-pulse {
   0% {
-    border-color: #fff3cf;
+    border-color: var(--gold-pale);
     box-shadow: 0 0 0 0 rgba(255, 217, 138, 0.85);
   }
   100% {
@@ -3451,7 +3457,8 @@
     border-color 0.15s,
     transform 0.15s;
 }
-.aspect-card:hover {
+.aspect-card:hover,
+.aspect-card:focus-within {
   transform: translateY(-1px);
   border-color: rgba(255, 217, 138, 0.45);
 }
@@ -3538,7 +3545,7 @@
   background: rgba(0, 0, 0, 0.3);
 }
 .reforge-pip.filled {
-  border-color: #ffd98a;
+  border-color: var(--gold);
   background: linear-gradient(180deg, #ffe9b0, #d89a3d);
   box-shadow: 0 0 8px rgba(255, 200, 120, 0.4);
 }
@@ -3796,6 +3803,7 @@
   .card:focus-visible,
   .btn:hover,
   .restoration:hover,
+.restoration:focus-within,
   .building-card:hover {
     transform: none;
   }
@@ -4428,8 +4436,8 @@
   border-style: dashed;
 }
 .relic-box.filled.common {
-  color: #8fa6b8;
-  border-color: #8fa6b8;
+  color: var(--rarity-common);
+  border-color: var(--rarity-common);
 }
 .relic-box.filled.rare {
   color: var(--cyan);
@@ -4811,7 +4819,7 @@
   background: rgba(0, 0, 0, 0.28);
 }
 .relic-detail.common {
-  border-left-color: #8fa6b8;
+  border-left-color: var(--rarity-common);
 }
 .relic-detail.rare {
   border-left-color: var(--cyan);
@@ -4847,7 +4855,9 @@
 
 .chip.rage {
   color: #ffb36b;
-  border-color: rgba(255, 140, 60, 0.6);
+  border: 1px solid rgba(255, 140, 60, 0.6);
+  padding: 2px 9px;
+  border-radius: 999px;
   background: rgba(255, 90, 30, 0.12);
   letter-spacing: 0.04em;
 }
@@ -4856,7 +4866,9 @@
 }
 .chip.status {
   color: #9ad7ff;
-  border-color: rgba(120, 190, 255, 0.5);
+  border: 1px solid rgba(120, 190, 255, 0.5);
+  padding: 2px 9px;
+  border-radius: 999px;
   background: rgba(70, 140, 220, 0.12);
 }
 .chip.status.hidden {
@@ -4950,7 +4962,7 @@
   display: grid;
   gap: 2px;
   padding-left: 14px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--ink-dim);
 }
@@ -5045,7 +5057,8 @@
 .restoration.lit .rest-art {
   filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
 }
-.restoration:hover .rest-art {
+.restoration:hover,
+.restoration:focus-within .rest-art {
   filter: grayscale(0.4) brightness(0.8) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
 }
 .restoration.lit:hover .rest-art {
@@ -5402,7 +5415,7 @@
   text-align: left;
 }
 .feat .feat-text {
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.35;
   opacity: 0.85;
 }
@@ -5635,7 +5648,7 @@
 }
 .feat-card-text {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: #ddd6ee;
 }
@@ -5663,7 +5676,7 @@
   margin-bottom: 14px;
 }
 .feat-card-bonus {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--gold);
 }

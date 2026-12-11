@@ -204,6 +204,8 @@ export function generateFloor(seed: number, depth: number, options: FloorOptions
       vault.gates = [];
     }
   }
+  decorate(rng, grid, rooms);
+
   // A vault is a solid wall block until its lever opens it. Capture the
   // furnished room first so opening restores the floor and obstacles exactly.
   for (const room of rooms) {
@@ -219,8 +221,6 @@ export function generateFloor(seed: number, depth: number, options: FloorOptions
 
   const startRoom = 0;
   const bossRoom = options.bossOnly ? 0 : kinds.indexOf('boss');
-  decorate(rng, grid, rooms);
-
   return { seed, depth, grid, rooms, startRoom, bossRoom };
 }
 

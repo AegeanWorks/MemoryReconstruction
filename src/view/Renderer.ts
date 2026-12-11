@@ -89,13 +89,20 @@ export class Renderer {
     const biome = world.plan.biome;
     const art = BIOME_ART[biome];
     this.app.renderer.background.color = art.background;
+    const blockedTiles = new Set<string>();
+    for (const i of world.interactables)
+      blockedTiles.add(`${Math.floor(i.x / 32)},${Math.floor(i.y / 32)}`);
+    for (const h of world.hazards)
+      if (['crystal', 'crate', 'urn', 'barrel'].includes(h.kind))
+        blockedTiles.add(`${Math.floor(h.x / 32)},${Math.floor(h.y / 32)}`);
     const level = new LevelView(
       world.floor,
       biome,
       this.sprites.props,
       this.sprites.backgrounds[biome],
       world.mode !== 'sanctuary',
-      (id) => world.rooms[id]?.phase
+      (id) => world.rooms[id]?.phase,
+      blockedTiles
     );
     const actors = new ActorView(this.sprites, world);
     const effects = new Effects(hex(art.accent), atmosphereFor(biome));

@@ -377,7 +377,6 @@ export const SANCTUARY_BUILDINGS: readonly SanctuaryBuilding[] = [
       { prop: 'furn_chair', tx: 16, ty: 10, size: 42 },
       { prop: 'furn_chair', tx: 18, ty: 8, size: 42 },
       { prop: 'furn_bench', tx: 5, ty: 12, size: 62 },
-      { prop: 'furn_rug', tx: 12, ty: 9, size: 76, layer: 'ground' },
       { prop: 'furn_candle', tx: 10, ty: 6, size: 40 },
       { prop: 'furn_candle', tx: 14, ty: 6, size: 40 },
       { prop: 'furn_shelf', tx: 20, ty: 6, size: 62 },
@@ -396,8 +395,9 @@ export function buildingById(id: string): SanctuaryBuilding | undefined {
 
 /**
  * Which Sanctuary restorations rebuild each resident's room. Restoring a
- * structure repairs its room: broken plan walls come down and the missing
- * furniture goes back (see buildBuildingFloor and restorationDecor). The
+ * structure repairs its room: broken plan walls come down and a lantern,
+ * banner, rug and candles join the authored furniture (see
+ * buildBuildingFloor and restorationDecor). The
  * gardener's beds drink from both the Wellspring and the Infirmary herbs.
  */
 export const BUILDING_RESTORATIONS: Readonly<Record<string, readonly string[]>> = {
@@ -448,7 +448,7 @@ function repairedWallTiles(building: SanctuaryBuilding, level: number): Set<stri
 }
 
 /**
- * Furniture a restoration puts back, on top of the room's authored decor:
+ * Extra furniture a restoration adds, on top of the room's authored decor:
  * lanterns and a banner at the first level, a great rug and candles at the
  * second. Spots sit in the room's spare corners and centre lane, clear of
  * the spawn mat, the door and the resident's post.
@@ -461,12 +461,12 @@ export function restorationDecor(
   if (level === 0) return [];
   const extras: SanctuaryDecorSpot[] = [
     { prop: 'furn_lantern', tx: 3, ty: 3, size: 54 },
-    { prop: 'furn_banner', tx: 21, ty: 3, size: 58 },
+    { prop: 'furn_banner', tx: 20, ty: 3, size: 58 },
   ];
   if (level >= 2) {
     extras.push(
       { prop: 'furn_rug', tx: 12, ty: 9, size: 84, layer: 'ground' },
-      { prop: 'furn_candle', tx: 3, ty: 13, size: 42 },
+      { prop: 'furn_candle', tx: 5, ty: 13, size: 42 },
       { prop: 'furn_candle', tx: 21, ty: 13, size: 42 }
     );
   }

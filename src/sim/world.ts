@@ -600,6 +600,11 @@ export class World implements Arena {
     this.freeze = Math.max(this.freeze, seconds);
   }
 
+  /** True while a hitstop freeze holds the sim (strips pause with it). */
+  get frozen(): boolean {
+    return this.freeze > 0;
+  }
+
   /** Rewards a near miss: mana, a sliver of dash charge and a longer flow window. */
   graze(x: number, y: number): void {
     const p = this.player;
@@ -841,7 +846,8 @@ export class World implements Arena {
     knockDirY?: number,
     rageScale?: number,
     knockScale?: number,
-    lifesteal?: number
+    lifesteal?: number,
+    dot?: boolean
   ): number {
     if (enemy.state === 'spawning' || enemy.state === 'dying') return 0;
     // A rage stance hits harder; its price is paid when the walker is struck.
@@ -912,6 +918,7 @@ export class World implements Arena {
       amount: dealt,
       crit,
       target: 'enemy',
+      dot,
     });
     const ls = lifesteal ?? p.stats.lifesteal;
     if (source === 'melee' && ls > 0) {
@@ -1098,7 +1105,15 @@ export class World implements Arena {
     p.health = Math.max(0, p.health - amount);
     const room = this.currentRoom();
     if (room && this.rooms[room.id].phase === 'active') this.roomDamage += amount;
-    this.emit({ type: 'hit', x: p.x, y: p.y - p.radius, amount, crit: false, target: 'player' });
+    this.emit({
+      type: 'hit',
+      x: p.x,
+      y: p.y - p.radius,
+      amount,
+      crit: false,
+      dot: true,
+      target: 'player',
+    });
     this.settlePlayerDeath();
   }
 
@@ -1841,7 +1856,7 @@ export class World implements Arena {
       if (state.wavesLeft > 0) {
         state.spawnDelay = 0.65;
         const c = roomCentrePx(r);
-        this.emit({ type: 'shockwave', x: c.x, y: c.y, radius: 110 });
+        this.emit({ type: 'shockwave', x: c.x, y: c.y, radius: 110, alert: true });
         this.emit({ type: 'shake', strength: 5 });
         const waveNum = (state.totalWaves ?? 2) - state.wavesLeft + 1;
         const text = state.hideWaveCount
@@ -1882,8 +1897,6 @@ export class World implements Arena {
       state.wavesLeft = 1;
       state.totalWaves = 1;
       state.spawnDelay = 1.0;
-      const boss = room.kind === 'boss' ? this.plan.boss : arenaBossFor(this.run.depth);
-      this.emit({ type: 'bossIntro', name: enemyDef(boss).name, x: c.x, y: c.y });
       if (room.kind === 'arena')
         this.emit({ type: 'notice', text: 'An echo guardian holds the arena alone.' });
     } else if (room.kind === 'colosseum') {
@@ -1939,6 +1952,7 @@ export class World implements Arena {
     if (room.kind === 'boss' || room.kind === 'arena') {
       const c = roomCentrePx(room);
       const boss = room.kind === 'boss' ? this.plan.boss : arenaBossFor(this.run.depth);
+      this.emit({ type: 'bossIntro', name: enemyDef(boss).name, x: c.x, y: c.y });
       const enemy = this.spawnEnemy(
         boss,
         c.x,
@@ -2598,7 +2612,21 @@ export class World implements Arena {
         const carry = (enemy.burnCarry ?? 0) + tick.burnDamage * burnScale;
         const whole = Math.floor(carry + 1e-9);
         enemy.burnCarry = carry - whole;
-        if (whole > 0) this.damageEnemy(enemy, whole, 'hazard', false, 0);
+        if (whole > 0)
+          this.damageEnemy(
+            enemy,
+            whole,
+            'hazard',
+            false,
+            0,
+            false,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            true
+          );
       }
       if (tick.status.burn <= 0) enemy.burnCarry = 0;
       if (!updateEnemy(this, enemy, dt)) this.enemies.splice(i, 1);

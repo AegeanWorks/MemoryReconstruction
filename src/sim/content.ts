@@ -331,7 +331,7 @@ const ENEMY_TINTS: Record<string, number> = Object.fromEntries(
     frost_stalker: 0xbfeaff,
     glass_sentinel: 0xaad8ff,
     bloom_crawler: 0xbaffc4,
-    rime_duelist: 0xaad8ff,
+    rime_duelist: 0x20b2fc,
     bloom_sentinel: 0xbaffc4,
     petal_stalker: 0xffb0e6,
     grave_warden: 0xd8d0c0,

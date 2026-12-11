@@ -403,6 +403,19 @@ export class ActorView {
     this.syncProjectiles(alpha);
     this.syncPickups();
     this.syncInteractables();
+    // Strip clocks share the sim clock: during hitstop the poses freeze,
+    // so the strips pause with them instead of running ahead of the blow.
+    const frozen = this.world.frozen;
+    const setPlaying = (s: AnimatedSprite): void => {
+      if (frozen) s.stop();
+      else s.play();
+    };
+    setPlaying(this.player.body);
+    setPlaying(this.player.flash);
+    for (const sprite of this.enemies.values()) {
+      setPlaying(sprite.body);
+      setPlaying(sprite.flash);
+    }
   }
 
   private updateAfterimages(dt: number): void {
@@ -488,7 +501,11 @@ export class ActorView {
     const attackRate =
       anim === attackAnim && p.swingDuration > 0
         ? Math.min(1.5, Math.max(0.75, attackAnim.frames.length / attackAnim.fps / p.swingDuration))
-        : 1;
+        : anim === dashAnim && dashAnim
+          ? Math.min(1.5, Math.max(0.75, dashAnim.frames.length / dashAnim.fps / 0.17))
+          : anim === walkAnim
+            ? walkRateFor(Math.hypot(p.x - this.previousPlayer.x, p.y - this.previousPlayer.y) * 60)
+            : 1;
     play(a, anim, attackRate);
     // Refresh the dyed gear textures before the afterimage samples them; the
     // transform mirror runs after the body pose is final (see below).
@@ -522,7 +539,9 @@ export class ActorView {
     // over the first ~0.7s of the death linger and resets with the next life.
     this.deathFall = p.action === 'dead' ? Math.min(1, this.deathFall + dt / 0.7) : 0;
     const fall = 1 - (1 - this.deathFall) * (1 - this.deathFall);
-    if (this.deathFall > 0) a.body.rotation = (Math.cos(p.aim) < 0 ? 1 : -1) * fall * 1.45;
+    if (this.deathFall > 0)
+      a.body.rotation =
+        (Math.cos(p.aim) < 0 ? 1 : -1) * fall * 1.45 * (prefersReducedMotion() ? 0 : 1);
     a.flash.rotation = a.body.rotation;
 
     const breathe =
@@ -960,7 +979,23 @@ export class ActorView {
             ? sheet.walk
             : sheet.idle;
     // Windup plays slightly slow (telegraphed weight), walk follows sim speed.
-    const rate = e.state === 'windup' ? 0.8 : moving ? walkRateFor(e.def.speed) : 1;
+    const measured = prevPos ? Math.hypot(e.x - prevPos.x, e.y - prevPos.y) * 60 : e.def.speed;
+    const rate =
+      e.state === 'windup'
+        ? e.windupTotal > 0
+          ? Math.min(
+              1.25,
+              Math.max(
+                0.35,
+                sheet.attack.frames.length / sheet.attack.fps / Math.max(e.windupTotal, 0.001)
+              )
+            )
+          : 0.8
+        : moving
+          ? e.def.sprite === 'mirror'
+            ? 1
+            : walkRateFor(measured)
+          : 1;
     play(a, anim, rate);
     const facing =
       (e.state === 'windup' || e.state === 'attack') && Math.abs(e.dirX) > 0.2
@@ -2139,18 +2174,21 @@ export class ActorView {
       (b: Projectile) => {
         const root = new Container();
         const color = b.owner === 'player' ? PLAYER_COLOR : ENEMY_SHOT_COLOR;
+        const thin = b.owner === 'enemy' && Math.hypot(b.vx, b.vy) >= 400;
         const tail = new Sprite(fx.comet);
         tail.anchor.set(0.18, 0.5);
         tail.blendMode = 'add';
         tail.tint = color;
         tail.width = b.radius * 7.5;
-        tail.height = b.radius * 3.4;
+        tail.height = b.radius * 3.4 * (thin ? 0.55 : 1);
         const halo = new Sprite(fx.glow);
         halo.anchor.set(0.5);
-        halo.width = halo.height = b.radius * 7;
+        halo.width = halo.height = b.radius * 7 * (thin ? 0.65 : 1);
         halo.tint = color;
         halo.blendMode = 'add';
-        const core = new Graphics().circle(0, 0, b.radius * 0.8).fill({ color: 0xffffff });
+        const core = new Graphics()
+          .circle(0, 0, b.radius * 0.8 * (thin ? 0.6 : 1))
+          .fill({ color: 0xffffff });
         root.addChild(tail, halo, core);
         return root;
       },

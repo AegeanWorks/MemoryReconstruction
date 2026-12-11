@@ -36,8 +36,16 @@ export type SimEvent =
     }
   | { type: 'dash'; x: number; y: number; weapon: string }
   | { type: 'bolt'; x: number; y: number; angle: number }
-  | { type: 'hit'; x: number; y: number; amount: number; crit: boolean; target: 'enemy' | 'player' }
-  | { type: 'shockwave'; x: number; y: number; radius: number }
+  | {
+      type: 'hit';
+      x: number;
+      y: number;
+      amount: number;
+      crit: boolean;
+      target: 'enemy' | 'player';
+      dot?: boolean;
+    }
+  | { type: 'shockwave'; x: number; y: number; radius: number; alert?: boolean }
   | { type: 'enemySpawned'; id: number; x: number; y: number }
   | { type: 'enemyWindup'; id: number; attack: AttackKind }
   | { type: 'enemyAttack'; id: number; attack: AttackKind; x: number; y: number; radius?: number }
