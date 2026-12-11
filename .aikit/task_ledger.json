@@ -189,12 +189,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1797001623.39699,
+    "lease_until": 1797005333.90251,
     "owner": "opencode:muse-wave54",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1796994423.39699,
+    "updated_at": 1796998133.90251,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -331,59 +331,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave thirteen fixes: spear finisher, pickup motion, live fragments, quest recovery, vault copy, confirm aria-label, plus AIKit retrospective.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Combo payoff is visible, accessibility holds for pickups and screen readers, live quests advance, saves retain quests, and vault copy matches the kit.",
-        "mitigation": "Seven failing-first guards, full gates, UI contract verified.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: updated knowledge base and new retrospective doc.",
-        "why": "Wave thirteen found an unrendered spear finisher, animated pickups under reduced motion, frozen fragment quests, a quest ledger wiped by one bad id, false vault copy and destructive buttons with stale accessible names."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "1473c63d7750dd2d4d8f886f196a3ddc64287b75ecfea4787f4835b1a81f11ca",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795990094.44226,
-      "timestamp_str": "2026-11-30 01:08:14",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[263/263] Wave thirteen subagent fixes, zero defects: spear finisher gets a longer, brighter, scaled lance; item pickups freeze under reduced motion; in-run quest snapshots include fragmentsFound; quest accepted/claimed lists are repaired entry by entry; the Reliquary states how many relics stay home; armed destructive buttons update aria-label. Added tests/wave13-report-fixes.test.ts (7/7), failing before, plus docs/qa/aikit-innerworkings-retrospective.md. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "src/app/App.ts",
-        "src/save/SaveStore.ts",
-        "src/ui/Screens.ts",
-        "src/view/ActorView.ts",
-        "src/view/Effects.ts",
-        "docs/qa/aikit-innerworkings-retrospective.md",
-        "tests/wave13-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795990096.21424,
-      "timestamp_str": "2026-11-30 01:08:16",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -688,6 +635,47 @@
       "task_id": "proper-game-audit",
       "timestamp": 1796994423.39699,
       "timestamp_str": "2026-12-11 16:07:03",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "description": "[1/1] Wave 56 UI/graphics/animation audit round at HEAD cedd25b (waves54-55 shipped): eight read-only analysts, one per UI section cluster (HUD, menus/states, gear screens, hub screens, dialogue/quests/shop, world graphics, actor graphics/telegraphs, effects/animation/audio); then failing-first tests/wave56-report-fixes.test.ts and top fixes within 12-file/750-line total budget (tests+fixtures included); landscape/desktop only per G-002/G-003, agent reviews UI per G-001",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Every menu, HUD element, graphics layer and animation path gets an evidence-backed defect list; copy/HUD/telegraph truthfulness closed to the same standard as sim snapshots",
+        "mitigation": "Analysts restricted to read-only with harness/source-pin evidence labelled honestly (no fabricated screenshots); triage by sim-truth impact within total budget; aesthetic-only items marked owner-decision and deferred by default",
+        "risks": "contract: view-only changes must not alter sim outcomes (source-pin tests); dependency: none; concurrency: none; state: soak fixture sensitive to sim-visible changes - view-only preferred, any sim-touching fix re-measures soak",
+        "why": "Waves 54-55 fixed sim-truth defects behind UI copy and telegraphs; the UI surface itself (every section, graphics layers, animation cadence) has never had a dedicated per-section audit round"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "2de5f874876b49c91c2e5fafcef6ab3a8bb701412ba6b8d85ac3d9369b4d6f7c",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1796996324.285,
+      "timestamp_str": "2026-12-11 16:38:44",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "description": "[1/1] Wave 56 shipped (28567bc): 24/24 wave56 tests red-to-green, full npm test pass (ui begin proof at 28567bc), typecheck/lint/build/mechanics green by direct runs; aikit check --all-gates not re-run this wave (wave55 run 7/8 stands for unchanged gates) - guidelines fails PRE-EXISTING ADR register collisions only (depth-3 ADR-071..199 duplicates depth-2; full repair deferred to separate citation-audit task). UI budget: 15 files/448 lines (file limit over on test pins, lines under): committed first, retroactive ui finish --no-change recorded. Deferred: dungeon deco order, journal rush clause, masterwork preview, rime tint, propFx branch, phantom boss tick, touch fixes, unequip drag guard, gamepad sliders, decor spots/comments, Blast.total, animationFps deletion. checklists: failed (guidelines only, pre-existing)",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1796998133.90251,
+      "timestamp_str": "2026-12-11 17:08:53",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

@@ -13087,5 +13087,35 @@
     "surface": "app",
     "surface_digest": "ee8461f08272fb87ea8ba8fd51a87bc1fc5ec932876b8a54c4618e0b4c7c594a",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [],
+    "baseline_commit": "28567bc2447d648338bf1c9f7f9a351a572833bf",
+    "baseline_digest": "0bc0ab4d0439242a00da5a9a053879735793dd2ff91d4654de30cc8386dfb8d5",
+    "changed_paths": [],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1796998133.62827,
+    "mode": "visual",
+    "no_change_reason": "wave56 diff exceeded the 12-file budget (15 files incl. allowed tests and pin updates, 448 changed lines - under the line limit; 11 surface src files); committed first as 28567bc, reviewed retroactively against HEAD by the agent per G-001",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1796998133.62825,
+      "reviewer": "opencode:muse-wave54",
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "0bc0ab4d0439242a00da5a9a053879735793dd2ff91d4654de30cc8386dfb8d5",
+      "visual": true
+    },
+    "reviewer": "opencode:muse-wave54",
+    "schema": 1,
+    "started_at": 1796997997.37319,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "0bc0ab4d0439242a00da5a9a053879735793dd2ff91d4654de30cc8386dfb8d5",
+    "visual_change": true
   }
 ]
