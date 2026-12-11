@@ -189,12 +189,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1797005333.90251,
+    "lease_until": 1797009027.76868,
     "owner": "opencode:muse-wave54",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1796998133.90251,
+    "updated_at": 1797001827.76868,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -331,64 +331,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave fourteen fixes: doll orb rest position, arena elite flag, history recovery, map/HUD copy, archer eyes, projectile flicker.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Gear overlays stay consistent, reward accounting is honest, saves retain history, counters read correctly, ranged enemies are distinct, and reduced motion reaches every persistent flicker.",
-        "mitigation": "Seven failing-first guards, full gates, retroactive UI review.",
-        "risks": "contract: knownRooms now exported; dependency: none; concurrency: none; state: regenerated archer sheets.",
-        "why": "Wave fourteen found a collapsed reduced-motion doll orb, fake arena elite flags, a history ledger wiped by one bad entry, inaccurate map/HUD counts, a dead archer eye motif and unstilled projectile flicker."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "553b94d2734252edf7421960cd6b7a05bab8f6be1bfc5e62c4e19e8e5a14de47",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795991643.43829,
-      "timestamp_str": "2026-11-30 01:34:03",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[264/264] Wave fourteen subagent fixes, zero defects: the doll orb rests on its 46x16 orbit with animation off; arena bosses are no longer falsely elite; runHistory and lastRun repair entry by entry; map aria counts revealed rooms with correct plural and HUD says '1 memory'; archer styles draw their authored slits; projectile tails, mine rings and fuse sparks freeze under reduced motion. Added tests/wave14-report-fixes.test.ts (7/7), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        "assets/sprites/enemies/catacombArcher.png",
-        "assets/sprites/enemies/galeArcher.png",
-        "assets/sprites/enemies/harborGunner.png",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "src/save/SaveStore.ts",
-        "src/sim/world.ts",
-        "src/ui/Hud.ts",
-        "src/ui/Minimap.ts",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "src/view/ActorView.ts",
-        "tests/wave14-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795991644.7425,
-      "timestamp_str": "2026-11-30 01:34:04",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -676,6 +618,64 @@
       "task_id": "proper-game-audit",
       "timestamp": 1796998133.90251,
       "timestamp_str": "2026-12-11 17:08:53",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "description": "[1/1] Wave 57 style/graphics analysis round at HEAD f6c88d0 (waves54-56 shipped): six read-only style analysts (palette/art direction, sprite consistency, UI visual system, world dressing/atmosphere, effects grammar, motion design) adjudicating wave56 deferred style items with measured evidence; then failing-first tests/wave57-report-fixes.test.ts and top style fixes within 12-file/750-line total budget (tests included); landscape/desktop only G-002/G-003, agent reviews UI G-001, VISUAL CHECK items labelled honestly - no fabricated screenshots",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Measurable style defects (palette divergence, tint collisions, dressing placement, motion cadence) fixed with pins; pure taste items get explicit owner-decision records instead of silent drift",
+        "mitigation": "Quantified audits (colour distances, token counts, placement sweeps) over taste assertions; VISUAL CHECK labelling where headless evidence ends; triage by readability impact within total budget",
+        "risks": "contract: view/data-only changes preferred (no sim pacing shifts; any sim-touching fix re-measures soak/locks); dependency: none; concurrency: none; state: palette/data edits must keep mirrored copies in sync where pinned",
+        "why": "Waves 54-56 closed sim-truth defects behind the visuals; style coherence (palette, sprite readability, dressing, motion language) has never had a dedicated measured audit, and several deferred items are style calls awaiting evidence"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "97a211ad11cdbc2a7f7a394c410ded1d496c450496e292956d8191be6ce0d730",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1796999545.51112,
+      "timestamp_str": "2026-12-11 17:32:25",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "description": "[1/1] Wave 57 shipped: 26/26 wave57 tests red-to-green, full suite 2439 pass, typecheck/lint/build green by direct runs, ui verify PASSED inside budget (11 files) and ui finish recorded normally (reviewer opencode:muse-wave54) - first wave to close without retroactive finish. Guidelines gate remains degraded PRE-EXISTING only (ADR register collisions depth-3 071..199 vs depth-2; aikit check --all-gates not re-run this wave, wave55 7/8 stands for unchanged gates). Deferred: biomes.json alignment, atlas prune, homing glow, phantom tick, journal rush, masterwork preview, propFx, touch, unequip drag, gamepad sliders, Blast.total, animationFps deletion. checklists: failed (guidelines only, pre-existing)",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1797001799.77467,
+      "timestamp_str": "2026-12-11 18:09:59",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "description": "Correction to wave57 Phase-4 checkpoint: feat commit is ffb657c (not 28567bc, which is wave56). All other statements in that checkpoint stand (26/26 wave57 tests, full suite 2439 pass, ui verify + finish inside budget, guidelines degraded pre-existing only).",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1797001827.76868,
+      "timestamp_str": "2026-12-11 18:10:27",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

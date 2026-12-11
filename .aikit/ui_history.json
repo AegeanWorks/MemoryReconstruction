@@ -13117,5 +13117,65 @@
     "surface": "app",
     "surface_digest": "0bc0ab4d0439242a00da5a9a053879735793dd2ff91d4654de30cc8386dfb8d5",
     "visual_change": true
+  },
+  {
+    "allowed_removals": [],
+    "allowed_tests": [
+      {
+        "path": "tests/wave57-report-fixes.test.ts",
+        "reason": "wave57 failing-first regression tests for style/graphics audit fixes"
+      }
+    ],
+    "baseline_commit": "f6c88d088b328fa114fbf9fae3af7b7e3d73466d",
+    "baseline_digest": "0bc0ab4d0439242a00da5a9a053879735793dd2ff91d4654de30cc8386dfb8d5",
+    "changed_paths": [
+      "src/sim/content.ts",
+      "src/sim/dungeon.ts",
+      "src/sim/events.ts",
+      "src/sim/sanctuary.ts",
+      "src/sim/world.ts",
+      "src/ui/ui.css",
+      "src/view/ActorView.ts",
+      "src/view/Effects.ts",
+      "src/view/LevelView.ts",
+      "src/view/Renderer.ts",
+      "tests/wave57-report-fixes.test.ts"
+    ],
+    "contract_hash": "96b2452e98f6a17573cc88a491e465dedda59740c916a48d0ed443945abb2eec",
+    "final_snapshot_digest": "",
+    "final_snapshot_entries": 0,
+    "finished_at": 1797001779.40709,
+    "mode": "visual",
+    "no_visual_reason": "",
+    "review": {
+      "reviewed_at": 1797001779.39895,
+      "reviewer": "opencode:muse-wave54",
+      "scoped_digest": "591361eecf5c9c401c8287dc2ec91ef6fb9d5f5f4649b029a6876c8e94bac1a0",
+      "scoped_paths": [
+        "src/sim/content.ts",
+        "src/sim/dungeon.ts",
+        "src/sim/events.ts",
+        "src/sim/sanctuary.ts",
+        "src/sim/world.ts",
+        "src/ui/ui.css",
+        "src/view/ActorView.ts",
+        "src/view/Effects.ts",
+        "src/view/LevelView.ts",
+        "src/view/Renderer.ts",
+        "tests/wave57-report-fixes.test.ts"
+      ],
+      "snapshot_digest": "",
+      "snapshot_entries": 0,
+      "surface": "app",
+      "surface_digest": "9cf0f082791bb4db0ef76b66aff50d3bd822c06bbf298edcb51ce6b208ba7657",
+      "visual": true
+    },
+    "reviewer": "opencode:muse-wave54",
+    "schema": 1,
+    "started_at": 1796999560.03781,
+    "strikes": 0,
+    "surface": "app",
+    "surface_digest": "9cf0f082791bb4db0ef76b66aff50d3bd822c06bbf298edcb51ce6b208ba7657",
+    "visual_change": true
   }
 ]
