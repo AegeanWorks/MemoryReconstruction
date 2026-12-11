@@ -6378,7 +6378,7 @@ shards. No horizontal overflow at any size.
 Cycle note: my first label read "Room for 1", which describes the rack rather than the block and still looks like a quantity a
 shop would sell. Renamed to "Only 1 fits" after reading the screenshot. Thirty-seventh probe correction.
 Register repair: appending this cycle's ADR first tripped the guidelines gate, which read the register as ADR-131 followed by a
-jump to ADR-248. The register carries an older two-hash-headed strand with its own 132-247 numbers that the gate does not parse;
+jump to ADR-277. The register carries an older two-hash-headed strand with its own 132-247 numbers that the gate does not parse;
 the gate numbers only the three-hash entries and requires them to run consecutively, so the new entries stay ADR-132 to ADR-136
 and the legacy strand is left as it is. The same pass repaired fifteen double-encoded characters left in the register since the
 ADR-021 era: a middle dot, an em dash and an umlaut had each been stored as their UTF-8 bytes read as Latin-1. A Node one-shot

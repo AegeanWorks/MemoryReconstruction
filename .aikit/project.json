@@ -1,17 +1,24 @@
 {
-  "schema": 1,
-  "name": "memoryreconstruction",
-  "test_command": null,
-  "gates": {},
   "created": "2026-10-19",
+  "gates": {},
   "has_ui": true,
-  "ui_kind": "web",
-  "ui_evidence": [
-    "index.html",
-    "package.json"
+  "license_topics": [
+    "source-available",
+    "aegean-game-license",
+    "drm-free",
+    "commercial-license"
   ],
-  "ui_checked_at": "2026-11-11",
-  "ui_source": "detected",
+  "mechanics": {
+    "core": [
+      "src/sim",
+      "src/data"
+    ],
+    "test": "npm run test:mechanics"
+  },
+  "mechanics_required": true,
+  "name": "memoryreconstruction",
+  "schema": 1,
+  "test_command": null,
   "topics": [
     "aikit",
     "aikit-integrated",
@@ -34,8 +41,6 @@
     "javascript",
     "user-interface"
   ],
-  "topics_source": "ai:kilo:2026-10-27",
-  "topics_reviewed_at": "2026-10-28",
   "topics_choice": [
     "aegeanworks",
     "software",
@@ -49,19 +54,14 @@
   "topics_choice_round3": [
     "memory"
   ],
-  "license_topics": [
-    "source-available",
-    "aegean-game-license",
-    "drm-free",
-    "commercial-license"
+  "topics_reviewed_at": "2026-10-28",
+  "topics_source": "ai:kilo:2026-10-27",
+  "ui_checked_at": "2026-12-11",
+  "ui_evidence": [
+    "index.html",
+    "package.json"
   ],
+  "ui_kind": "web",
   "ui_required": true,
-  "mechanics": {
-    "core": [
-      "src/sim",
-      "src/data"
-    ],
-    "test": "npm run test:mechanics"
-  },
-  "mechanics_required": true
+  "ui_source": "detected"
 }

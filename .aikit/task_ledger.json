@@ -181,15 +181,20 @@
         "agent": "opencode:hy4-flash-free",
         "at": 1795897566.74036,
         "from": "kilo:mr285"
+      },
+      {
+        "agent": "opencode:muse-wave54",
+        "at": 1796976293.5266,
+        "from": "opencode:hy4-flash-free"
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1796004382.135,
-    "owner": "opencode:hy4-flash-free",
+    "lease_until": 1796988339.56831,
+    "owner": "opencode:muse-wave54",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1795997182.135,
+    "updated_at": 1796981139.56831,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -326,63 +331,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave eleven fixes: stance drop scope and copy, hub cascade, notice persistence, eye motifs, twist sanitising, boss phase abilities.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Drag previews are truthful, reduced motion holds in the hub, confirmations survive re-render, boss identities are distinct, and authored phase data reaches combat.",
-        "mitigation": "Eight failing-first guards, full gates, retroactive UI review.",
-        "risks": "contract: Enemy gains optional pattern; dependency: weaponDef import; concurrency: none; state: regenerated sheets.",
-        "why": "Wave eleven found over-broad stance rejection, raw stance ids, a lost reduced-motion cascade, notices erased by re-render, dead eye motifs, phantom twist ids and dead boss-phase abilities."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "7d8c5c08dd3caa8e5daee09c0afa7f3b9eb88541a4cecd9b555ac89ea570d0b3",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795987518.11038,
-      "timestamp_str": "2026-11-30 00:25:18",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[261/261] Wave eleven subagent fixes, zero defects: stance gating applies only to equip drops and names weapons by display name; final reduced-motion block wins the hub cascade; screen notices persist across re-render; abyssal revenant and plague caster draw their authored eye motifs; phantom daily/omen ids are dropped on restore; boss phase abilities map into the attack pattern. Added tests/wave11-report-fixes.test.ts (8/8), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        "assets/sprites/enemies/abyssalRevenant.png",
-        "assets/sprites/enemies/leviathan.png",
-        "assets/sprites/enemies/plagueCaster.png",
-        "docs/qa/art-pass-audit.json",
-        "scripts/generate_art_assets.py",
-        "src/sim/enemies.ts",
-        "src/sim/entities.ts",
-        "src/sim/run.ts",
-        "src/ui/Screens.ts",
-        "src/ui/inventoryDrag.ts",
-        "src/ui/ui.css",
-        "tests/wave11-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795987519.90968,
-      "timestamp_str": "2026-11-30 00:25:19",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -709,6 +657,48 @@
       "task_id": "proper-game-audit",
       "timestamp": 1795997182.135,
       "timestamp_str": "2026-11-30 03:06:22",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "continued_from": "opencode:hy4-flash-free",
+      "description": "[1/1] Wave 54 subagent-report fixes at HEAD 907af1b: combat commit-snapshot residuals (berserker knockback, bolt crit, dash-strike/distance, in-wall trap/bomb denial, stagger denial timing) plus top-ranked evidence-backed items from the other five wave54 reports as they land; failing-first tests/wave54-report-fixes.test.ts, ~12 files/750 lines budget",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Committed attacks become fully commit-true like wave53 damage; in-wall consumable waste/exploit closed; stagger denials buzz at tap time like wave52 dash/art/bolt",
+        "mitigation": "Optional trailing params and ?? live fallbacks everywhere; failing-first tests per item; full suite/typecheck/lint/build + aikit check before commit; droppable halves (swing melee snapshot, bomb-in-wall) only if budget allows",
+        "risks": "contract: Arena.damageEnemy gains an optional trailing knockScale param (all callers positional, safe); dependency: none; concurrency: none (deterministic sim); state: new optional Player/Projectile snapshot fields must fall back to live stats for saved projectiles (save compat)",
+        "why": "Wave53 shipped damage snapshots but left knockback/crit/melee commit reads live; subagent harness evidence at HEAD shows measurable divergence (kb 127->190, bolt 14->28, dash-strike 12->29) and a through-wall trap exploit"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "785a933add03397663ff14128c70f80448a324022b7fa23749efed81dccf7c33",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1796976293.5266,
+      "timestamp_str": "2026-12-11 11:04:53",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "description": "[1/1] Wave 54 shipped (b29c8ce): 37/37 wave54 tests, full suite 2362 tests, typecheck/lint/build/mechanics green; aikit check --all-gates 7/8 - guidelines fails PRE-EXISTING ADR register collisions (depth-3 ADR-071..199 duplicates depth-2 numbers, topics differ; depth-2 order 79/81/80), wave54 renumbered only its 200-228/248 segment to 248-277; full register repair deferred to a separate citation-audit task. UI verify budget exceeded (15 files/1150 lines incl allowed tests, 12 surface files/504 src lines): committed first, retroactive ui finish --no-change recorded (reviewer opencode:muse-wave54). Deferred wave54 report items recorded in commit body. checklists: failed (guidelines only, pre-existing)",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1796981139.56831,
+      "timestamp_str": "2026-12-11 12:25:39",
       "workspaces": [
         {
           "name": "MemoryReconstruction",

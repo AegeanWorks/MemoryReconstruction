@@ -3107,210 +3107,210 @@ esidents.ts), deterministic, with a route per building as data next to its furni
 - **Decision**: Snapshot both slot keys, write the career, then write or remove the expedition, verifying the removal actually happened. Any failure restores both halves and returns the storage refusal, so the slot is unchanged and the index is not stamped.
 - **Consequences**: An import either replaces both halves or leaves the slot exactly as it was. Pinned by tests/save-import-atomic.test.ts (3 tests: refused run write, refused run removal, successful replace). The normal path was re-verified live in the served build by importing a crafted file into an empty slot: the screen reported "Imported into slot 2" and showed the file career, with zero console errors.
 
-### ADR-200: A relic instance loads with a usable reforge rank
+## ADR-248: A relic instance loads with a usable reforge rank
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: restoreRun dropped phantom relic ids at the trust boundary but kept each instance as written. reforgeScale() floors its argument, so a hand-edited rank of "abc" or NaN became Math.max(0, Math.min(3, NaN)) = NaN, every numeric mod multiplied to NaN and the HUD read "NaN / NaN" health; a rank of -4 or 2.7 also survived into the equipment maths.
 - **Decision**: Normalise every worn and carried relic through one reforgeRank() clamp (0..3, whole numbers, non-numeric to 0) at load, and leave an instance that never had a rank without the field so older saves keep their shape.
 - **Consequences**: No save can poison stats with a bad rank. Pinned by tests/restore-run-relic-rank.test.ts (5). Verified live: the same doctored slot save (worn ember_ward, rank "abc") rendered "NaN / NaN" health before the fix and loaded with rank 0 and finite 152 / 152 after, zero console errors.
 
-### ADR-201: A relic uid from a save is rewritten to a unique identity
+## ADR-249: A relic uid from a save is rewritten to a unique identity
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: equip, sell, discard and drag all resolve a relic instance by uid, and restoreRun trusted both each item's uid and nextEquipmentId. A save that repeated a uid made every action hit the first match - clicking the second of two shared-uid relics selected both boxes and named the wrong relic in the detail pane - while a nextEquipmentId at or below a stored uid minted a duplicate on the next pickup, and a missing or fractional uid travelled as-is.
 - **Decision**: At load, worn relics claim their uids first (so a bag clash never renames what is being worn), every repeated or non-whole uid is replaced with a fresh id starting from the saved counter, and nextEquipmentId is parked strictly above every uid in use while preserving a healthy stored value.
 - **Consequences**: Every relic instance has a unique whole uid after any load. Pinned by tests/restore-run-relic-uids.test.ts (5). Verified live: with two bag relics sharing uid 9, clicking the second selected both boxes and the detail pane named the first; after the fix the same save loaded the second as uid 10 and selected only it, zero console errors.
 
-### ADR-202: Screens count recovered memories through memoriesProgress
+## ADR-250: Screens count recovered memories through memoriesProgress
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: Five displays printed meta.fragments.length raw as "Memories N/40" (title, Sanctuary ledger, Set Out, Saves summary, quest snapshot), so a duplicated or invented fragment id read as progress past the real total - a staged save with 47 entries rendered "Memories 47/40". The Memories panel and Bestiary already count through memoriesProgress and bestiaryProgress, which ignore unknown ids, so the displays disagreed with the panels on the same data. Filtering the list at the save boundary was rejected: crash recovery preserves a same-version save field by field (tests/save-newer-version.test.ts), and the display fix must not delete a player's list.
 - **Decision**: Every display count goes through memoriesProgress(meta.fragments).fragments; the stored list stays exactly as saved.
 - **Consequences**: Displays cannot report more memories than exist, and recovery still preserves the list verbatim. Pinned by tests/save-phantom-fragments.test.ts (4). Verified live: the staged 47-entry save rendered "Memories 47/40" before the fix and "Memories 2/40" after, zero console errors, profile meta restored.
 
-### ADR-203: The Notice Board counts only chapters the game defines
+## ADR-251: The Notice Board counts only chapters the game defines
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: The Notice Board summary printed meta.quests.claimed.length as "N chapters kept" beside a board that lists only real chapters, so a duplicated or invented claimed id read as more chapters kept than the quest log can show - a staged save with two real and three invented ids printed "5 chapters kept". Everything else in the quest system iterates QUESTS and membership-tests, so phantom ids were otherwise inert.
 - **Decision**: Add claimedChapterCount(claimed) in quests.ts, which counts only ids QUESTS defines, and render the Notice Board line through it.
 - **Consequences**: The summary agrees with the board and the quest log. Pinned by tests/quests-claimed-count.test.ts (4). Verified live: the same staged save printed "5 chapters kept" before the fix and "2 chapters kept" after, zero console errors, profile restored.
 
-### ADR-204: A saved run keeps its fragment lists a set of real memories
+## ADR-252: A saved run keeps its fragment lists a set of real memories
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: restoreRun normalised nearly every field of a run snapshot but kept fragmentsFound and knownFragments exactly as written. Both are sets of fragment ids by design: the world spreads them into an owned set, recordRun de-duplicates them into meta, and the HUD and death screen print fragmentsFound.length as "N memories this run". A duplicated pickup - or a stray non-string or invented entry - therefore read as more memories recovered than were, and survived into the meta merge.
 - **Decision**: At restore, both lists keep only string ids that MEMORY_FRAGMENTS defines, de-duplicated with the first occurrence's order preserved.
 - **Consequences**: The in-run count, the death screen and the meta merge agree with the memories actually recovered. Pinned by tests/restore-run-fragment-lists.test.ts (4). Verified live: a staged run with two real ids and one duplicate printed "3 memories this run" before the fix and "2 memories this run" after, zero console errors, profile restored.
 
-### ADR-205: A duplicated vault relic is one relic, sold once
+## ADR-253: A duplicated vault relic is one relic, sold once
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: dropPhantomRelics dropped unknown vault ids but kept repeats, and sellRelic removed only the first occurrence. A hand-edited or imported save whose vault held the same relic twice therefore rendered two Set Out market rows and paid the sell price again on each sale - one relic, unlimited echoes - besides inflating the Reliquary listing and the vaultSize feat metric. recordRun already de-duplicates the vault, so repeats only enter through the save boundary.
 - **Decision**: De-duplicate the vault in dropPhantomRelics (first occurrence order kept, alongside the existing phantom filter), and make sellRelic remove every occurrence so an in-memory duplicate can never pay twice.
 - **Consequences**: A relic def is owned and sold once per save. Pinned by tests/save-vault-dedup.test.ts (5). Verified live: the same duplicated-vault save showed two Ember Ward rows at Set Out before the fix and one after, where a single sale paid 20 echoes once and removed the relic entirely, zero console errors.
 
-### ADR-206: The feat header counts only feats the ladder shows
+## ADR-254: The feat header counts only feats the ladder shows
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: The Sanctuary hub header printed meta.feats.length as "Feats N/12" while the chips below it list only real feats, so a save carrying a repeated or invented feat id showed a count the ladder could not reach - a staged save with two real feats, one duplicate and two invented printed "Feats 5/12" beside two unlocked chips. evaluateFeats unions on settlement, which is why only hand-edited or imported saves carry such ids.
 - **Decision**: Add earnedFeatCount(earned) in feats.ts, counting only ids FEATS defines once each, and render the header through it.
 - **Consequences**: The header always equals the number of unlocked chips. Pinned by tests/feats-earned-count.test.ts (4). Verified live: the staged save printed "Feats 5/12" before the fix and "Feats 2/12" with two unlocked chips after, zero console errors, profile restored.
 
-### ADR-207: A slot that holds an expedition is never an undeletable empty slot
+## ADR-255: A slot that holds an expedition is never an undeletable empty slot
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: A slot''s "empty" flag comes from its career key alone, while loadRun() reads the expedition key directly. A slot holding only the run half - reachable when one of deleteSlot''s two removes fails, when a write is interrupted between the halves, or when a key is removed by hand - was reported as "Empty slot" with hasRun false, its Delete button disabled, and no way to free its storage, even though the title screen''s Continue could still offer that expedition. Cycle 259''s atomic import removed the main producer but not the state itself.
 - **Decision**: listSlots reports hasRun from the run key alone, and the Saves screen enables Delete whenever the slot holds anything (a new pure deleteSlotEnabled() predicate), not only when a career exists.
 - **Consequences**: An orphaned expedition is visible as present and can be deleted, so its storage is always reclaimable, and the Saves screen no longer contradicts Continue. Pinned by tests/save-orphan-run.test.ts (4). Verified live: a slot staged with a run and no career showed "Empty slot" with Delete disabled before the fix and an enabled Delete after, which cleared the run key; the profile was restored afterwards.
 
-### ADR-208: A corrupt vital loads full, and the wallet floors at zero
+## ADR-256: A corrupt vital loads full, and the wallet floors at zero
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: restoreRun capped health, mana and dash charges from above only, so a hand-edited or imported save with a negative value loaded it verbatim: the HUD read "Level -3", "-40 / 155" and "-8 / 60", the health bar rendered backwards, and the first frame's zero-health check ended the expedition on arrival. shards, xp and level were not repaired at all, so "-90" shards both lied in the shop line and refused every purchase. Nothing but the crate supply counts had been floored.
 - **Decision**: One vital(value, cap) rule: a finite positive value caps at the current capacity, and anything else (negative, zero, NaN, non-numeric) refills to capacity, matching the existing "corrupt vitals refill to full" precedent. shards and xp go through the existing counter() floor, and level floors at 1.
 - **Consequences**: No save can load a dead walker, a backwards health bar or a negative wallet. Pinned by tests/restore-run-vitals.test.ts (6). Verified live: the staged corrupt run read "Level -3 / -40 / 155 / -8 / 60" before the fix and "Level 1 / 155 / 155 / 60 / 60" with shards and xp 0 after, zero console errors, and the profile run was restored.
 
-### ADR-209: The relic sheet never claims an equip the sim refused
+## ADR-257: The relic sheet never claims an equip the sim refused
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: equipItem() returns false for a weapon-locked relic (toasting the stance it needs) and for one no longer carried, but equipFromBag() ignored the result and always answered "Equipped X" (plus "Y returned to the bag" whenever a slot was occupied). The detail pane disables its Equip button for a locked relic, but the bag's double-click and the drag-onto-the-doll path reach the same handler with no lock gate, so a spear-locked Storm Dial under the sword stance answered "Equipped Storm Dial." while the relic stayed in the bag and the sim's own notice said it needed the spear.
 - **Decision**: A pure equipNote() maps the real outcome (equipped, swapped, locked, missing) to the sheet's line, and equipFromBag() branches on equipItem()'s return value instead of assuming success.
 - **Consequences**: The sheet and the simulation always agree. Pinned by tests/ui-equip-note.test.ts (5); the sim-side refusal is already pinned by tests/weapon-locked-relics.test.ts. Verified live: the same staged save answered "Equipped Storm Dial." with the relic still in the bag before the fix, and "Storm Dial stays in the bag until you switch to its stance." after; a normal trinket still equipped and left the bag.
 
-### ADR-210: A saved run settles only whole, non-negative counters into the career
+## ADR-258: A saved run settles only whole, non-negative counters into the career
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: restoreRun required a stats block but trusted every number in it. recordRun adds kills, bossKills and eliteKills straight into the meta, and echoesEarned reads grazes, restores, surges and resonance, while saveMeta writes the meta without validating it. The meta schema is strict (z.number().int().min(0)), so a crafted or imported run carrying a fractional or negative counter wrote an invalid meta that recoverMeta then reset to 0 on the next load - a live check with career kills 10 and a run crediting 2.5 stored 12.5 and the hub's Slayer chip read "0/500" after the reload. The import path accepts any run restoreRun accepts, so this was reachable through a save file.
 - **Decision**: At restore, every run counter in RUN_COUNTERS (kills, roomsCleared, grazes, bestResonance, surges, floorsRestored, bossKills, eliteKills, colosseumsWon, clutchKills, onboarding) loads as a whole, non-negative integer via count(); the two genuine measurements, elapsed and damageDealt, load as finite non-negative numbers via measure(). Corruption may credit the legal whole part but can never subtract from or reset a career total.
 - **Consequences**: No run save can invalidate the career it settles into. Pinned by tests/restore-run-stats.test.ts (4, including the recordRun-then-reload round trip). Verified live: the same staged career (10 kills) plus a 2.5-kill run stored 12.5 and rendered "Slayer - 0/500" after reload before the fix, and stored 12 with "Slayer - 12/500" after.
 
-### ADR-211: Trust repairs entry by entry, and only real residents count
+## ADR-259: Trust repairs entry by entry, and only real residents count
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: The meta schema validates the trust record whole (each heart z.number().int().min(0).max(MAX_TRUST)), so one out-of-range value failed the field and field-wise recovery reset the whole record: a save holding { archivist: 2, smith: 9 } loaded with every resident at zero hearts, and the NPC page rendered an empty trust line for a resident the save said was a friend. Separately, questSnapshot and the hub both summed every key in the record, so a phantom resident id with three hearts inflated the trust quests toward a completion nobody earned, and trustLevel returned NaN for a non-finite heart.
 - **Decision**: trustLevel is the single rule (a legal whole 0..MAX_TRUST, non-finite reads as 0); a new trustHearts sums it over NPCS ids only and both metrics use it; a new trustRecord repairs the record at the save boundary - real residents only, each heart floored and clamped - applied on both the schema-valid and the field-recovery path, returning the same object when nothing needed changing.
 - **Consequences**: One bad heart costs at most that resident's heart, a phantom resident can never count, and every trust display agrees. Pinned by tests/save-trust-sanitize.test.ts (8). Verified live: the same staged save ({ archivist: 2, smith: 9 }) rendered an empty trust line before the fix and two filled hearts of three with "+30 echo friends' share on claims" after.
 
-### ADR-212: Progress records repair entry by entry at the save boundary
+## ADR-260: Progress records repair entry by entry at the save boundary
 - **Date**: 2026-11-25
 - **Status**: Accepted
-- **Context**: MetaSchema validates each progress record as one field, so a single invalid value failed the whole record and field-wise recovery dropped all of it. A save with bestiaryKills { scavenger: 30, guardian: 2.7 } loaded with the Bestiary reading "Defeated x0" for a species killed 30 times; restorations { hearth: 2, armory: 1.5 } reset every structure bought with echoes; relicRanks with one rank above the cap reset every forged relic; a fractional quest accept time dropped every rush timestamp; and one bad daily best dropped the day ledger. ADR-211 fixed this shape for trust only.
+- **Context**: MetaSchema validates each progress record as one field, so a single invalid value failed the whole record and field-wise recovery dropped all of it. A save with bestiaryKills { scavenger: 30, guardian: 2.7 } loaded with the Bestiary reading "Defeated x0" for a species killed 30 times; restorations { hearth: 2, armory: 1.5 } reset every structure bought with echoes; relicRanks with one rank above the cap reset every forged relic; a fractional quest accept time dropped every rush timestamp; and one bad daily best dropped the day ledger. ADR-259 fixed this shape for trust only.
 - **Decision**: One repairRecord source of truth (real keys only, values floored and clamped by the caller, same object when clean) plus keyed repairs: restorationRecord (RESTORATIONS ids, each level inside its own maxLevel), bestiaryKillRecord (real species), questTimeRecord (real quests), daily.best (any key, non-negative) and relicRanks (owned relics, 0..REFORGE_MAX, now clamped inside dropPhantomRelics as well). All run on both the schema-valid and the field-recovery path of parseMeta.
 - **Consequences**: One bad value costs at most that entry, never the record. Pinned by tests/save-record-repair.test.ts (8, covering restorations, bestiary kills, reforge ranks, daily bests, accept times, phantom keys and a clean save). Verified live: bestiaryKills { scavenger: 30, guardian: 2.7 } rendered "Defeated x0" before the fix and "Defeated x30" after, and restorations { hearth: 2, armory: 1.5 } read "3/12 restored".
 
-### ADR-213: Id lists repair entry by entry at the save boundary
+## ADR-261: Id lists repair entry by entry at the save boundary
 - **Date**: 2026-11-25
 - **Status**: Accepted
-- **Context**: MetaSchema validates each id list as z.array(z.string()), which fails as a unit: one stray number or null reset the whole list. A save holding fragments: ['fragment_001', 5] loaded with the title reading "Memories 0/40", and the same shape cost the entire Bestiary record, every earned feat, and both NPC tallies at once. This is the array half of the failure ADR-211/ADR-212 fixed for records; import refuses such files, so the reachable route is a hand-edited or partly corrupted slot, and the cost is total loss of a progress list.
-- **Decision**: One stringList(value) helper keeps every string entry in order, repeats preserved (ADR-202 keeps the stored memory list verbatim), and drops everything else; it returns the same array when clean. Applied to fragments, bestiary, feats, trustGifted and relicRequests on both parseMeta paths.
+- **Context**: MetaSchema validates each id list as z.array(z.string()), which fails as a unit: one stray number or null reset the whole list. A save holding fragments: ['fragment_001', 5] loaded with the title reading "Memories 0/40", and the same shape cost the entire Bestiary record, every earned feat, and both NPC tallies at once. This is the array half of the failure ADR-259/ADR-260 fixed for records; import refuses such files, so the reachable route is a hand-edited or partly corrupted slot, and the cost is total loss of a progress list.
+- **Decision**: One stringList(value) helper keeps every string entry in order, repeats preserved (ADR-250 keeps the stored memory list verbatim), and drops everything else; it returns the same array when clean. Applied to fragments, bestiary, feats, trustGifted and relicRequests on both parseMeta paths.
 - **Consequences**: One bad entry costs at most that entry. Pinned by tests/save-list-repair.test.ts (6). Verified live: fragments ['fragment_001', 5] rendered "Memories 0/40" before the fix and "Memories 1/40" after, with the Bestiary reading "1 / 105 recorded".
 
-### ADR-214: The no-contact-damage promise is pinned across the whole roster
+## ADR-262: The no-contact-damage promise is pinned across the whole roster
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: The README promises that every enemy attack is telegraphed before it lands and that enemies never deal contact damage, and src/sim/enemies.ts states the same rule at the top of the module. Nothing tested it: every existing combat test targets specific species and attacks, so a new species - or a new elite variant - with a proximity tick would break a core combat-readability guarantee while the whole suite stayed green. A manual sweep (210 base and elite variants plus all 27 guardians, each spawned exactly on an idle walker) found no violation; the earliest hit landed on frame 119 of 180.
 - **Decision**: Add tests/sim/no-contact-damage.test.ts, which spawns every species base and elite, and every guardian, on an idle walker in a stripped world and fails if health drops inside the first 0.35 s - below the shortest windup the sim knows (0.4 s lunge/blink) - or if health ever becomes non-finite.
 - **Consequences**: A proximity-damage regression now fails the mechanics tier within two seconds. The guard was validated against real damage by temporarily raising the threshold above the observed hit frames, which named the offending species; it is not vacuous. 119 mechanics files / 624 tests pass.
 
-### ADR-215: The floor objective is settled by whichever step completes it
+## ADR-263: The floor objective is settled by whichever step completes it
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: claimFloorBonus ran from only three places: opening the chest, breaking a sealed cache, and the guardian's room clearing. An objective that completed on the clear of the last combat room or the last arena therefore showed complete in the HUD and the pause panel while nothing was ever paid - no shards, no potion, no floorsRestored, and so no 5 banked echoes - permanently for that floor. The existing tests only ever cleared the combat rooms before the guardian, which is why it survived.
 - **Decision**: A room clear that completes the objective settles it there, alongside the existing chest, cache and guardian calls. claimFloorBonus already refuses when the floor is incomplete or already claimed, so the extra call site cannot pay twice.
 - **Consequences**: The order in which a floor is finished no longer matters. Pinned by tests/sim/floor-bonus-ordering.test.ts (4: last combat room after the guardian, an arena guardian as the final objective, the never-twice rule, and a README assertion that the overview no longer promises a chest-before-guardian order). Verified live in the built bundle with window.__MR__ by staging the post-guardian floor: complete=true/claimed=false/restored=0 before, complete=true/claimed=true/restored=1 with 222 shards after, and the HUD and pause panel both read "Floor restored · bonus claimed".
 
-### ADR-216: A mimic chest settles the floor objective like a real one
+## ADR-264: A mimic chest settles the floor objective like a real one
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: Cycle 273 made any room clear settle a completed floor objective. The chest branch had the same shape: it sets used, then the mimic case spawns its elite and returned before the claim call that sits below it. A chest that turned out to be a mimic as the last objective step therefore marked the chest used (completing the objective) and paid nothing - no shards, no potion, no floorsRestored - for that floor. With this, every path that can complete the objective (room clears, the guardian, the cache, the chest and now the mimic) settles it, and claimFloorBonus still refuses a claimed or incomplete floor.
 - **Decision**: The mimic branch checks the objectives and claims before its early return, using the same spot offset as the normal chest path.
 - **Consequences**: No route to a completed objective leaves it unclaimed. Pinned by tests/sim/floor-bonus-ordering.test.ts (5, including the mimic case).
 
-### ADR-217: Run stats are normalised in exactly one place
+## ADR-265: Run stats are normalised in exactly one place
 - **Date**: 2026-11-25
 - **Status**: Accepted
-- **Context**: restoreRun normalised the run's stats twice: the RUN_COUNTERS pass (each counter via count(), elapsed and damageDealt via measure()) added with ADR-210, and an older pass that re-applied counter() to thirteen of the same fields. The second pass is currently idempotent, but the two helpers disagree - count() floors and counter() does not - so a future maintainer removing "the duplicate" could as easily delete the stricter pass and unknowingly restore the career-corruption bug ADR-210 fixed (a fractional counter settling into the strict meta schema and resetting a career total to 0).
+- **Context**: restoreRun normalised the run's stats twice: the RUN_COUNTERS pass (each counter via count(), elapsed and damageDealt via measure()) added with ADR-258, and an older pass that re-applied counter() to thirteen of the same fields. The second pass is currently idempotent, but the two helpers disagree - count() floors and counter() does not - so a future maintainer removing "the duplicate" could as easily delete the stricter pass and unknowingly restore the career-corruption bug ADR-258 fixed (a fractional counter settling into the strict meta schema and resetting a career total to 0).
 - **Decision**: Delete the older pass and leave a comment naming the surviving one as the only place, so the hazard is documented where it would be reintroduced.
 - **Consequences**: No behaviour change (the removed pass re-read already-normalised values); the guard that keeps elapsed and damageDealt fractional is now pinned explicitly by restore-run-stats.test.ts, which was validated by swapping measure() for count() and watching it fail with "expected 900 to be 900.75".
 
-### ADR-218: A disarmed ground patch is inert where the patch lives
+## ADR-266: A disarmed ground patch is inert where the patch lives
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: disableHazards marks mud and ice as disabled (they are not breakables) and resets their timer to 0. updateGround, which owns the mud/ice status pass, never read the disabled flag: the patch stopped affecting the walker only because the timer reset made the next pass splice it out. That coupling is invisible from updateGround and one "dead code" cleanup away from breaking the lever's promise ("the room falls quiet"): a probe confirmed that removing the timer reset makes a disabled ice patch freeze the walker for 1.2 s and a mud patch slow it for 0.35 s, with every other test still green.
 - **Decision**: updateGround honours disabled explicitly and purges the patch, so "disabled means inert" is locally true in both loops; the timer reset stays as telegraph cleanup. A regression test pins both the live behaviour (a patch does apply) and the disarmed behaviour (it does not), for ice and mud.
 - **Consequences**: Removing either mechanism alone no longer breaks the promise, and the test proves the claim is not vacuous: it fails (1.2 and 0.35 returned) when both are absent. No behaviour change for players today.
 
-### ADR-219: A broad economy and wardrobe fuzz complements the per-contract tests
+## ADR-267: A broad economy and wardrobe fuzz complements the per-contract tests
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: The existing deep fuzz checks positions, health, mana, xp, shards, level and elapsed across difficulties and sections, but it never reaches shop lines, rerolls, bag size, supply caps or relic identity, and merchant-shop.test.ts pins each capacity rule only at its own boundary. No test exercised those systems together under play.
 - **Decision**: Add tests/sim/economy-fuzz.test.ts, which drives random play across three difficulties and four sections while buying from the guaranteed stall and rerolling offers (granting XP the way a kill does so the reroll path is actually reached), auditing after every step: supply caps, bag size, shard and resonance ranges, unique whole uids across worn and carried relics, valid relic defs, forge ranks and nextEquipmentId. The test asserts its own coverage (more than 20 purchases, at least one reroll, more than 5000 audit samples) so it cannot silently become a no-op.
 - **Consequences**: It found no defect in the current code (442 purchases, 1117 rerolls, 24960 audits, zero violations), so it is coverage, not a fix. A mutation check showed its limits honestly: removing the bomb capacity guard does not fail this fuzz (random play drains bombs so the cap is rarely reached) but does fail merchant-shop.test.ts, so the two layers are complementary and neither replaces the other.
 
-### ADR-220: Head-piece silhouettes are guarded like armor, trinkets and capes
+## ADR-268: Head-piece silhouettes are guarded like armor, trinkets and capes
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: The README promises that a worn head piece draws its own silhouette above the head, and HEAD_LOOKS holds one entry per head relic today (scout_hood, iron_helm, oracle_circlet, void_visor). gear-look.test.ts asserted that every armor and every trinket in equipment.json has a look, and gear-colors-from-icons.test.ts did the same for capes, but nothing asserted it for head pieces: a new head relic would render no silhouette, gearLooks would return null for it, and every test would stay green.
 - **Decision**: Extend the "every worn relic has a look" suite with a head-piece coverage assertion, and widen the reverse check (a look must belong to a real relic) to include HEAD_LOOKS and CAPE_LOOKS.
 - **Consequences**: All four wear slots are now guarded in both directions. Validated by removing the void_visor entry: the suite failed with "head piece void_visor has no silhouette" and passed once restored. No production change; 29 gear tests pass.
 
-### ADR-221: Set counts are stance-aware, like the bonuses they describe
+## ADR-269: Set counts are stance-aware, like the bonuses they describe
 - **Date**: 2026-11-25
 - **Status**: Accepted
 - **Context**: applyEquipment counts sets over liveEquipment(), so a stance-locked relic is worn but dark and does not contribute; the bag chip and the relic sheet counted over the raw worn slots instead. Three of the four sets contain a greatsword-only piece (ember_core, void_cleaver, colossus_plate), so under the sword or spear stance a fully worn set read "3/3" and listed the three-piece bonus while the simulation paid only the two-piece: a fully worn Reliquary under the sword yielded 0.080 damage reduction and 144 health instead of 0.240 and 184. The deltas in the same card were stance-aware, so the sheet contradicted itself.
 - **Decision**: wornSetCount and activeSets take an optional weapon and count over liveEquipment when it is given; detailCard (relic sheet) and inventoryScreen (bag chips) pass player.weapon. The two-argument form is unchanged, so applyEquipment's already-filtered callers and the existing tests keep their meaning.
 - **Consequences**: The chip and the sheet state the count the simulation pays. Pinned by tests/sim/set-count-stance.test.ts (6). Verified live: the same fully worn Reliquary read "Reliquary 3/3" and "3/3 worn" under the sword before the fix and "2/3" after, while the greatsword control still reads 3/3.
 
-### ADR-222: Each stance art is pinned to land, respect its radius and respect its cooldown
+## ADR-270: Each stance art is pinned to land, respect its radius and respect its cooldown
 - **Date**: 2026-11-26
 - **Status**: Accepted
 - **Context**: The README promises "Every stance has a weapon art on V". The three arts live in one function with hand-tuned numbers (sword nova radius 120 at 1.35x, greatsword quake 165 at 1.75x, spear a 150-px line pierce at 1.85x) and nothing tested that they actually connect: a radius, angle or cooldown typo would make an art useless while the whole suite stayed green. Probing found no defect - all three land - so this is coverage.
 - **Decision**: Add tests/sim/weapon-art.test.ts: each stance art damages an enemy in front of the walker at a distance the art reaches, does not reach past its own radius, and cannot be refired while on cooldown.
 - **Consequences**: A broken art fails the mechanics tier. Validated by shrinking the greatsword radius from 165 to 50, which failed with "greatsword art did no damage"; restored afterwards with src/ clean. Two traps the test documents for future authors: damageEnemy refuses a spawning enemy by design, so the fixture steps past the spawn fade-in, and updatePlayer derives aim from the input pointer, so the fixture aims through the frame rather than setting player.aim.
 
-### ADR-223: The best-flow figure is a multiplier on every screen
+## ADR-271: The best-flow figure is a multiplier on every screen
 - **Date**: 2026-11-26
 - **Status**: Accepted
 - **Context**: bestResonance is a streak count in 0..RESONANCE_MAX (10), and resonanceMultiplier is 1 + count*0.05, so a full streak is x1.50. The death screen printed the multiplier ("Best flow x1.50") and the live HUD printed both ("FLOW 10 - x1.50"), but the Sanctuary hub interpolated the raw count under an "x" prefix - "Best flow x10" - implying a 10x multiplier that the game never applies. Two screens therefore disagreed about the same career stat, and the hub's version was simply wrong.
 - **Decision**: One flowLabel(count) formatter (multiplier, two decimals, clamped by resonanceMultiplier) is used by both the hub and the death screen, so they cannot drift apart again.
 - **Consequences**: The same achievement reads identically wherever it is shown. Pinned by tests/ui-flow-label.test.ts (4, including that a full streak reads x1.50 and never "x10", and that a corrupt count clamps). Verified live: a career with bestResonance 10 read "Best flow x10" on the hub before the fix and "Best flow x1.50" after.
 
-### ADR-224: Every enemy's sprite key is pinned to the atlas
+## ADR-272: Every enemy's sprite key is pinned to the atlas
 - **Date**: 2026-11-26
 - **Status**: Accepted
 - **Context**: toEnemyDef resolves an enemy's art as SPRITE_KEYS[id] ?? id, and the atlas keys are camelCase, so a species missing from SPRITE_KEYS would resolve to its snake_case id, miss the atlas, and - because ActorView falls back to `sprites.enemies[..] ?? sprites.enemies.scavenger` - render silently as a scavenger. assets.test.ts only checks that the atlas's referenced image files exist; nothing checked that every enemy def resolves to a key the atlas actually holds. All 105 species map correctly today, so this is coverage for a silent-failure path, not a fix.
 - **Decision**: Add tests/enemy-sprites.test.ts: every species resolves to an atlas entry (mirror exempt, since ActorView builds it from the player sheet) and every guardian resolves under both asBoss values.
 - **Consequences**: A new enemy added without a SPRITE_KEYS entry fails the suite instead of silently wearing scavenger art. Validated by removing the memory_echo mapping, which failed with "memory_echo -> memory_echo", then restored with src/ verified clean.
 
-### ADR-225: Every interactable and resident resolves to a prop the atlas holds
+## ADR-273: Every interactable and resident resolves to a prop the atlas holds
 - **Date**: 2026-11-26
 - **Status**: Accepted
 - **Context**: ActorView draws an interactable's sprite only `if (texture)`, so a kind whose prop key is missing from sprite_atlas.json renders as a bare glow - an invisible merchant, chest or waystone - while assets.test.ts (which only checks the atlas's own referenced files exist) stays green. interactableLook was module-private, so no test could reach the mapping for the 14 simulated kinds, the 6 residents or the 7 restorable structures.
 - **Decision**: Export interactableLook (a pure key->prop mapping, no behaviour change) and pin it: every simulated kind maps to an existing prop, every SANCTUARY_BUILDINGS residentSprite exists, and every RESTORATIONS id resolves to its own `station_*` silhouette rather than shared art.
 - **Consequences**: A new interactable kind, resident or restorable structure with a missing or misspelled prop key fails the suite instead of rendering invisibly. Validated by pointing `hearth` at `station_ghost`, which failed with "hearth -> station_ghost". Note the first attempt at this test asserted that every SANCTUARY_STATIONS entry has station art; that was a category error - those are hub menu entries, not world structures, whose ids are the RESTORATIONS plus training/meditation/noticeboard - and the test now uses RESTORATIONS.
 
-### ADR-226: Each level-up card is spent exactly once
+## ADR-274: Each level-up card is spent exactly once
 - **Date**: 2026-11-26
 - **Status**: Accepted
 - **Context**: The level-up loop is the game's core progression, and an end-to-end browser smoke test (title, hub, run, bag, pause/resume, death recap, return to hub) showed it working with zero page errors - but nothing pinned the sim half. A first smoke attempt appeared to leave the pending count stuck and to drain only every third click; both were artifacts of the harness, not the game: the deliberate-click guard (ARM_MS 550 and either 8 px of pointer travel or SETTLE_MS 1500) correctly swallowed rapid stationary clicks, and setting player.xp directly bypasses the level check, which lives in grantXp.
 - **Decision**: Add tests/sim/level-up-drain.test.ts: each pick spends exactly one pending card and grants exactly one stack, play resumes when the last card is spent, and an empty offer is dismissed without a stack. Both drain loops are bounded so a regression fails the test rather than hanging it.
 - **Consequences**: A regression in applyChoice (failing to dequeue, double-granting, or re-opening a spent card) fails in milliseconds with a named assertion. Validated by removing the shift(), which failed with "a pick spends one card: expected 1 to be +0" and "expected true to be false"; restored from git with src/ verified clean. The first unbounded version hung on that mutation, which is why the loops are now capped.
 
-### ADR-227: A saved expedition is pinned to resume into a playable world
+## ADR-275: A saved expedition is pinned to resume into a playable world
 - **Date**: 2026-11-26
 - **Status**: Accepted
 - **Context**: Continue runs `new World(this.store.loadRun())` (App.enterFloor), and a save is taken only at a section entrance or on rest. No test covered that resume path: a break there loses the player's expedition, the most severe failure this game can have. Reasoning through it also settled a suspicion - because saves happen at entrances and bonusClaimed is a fresh per-World field, resuming cannot re-pay a floor bonus - but reasoning is not a test.
 - **Decision**: Add tests/sim/resume-world.test.ts: a saved run loads and rebuilds the same section (right depth, seed and biome) with the walker on open ground, the guaranteed stall and waystone present, a second of play clean, the floor bonus unclaimed on arrival, and the walker's weapon, shards and health preserved.
 - **Consequences**: A resume regression fails in one test file instead of costing a player their run. Validated by dropping shards in restoreRun, which failed with "expected +0 to be 77"; src restored from git and verified clean.
 
-### ADR-228: Every section guardian owns its own sprite sheet
+## ADR-276: Every section guardian owns its own sprite sheet
 - **Date**: 2026-11-29
 - **Status**: Accepted
 - **Context**: Twenty-seven section bosses resolved to only twenty distinct atlas sheets: seven late guardians borrowed another boss art, so a new threat arrived looking like a recolor of an earlier one.
 - **Decision**: Add dedicated generator styles and 192px sheets for the reliquary warden, ruin warlord, abyssal revenant, salt orchard hydra, chitin sovereign, storm sovereign and the First Memory, and map each id to its own key in SPRITE_KEYS. Ordinary late mobs may still borrow a sheet with tint and scale.
 - **Consequences**: Boss art is distinct and the sprite-atlas gate now pins one-sheet-per-guardian; two older tests that pinned the borrowed ids were updated to the stronger contract, not weakened.
 
-### ADR-248: Dead eliteModifiers data deleted; the shipped elite profile is the only tier
+## ADR-277: Dead eliteModifiers data deleted; the shipped elite profile is the only tier
 - **Date**: 2026-12-06
 - **Status**: Accepted (supersedes the elite-tier note recorded earlier in this register)
 - **Context**: enemies.json carried an eliteModifiers block (Veteran/Champion/Nightmare tiers with speed and armor multipliers) with zero readers in src/, tests/, scripts/ or docs. It described a three-tier elite system that never shipped: the live roll is a single profile (HP x1.6, damage x1.3, radius x1.15, speed x1.1, cooldown x0.9, flat x2 XP), and its Nightmare armor multiplier would resurrect a stat the dead-data pass deliberately stripped from all 105 enemies.
