@@ -541,7 +541,21 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
                 ? dashStrikeRange(def) + 30
                 : chosen === 'charge'
                   ? 340
-                  : undefined;
+                  : chosen === 'sweep'
+                    ? SWEEP_RANGE + sweepBeamWidth(enemy.isBoss) / 2 + 11 + 30
+                    : chosen === 'quake'
+                      ? 62 * 4 + QUAKE_RADIUS + 11 + 30
+                      : chosen === 'pillars'
+                        ? 58 * 5 + PILLARS_RADIUS + 11 + 30
+                        : chosen === 'beam'
+                          ? BEAM_LENGTH + (enemy.isBoss ? 34 : 24) / 2 + 11 + 30
+                          : chosen === 'ring'
+                            ? phaseTuning(enemy).speed * ENEMY_PROJECTILE_LIFE + 19 + 30
+                            : chosen === 'spiral'
+                              ? phaseTuning(enemy).speed * 0.85 * ENEMY_PROJECTILE_LIFE + 19 + 30
+                              : chosen === 'bomb'
+                                ? 240
+                                : undefined;
         const needsSight =
           chosen === 'beam' ||
           chosen === 'spread' ||
@@ -934,8 +948,8 @@ function launch(arena: Arena, enemy: Enemy): void {
         const x = enemy.x + Math.cos(a) * 56;
         const y = enemy.y + Math.sin(a) * 56;
         if (arena.grid.isSolidAtPixel(x, y)) continue;
-        const e = arena.spawnEnemy(arena.rng.pick(roster), x, y, enemy.roomId, false, 1, false);
-        e.state = 'chase';
+        // Adds keep the spawning state createEnemy gives them, like summon adds.
+        arena.spawnEnemy(arena.rng.pick(roster), x, y, enemy.roomId, false, 1, false);
       }
       break;
     }
@@ -1150,11 +1164,20 @@ function attack(arena: Arena, enemy: Enemy, dt: number): void {
         hasLineOfSight(arena.grid, enemy.x, enemy.y, p.x, p.y, 'enemy')
       )
         arena.damagePlayer(amount, enemy.x, enemy.y, step === 2 ? 260 : 110, true, step > 0);
-      moveAndCollide(arena.grid, enemy, Math.cos(swing) * 14, Math.sin(swing) * 14, 'enemy');
+      const hx = enemy.x;
+      const hy = enemy.y;
+      const stepLen = 14 * moveScale(enemy.status ?? NO_STATUS);
+      moveAndCollide(
+        arena.grid,
+        enemy,
+        Math.cos(swing) * stepLen,
+        Math.sin(swing) * stepLen,
+        'enemy'
+      );
       arena.emit({
         type: 'enemySlash',
-        x: enemy.x,
-        y: enemy.y,
+        x: hx,
+        y: hy,
         angle: swing,
         combo: step,
         weapon: slashWeapon(arena, enemy),

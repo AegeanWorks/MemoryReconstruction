@@ -21,7 +21,7 @@ import {
 } from './equipment';
 import { refreshStats } from './player';
 import { Rng } from './rng';
-import { createRun, rollOmen, type Difficulty, type RunState } from './run';
+import { createRun, RESONANCE_MAX, rollOmen, type Difficulty, type RunState } from './run';
 import { applyAspect, isAspectId, type AspectId } from './aspects';
 import {
   BOON_SPILL,
@@ -32,7 +32,7 @@ import {
 } from './bonuses';
 import { difficultyMultiplier } from './feats';
 import { UPGRADES, computeStats, rollChoices } from './upgrades';
-import { applyEquipment, type EquipmentSlots } from './equipment';
+import { applyEquipment, clampReforgeRank, type EquipmentSlots } from './equipment';
 
 export {
   ASPECTS,
@@ -182,7 +182,8 @@ export function chooseAspect(
 export const CHECKPOINT_STEP = 3;
 /** Echoes to fully heal the saved expedition at a given depth. */
 export function restCost(depth: number): number {
-  return 10 + Math.max(0, Math.floor(depth)) * 2;
+  const d = Number.isFinite(depth) ? Math.max(0, Math.floor(depth)) : 0;
+  return 10 + d * 2;
 }
 
 /**
@@ -217,7 +218,7 @@ export const REFORGE_RANKS = 5;
 
 /** Offerings currently banked, clamped to the allowed range. */
 export function cairnOfferings(progress: SanctuaryProgress): number {
-  return Math.max(0, Math.min(CAIRN_MAX, Math.floor(progress.offerings ?? 0)));
+  return finiteClamp(progress.offerings ?? 0, 0, CAIRN_MAX);
 }
 
 /** Echoes to leave the next offering, or undefined when the cairn is full. */
@@ -255,12 +256,22 @@ export function spendStarters<T extends SanctuaryProgress>(progress: T): T {
   return cleared;
 }
 
+/** Finite-or-minimum floor clamp shared by the hub meta readers, so a NaN
+ * in stored meta degrades to the load-time default instead of poisoning currency. */
+function finiteClamp(value: number, min: number, max: number): number {
+  return Number.isFinite(value) ? Math.max(min, Math.min(max, Math.floor(value))) : min;
+}
+
 /** Reforge rank of a vault relic, clamped to the legal range. */
 export function relicRank(progress: SanctuaryProgress, defId: string): number {
-  const raw = Math.floor(progress.relicRanks?.[defId] ?? 0);
-  if (!Number.isFinite(raw)) return 0;
-  return Math.max(0, Math.min(REFORGE_RANKS, raw));
+  return clampReforgeRank(progress.relicRanks?.[defId]);
 }
+
+/** Secondary a saturated masterwork spills into (the matching resident's favour spill). */
+export const MASTERWORK_SPILL: Readonly<Partial<Record<string, string>>> = {
+  infirmary: 'vigor',
+  bulwark: 'aegis',
+};
 
 /** Echoes for the one masterwork tier past max restoration, per structure. */
 export const MASTERWORK_COSTS: Readonly<Record<string, number>> = {
@@ -275,7 +286,7 @@ export const MASTERWORK_COSTS: Readonly<Record<string, number>> = {
 
 /** Masterwork tier of a structure, clamped to the legal 0..1. */
 export function masterworkLevel(progress: SanctuaryProgress, id: string): number {
-  return Math.max(0, Math.min(1, Math.floor(progress.masterwork?.[id] ?? 0)));
+  return finiteClamp(progress.masterwork?.[id] ?? 0, 0, 1);
 }
 
 /** Echoes for the masterwork tier, or undefined until the structure is maxed or once bought. */
@@ -293,6 +304,15 @@ export function purchaseMasterwork(
 ): SanctuaryProgress | undefined {
   const cost = masterworkCost(progress, id);
   if (cost === undefined || progress.echoes < cost) return undefined;
+  // Never sell a tier that would land void: primary and spill both saturated.
+  const spillDef = RESTORATIONS.find((r) => r.id === id);
+  const spill = spillDef ? MASTERWORK_SPILL[id] : undefined;
+  if (spillDef && spill) {
+    const stacks = preGrantStacks(progress);
+    const hasRoom = (u: string): boolean =>
+      (stacks[u] ?? 0) < (UPGRADES.find((x) => x.id === u)?.maxStacks ?? 0);
+    if (!hasRoom(spillDef.upgrade) && !hasRoom(spill)) return undefined;
+  }
   return {
     ...progress,
     echoes: progress.echoes - cost,
@@ -305,8 +325,7 @@ export const DASH_TRAINING_COSTS: readonly number[] = [150, 300];
 
 /** Permanent dash-reach tiers bought at the Training Yard, clamped to legal range. */
 export function dashTrainingTier(progress: SanctuaryProgress): number {
-  const raw = Math.floor(progress.dashReach ?? 0);
-  return Math.max(0, Math.min(DASH_TRAINING_COSTS.length, raw));
+  return finiteClamp(progress.dashReach ?? 0, 0, DASH_TRAINING_COSTS.length);
 }
 
 /** Echoes for the next dash-reach tier, or undefined once fully trained. */
@@ -395,7 +414,7 @@ export function reforgeSpendEchoes(
   } catch {
     return 0;
   }
-  const rank = Math.max(0, Math.min(REFORGE_RANKS, Math.floor(progress.relicRanks?.[defId] ?? 0)));
+  const rank = clampReforgeRank(progress.relicRanks?.[defId]);
   return REFORGE_COSTS[def.rarity].slice(0, rank).reduce((sum, c) => sum + c, 0);
 }
 
@@ -410,7 +429,7 @@ export function reforgeRefundEchoes(
   } catch {
     return 0;
   }
-  const rank = Math.max(0, Math.min(REFORGE_RANKS, Math.floor(progress.relicRanks?.[defId] ?? 0)));
+  const rank = clampReforgeRank(progress.relicRanks?.[defId]);
   const spent = REFORGE_COSTS[def.rarity].slice(0, rank).reduce((sum, c) => sum + c, 0);
   return Math.floor(spent / 2);
 }
@@ -488,7 +507,9 @@ export function checkpointForDepth(depth: number): number {
 
 /** One-based section number for a floor depth. */
 export function sectionNumber(depth: number): number {
-  return Math.max(1, Math.min(depth, FLOOR_PLANS.length - 1) + 1);
+  return Number.isFinite(depth)
+    ? Math.max(1, Math.min(Math.floor(depth), FLOOR_PLANS.length - 1) + 1)
+    : 1;
 }
 
 export interface EchoBreakdown {
@@ -536,7 +557,10 @@ export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
       label: 'Shards',
       value: Math.min(Math.floor(run.player.shards * ECHO_RULES.shardFraction), shardCap),
     },
-    { label: 'Floors', value: s.floorsRestored * ECHO_RULES.perFloor },
+    {
+      label: 'Floors',
+      value: finiteClamp(s.floorsRestored ?? 0, 0, FLOOR_PLANS.length) * ECHO_RULES.perFloor,
+    },
     {
       label: 'Depth',
       value: Math.max(0, run.depth - (run.startDepth ?? run.depth)) * ECHO_RULES.depthPerSection,
@@ -547,7 +571,9 @@ export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
     },
     {
       label: 'Flow peak',
-      value: Math.floor((s.bestResonance ?? 0) / ECHO_RULES.flowStep) * ECHO_RULES.perFlowStep,
+      value:
+        Math.floor(finiteClamp(s.bestResonance ?? 0, 0, RESONANCE_MAX) / ECHO_RULES.flowStep) *
+        ECHO_RULES.perFlowStep,
     },
     { label: 'Victory', value: won ? ECHO_RULES.victory : 0 },
   ].filter((part) => part.value > 0);
@@ -577,7 +603,7 @@ export function echoesEarned(run: RunState, won: boolean): number {
 export function restorationLevel(progress: SanctuaryProgress, id: string): number {
   const def = RESTORATIONS.find((r) => r.id === id);
   if (!def) return 0;
-  return Math.max(0, Math.min(def.maxLevel, Math.floor(progress.restorations[id] ?? 0)));
+  return finiteClamp(progress.restorations[id] ?? 0, 0, def.maxLevel);
 }
 
 /** Echoes needed for the next level of a structure, or undefined when maxed. */
@@ -617,8 +643,7 @@ function clampRank(
   relicRanks: Readonly<Record<string, number>> | undefined,
   defId: string
 ): number {
-  const raw = Math.floor(relicRanks?.[defId] ?? 0);
-  return Number.isFinite(raw) ? Math.max(0, Math.min(REFORGE_RANKS, raw)) : 0;
+  return clampReforgeRank(relicRanks?.[defId]);
 }
 
 /** True when the attuned relic exists in the vault and is live for the stance. */
@@ -915,9 +940,16 @@ function preGrantStacks(progress: SanctuaryProgress): Record<string, number> {
     const level = restorationLevel(progress, def.id);
     if (level > 0) stacks[def.upgrade] = (stacks[def.upgrade] ?? 0) + level * def.perLevel;
   }
-  for (const def of RESTORATIONS)
-    if (masterworkLevel(progress, def.id) >= 1)
-      stacks[def.upgrade] = (stacks[def.upgrade] ?? 0) + def.perLevel;
+  for (const def of RESTORATIONS) {
+    if (masterworkLevel(progress, def.id) < 1) continue;
+    const room = (id: string): boolean =>
+      (stacks[id] ?? 0) < (UPGRADES.find((u) => u.id === id)?.maxStacks ?? 0);
+    if (room(def.upgrade)) stacks[def.upgrade] = (stacks[def.upgrade] ?? 0) + def.perLevel;
+    else {
+      const spill = MASTERWORK_SPILL[def.id];
+      if (spill && room(spill)) stacks[spill] = (stacks[spill] ?? 0) + 1;
+    }
+  }
   return stacks;
 }
 
@@ -1032,21 +1064,22 @@ export function createExpedition(
 
   // Masterwork stacks land with the favour group, past the cap clip above,
   // so a completionist's paid tier always arrives (never clipped away).
-  for (const def of RESTORATIONS) {
-    if (masterworkLevel(progress, def.id) >= 1)
-      p.upgrades[def.upgrade] = (p.upgrades[def.upgrade] ?? 0) + def.perLevel;
-  }
-
-  // A called-in favour pays two stacks of that resident's full-trust upgrade
-  // for this expedition only; the permanent heart stack already paused when
-  // the heart was spent (trust now reads below three). A saturated primary
-  // spills each stack to its secondary so the paid favour never lands void.
+  // One spill-aware stack: the primary if it has room, else its secondary,
+  // so a paid stack never lands void on a saturated primary (wave54).
   const grantStack = (primary: string, spill?: string): void => {
     const room = (id: string): boolean =>
       (p.upgrades[id] ?? 0) < (UPGRADES.find((u) => u.id === id)?.maxStacks ?? 0);
     if (room(primary)) p.upgrades[primary] = (p.upgrades[primary] ?? 0) + 1;
     else if (spill && room(spill)) p.upgrades[spill] = (p.upgrades[spill] ?? 0) + 1;
   };
+  for (const def of RESTORATIONS) {
+    if (masterworkLevel(progress, def.id) >= 1) grantStack(def.upgrade, MASTERWORK_SPILL[def.id]);
+  }
+
+  // A called-in favour pays two stacks of that resident's full-trust upgrade
+  // for this expedition only; the permanent heart stack already paused when
+  // the heart was spent (trust now reads below three). A saturated primary
+  // spills each stack to its secondary so the paid favour never lands void.
   if (progress.favour) {
     const bonus = HEART_MAX_BONUSES[progress.favour];
     if (bonus) {

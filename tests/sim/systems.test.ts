@@ -508,7 +508,12 @@ describe('map layouts', () => {
       expect(w.visited[w.floor.startRoom]).toBe(true);
       expect(w.floor.rooms).toHaveLength(1);
       expect(w.floor.rooms[w.floor.bossRoom].kind).toBe('boss');
-      expect(w.hazards).toHaveLength(0);
+      // Wave 54: trials keep breakables but stay trap- and lever-free.
+      expect(w.hazards.length).toBeGreaterThan(0);
+      expect(
+        w.hazards.every((h) => ['crystal', 'crate', 'urn', 'barrel'].includes(h.kind))
+      ).toBe(true);
+      expect(w.interactables.some((i) => i.kind === 'lever')).toBe(false);
 
       for (let i = 0; i < 110; i++) w.step(NO_INPUT, DT);
       const boss = w.activeBoss();

@@ -763,8 +763,15 @@ export function hubScreen(opts: {
                 SANCTUARY_BUILDINGS.find((b) => b.id === buildingId)?.name ?? buildingId
             )
             .join(' and ') || 'the Sanctuary rooms'
-        } inside: broken walls come down and its furniture returns.`
+        } inside: broken walls come down (four per level), then a lantern and banner, then a rug and candles join the furniture.`
       ),
+      mwCost !== undefined
+        ? h(
+            'p',
+            { class: 'rest-desc' },
+            'Masterwork: one more level of the effect above. When this upgrade is full, the extra stack spills to a second upgrade.'
+          )
+        : null,
       h('p', { class: 'rest-lore' }, def.lore),
       rebuild
     );
@@ -1368,8 +1375,17 @@ export function reliquaryScreen(opts: {
         h(
           'div',
           { class: 'gear-copy' },
-          h('div', { class: 'gear-name' }, def.name, rarityTag(def.rarity)),
-          h('div', { class: 'gear-desc' }, def.description)
+          h(
+            'div',
+            { class: 'gear-name' },
+            `${def.name}${relicRank(opts.meta, defId) > 0 ? ` +${relicRank(opts.meta, defId)}` : ''}`,
+            rarityTag(def.rarity)
+          ),
+          h(
+            'div',
+            { class: 'gear-desc' },
+            modSummary(def.mods, reforgeScale(relicRank(opts.meta, defId)))
+          )
         ),
         h(
           'div',
@@ -1617,6 +1633,8 @@ const MOD_LABELS: Record<string, string> = {
   damageReduction: 'damage reduction',
   pickupRadius: 'pickup radius',
   maxPotions: 'potion capacity',
+  maxManaFlask: 'mana flask capacity',
+  dashDistance: 'dash distance',
   manaOnKill: 'mana on kill',
 };
 
@@ -1627,6 +1645,7 @@ const MOD_PERCENT = new Set([
   'lifesteal',
   'damageReduction',
   'moveSpeed',
+  'dashDistance',
   // dashRecharge is seconds shaved off the dash cooldown, not a fraction.
   // manaRegen is flat mana per second, not a fraction: Tide Lens grants +1/s.
 ]);
@@ -1926,7 +1945,11 @@ export function expeditionScreen(opts: {
             `${def.name}${relicRank(opts.meta, defId) > 0 ? ` +${relicRank(opts.meta, defId)}` : ''}`,
             rarityTag(def.rarity)
           ),
-          h('div', { class: 'gear-desc' }, def.description)
+          h(
+            'div',
+            { class: 'gear-desc' },
+            modSummary(def.mods, reforgeScale(relicRank(opts.meta, defId)))
+          )
         ),
         h(
           'div',
@@ -2107,6 +2130,8 @@ export function dialogueScreen(opts: {
     trustFull?: boolean;
     /** Echoes refunded for the relic's reforge spend on delivery. */
     rankSpend?: number;
+    keepsCopy?: boolean;
+    attuned?: boolean;
     rank?: number;
     stage?: number;
   };
@@ -2323,7 +2348,7 @@ export function dialogueScreen(opts: {
     ? h(
         'div',
         { class: 'dialogue-tribute-note' },
-        `Favour called in — ${opts.favourPreview ? grantText(opts.favourPreview) : '+2 stacks'} next expedition; the permanent full-trust stack resumes after it.`
+        `Favour called in — ${opts.favourPreview ? grantText(opts.favourPreview) : '+2 stacks'} next expedition; your permanent full-trust stack pauses until you earn this resident's third heart again.`
       )
     : null;
 
@@ -2339,7 +2364,7 @@ export function dialogueScreen(opts: {
             h(
               'div',
               { class: 'dialogue-tribute-note' },
-              `Spend a heart (3 to 2). Next expedition only: ${opts.favourPreview ? grantText(opts.favourPreview) : "+2 stacks of this resident's full-trust upgrade"}. Your permanent full-trust stack pauses until after that expedition.`
+              `Spend a heart (3 to 2). Next expedition only: ${opts.favourPreview ? grantText(opts.favourPreview) : "+2 stacks of this resident's full-trust upgrade"}. Your permanent full-trust stack pauses until you earn this resident's third heart again.`
             )
           ),
           confirmButton('Call in a favour', 'Spend a heart?', opts.onFavour, 'btn small')
@@ -2370,13 +2395,13 @@ export function dialogueScreen(opts: {
           { class: 'cp-note' },
           opts.wantedRelic.done
             ? 'Delivered. The Sanctuary remembers.'
-            : `Reward ${opts.wantedRelic.echoes} echoes · ${opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'}${(opts.wantedRelic.rankSpend ?? 0) > 0 ? ` · includes +${opts.wantedRelic.rankSpend} echoes for its rank-${opts.wantedRelic.rank} forging back` : ''}${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
+            : `Reward ${opts.wantedRelic.echoes} echoes · ${opts.wantedRelic.trustFull ? 'trust already full' : 'one heart of trust'}${(opts.wantedRelic.rankSpend ?? 0) > 0 ? ` · includes +${opts.wantedRelic.rankSpend} echoes for its rank-${opts.wantedRelic.rank} forging back` : ''}${opts.wantedRelic.keepsCopy ? ' · you keep yours — a copy is made for the resident' : ''}${opts.wantedRelic.attuned ? ' · attunement to it is cleared' : ''}${opts.wantedRelic.owned ? '' : ' · not in the vault yet'}`
         ),
         opts.wantedRelic.done || !opts.wantedRelic.owned
           ? null
           : confirmButton(
               `Give ${opts.wantedRelic.name}`,
-              'Give it for good?',
+              opts.wantedRelic.keepsCopy ? 'Make a copy for them?' : 'Give it for good?',
               opts.onGiveRelic,
               'btn small primary'
             )
@@ -2478,6 +2503,8 @@ const STAT_LABEL: Partial<Record<keyof PlayerStats, string>> = {
   damageReduction: 'Armor',
   pickupRadius: 'Pickup',
   maxPotions: 'Flasks',
+  maxManaFlask: 'ManaFlask',
+  dashDistance: 'DashDist',
   manaOnKill: 'ManaKill',
 };
 /**
@@ -2491,6 +2518,7 @@ const DELTA_FORMAT: Partial<Record<keyof PlayerStats, 'flat' | 'pp' | 'rel'>> = 
   lifesteal: 'pp',
   moveSpeed: 'flat',
   attackSpeed: 'rel',
+  dashDistance: 'rel',
 };
 
 /** A green/red chip for one stat's worn → candidate delta, or null when tied. */

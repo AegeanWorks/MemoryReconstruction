@@ -570,6 +570,21 @@ export function contractRushEchoes(
   return Math.round(quest.rewardEchoes * RUSH_FRACTION);
 }
 
+/**
+ * Whether a stamped next-run contract is still open. Dialogues promise the
+ * rush only inside this window; the payout itself stays owned by
+ * contractRushEchoes above, which this mirrors minus the crossing check.
+ */
+export function contractOpen(meta: ContractMeta, quest: QuestDef): boolean {
+  if (meta.trackedQuest !== quest.id) return false;
+  const stampedAt = meta.contractRuns?.[quest.id];
+  const baseline = meta.contractBaseline?.[quest.id];
+  if (stampedAt === undefined || baseline === undefined) return false;
+  const elapsed = meta.runs - stampedAt;
+  if (elapsed < 0 || elapsed > CONTRACT_RUN_WINDOW) return false;
+  return baseline < quest.target;
+}
+
 /** Meta slice the trust favour reads: hearts per resident and any favour held. */
 export interface TrustMeta {
   trust: Readonly<Record<string, number>>;
@@ -1048,6 +1063,11 @@ export function relicRequestStatus(
   const request = currentRelicRequest(meta, npcId);
   if (!request) return (meta.relicRequests ?? []).includes(npcId) ? 'done' : 'none';
   return meta.vault.includes(request.defId) ? 'ready' : 'wanted';
+}
+
+/** Whether delivering this defId keeps the vault copy (it is the resident's own quest reward). */
+export function deliveryKeepsCopy(npcId: string, defId: string): boolean {
+  return questsForNpcList(npcId).some((q) => q.rewardItem === defId);
 }
 
 /**

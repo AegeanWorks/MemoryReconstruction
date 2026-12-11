@@ -41,7 +41,7 @@ import {
 import {
   EQUIPMENT,
   EQUIPMENT_SLOTS,
-  REFORGE_MAX,
+  clampReforgeRank,
   isJunkCommon,
   equipmentDef,
   INVENTORY_SLOTS,
@@ -221,9 +221,14 @@ export const STATION_DISPATCH = {
   training: { label: 'Training Yard' },
 } as const satisfies Record<StationId, { label: string }>;
 
-/** Dispatch entry for a station id, or undefined for undispatched props. */
-export function stationDef(id: string): { label: string } | undefined {
-  return Object.hasOwn(STATION_DISPATCH, id) ? STATION_DISPATCH[id as StationId] : undefined;
+/** Whether a structure id names a dispatchable station (type guard for callers). */
+export function isStationId(id: string): id is StationId {
+  return Object.hasOwn(STATION_DISPATCH, id);
+}
+
+/** Dispatch entry for a station id. */
+export function stationDef(id: StationId): { label: string } {
+  return STATION_DISPATCH[id];
 }
 
 export class World implements Arena {
@@ -834,7 +839,8 @@ export class World implements Arena {
     preScaled = false,
     knockDirX?: number,
     knockDirY?: number,
-    rageScale?: number
+    rageScale?: number,
+    knockScale?: number
   ): number {
     if (enemy.state === 'spawning' || enemy.state === 'dying') return 0;
     // A rage stance hits harder; its price is paid when the walker is struck.
@@ -881,9 +887,10 @@ export class World implements Arena {
     // back to away-from-the-walker. Berserker's 1.5x applies to contact
     // sources centrally, so no call site can double it.
     const kbScale =
-      p.rage === 'berserker' && (source === 'melee' || source === 'shockwave' || source === 'dash')
+      knockScale ??
+      (p.rage === 'berserker' && (source === 'melee' || source === 'shockwave' || source === 'dash')
         ? 1.5
-        : 1;
+        : 1);
     const hasDir =
       knockDirX !== undefined &&
       knockDirY !== undefined &&
@@ -1055,6 +1062,9 @@ export class World implements Arena {
     // shatters instead of the walker, once per anchor, and refuses death.
     if (p.equipment.trinket?.defId === 'soul_anchor') {
       p.equipment.trinket = null;
+      // A bagged spare anchor takes the worn slot: the kept spare is the second life.
+      const spare = p.inventory.findIndex((i) => i.defId === 'soul_anchor');
+      if (spare >= 0) p.equipment.trinket = p.inventory.splice(spare, 1)[0];
       refreshStats(p);
       p.health = Math.round(p.stats.maxHealth * 0.4);
       p.clutchUsed = false;
@@ -1383,11 +1393,10 @@ export class World implements Arena {
       const p = spotToPixels(item);
       if (item.prop.startsWith('station_')) {
         const structureId = item.prop.slice('station_'.length);
-        const station = stationDef(structureId);
-        if (station) {
+        if (isStationId(structureId)) {
           this.addInteractable('structure', p.x, p.y, 0, {
-            structureId: structureId as StationId,
-            label: station.label,
+            structureId,
+            label: stationDef(structureId).label,
           });
           continue;
         }
@@ -1426,7 +1435,8 @@ export class World implements Arena {
   }
   /** Scatters traps and breakables; every room gets breakable crystals. */
   private placeHazards(): void {
-    if (this.plan.bossOnly) return;
+    // Echo trials keep breakables (the every-room crystal invariant) but
+    // stay trap- and lever-free: a pure duel, not an empty arena.
     for (const room of this.floor.rooms) {
       const hostile =
         room.kind === 'combat' ||
@@ -1435,11 +1445,11 @@ export class World implements Arena {
         room.kind === 'colosseum';
       // The lever goes in first so props can keep their distance from it.
       // Levers are mounted on walls away from doorways and gates.
-      if (hostile && this.rng.chance(0.45)) {
+      if (hostile && !this.plan.bossOnly && this.rng.chance(0.45)) {
         const spot = this.findWallLeverSpot(room);
         if (spot) this.addInteractable('lever', spot.x, spot.y, 0, { roomId: room.id });
       }
-      if (hostile) {
+      if (hostile && !this.plan.bossOnly) {
         const count = 1 + (this.run.depth >= 4 ? 1 : 0) + this.rng.int(0, 1);
         // Cold biomes freeze the floor instead of scorching or poisoning it.
         const cold = this.plan.biome === 'frost' || this.plan.biome === 'crystal';
@@ -2428,7 +2438,7 @@ export class World implements Arena {
     const at = this.safeDropPosition(x, y);
     const p = this.player;
     const def = rollEquipment(this.rng, this.run.depth, this.rollContext(source));
-    const rank = Math.max(0, Math.min(REFORGE_MAX, Math.floor(this.relicRanks?.[def.id] ?? 0)));
+    const rank = clampReforgeRank(this.relicRanks?.[def.id]);
     const item: EquipmentItem =
       rank > 0
         ? { uid: p.nextEquipmentId++, defId: def.id, rank }
@@ -2648,8 +2658,10 @@ export class World implements Arena {
           )
             continue;
           b.hitIds.push(e.id);
-          const crit = this.rng.chance(p.stats.critChance);
-          const amount = Math.round(b.damage * (crit ? p.stats.critMultiplier : 1));
+          const crit = this.rng.chance(b.critChance ?? p.stats.critChance);
+          const amount = Math.round(
+            b.damage * (crit ? (b.critMultiplier ?? p.stats.critMultiplier) : 1)
+          );
           const bLen = Math.hypot(b.vx, b.vy) || 1;
           this.damageEnemy(
             e,

@@ -7,8 +7,9 @@ import { FINAL_DEPTH, MEMORY_FRAGMENTS } from './content';
 import type { Player } from './entities';
 import {
   EQUIPMENT_SLOTS,
-  REFORGE_MAX,
+  clampReforgeRank,
   emptyEquipment,
+  INVENTORY_SLOTS,
   equipmentDef,
   equipmentExists,
   type EquipmentItem,
@@ -271,7 +272,9 @@ export function xpForLevel(level: number): number {
 /** Adds XP, queues one level-up choice per level gained, and returns levels gained. */
 export function grantXp(run: RunState, amount: number, rollOptions: () => string[]): number {
   const p = run.player;
-  p.xp += amount;
+  // A non-finite grant or balance must never spin the level loop forever.
+  if (!Number.isFinite(p.xp)) p.xp = 0;
+  p.xp += Number.isFinite(amount) ? amount : 0;
   let gained = 0;
   // Later rolls in the same grant must count picks already queued by this
   // batch, or a second level-up can offer an upgrade the first queued pick
@@ -337,9 +340,7 @@ function counter(value: unknown): number {
  * turned every numeric mod NaN and the HUD then read NaN vitals.
  */
 function reforgeRank(value: unknown): number {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? Math.max(0, Math.min(REFORGE_MAX, Math.floor(value)))
-    : 0;
+  return clampReforgeRank(value);
 }
 
 /** Repairs one relic instance's rank; an item that never had one keeps its shape. */
@@ -450,6 +451,10 @@ export function restoreRun(data: unknown): RunState | undefined {
   // made that career total reset to 0 - or the banked echoes vanish - the next
   // time the slot was read. Whole, non-negative is the only legal shape.
   for (const key of RUN_COUNTERS) run.stats[key] = count(run.stats[key]);
+  // Echo-feeding counters have hard legit maxima (27 floors, resonance 10):
+  // a crafted save must not settle beyond what honest play can bank.
+  run.stats.floorsRestored = Math.min(run.stats.floorsRestored, FINAL_DEPTH + 1);
+  run.stats.bestResonance = Math.min(run.stats.bestResonance, RESONANCE_MAX);
   run.stats.elapsed = measure(run.stats.elapsed);
   run.stats.damageDealt = measure(run.stats.damageDealt);
   // Phantom relic ids (hand-edited or forward-incompatible saves) would crash
@@ -460,6 +465,7 @@ export function restoreRun(data: unknown): RunState | undefined {
     : [];
   if (!run.player.equipment || typeof run.player.equipment !== 'object')
     run.player.equipment = emptyEquipment();
+  const rescued: EquipmentItem[] = [];
   for (const slot of EQUIPMENT_SLOTS) {
     const worn = run.player.equipment[slot];
     if (worn && !equipmentExists(worn.defId)) run.player.equipment[slot] = null;
@@ -469,9 +475,12 @@ export function restoreRun(data: unknown): RunState | undefined {
       // Stored under the wrong slot (hand-edited or a def that moved slots):
       // keep the relic, but in the bag where equip logic expects it.
       run.player.equipment[slot] = null;
-      run.player.inventory.push(cleanRelic(worn));
+      rescued.push(cleanRelic(worn));
     } else run.player.equipment[slot] = cleanRelic(worn);
   }
+  // Every live writer caps the bag at INVENTORY_SLOTS; the load boundary
+  // keeps rescued wearables first and drops only the crafted tail beyond it.
+  run.player.inventory = [...rescued, ...run.player.inventory].slice(0, INVENTORY_SLOTS);
   // uid is the identity of a relic instance: equip, sell, discard and drag all
   // resolve by it, so a repeated or fractional uid made an action hit the wrong
   // relic, and a nextEquipmentId at or below a stored uid minted a duplicate on
@@ -556,8 +565,10 @@ export function restoreRun(data: unknown): RunState | undefined {
   // The wallet and progression counters are printed raw by the HUD and the
   // shop, so a hand-edited negative or non-numeric value must not load.
   run.player.shards = counter(run.player.shards);
-  run.player.xp = counter(run.player.xp);
   run.player.level = Math.max(1, Math.floor(counter(run.player.level)));
+  // Every legit writer keeps xp below the next level cost; a restored
+  // remainder above it would queue thousands of phantom level-ups.
+  run.player.xp = Math.min(counter(run.player.xp), xpForLevel(run.player.level) - 1);
   // ??= only covers null and undefined; a hand-edited string or NaN here would
   // poison the flow timer and dash tracking for the whole run.
   run.player.resonance = counter(run.player.resonance);

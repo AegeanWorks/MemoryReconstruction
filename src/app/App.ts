@@ -44,6 +44,8 @@ import {
   chooseDailyBountyChoice,
   chooseWeeklyBountyChoice,
   completedRelicRequest,
+  contractOpen,
+  deliveryKeepsCopy,
   hasClaimedChapterForNpc,
   bountyForDay,
   dailyBountyChoices,
@@ -81,7 +83,7 @@ import {
 import { FEATS, flowMilestone, scoreRun } from '../sim/feats';
 import { buildingById } from '../sim/sanctuary';
 import { WEAPONS } from '../sim/weapons';
-import { stationDef, type STATION_DISPATCH } from '../sim/world';
+import { isStationId, type STATION_DISPATCH } from '../sim/world';
 import type { StationId } from '../sim/entities';
 import { World } from '../sim/world';
 import { refreshStats } from '../sim/player';
@@ -475,8 +477,7 @@ export class App {
           return;
         case 'sanctuary':
           if (e.kind === 'npc') this.showNpc(e.id);
-          else if (e.kind === 'structure' && stationDef(e.id))
-            this.showStationProp(e.id as StationId);
+          else if (e.kind === 'structure' && isStationId(e.id)) this.showStationProp(e.id);
           return;
         case 'buildingExit':
           this.click(() => this.showHub());
@@ -698,6 +699,11 @@ export class App {
     const saved = this.store.loadRun();
     const restPrice = saved ? restCost(saved.depth) : 0;
     const goBack = back ?? ((): void => this.closeHubPanel());
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      goBack();
+    };
+    this.screenBack = wrapped;
     const reopen = (): void => this.openHubPanel(back);
     this.screens.show(
       hubScreen({
@@ -727,7 +733,7 @@ export class App {
         onMemories: () => this.click(() => this.openCodex(reopen)),
         onSettings: () => this.click(() => this.showSettings(() => reopen())),
         onControls: () => this.click(() => this.showControls(() => reopen())),
-        onBack: () => this.click(() => goBack()),
+        onBack: () => this.click(wrapped),
       })
     );
   }
@@ -1109,6 +1115,11 @@ export class App {
   private showNoticeBoard(): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      this.showHub();
+    };
+    this.screenBack = wrapped;
     const render = (): void =>
       this.renderWithState(() => {
         this.screens.show(
@@ -1141,7 +1152,7 @@ export class App {
               this.store.saveMeta(this.meta);
               render();
             },
-            onVisit: (npcId) => this.showNpc(npcId),
+            onVisit: (npcId) => this.showNpc(npcId, () => this.showNoticeBoard()),
             daily: (() => {
               const key = dailyKey();
               const choices = dailyBountyChoices(key);
@@ -1187,7 +1198,7 @@ export class App {
                 } => !!row
               ),
             onOpenLog: () => this.showQuestLog(() => this.showNoticeBoard()),
-            onBack: () => this.showHub(),
+            onBack: wrapped,
           })
         );
       });
@@ -1198,6 +1209,12 @@ export class App {
   private showTraining(back?: () => void): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      if (back) back();
+      else this.closeHubPanel();
+    };
+    this.screenBack = wrapped;
     const render = (): void => {
       this.screens.show(
         trainingScreen(
@@ -1214,7 +1231,7 @@ export class App {
             render();
             this.restoreListState(list);
           },
-          () => this.click(() => (back ? back() : this.closeHubPanel()))
+          () => this.click(wrapped)
         )
       );
     };
@@ -1225,6 +1242,11 @@ export class App {
   private showMeditation(): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      this.closeHubPanel();
+    };
+    this.screenBack = wrapped;
     const render = (): void => {
       this.screens.show(
         meditationScreen(
@@ -1240,7 +1262,7 @@ export class App {
             render();
             this.restoreListState(list);
           },
-          () => this.click(() => this.closeHubPanel())
+          () => this.click(wrapped)
         )
       );
     };
@@ -1248,9 +1270,16 @@ export class App {
   }
 
   /** Talks to an NPC: accept, then claim, their task. */
-  private showNpc(npcId: string): void {
+  private showNpc(npcId: string, back?: () => void): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      if (back) back();
+      else if (this.world?.mode === 'sanctuary') this.resumeRoom();
+      else this.closeHubPanel();
+    };
+    this.screenBack = wrapped;
     const render = (): void =>
       this.renderWithState(() => {
         const quest = nextQuestForNpc(npcId, this.meta.quests.claimed);
@@ -1283,6 +1312,8 @@ export class App {
               rankSpend: reforgeSpendEchoes(this.meta, request.defId),
               rank: relicRank(this.meta, request.defId),
               stage: request.stage,
+              keepsCopy: deliveryKeepsCopy(npcId, request.defId),
+              attuned: this.meta.attunedRelic === request.defId,
             }
           : completed
             ? {
@@ -1306,16 +1337,13 @@ export class App {
             trust,
             trustBonus: quest ? trustBonus(quest.rewardEchoes, trust) : 0,
             rushMinutes:
-              quest && accepted && !claimed
-                ? rushMinutesLeft(this.meta.quests.acceptedAt[quest.id])
-                : undefined,
-            contractActive: !!(
               quest &&
               accepted &&
               !claimed &&
-              this.meta.trackedQuest === quest.id &&
-              (this.meta.contractBaseline?.[quest.id] ?? Number.MAX_SAFE_INTEGER) < quest.target
-            ),
+              (this.meta.contractRuns?.[quest.id] === undefined || contractOpen(this.meta, quest))
+                ? rushMinutesLeft(this.meta.quests.acceptedAt[quest.id])
+                : undefined,
+            contractActive: !!(quest && accepted && !claimed && contractOpen(this.meta, quest)),
             favourHeld: !!this.meta.favour,
             favourPreview: favourGrantPreviewFor(this.meta, npcId),
             onFavour: () => {
@@ -1446,12 +1474,7 @@ export class App {
               this.store.saveMeta(this.meta);
               render();
             },
-            onClose: () =>
-              this.click(() => {
-                // Step away back into the room the conversation happened in.
-                if (this.world?.mode === 'sanctuary') this.resumeRoom();
-                else this.closeHubPanel();
-              }),
+            onClose: () => this.click(wrapped),
           })
         );
       });
@@ -1462,6 +1485,11 @@ export class App {
     this.state = 'paused';
     this.sound.setSuspended(true);
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      this.resumeRoom();
+    };
+    this.screenBack = wrapped;
     const reopen = (): void => this.showSanctuaryMenu();
     this.screens.show(
       sanctuaryMenuScreen({
@@ -1573,6 +1601,11 @@ export class App {
   private showReliquary(): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      this.showHub();
+    };
+    this.screenBack = wrapped;
     const reopen = (): void => {
       const list = this.captureListState();
       this.showReliquary();
@@ -1589,7 +1622,7 @@ export class App {
           this.store.saveMeta(this.meta);
           reopen();
         },
-        onBack: () => this.click(() => this.showHub()),
+        onBack: () => this.click(wrapped),
       })
     );
   }
@@ -1598,6 +1631,12 @@ export class App {
   private showAspects(back?: () => void): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      if (back) back();
+      else this.showHub();
+    };
+    this.screenBack = wrapped;
     const reopen = (): void => {
       const list = this.captureListState();
       this.showAspects(back);
@@ -1614,7 +1653,7 @@ export class App {
           this.store.saveMeta(this.meta);
           reopen();
         },
-        onBack: () => this.click(() => (back ? back() : this.showHub())),
+        onBack: () => this.click(wrapped),
       })
     );
   }
@@ -1623,6 +1662,12 @@ export class App {
   private showReforge(back?: () => void): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      if (back) back();
+      else this.showHub();
+    };
+    this.screenBack = wrapped;
     const reopen = (): void => {
       const list = this.captureListState();
       this.showReforge(back);
@@ -1643,7 +1688,7 @@ export class App {
           this.store.saveMeta(this.meta);
           reopen();
         },
-        onBack: () => this.click(() => (back ? back() : this.showHub())),
+        onBack: () => this.click(wrapped),
       })
     );
   }
@@ -1652,10 +1697,15 @@ export class App {
   private showFeats(): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      this.showHub();
+    };
+    this.screenBack = wrapped;
     this.screens.show(
       featsScreen({
         meta: this.meta,
-        onBack: () => this.click(() => this.showHub()),
+        onBack: () => this.click(wrapped),
       })
     );
   }
@@ -1664,6 +1714,11 @@ export class App {
   private showCairn(): void {
     this.state = 'hub';
     this.input.releaseAll();
+    const wrapped = (): void => {
+      this.screenBack = undefined;
+      this.showHub();
+    };
+    this.screenBack = wrapped;
     const reopen = (): void => {
       const list = this.captureListState();
       this.showCairn();
@@ -1684,7 +1739,7 @@ export class App {
           this.store.saveMeta(this.meta);
           reopen();
         },
-        onBack: () => this.click(() => this.showHub()),
+        onBack: () => this.click(wrapped),
       })
     );
   }
@@ -1719,7 +1774,7 @@ export class App {
       hearth: (b) => this.openHubPanel(b),
       bulwark: (b) => this.showAspects(b),
     };
-    const handler = (handlers as Record<string, ((back: () => void) => void) | undefined>)[id];
+    const handler = handlers[id];
     if (handler) handler(back);
     else this.screens.notice('Nothing answers here… yet.');
   }

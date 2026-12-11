@@ -191,7 +191,7 @@ describe('wave53 commit snapshots and movement truth', () => {
 describe('wave53 dispatch and Esc hardening', () => {
   it('requires typed station ids at the event boundary', () => {
     expect(appSrc).toContain('showStationProp(id: StationId)');
-    expect(appSrc).toContain('stationDef(e.id)');
+    expect(appSrc).toContain('isStationId(e.id)');
     expect(worldSrc).toContain('WARNED_STATIONS');
     expect(viewSrc).toContain('DISPATCH_ART: Record<StationId, string>');
     expect(viewSrc).toContain('RESTORATION_ART');

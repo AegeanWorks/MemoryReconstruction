@@ -8,6 +8,7 @@
  */
 import { AnimatedSprite, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { moveAndCollide } from '../sim/physics';
+import { NO_STATUS, moveScale } from '../sim/status';
 import type {
   Enemy,
   Hazard,
@@ -1660,6 +1661,7 @@ export class ActorView {
         // Replay the sim's 14px advance steps on a collision clone so
         // wall-blocked centres match where the swings actually resolve.
         const clone = { x, y, radius: e.radius };
+        const stepScale = moveScale(e.status ?? NO_STATUS);
         for (let k = 0; k < 3; k++) {
           const a = angle + (k - 1) * 0.4;
           // Fill each swing's own sector at its advancing centre (±1.0 covers
@@ -1677,19 +1679,26 @@ export class ActorView {
               .lineTo(clone.x + Math.cos(edge) * reach, clone.y + Math.sin(edge) * reach)
               .stroke({ width: 22, color: TELEGRAPH_COLOR, alpha: urgency * 0.38 });
           }
-          moveAndCollide(this.world.grid, clone, Math.cos(a) * 14, Math.sin(a) * 14, 'enemy');
+          moveAndCollide(
+            this.world.grid,
+            clone,
+            Math.cos(a) * 14 * stepScale,
+            Math.sin(a) * 14 * stepScale,
+            'enemy'
+          );
         }
         break;
       }
       case 'dashStrike': {
         // A committed closing lane: leave it sideways, not backward. The lane
         // matches the real travel distance so it never over-promises danger.
+        const threat = dashStrikeThreatRange(e.def, e.radius);
         const length = sweepLaneLength(
           this.world.grid,
           x,
           y,
           Math.atan2(e.dirY, e.dirX),
-          dashStrikeThreatRange(e.def, e.radius)
+          (threat - (e.radius + 15)) * moveScale(e.status ?? NO_STATUS) + (e.radius + 15)
         );
         const w = e.radius + 15;
         const nx = -e.dirY * w;
@@ -1721,12 +1730,14 @@ export class ActorView {
       }
       case 'lunge':
       case 'charge': {
+        const laneThreat =
+          e.attack === 'charge' ? chargeRange(e.def, e.radius) : lungeThreatRange(e.def, e.radius);
         const length = sweepLaneLength(
           this.world.grid,
           x,
           y,
           Math.atan2(e.dirY, e.dirX),
-          e.attack === 'charge' ? chargeRange(e.def, e.radius) : lungeThreatRange(e.def, e.radius)
+          (laneThreat - (e.radius + 15)) * moveScale(e.status ?? NO_STATUS) + (e.radius + 15)
         );
         const w = e.radius + 15;
         const nx = -e.dirY * w;
@@ -1949,7 +1960,7 @@ export class ActorView {
         break;
       }
       case 'swarm':
-        g.circle(x, y, 80).stroke({ width: 2, color: 0xffc070, alpha: urgency });
+        g.circle(x, y, 56).stroke({ width: 2, color: 0xffc070, alpha: urgency });
         break;
       case 'hook': {
         // A tether along the lane locked at windup commit, live player as fallback.

@@ -67,6 +67,18 @@ export interface Player {
   /** Rage multiplier captured when the current swing/dash committed. */
   swingRage?: number;
   dashRage?: number;
+  /** Berserker knockback factor captured when the swing/dash committed. */
+  swingKnockScale?: number;
+  dashKnockScale?: number;
+  /** Melee/crit captured when the swing committed (impact reads these, not live stats). */
+  swingMelee?: number;
+  swingCritChance?: number;
+  swingCritMultiplier?: number;
+  /** Melee/crit/dash-distance captured when the dash committed. */
+  dashMelee?: number;
+  dashCritChance?: number;
+  dashCritMultiplier?: number;
+  dashDistanceFactor?: number;
   /** Seconds left on a queued bolt pressed during a dash. */
   boltBuffer: number;
   /** Seconds left on a queued dash pressed during another dash. */
@@ -220,6 +232,9 @@ export interface Projectile {
   grazed?: boolean;
   /** Rage multiplier captured when the shot was fired. */
   rageScale?: number;
+  /** Crit odds captured when the bolt was fired (impact rolls with these). */
+  critChance?: number;
+  critMultiplier?: number;
 }
 
 /** A delayed ground explosion (mortars, rockfall, mines). */

@@ -183,8 +183,14 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   if (staggered) {
     // Taps during stagger record into pendings and fire on recovery.
     if (weaponTap !== undefined) p.pendingWeapon = weaponTap;
-    if (input.bomb) p.pendingBomb = true;
-    if (input.trap) p.pendingTrap = true;
+    if (input.bomb) {
+      if (p.bombs <= 0) arena.emit({ type: 'actionDenied', action: 'bomb' });
+      else p.pendingBomb = true;
+    }
+    if (input.trap) {
+      if (p.traps <= 0) arena.emit({ type: 'actionDenied', action: 'trap' });
+      else p.pendingTrap = true;
+    }
   } else {
     const switchTo = weaponTap ?? p.pendingWeapon;
     if (switchTo !== undefined) switchWeapon(arena, switchTo);
@@ -338,8 +344,18 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   // Flasks fire at the swing boundary, before a buffered attack chains:
   // heal-or-hit stays a choice, but the heal is not starved a full swing.
   if (staggered) {
-    if (input.potion) p.potionBuffer = ATTACK_BUFFER;
-    if (input.manaPotion) p.manaPotionBuffer = ATTACK_BUFFER;
+    // Certainly-denied flask taps buzz now, not on the recovery frame: mana
+    // only regens during stagger, and a burn-free full-health walker cannot
+    // be hurt inside the hurt i-frames (wave54; cache caveat stands).
+    if (input.potion) {
+      if (p.health >= p.stats.maxHealth && (p.status?.burn ?? 0) <= 0)
+        arena.emit({ type: 'actionDenied', action: 'potion' });
+      else p.potionBuffer = ATTACK_BUFFER;
+    }
+    if (input.manaPotion) {
+      if (p.mana >= p.stats.maxMana) arena.emit({ type: 'actionDenied', action: 'manaPotion' });
+      else p.manaPotionBuffer = ATTACK_BUFFER;
+    }
   } else {
     const guarding = (p.guardTime ?? 0) > 0;
     if (input.potion || (p.potionBuffer ?? 0) > 0) {
@@ -416,6 +432,11 @@ function startDash(arena: Arena, dirX: number, dirY: number): void {
   p.dashDirX = dirX;
   p.dashDirY = dirY;
   p.dashRage = rageDamageScale(p.rage ?? 'none');
+  p.dashKnockScale = p.rage === 'berserker' ? 1.5 : 1;
+  p.dashMelee = p.stats.meleeDamage;
+  p.dashCritChance = p.stats.critChance;
+  p.dashCritMultiplier = p.stats.critMultiplier;
+  p.dashDistanceFactor = p.stats.dashDistance;
   p.dashHits = [];
   p.dashGrazes = [];
   p.invulnerable = Math.max(p.invulnerable, DASH_IFRAMES);
@@ -437,7 +458,8 @@ function updateDash(arena: Arena, dt: number): void {
   // The Long Stride upgrade widens the same short dash instead of lengthening
   // its i-frames: the walker covers more ground in the same committed time.
   // A frozen or mudded walker dashes at their slowed rate, like enemy lunges.
-  const speed = DASH_SPEED * p.stats.dashDistance * moveScale(p.status ?? NO_STATUS);
+  const speed =
+    DASH_SPEED * (p.dashDistanceFactor ?? p.stats.dashDistance) * moveScale(p.status ?? NO_STATUS);
   const fromX = p.x;
   const fromY = p.y;
   moveAndCollide(arena.grid, p, p.dashDirX * speed * dt, p.dashDirY * speed * dt);
@@ -456,9 +478,9 @@ function updateDash(arena: Arena, dt: number): void {
       p.dashHits.push(enemy.id);
       const hit = rollDamage(
         arena.rng,
-        p.stats.meleeDamage * 0.8,
-        p.stats.critChance,
-        p.stats.critMultiplier
+        (p.dashMelee ?? p.stats.meleeDamage) * 0.8,
+        p.dashCritChance ?? p.stats.critChance,
+        p.dashCritMultiplier ?? p.stats.critMultiplier
       );
       arena.damageEnemy(
         enemy,
@@ -469,7 +491,8 @@ function updateDash(arena: Arena, dt: number): void {
         false,
         p.dashDirX,
         p.dashDirY,
-        p.dashRage
+        p.dashRage,
+        p.dashKnockScale
       );
       continue;
     }
@@ -507,6 +530,8 @@ function fireBolt(arena: Arena): boolean {
       life: 0.85,
       pierce: s.boltPierce,
       rageScale: rageDamageScale(p.rage ?? 'none'),
+      critChance: s.critChance,
+      critMultiplier: s.critMultiplier,
     });
   }
   arena.emit({ type: 'bolt', x: p.x, y: p.y, angle: p.aim });
@@ -534,6 +559,13 @@ function throwBomb(arena: Arena): void {
     arena.emit({ type: 'actionDenied', action: 'bomb' });
     return;
   }
+  const spawnX = p.x + Math.cos(p.aim) * 16;
+  const spawnY = p.y + Math.sin(p.aim) * 16;
+  // A spawn buried in a wall can never travel out; deny like the bolt (wave 52).
+  if (arena.grid.isSolidAtPixel(spawnX, spawnY)) {
+    arena.emit({ type: 'actionDenied', action: 'bomb' });
+    return;
+  }
   p.bombs--;
   const speed = 400;
   arena.spawnBomb(
@@ -554,8 +586,15 @@ function placeTrap(arena: Arena): void {
     arena.emit({ type: 'actionDenied', action: 'trap' });
     return;
   }
+  const tx = p.x + Math.cos(p.aim) * 22;
+  const ty = p.y + Math.sin(p.aim) * 22;
+  // A trap buried in a wall is charged for nothing and bursts through tiles.
+  if (arena.grid.isSolidAtPixel(tx, ty)) {
+    arena.emit({ type: 'actionDenied', action: 'trap' });
+    return;
+  }
   p.traps--;
-  arena.placePlayerTrap(p.x + Math.cos(p.aim) * 22, p.y + Math.sin(p.aim) * 22);
+  arena.placePlayerTrap(tx, ty);
   arena.emit({ type: 'notice', text: 'Trap armed' });
 }
 
@@ -678,6 +717,10 @@ function startSwing(arena: Arena): void {
     weapon.steps[p.combo].duration / (p.stats.attackSpeed * rageAttackScale(p.rage ?? 'none'));
   // Damage is committed with the swing, not read live at impact.
   p.swingRage = rageDamageScale(p.rage ?? 'none');
+  p.swingKnockScale = p.rage === 'berserker' ? 1.5 : 1;
+  p.swingMelee = p.stats.meleeDamage;
+  p.swingCritChance = p.stats.critChance;
+  p.swingCritMultiplier = p.stats.critMultiplier;
   p.swingTime = 0;
   p.swingHitDone = false;
   p.swingLanded = 0;
@@ -725,9 +768,9 @@ function resolveSwing(arena: Arena): void {
     const reachBonus = weapon.id === 'spear' ? spearTipScale(dist, step.reach) : 1;
     const hit = rollDamage(
       arena.rng,
-      p.stats.meleeDamage * step.damage * reachBonus,
-      p.stats.critChance,
-      p.stats.critMultiplier
+      (p.swingMelee ?? p.stats.meleeDamage) * step.damage * reachBonus,
+      p.swingCritChance ?? p.stats.critChance,
+      p.swingCritMultiplier ?? p.stats.critMultiplier
     );
     arena.damageEnemy(
       enemy,
@@ -738,7 +781,8 @@ function resolveSwing(arena: Arena): void {
       false,
       undefined,
       undefined,
-      p.swingRage
+      p.swingRage,
+      p.swingKnockScale
     );
     if (p.aspect === 'ember' && p.combo === weapon.steps.length - 1 && enemy.health > 0)
       enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
@@ -766,14 +810,15 @@ function resolveSwing(arena: Arena): void {
         const swLen = Math.hypot(enemy.x - cx, enemy.y - cy) || 1;
         arena.damageEnemy(
           enemy,
-          Math.round(p.stats.meleeDamage * 0.7),
+          Math.round((p.swingMelee ?? p.stats.meleeDamage) * 0.7),
           'shockwave',
           false,
           220,
           false,
           (enemy.x - cx) / swLen,
           (enemy.y - cy) / swLen,
-          p.swingRage
+          p.swingRage,
+          p.swingKnockScale
         );
         if (p.aspect === 'ember' && enemy.health > 0)
           enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);

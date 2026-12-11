@@ -43,6 +43,13 @@ export const INVENTORY_SLOTS = 20;
 export const REFORGE_STEP = 0.25;
 export const REFORGE_MAX = 5;
 
+/** One finite clamp for reforge ranks everywhere: non-finite reads as rank 0. */
+export function clampReforgeRank(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.min(REFORGE_MAX, Math.floor(value)))
+    : 0;
+}
+
 /** How much sparkle a reforge rank puts on a relic: more stars, larger, per rank. */
 export interface SparkleLookData {
   stars: number;
@@ -51,13 +58,13 @@ export interface SparkleLookData {
 
 /** Sparkle for a reforge rank (0..5): no sparkle unranked, then ever brighter. */
 export function reforgeSparkle(rank: number): SparkleLookData {
-  const level = Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank)));
+  const level = clampReforgeRank(rank);
   return { stars: level * 2, size: 6 + level * 2 };
 }
 
 /** The multiplier a relic's numeric mods get at a rank, clamped to the ranks the sim can hold. */
 export function reforgeScale(rank: number): number {
-  return 1 + REFORGE_STEP * Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank)));
+  return 1 + REFORGE_STEP * clampReforgeRank(rank);
 }
 
 export const EQUIPMENT: readonly EquipmentDef[] = (equipmentJson as { items: EquipmentDef[] })
@@ -146,6 +153,8 @@ export function applyEquipment(
   out.attackSpeed = Math.max(0.4, out.attackSpeed);
   out.moveSpeed = Math.max(60, out.moveSpeed);
   out.dashRecharge = Math.max(0.25, out.dashRecharge);
+  // Long Stride promises at most three times the base dash; mods cannot pass it.
+  out.dashDistance = Math.min(3, out.dashDistance);
   return out;
 }
 
@@ -377,7 +386,7 @@ export function rollEquipment(rng: Rng, depth: number, ctx: RollContext = {}): E
 export function isJunkCommon(item: EquipmentItem): boolean {
   try {
     const def = equipmentDef(item.defId);
-    return def.rarity === 'common' && (item.rank ?? 0) === 0 && !setForRelic(item.defId);
+    return def.rarity === 'common' && clampReforgeRank(item.rank) === 0 && !setForRelic(item.defId);
   } catch {
     return false;
   }
@@ -426,5 +435,5 @@ export function isStrictUpgrade(before: PlayerStats, after: PlayerStats): boolea
  */
 export function relicSellShards(def: EquipmentDef, rank = 0, mult = 1): number {
   const base = def.rarity === 'epic' ? 24 : def.rarity === 'rare' ? 14 : 8;
-  return Math.round((base + Math.max(0, Math.min(REFORGE_MAX, Math.floor(rank))) * 5) * mult);
+  return Math.round((base + clampReforgeRank(rank) * 5) * mult);
 }
