@@ -10,6 +10,7 @@ describe('bomb blast telegraph', () => {
     expect(start).toBeGreaterThanOrEqual(0);
     const body = view.slice(start, start + 900);
     expect(body).toContain('b.radius');
-    expect(body).toMatch(/circle\(b\.x, b\.y, b\.radius\)/);
+    expect(body).toMatch(/circle\(b\.x, b\.y, threat\)/);
+    expect(body).toContain('zoneThreatRadius(b.radius)');
   });
 });

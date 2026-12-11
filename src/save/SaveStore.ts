@@ -537,12 +537,13 @@ export class SaveStore {
   }
 
   /** Empties a slot; the shared settings and the legacy backup stay. */
-  deleteSlot(slot: number): void {
-    if (!isSlot(slot) || this.newerMetaSlots.has(slot)) return;
+  deleteSlot(slot: number): boolean {
+    if (!isSlot(slot) || this.isNewerSlot(slot)) return false;
     this.remove(slotMetaKey(slot));
     this.remove(slotRunKey(slot));
     delete this.index.savedAt[String(slot)];
     this.writeRaw(INDEX_KEY, JSON.stringify(this.index));
+    return true;
   }
 
   /** The slot as a save file, or undefined for an empty slot. */

@@ -90,7 +90,15 @@ export const ENEMY_ATTACK_AUDIO: Record<AttackKind, EnemyAttackAudio> = {
     volume: 0.08,
     key: 'shot',
   },
-  blink: { op: 'none' },
+  blink: {
+    op: 'tone',
+    from: 300,
+    to: 900,
+    duration: 0.12,
+    wave: 'sine',
+    volume: 0.06,
+    key: 'blink',
+  },
   bomb: { op: 'none' },
   swarm: { op: 'chord', freqs: [330, 415, 494], duration: 0.3, volume: 0.1 },
   hook: { op: 'none' },
@@ -293,6 +301,8 @@ export class Sound {
           if (e.target === 'enemy') {
             this.thump(e.crit ? 220 : 160, e.crit ? 0.35 : 0.22, 'hit');
             if (e.crit) this.tone(1480, 2200, 0.08, 'triangle', 0.16, 'critPing');
+          } else if (e.target === 'player') {
+            this.tone(240, 140, 0.06, 'triangle', 0.04, 'playerBurn');
           }
           break;
         case 'playerHurt':
@@ -417,7 +427,7 @@ export class Sound {
           this.tone(1200, 300, 0.28, 'sawtooth', 0.1);
           break;
         case 'blink':
-          this.tone(300, 900, 0.12, 'sine', 0.06);
+          this.tone(300, 900, 0.12, 'sine', 0.06, 'blink');
           break;
         case 'weaponSwitch':
           this.tone(520, 720, 0.08, 'triangle', 0.05);

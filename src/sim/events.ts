@@ -62,8 +62,10 @@ export type SimEvent =
       rarity: 'common' | 'rare' | 'epic';
       slot: 'weapon' | 'armor' | 'trinket' | 'head' | 'cape';
       auto: boolean;
-      /** Shards gained instead of carrying the relic because the bag was full. */
+      /** Shards gained instead of carrying the relic (bag full, junk swap, or duplicate). */
       sold?: number;
+      /** The sale was a duplicate of a bagged relic, not a bag-full sale. */
+      duplicate?: boolean;
     }
   | {
       type: 'hazardBurst';

@@ -46,11 +46,16 @@ describe('enemy attack audio cues (every telegraph pays a sound)', () => {
   });
 
   it('dedicated-event attacks stay quiet on enemyAttack to avoid double playback', () => {
-    // beam/blink/bomb/hook already emit beam/blink/bombThrown/hook events with
-    // their own sounds on the same tick; enemyAttack must not stack a second cue.
-    for (const kind of ['beam', 'blink', 'bomb', 'hook'] as const) {
+    // beam/bomb/hook always emit their dedicated events on the same tick;
+    // enemyAttack must not stack a second cue. Blink is the exception
+    // (wave56): its dedicated event only fires on a valid landing, so the
+    // preset carries a tone sharing the event tone's throttle key.
+    for (const kind of ['beam', 'bomb', 'hook'] as const) {
       expect(ENEMY_ATTACK_AUDIO[kind].op).toBe('none');
     }
+    const blink = ENEMY_ATTACK_AUDIO.blink;
+    expect(blink.op).toBe('tone');
+    if (blink.op === 'tone') expect(blink.key).toBe('blink');
   });
 
   it('heavy ground attacks keep distinct throttled keys', () => {

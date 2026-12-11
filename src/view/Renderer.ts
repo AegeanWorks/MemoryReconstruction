@@ -265,7 +265,7 @@ export class Renderer {
     this.flash.clear();
     const p = scene.world.player;
     const hpRatio = p.health / Math.max(1, p.stats?.maxHealth ?? 100);
-    if (hpRatio < 0.28) {
+    if (hpRatio < 0.28 && this.screenFlashEnabled) {
       const beat = prefersReducedMotion() ? 0.5 : (Math.sin(this.time * 6) + 1) * 0.5;
       const severity = (0.28 - hpRatio) / 0.28;
       const alpha = (0.04 + 0.08 * beat) * severity;

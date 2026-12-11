@@ -10,7 +10,7 @@ import { applyAspect } from './aspects';
 import { applyEquipment, emptyEquipment, type EquipmentSlots } from './equipment';
 import { computeStats } from './upgrades';
 import { ENGAGEMENT_TUNING } from './tuning';
-import { WEAPON_ART_IMPACT, WEAPONS, weaponDef, swingImpact } from './weapons';
+import { WEAPON_ART_IMPACT, WEAPONS, weaponDef, swingImpact, type WeaponId } from './weapons';
 
 export { swingImpact, weaponDef };
 
@@ -622,7 +622,7 @@ function placeTrap(arena: Arena): void {
 }
 
 /** Stance art on a cooldown: sword nova, spear pierce, greatsword quake. */
-const ART_COOLDOWN: Record<string, number> = { sword: 5, spear: 7, greatsword: 9 };
+export const WEAPON_ART_COOLDOWN: Record<WeaponId, number> = { sword: 5, spear: 7, greatsword: 9 };
 
 function useWeaponArt(arena: Arena): void {
   const p = arena.player;
@@ -635,7 +635,7 @@ function useWeaponArt(arena: Arena): void {
   const weapon = weaponDef(artWeapon);
   let landed = 0;
   let struck = 0;
-  p.artCooldown = ART_COOLDOWN[weapon.id];
+  p.artCooldown = WEAPON_ART_COOLDOWN[weapon.id];
   p.swingTime = -1;
   p.combo = 0;
   p.comboWindow = 0;

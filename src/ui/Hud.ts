@@ -298,9 +298,11 @@ export class Hud {
       if (e.type === 'equipment')
         this.toast(
           e.sold !== undefined
-            ? `Bag full · ${e.name} sold · +${e.sold} shards`
+            ? e.duplicate
+              ? `Duplicate · ${e.name} sold · +${e.sold} shards`
+              : `Bag full · ${e.name} sold · +${e.sold} shards`
             : `${e.rarity} ${e.slot} · ${e.name}${e.auto ? ' equipped' : ''}`,
-          e.sold !== undefined
+          e.sold !== undefined && !e.duplicate
         );
     }
   }

@@ -3409,12 +3409,14 @@ export class World implements Arena {
         // An exact duplicate banks nothing at run end, so it sells on the
         // spot instead of leaking a bag cell (the soul anchor is exempt:
         // its spare is a second life).
+        let duplicateSold = false;
         const duplicate =
           relic.defId === 'soul_anchor'
             ? p.inventory.some((i) => i.defId === 'soul_anchor')
             : Object.values(p.equipment).some((i) => i?.defId === relic.defId) ||
               p.inventory.some((i) => i.defId === relic.defId);
         if (duplicate) {
+          duplicateSold = true;
           sold = relicSellShards(def, relic.rank ?? 0, difficultyMultiplier(this.run.difficulty));
           p.shards += sold;
         } else if (!p.equipment[slot] && weaponAllows(def, p.weapon)) {
@@ -3462,6 +3464,7 @@ export class World implements Arena {
           slot,
           auto,
           sold,
+          duplicate: duplicateSold || undefined,
         });
         break;
       }

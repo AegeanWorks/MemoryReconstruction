@@ -128,7 +128,7 @@ export class Effects {
   hurtFlash = 0;
   /** Toggled from settings: hide floating hit amounts, keep loot text. */
   showDamageNumbers = true;
-  private stepTimer = 0;
+  private stepDistance = 0;
   private lastPX = 0;
   private lastPY = 0;
   private lastMoving = false;
@@ -304,6 +304,10 @@ export class Effects {
         case 'potion':
           this.burst(playerX, playerY, 0x7dff9a, 16, 80, 0.6, 4);
           this.number(playerX, playerY - 30, `+${e.healed}`, 0x7dff9a, 18);
+          break;
+        case 'manaPotion':
+          this.burst(playerX, playerY, 0x4fb8ff, 16, 80, 0.6, 4);
+          this.number(playerX, playerY - 30, `+${e.restored}`, 0x4fb8ff, 18);
           break;
         case 'levelUp':
           this.ring(playerX, playerY, 120, 0xffd98a, 0.6);
@@ -530,10 +534,9 @@ export class Effects {
       if (wasMoving) this.dust(player.x, player.y + 10, 3);
       return;
     }
-    if (moved < 4) return;
-    this.stepTimer -= dt;
-    if (this.stepTimer <= 0) {
-      this.stepTimer = 0.22;
+    this.stepDistance += moved;
+    if (this.stepDistance >= 42) {
+      this.stepDistance = this.stepDistance % 42;
       this.dust(player.x + (this.random() - 0.5) * 10, player.y + 12, 1);
     }
   }

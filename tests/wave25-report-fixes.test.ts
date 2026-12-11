@@ -17,7 +17,7 @@ describe('wave twenty five report fixes', () => {
 
   it('holds the low-health vignette under reduced motion', () => {
     const renderer = readFileSync(join(__dirname, '../src/view/Renderer.ts'), 'utf8');
-    const start = renderer.indexOf('if (hpRatio < 0.28) {');
+    const start = renderer.indexOf('hpRatio < 0.28');
     const block = renderer.slice(start, renderer.indexOf('this.flash.rect(', start));
     expect(block).toContain('prefersReducedMotion()');
   });

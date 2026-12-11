@@ -595,9 +595,11 @@ export class App {
         },
         onDelete: (slot) =>
           this.click(() => {
-            this.store.deleteSlot(slot);
-            reloadIfActive(slot);
-            this.showSaves(`Slot ${slot} deleted.`);
+            const deleted = this.store.deleteSlot(slot);
+            if (deleted) reloadIfActive(slot);
+            this.showSaves(
+              deleted ? `Slot ${slot} deleted.` : `Slot ${slot} could not be deleted.`
+            );
           }),
         onStatus: (message) => this.showSaves(message),
         onBack: () => this.click(wrapped),
@@ -1540,7 +1542,7 @@ export class App {
       this.showPrologue(
         () => {
           this.markTutorialSeen();
-          this.startExpedition(startDepth, replaySeed);
+          this.startExpedition(startDepth, replaySeed, difficulty);
         },
         'Begin the descent',
         () => this.showHub()
@@ -2247,8 +2249,13 @@ export class App {
             }
             this.runSettled = true;
             this.meta = recordRun(this.meta, this.run!, false);
-            if (this.store.saveMeta(this.meta)) this.store.clearRun();
+            const saved = this.store.saveMeta(this.meta);
+            if (saved) this.store.clearRun();
             this.showHub();
+            if (!saved)
+              this.screens.notice(
+                'This expedition could not be saved — it is still waiting to continue and settle again safely.'
+              );
           }),
       })
     );
@@ -2371,10 +2378,7 @@ export class App {
         this.screens.show(mapScreen(this.world, () => this.resume()));
       } else if (this.state === 'map') this.resume();
     } else if (action === 'inventory') {
-      if (
-        (this.state === 'playing' || this.state === 'sanctuary' || this.state === 'paused') &&
-        this.world
-      )
+      if ((this.state === 'playing' || this.state === 'sanctuary') && this.world)
         this.showInventory();
       else if (this.state === 'inventory') closeOverlay();
     } else if (action === 'quests') {

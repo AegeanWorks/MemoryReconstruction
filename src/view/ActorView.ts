@@ -485,7 +485,11 @@ export class ActorView {
             : idleAnim;
     if (p.action === 'attack' && a.current === attackAnim && p.swingTime < 0.02)
       a.current = undefined;
-    play(a, anim);
+    const attackRate =
+      anim === attackAnim && p.swingDuration > 0
+        ? Math.min(1.5, Math.max(0.75, attackAnim.frames.length / attackAnim.fps / p.swingDuration))
+        : 1;
+    play(a, anim, attackRate);
     // Refresh the dyed gear textures before the afterimage samples them; the
     // transform mirror runs after the body pose is final (see below).
     this.refreshGearTextures(p);
@@ -944,7 +948,9 @@ export class ActorView {
     a.root.position.set(pos.x, pos.y);
     a.root.zIndex = pos.y;
 
-    const moving = e.state === 'chase';
+    const prevPos = this.previous.get(e.id);
+    const stepped = !prevPos || Math.hypot(e.x - prevPos.x, e.y - prevPos.y) > 0.25;
+    const moving = e.state === 'chase' && stepped;
     const anim =
       e.state === 'dying'
         ? sheet.death
@@ -1065,14 +1071,15 @@ export class ActorView {
       }
     }
 
-    if (e.isBoss && e.state !== 'dying') this.drawBossAura(e, pos.x, pos.y);
+    if (e.isBoss && e.state !== 'dying' && e.state !== 'spawning')
+      this.drawBossAura(e, pos.x, pos.y);
     if (
       (e.def.behavior === 'chill_caster' || e.def.behavior === 'slow_aura') &&
       e.state !== 'dying' &&
       e.state !== 'spawning'
     )
       this.drawFieldAura(e, pos.x, pos.y);
-    if (e.elite && e.state !== 'dying') {
+    if (e.elite && e.state !== 'dying' && e.state !== 'spawning') {
       this.drawEliteCrown(e, pos.x, pos.y);
       this.drawEliteAura(e, pos.x, pos.y);
     }
@@ -1559,15 +1566,22 @@ export class ActorView {
   private drawBlasts(): void {
     const g = this.hazardsG;
     for (const b of this.world.blasts) {
+      const threat = zoneThreatRadius(b.radius);
       const k = 1 - Math.min(1, Math.max(0, b.delay) / 0.7);
-      g.circle(b.x, b.y, b.radius).fill({ color: 0xff5a3a, alpha: 0.1 + k * 0.2 });
-      g.circle(b.x, b.y, b.radius).stroke({ width: 2, color: 0xff8a5a, alpha: 0.8 });
-      g.circle(b.x, b.y, b.radius * k).fill({ color: 0xffb070, alpha: 0.25 });
+      g.circle(b.x, b.y, threat).fill({ color: 0xff5a3a, alpha: 0.1 + k * 0.2 });
+      g.circle(b.x, b.y, threat).stroke({ width: 2, color: 0xff8a5a, alpha: 0.8 });
+      g.circle(b.x, b.y, threat * k).fill({ color: 0xffb070, alpha: 0.25 });
     }
     const still = prefersReducedMotion();
     for (const m of this.world.mines) {
       const armed = m.arm <= 0;
       const blink = still ? 0.65 : 0.45 + 0.4 * Math.sin(this.time * 12 + m.id);
+      if (armed)
+        g.circle(m.x, m.y, zoneThreatRadius(MINE_RADIUS)).stroke({
+          width: 1.5,
+          color: 0xff4a4a,
+          alpha: 0.22,
+        });
       g.circle(m.x, m.y, 9).fill({ color: 0x2a1010, alpha: 0.9 });
       g.circle(m.x, m.y, 9).stroke({ width: 2, color: armed ? 0xff4a4a : 0x886655, alpha: blink });
       g.circle(m.x, m.y, 3).fill({ color: armed ? 0xff8a6a : 0x665544, alpha: 0.9 });
@@ -1583,12 +1597,13 @@ export class ActorView {
       const blink = still
         ? 0.4 + 0.6 * (0.5 + 0.5 * urgency)
         : 0.4 + 0.6 * Math.abs(Math.sin(this.time * (6 + urgency * 18) + b.id));
-      // The blast reaches `b.radius`; show it so the ball is not the only cue.
-      g.circle(b.x, b.y, b.radius).fill({
+      // The blast reaches `b.radius + playerRadius`; show the threat ring so the ball is not the only cue.
+      const threat = zoneThreatRadius(b.radius);
+      g.circle(b.x, b.y, threat).fill({
         color: b.owner === 'player' ? 0x1d4a55 : 0x5a1d1d,
         alpha: 0.08 + 0.1 * urgency,
       });
-      g.circle(b.x, b.y, b.radius).stroke({
+      g.circle(b.x, b.y, threat).stroke({
         width: 2,
         color: b.owner === 'player' ? 0x9df3ff : 0xff7a6a,
         alpha: 0.18 + 0.25 * urgency,

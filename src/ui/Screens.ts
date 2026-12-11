@@ -2,6 +2,7 @@
  * Full-screen menus. Each builder returns an element; `Screens` shows one at
  * a time on top of the HUD.
  */
+import { WEAPON_ART_COOLDOWN } from '../sim/player';
 import spriteAtlas from '@data/sprite_atlas.json';
 import {
   CORE_MEMORIES,
@@ -325,9 +326,11 @@ export class Screens {
     // Focus the first control so keyboard and gamepad-as-keyboard users can act at once. Inputs count:
     // Settings opens on the volume sliders, and Tab then runs through them in DOM order instead of
     // starting at the difficulty buttons and leaving the sliders behind.
-    const first = [...el.querySelectorAll<HTMLElement>('button, .card, input, [tabindex]')].find(
-      (node) => !node.matches(':disabled')
-    );
+    const isRegionPanel = (node: HTMLElement): boolean => node.getAttribute('role') === 'region';
+    const focusables = [...el.querySelectorAll<HTMLElement>('button, .card, input, [tabindex]')];
+    const first =
+      focusables.find((node) => !node.matches(':disabled') && !isRegionPanel(node)) ??
+      focusables.find((node) => !node.matches(':disabled'));
     if (first) {
       first.focus({ preventScroll: true });
       const r = first.getBoundingClientRect();
@@ -1751,7 +1754,7 @@ export function reforgeScreen(opts: {
     h(
       'div',
       { class: 'subtitle' },
-      'Each rank strengthens every number on a relic. The work is permanent and follows it into every expedition.'
+      'Each rank strengthens the beneficial mods on a relic — speed penalties stay flat, and count mods gain one extra at rank two. The work is permanent and follows it into every expedition.'
     ),
     h(
       'div',
@@ -1847,10 +1850,12 @@ export function homeStayNote(count: number): string {
 }
 /** First-time meditators are not told they will replace a boon they never took. */
 export function meditationNote(echoes: number, boon: string | null): string {
-  if (echoes < MEDITATION_COST) {
+  if (echoes < MEDITATION_COST && !boon) {
     const short = MEDITATION_COST - echoes;
     return `You need ${short} more ${short === 1 ? 'echo' : 'echoes'} to meditate.`;
   }
+  if (boon && echoes < MEDITATION_COST)
+    return `Meditating again replaces ${BOON_NAMES[boon as keyof typeof BOON_NAMES] ?? boon} — switching the boon you hold is free.`;
   return boon
     ? `Meditating again replaces ${BOON_NAMES[boon as keyof typeof BOON_NAMES] ?? boon}.`
     : 'This boon lasts one expedition.';
@@ -2357,7 +2362,7 @@ export function dialogueScreen(opts: {
     ? h(
         'div',
         { class: 'dialogue-tribute-note' },
-        `Favour called in — ${opts.favourPreview ? grantText(opts.favourPreview) : '+2 stacks'} next expedition; your permanent full-trust stack while the favour is held your permanent full-trust stack pauses; after it is spent it pays again only at three hearts.`
+        `Favour called in — ${opts.favourPreview ? grantText(opts.favourPreview) : '+2 stacks'} next expedition; while the favour is held your permanent full-trust stack pauses; after it is spent it pays again only at three hearts.`
       )
     : null;
 
@@ -2373,7 +2378,7 @@ export function dialogueScreen(opts: {
             h(
               'div',
               { class: 'dialogue-tribute-note' },
-              `Spend a heart (3 to 2). Next expedition only: ${opts.favourPreview ? grantText(opts.favourPreview) : "+2 stacks of this resident's full-trust upgrade"}. Your permanent full-trust stack while the favour is held your permanent full-trust stack pauses; after it is spent it pays again only at three hearts.`
+              `Spend a heart (3 to 2). Next expedition only: ${opts.favourPreview ? grantText(opts.favourPreview) : "+2 stacks of this resident's full-trust upgrade"}. While the favour is held your permanent full-trust stack pauses; after it is spent it pays again only at three hearts.`
             )
           ),
           confirmButton('Call in a favour', 'Spend a heart?', opts.onFavour, 'btn small')
@@ -2520,7 +2525,7 @@ const STAT_LABEL: Partial<Record<keyof PlayerStats, string>> = {
  * How a stat delta reads: flat points, percentage points (fraction stats
  * like 0.03 = 3%), or relative percent for the multiplicative speed stats.
  */
-const DELTA_FORMAT: Partial<Record<keyof PlayerStats, 'flat' | 'pp' | 'rel'>> = {
+const DELTA_FORMAT: Partial<Record<keyof PlayerStats, 'flat' | 'pp' | 'rel' | 'sec'>> = {
   damageReduction: 'pp',
   critChance: 'pp',
   critMultiplier: 'pp',
@@ -2528,6 +2533,7 @@ const DELTA_FORMAT: Partial<Record<keyof PlayerStats, 'flat' | 'pp' | 'rel'>> = 
   moveSpeed: 'flat',
   attackSpeed: 'rel',
   dashDistance: 'rel',
+  dashRecharge: 'sec',
 };
 
 /** A green/red chip for one stat's worn → candidate delta, or null when tied. */
@@ -2546,7 +2552,11 @@ function deltaChip(key: string, before: number, after: number): HTMLElement | nu
   const mag = format === 'pp' ? d * 100 : d;
   if (Math.abs(mag) < (format === 'pp' ? 0.05 : 0.005)) return null;
   const flat =
-    Number.isInteger(before) && Number.isInteger(after) ? `${Math.round(mag)}` : mag.toFixed(1);
+    format === 'sec'
+      ? mag.toFixed(2)
+      : Number.isInteger(before) && Number.isInteger(after)
+        ? `${Math.round(mag)}`
+        : mag.toFixed(1);
   const text = `${STAT_LABEL[key as keyof PlayerStats] ?? key} ${mag >= 0 ? '+' : ''}${format === 'pp' ? `${mag.toFixed(1)}pp` : flat}`;
   return h('span', { class: good ? 'delta-up' : 'delta-down' }, text);
 }
@@ -2676,8 +2686,18 @@ export function inventoryScreen(
   const junkButton =
     commons.length > 0
       ? (() => {
+          const total = commons.reduce(
+            (sum, item) =>
+              sum +
+              relicSellShards(
+                equipmentDef(item.defId),
+                0,
+                difficultyMultiplier(world.run.difficulty)
+              ),
+            0
+          );
           const btn = confirmButton(
-            `Sell ${commons.length} common${commons.length === 1 ? '' : 's'}`,
+            `Sell ${commons.length} common${commons.length === 1 ? '' : 's'} · ${total} shards`,
             'Confirm sale',
             () => {
               let gained = 0;
@@ -2980,6 +3000,12 @@ function detailCard(
   // Count only the pieces the stance keeps live, so the line matches the
   // bonuses applyEquipment actually pays.
   const setCount = set ? wornSetCount(set, equipped, weapon) : 0;
+  const flavorClause = def.description
+    .split('. ')
+    .filter((s) => !/\d/.test(s))
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join('. ');
   // A worn piece is already counted; a bag piece is compared against the same
   // block with its own slot cleared, so the line can name both counts.
   const setNow = !set
@@ -3012,14 +3038,18 @@ function detailCard(
       { class: 'gear-copy' },
       h('div', { class: 'gear-name' }, itemName(item), rarityTag(def.rarity)),
       h('div', { class: 'gear-slot' }, note),
-      h('div', { class: 'gear-desc' }, def.description),
-      (item.rank ?? 0) > 0
-        ? h(
-            'div',
-            { class: 'gear-desc gear-ranked' },
-            `Forged +${item.rank}: ${modSummary(def.mods, reforgeScale(item.rank ?? 0))}`
-          )
-        : null,
+      h(
+        'div',
+        { class: 'gear-desc gear-ranked' },
+        (item.rank ?? 0) > 0
+          ? `Forged +${item.rank}: ${modSummary(def.mods, reforgeScale(item.rank ?? 0))}`
+          : modSummary(def.mods, reforgeScale(item.rank ?? 0))
+      ),
+      (item.rank ?? 0) === 0
+        ? h('div', { class: 'gear-desc' }, def.description)
+        : flavorClause
+          ? h('div', { class: 'gear-desc' }, flavorClause)
+          : null,
       setLine,
       deltas.length > 0 ? h('div', { class: 'gear-deltas' }, ...deltas) : null
     ),
@@ -3166,7 +3196,9 @@ export function meditationScreen(
       'aria-label',
       active
         ? rowActionLabel('Meditating', option.name)
-        : rowActionLabel('Meditate', option.name, `${MEDITATION_COST} echoes`)
+        : switching
+          ? rowActionLabel('Switch', option.name, 'free')
+          : rowActionLabel('Meditate', option.name, `${MEDITATION_COST} echoes`)
     );
     return h(
       'div',
@@ -4820,10 +4852,13 @@ export function controlsScreen(onBack: () => void): HTMLElement {
     ['1 / 2 / 3', `Switch weapon: ${WEAPONS.map((w) => w.name.toLowerCase()).join(', ')} (D-pad)`],
     ['I', 'Relics and supplies: equip, swap, discard'],
     ['G / T', 'Throw a bomb / place a trap (L3 / R3, hurts everyone)'],
-    ['V', 'Stance weapon art (LB, 7s cooldown)'],
+    [
+      'V',
+      `Stance weapon art (LB): ${WEAPONS.map((w) => `${w.name.toLowerCase()} ${WEAPON_ART_COOLDOWN[w.id]}s`).join(' · ')}`,
+    ],
     [
       'X',
-      'Rage stance: frenzy hits hardest but breaks when struck; berserker holds but takes +15% damage (touch: Rage)',
+      'Rage stance: frenzy +35% damage and faster swings, but breaks when struck; berserker +35% damage, holds, takes +15% damage (touch: Rage)',
     ],
     ['Pause → Quests', 'Open the quest log (also the Notice Board)'],
     ['Tab / M', 'Map (Back)'],
