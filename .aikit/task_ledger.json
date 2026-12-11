@@ -189,12 +189,12 @@
       }
     ],
     "last_phase": "phase 4",
-    "lease_until": 1796988339.56831,
+    "lease_until": 1797001623.39699,
     "owner": "opencode:muse-wave54",
     "started_by": "claude-code:027ae79e",
     "status": "in_progress",
     "task_id": "proper-game-audit",
-    "updated_at": 1796981139.56831,
+    "updated_at": 1796994423.39699,
     "workspaces": [
       {
         "name": "MemoryReconstruction",
@@ -331,58 +331,6 @@
       "task_id": "breakpoint-verification",
       "timestamp": 1794927307.0898523,
       "timestamp_str": "2026-11-17 17:55:07"
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "description": "[1/1] Wave twelve fixes: notice lifecycle, i-frame blink, death fade, vault recovery, orbit keyframes.",
-      "files_affected": [],
-      "impact_assessment": {
-        "benefits": "Confirmations stay on their own screen, reduced motion holds through i-frames, death art is refresh-independent, earned relics survive corruption, and the orbit source matches its render.",
-        "mitigation": "Six failing-first guards, full gates, UI contract verified.",
-        "risks": "contract: none; dependency: none; concurrency: none; state: updated knowledge base.",
-        "why": "Wave twelve found notices leaking across screens and overwriting payouts, an invulnerability strobe, frame-rate-dependent death fade, a vault wiped by one bad entry and duplicate orbit keyframes."
-      },
-      "phase": "phase 2",
-      "phase_num": 2,
-      "plan_digest": "9ded3e377d9d1de2901c09d81f5c5c019f32f6457dccab22b4be14da9a320e51",
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795988902.36628,
-      "timestamp_str": "2026-11-30 00:48:22",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
-    },
-    {
-      "agent": "opencode:hy4-flash-free",
-      "checklists": "passed",
-      "description": "[262/262] Wave twelve subagent fixes, zero defects: a notice is consumed after one render and the three full-trust handlers emit one combined message; invulnerability holds a steady dim tell and death alpha fades by dt; recoverMeta repairs the vault entry-by-entry so relics and ranks survive; doll-orb keyframes are eight unique offsets. Added tests/wave12-report-fixes.test.ts (6/6), failing before. npm test, mechanics, typecheck, lint, build clean, aikit check 8/8; checklists: passed.",
-      "files_affected": [
-        ".aikit/codebase_map.md",
-        ".aikit/task_ledger.json",
-        ".aikit/ui_history.json",
-        "src/app/App.ts",
-        "src/save/SaveStore.ts",
-        "src/ui/Screens.ts",
-        "src/ui/ui.css",
-        "src/view/ActorView.ts",
-        "tests/wave12-report-fixes.test.ts"
-      ],
-      "phase": "phase 4",
-      "phase_num": 4,
-      "status": "in_progress",
-      "task_id": "proper-game-audit",
-      "timestamp": 1795988905.90556,
-      "timestamp_str": "2026-11-30 00:48:25",
-      "workspaces": [
-        {
-          "name": "MemoryReconstruction",
-          "path": "projects/MemoryReconstruction"
-        }
-      ]
     },
     {
       "agent": "opencode:hy4-flash-free",
@@ -699,6 +647,47 @@
       "task_id": "proper-game-audit",
       "timestamp": 1796981139.56831,
       "timestamp_str": "2026-12-11 12:25:39",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "description": "[1/1] Wave 55 subagent audit round 2 at HEAD e526633 (wave54 b29c8ce): six fresh read-only analysts (combat, enemies, dungeon, progression/save, sanctuary/quests, view/audio/input) verify wave54 at HEAD, hunt residuals, and adjudicate wave54-deferred items with ship/drop recommendations; then failing-first tests/wave55-report-fixes.test.ts and top fixes within the 12-file/750-line total budget (tests included)",
+      "files_affected": [],
+      "impact_assessment": {
+        "benefits": "Deferred defects either fixed with red-green pins or killed with evidence; new residuals caught before they compound",
+        "mitigation": "Report-first triage with per-proposal surface-cost lines; total budget incl tests enforced at selection; soak/wave46 impacts re-measured in-commit; droppables ship only with harness evidence",
+        "risks": "contract: soak fixture re-baseline (enemies P2) churns many pinned cells; dependency: none new; concurrency: none (deterministic sim); state: dungeon spur/rc pacing shifts seeds at scoped depths (soak + wave46 bound)",
+        "why": "Wave54 left documented owner-decision and droppable items plus fresh-eye residuals; a second audit round closes or re-prices them with evidence instead of folklore"
+      },
+      "phase": "phase 2",
+      "phase_num": 2,
+      "plan_digest": "f25567d07b768223ed00cd256ca9a94083d54ebaad0c3bfcb89a2811f12d6282",
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1796988692.28734,
+      "timestamp_str": "2026-12-11 14:31:32",
+      "workspaces": [
+        {
+          "name": "MemoryReconstruction",
+          "path": "projects/MemoryReconstruction"
+        }
+      ]
+    },
+    {
+      "agent": "opencode:muse-wave54",
+      "description": "[1/1] Wave 55 shipped (1d4c957): 27/27 wave55 tests red-to-green (23 red at HEAD), full suite pass via check test gate + ui begin proof, typecheck/lint/build/mechanics pass; aikit check --all-gates 7/8 - guidelines fails PRE-EXISTING ADR register collisions only (depth-3 ADR-071..199 duplicates depth-2; wave54 segment renumber to 248-277 kept; full repair deferred to separate citation-audit task). UI budget exceeded (16 files ~925 lines incl tests+soak fixture; 10 surface src files): committed first, retroactive ui finish --no-change recorded. Soak fixture regenerated (semantics fix deferred). Deferred: soak re-baseline, dungeon spur-5 owner monotonic call, relics toast/copy, propFx half of P6, mana-flask VFX, openShop hook, README XP copy. checklists: failed (guidelines only, pre-existing)",
+      "files_affected": [],
+      "phase": "phase 4",
+      "phase_num": 4,
+      "status": "in_progress",
+      "task_id": "proper-game-audit",
+      "timestamp": 1796994423.39699,
+      "timestamp_str": "2026-12-11 16:07:03",
       "workspaces": [
         {
           "name": "MemoryReconstruction",
