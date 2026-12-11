@@ -99,6 +99,7 @@ import {
   boonGrantPreview,
   type GrantPreview,
   type SanctuaryProgress,
+  normalizeWeaponId,
 } from '../sim/hub';
 import { bankSummary, resonanceMultiplier, type RunState, type UpgradeChoice } from '../sim/run';
 import { choiceArmed, deliberateClick } from './choiceGuard';
@@ -614,7 +615,12 @@ export function titleScreen(opts: {
 }
 
 function hubProgress(meta: Meta): SanctuaryProgress {
-  return { echoes: meta.echoes, restorations: meta.restorations, checkpoint: meta.checkpoint };
+  return {
+    echoes: meta.echoes,
+    restorations: meta.restorations,
+    checkpoint: meta.checkpoint,
+    masterwork: meta.masterwork,
+  };
 }
 
 /**
@@ -763,7 +769,7 @@ export function hubScreen(opts: {
                 SANCTUARY_BUILDINGS.find((b) => b.id === buildingId)?.name ?? buildingId
             )
             .join(' and ') || 'the Sanctuary rooms'
-        } inside: broken walls come down (four per level), then a lantern and banner, then a rug and candles join the furniture.`
+        } inside: broken walls come down (four per room level; a room caps at level 2, so a second restoration feeding the same room may repair nothing new), then a lantern and banner at room level 1, then a rug and candles at room level 2 join the furniture.`
       ),
       mwCost !== undefined
         ? h(
@@ -1316,7 +1322,7 @@ export function reliquaryScreen(opts: {
     opts.meta.attunedRelic && realIds.includes(opts.meta.attunedRelic)
       ? opts.meta.attunedRelic
       : null;
-  const attunedLive = attunedIsLive(realIds, attuned, opts.meta.startingWeapon ?? 'sword');
+  const attunedLive = attunedIsLive(realIds, attuned, normalizeWeaponId(opts.meta.startingWeapon));
   const shownAttuned = attunedLive ? attuned : null;
   const rows = realIds
     .map((defId) => {
@@ -1329,13 +1335,13 @@ export function reliquaryScreen(opts: {
     .filter((row): row is { defId: string; def: ReturnType<typeof equipmentDef> } => row !== null)
     .map(({ defId, def }) => {
       const isAttuned = attuned === defId;
-      const live = weaponAllows(def, opts.meta.startingWeapon ?? 'sword');
+      const live = weaponAllows(def, normalizeWeaponId(opts.meta.startingWeapon));
       const breaksSet =
         live &&
         !isAttuned &&
         attuneBreaksSet(
           realIds,
-          opts.meta.startingWeapon ?? 'sword',
+          normalizeWeaponId(opts.meta.startingWeapon),
           opts.meta.relicRanks,
           opts.meta.attunedRelic,
           defId
@@ -1343,7 +1349,7 @@ export function reliquaryScreen(opts: {
       const [piecesFrom, piecesTo] = live
         ? attunePieceCounts(
             realIds,
-            opts.meta.startingWeapon ?? 'sword',
+            normalizeWeaponId(opts.meta.startingWeapon),
             opts.meta.relicRanks,
             opts.meta.attunedRelic,
             defId
@@ -1353,7 +1359,7 @@ export function reliquaryScreen(opts: {
         piecesTo !== piecesFrom
           ? h('span', { class: 'attuned-chip neutral' }, `Set pieces ${piecesFrom} → ${piecesTo}`)
           : null;
-      const stanceName = opts.meta.startingWeapon ?? 'sword';
+      const stanceName = normalizeWeaponId(opts.meta.startingWeapon);
       const attune = live
         ? button('Attune', () => opts.onAttune(defId), 'btn small')
         : button(
@@ -1803,7 +1809,7 @@ export function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   const plan = new Map<string, CarryState>();
   for (const defId of vault) plan.set(defId, 'home');
   const ordered = startingKitPlan(vault, {
-    weapon: meta.startingWeapon ?? 'sword',
+    weapon: normalizeWeaponId(meta.startingWeapon),
     relicRanks: meta.relicRanks,
     attunedRelic: meta.attunedRelic,
   }).ordered;
@@ -1812,7 +1818,7 @@ export function vaultCarryPlan(meta: Meta): Map<string, CarryState> {
   for (const defId of ordered) {
     try {
       const def = equipmentDef(defId);
-      if (!worn.has(def.slot) && weaponAllows(def, meta.startingWeapon ?? 'sword')) {
+      if (!worn.has(def.slot) && weaponAllows(def, normalizeWeaponId(meta.startingWeapon))) {
         worn.add(def.slot);
         plan.set(defId, 'worn');
       } else if (bagged < INVENTORY_SLOTS) {
@@ -1955,6 +1961,9 @@ export function expeditionScreen(opts: {
           'div',
           { class: 'gear-actions' },
           h('span', { class: `carry-chip ${state}` }, CARRY_LABELS[state]),
+          opts.meta.attunedRelic === defId
+            ? h('span', { class: 'attuned-chip' }, 'Attuned — selling clears attunement.')
+            : null,
           price !== undefined ? sell : null
         )
       );
@@ -2348,7 +2357,7 @@ export function dialogueScreen(opts: {
     ? h(
         'div',
         { class: 'dialogue-tribute-note' },
-        `Favour called in — ${opts.favourPreview ? grantText(opts.favourPreview) : '+2 stacks'} next expedition; your permanent full-trust stack pauses until you earn this resident's third heart again.`
+        `Favour called in — ${opts.favourPreview ? grantText(opts.favourPreview) : '+2 stacks'} next expedition; your permanent full-trust stack while the favour is held your permanent full-trust stack pauses; after it is spent it pays again only at three hearts.`
       )
     : null;
 
@@ -2364,7 +2373,7 @@ export function dialogueScreen(opts: {
             h(
               'div',
               { class: 'dialogue-tribute-note' },
-              `Spend a heart (3 to 2). Next expedition only: ${opts.favourPreview ? grantText(opts.favourPreview) : "+2 stacks of this resident's full-trust upgrade"}. Your permanent full-trust stack pauses until you earn this resident's third heart again.`
+              `Spend a heart (3 to 2). Next expedition only: ${opts.favourPreview ? grantText(opts.favourPreview) : "+2 stacks of this resident's full-trust upgrade"}. Your permanent full-trust stack while the favour is held your permanent full-trust stack pauses; after it is spent it pays again only at three hearts.`
             )
           ),
           confirmButton('Call in a favour', 'Spend a heart?', opts.onFavour, 'btn small')

@@ -840,7 +840,8 @@ export class World implements Arena {
     knockDirX?: number,
     knockDirY?: number,
     rageScale?: number,
-    knockScale?: number
+    knockScale?: number,
+    lifesteal?: number
   ): number {
     if (enemy.state === 'spawning' || enemy.state === 'dying') return 0;
     // A rage stance hits harder; its price is paid when the walker is struck.
@@ -912,8 +913,9 @@ export class World implements Arena {
       crit,
       target: 'enemy',
     });
-    if (source === 'melee' && p.stats.lifesteal > 0) {
-      p.health = Math.min(p.stats.maxHealth, p.health + dealt * p.stats.lifesteal);
+    const ls = lifesteal ?? p.stats.lifesteal;
+    if (source === 'melee' && ls > 0) {
+      p.health = Math.min(p.stats.maxHealth, p.health + dealt * ls);
       if (p.health > p.stats.maxHealth * ENGAGEMENT_TUNING.clutchThreshold) p.clutchUsed = false;
     }
     if (enemy.health <= 0) {
@@ -1616,6 +1618,16 @@ export class World implements Arena {
    */
   private tryInteract(pressed: boolean, dt: number): void {
     const p = this.player;
+    // Interact queues like every other verb: a dead walker drops the tap,
+    // a staggered or dashing one holds it for the recovery frame.
+    if (p.action === 'dead') {
+      p.interactBuffer = 0;
+      return;
+    }
+    if (p.stagger > 0 || p.dashTime > 0) {
+      if (pressed) p.interactBuffer = INTERACT_BUFFER;
+      return;
+    }
     const buffer = Math.max(0, (p.interactBuffer ?? 0) - dt);
     p.interactBuffer = buffer;
     if (pressed) {

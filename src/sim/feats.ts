@@ -1,4 +1,5 @@
 import type { RunState } from './run';
+import { FLOOR_PLANS } from './content';
 
 /**
  * Feats: a permanent mastery ladder evaluated once per settled run.
@@ -370,16 +371,19 @@ export function difficultyMultiplier(difficulty: RunState['difficulty']): number
 
 export function scoreRun(run: RunState, won: boolean): ScoreBreakdown {
   const s = run.stats;
+  // Finite-or-zero whole counts: a NaN or overflowed counter must never
+  // poison the banked best score (wave55, echo-parity with wave54 caps).
+  const cnt = (v: number): number => (Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
   const parts = [
-    { label: 'Depth', value: (run.depth + 1) * 100 },
-    { label: 'Kills', value: s.kills * 5 },
-    { label: 'Guardians', value: s.bossKills * 150 },
-    { label: 'Elites', value: s.eliteKills * 25 },
-    { label: 'Restored', value: s.floorsRestored * 200 },
-    { label: 'Colosseum', value: s.colosseumsWon * 250 },
-    { label: 'Clutch', value: s.clutchKills * 75 },
-    { label: 'Grazes', value: s.grazes * 2 },
-    { label: 'Surges', value: s.surges * 50 },
+    { label: 'Depth', value: (cnt(run.depth) + 1) * 100 },
+    { label: 'Kills', value: cnt(s.kills) * 5 },
+    { label: 'Guardians', value: cnt(s.bossKills) * 150 },
+    { label: 'Elites', value: cnt(s.eliteKills) * 25 },
+    { label: 'Restored', value: Math.min(cnt(s.floorsRestored), FLOOR_PLANS.length) * 200 },
+    { label: 'Colosseum', value: cnt(s.colosseumsWon) * 250 },
+    { label: 'Clutch', value: cnt(s.clutchKills) * 75 },
+    { label: 'Grazes', value: cnt(s.grazes) * 2 },
+    { label: 'Surges', value: cnt(s.surges) * 50 },
   ];
   if (won) parts.push({ label: 'Victory', value: 1000 });
   // The Depth part is a yardstick, not earnings: it stays unmultiplied so

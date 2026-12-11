@@ -3,6 +3,8 @@ import atlasJson from '../src/data/sprite_atlas.json';
 import { interactableLook } from '../src/view/ActorView';
 import { SANCTUARY_BUILDINGS } from '../src/sim/sanctuary';
 import { RESTORATIONS } from '../src/sim/hub';
+import { createRun } from '../src/sim/run';
+import { World } from '../src/sim/world';
 import type { Interactable } from '../src/sim/entities';
 
 const props = (atlasJson as { props: Record<string, string> }).props;
@@ -47,15 +49,28 @@ describe('every interactable draws a prop the atlas holds', () => {
     expect(missing).toEqual([]);
   });
 
-  it('gives every restorable structure its own station silhouette', () => {
-    // The hub's `structure` interactables carry a restoration id, and the map's
-    // own comment promises "every restored station has its own silhouette".
-    const missing: string[] = [];
-    for (const def of RESTORATIONS) {
-      const { prop } = interactableLook(fake('structure', { structureId: def.id as never }));
-      if (!(prop in props)) missing.push(`${def.id} -> ${prop}`);
-      expect(prop.startsWith('station_'), `${def.id} fell back to shared art`).toBe(true);
+  it('produces only dispatchable structure ids in sanctuary rooms', () => {
+    // Wave55: placeBuilding gates structure ids on isStationId, so the only
+    // ids the sim can produce are the dispatch set; restoration levels change
+    // walls/decor only. (Was a fabricated-id pin over a dead art map.)
+    const produced = new Set<string>();
+    const allMaxed = Object.fromEntries(RESTORATIONS.map((d) => [d.id, d.maxLevel]));
+    for (const building of SANCTUARY_BUILDINGS) {
+      for (const restorations of [{}, allMaxed]) {
+        const w = new World(createRun(9, []), {
+          sanctuary: true,
+          building: building.id,
+          restorations,
+        });
+        for (const it of w.interactables)
+          if (it.kind === 'structure' && it.structureId) produced.add(it.structureId);
+      }
     }
-    expect(missing).toEqual([]);
+    expect([...produced].sort()).toEqual(['armory', 'bulwark', 'hearth', 'training']);
+    for (const id of produced) {
+      const { prop } = interactableLook(fake('structure', { structureId: id as never }));
+      expect(prop.startsWith('station_'), id).toBe(true);
+      expect(prop in props, id).toBe(true);
+    }
   });
 });

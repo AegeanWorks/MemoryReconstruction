@@ -462,8 +462,8 @@ describe('wave54 enemies gates and tells', () => {
   });
 
   it('scales lane telegraphs by the enemy status slow', () => {
-    const hits = viewSrc.split('moveScale(e.status').length - 1;
-    expect(hits).toBeGreaterThanOrEqual(2);
+    const hits = viewSrc.match(/travelScaleOver|moveScaleAfter/g)?.length ?? 0;
+    expect(hits).toBeGreaterThanOrEqual(3);
   });
 });
 

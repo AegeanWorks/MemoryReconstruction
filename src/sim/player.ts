@@ -130,19 +130,14 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
   // Hold the buffer while a swing resolves. The greatsword's arcs last
   // 0.42-0.54s, so a tap early in the swing must survive longer than the
   // 0.18s window instead of being dropped before the swing ends.
-  if (
-    p.swingTime < 0 &&
-    p.dashTime <= 0 &&
-    p.stagger <= 0 &&
-    !((p.guardTime ?? 0) > 0 && (p.artBuffer ?? 0) > 0)
-  )
+  if (p.swingTime < 0 && p.dashTime <= 0 && p.stagger <= 0 && (p.guardTime ?? 0) <= 0)
     p.attackBuffer = Math.max(0, p.attackBuffer - dt);
   p.boltDeniedCd = Math.max(0, (p.boltDeniedCd ?? 0) - dt);
   // A bolt pressed during a dash waits for the dash to finish, just like a
   // strike; hold the buffer for the committed move instead of dropping it.
   p.guardTime = Math.max(0, (p.guardTime ?? 0) - dt);
   p.soulTime = Math.max(0, (p.soulTime ?? 0) - dt);
-  if (p.dashTime <= 0 && p.boltCooldown <= 0 && p.stagger <= 0)
+  if (p.dashTime <= 0 && p.boltCooldown <= 0 && p.stagger <= 0 && (p.guardTime ?? 0) <= 0)
     p.boltBuffer = Math.max(0, p.boltBuffer - dt);
   if (p.dashTime <= 0 && p.stagger <= 0) p.dashBuffer = Math.max(0, p.dashBuffer - dt);
   if (p.dashTime <= 0 && (p.guardTime ?? 0) <= 0 && p.stagger <= 0)
@@ -232,7 +227,10 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     // finish instead of being swallowed by it (or firing inside i-frames).
     if (input.attack) p.attackBuffer = ATTACK_BUFFER;
     if (input.bolt) p.boltBuffer = BOLT_BUFFER;
-    if (input.art) p.artBuffer = ATTACK_BUFFER;
+    if (input.art) {
+      if ((p.artBuffer ?? 0) <= 0) p.artWeapon = p.weapon;
+      p.artBuffer = ATTACK_BUFFER;
+    }
     if (input.potion) p.potionBuffer = ATTACK_BUFFER;
     if (input.manaPotion) p.manaPotionBuffer = ATTACK_BUFFER;
     updateDash(arena, dt);
@@ -249,7 +247,10 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       // Co-taps on the chaining frame queue exactly like a fresh dash's.
       if (input.attack) p.attackBuffer = ATTACK_BUFFER;
       if (input.bolt) p.boltBuffer = BOLT_BUFFER;
-      if (input.art) p.artBuffer = ATTACK_BUFFER;
+      if (input.art) {
+        if ((p.artBuffer ?? 0) <= 0) p.artWeapon = p.weapon;
+        p.artBuffer = ATTACK_BUFFER;
+      }
       if (input.potion) p.potionBuffer = ATTACK_BUFFER;
       if (input.manaPotion) p.manaPotionBuffer = ATTACK_BUFFER;
       updateDash(arena, dt);
@@ -264,17 +265,25 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     if (input.art) {
       if (p.artCooldown > p.stagger + ATTACK_BUFFER)
         arena.emit({ type: 'actionDenied', action: 'art' });
-      else p.artBuffer = ATTACK_BUFFER;
+      else {
+        if ((p.artBuffer ?? 0) <= 0) p.artWeapon = p.weapon;
+        p.artBuffer = ATTACK_BUFFER;
+      }
     }
   } else if (input.art || (p.artBuffer ?? 0) > 0) {
     if ((p.guardTime ?? 0) > 0) {
       if (p.artCooldown > (p.guardTime ?? 0)) {
         // Denial is mathematically certain at guard end: buzz now, not later.
         p.artBuffer = 0;
+        p.artWeapon = undefined;
         arena.emit({ type: 'actionDenied', action: 'art' });
-      } else p.artBuffer = ATTACK_BUFFER;
+      } else {
+        if ((p.artBuffer ?? 0) <= 0) p.artWeapon = p.weapon;
+        p.artBuffer = ATTACK_BUFFER;
+      }
     } else if (p.artCooldown > 0 && p.artCooldown <= ATTACK_BUFFER) {
       // Expiry falls inside the buffer window: hold the tap, do not buzz.
+      if ((p.artBuffer ?? 0) <= 0) p.artWeapon = p.weapon;
       p.artBuffer = ATTACK_BUFFER;
     } else {
       p.artBuffer = 0;
@@ -303,7 +312,9 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       }
       return s.boltCount > 0;
     };
-    if (p.boltCooldown <= 0 && p.mana >= s.boltCost && allSpawnsSolid()) {
+    if ((p.guardTime ?? 0) > 0) {
+      p.boltBuffer = BOLT_BUFFER;
+    } else if (p.boltCooldown <= 0 && p.mana >= s.boltCost && allSpawnsSolid()) {
       if (boltTapped && (p.boltDeniedCd ?? 0) <= 0) {
         p.boltDeniedCd = 0.25;
         arena.emit({ type: 'actionDenied', action: 'bolt' });
@@ -330,7 +341,7 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
     }
   }
   if (input.attack) {
-    if (!staggered && p.swingTime < 0 && (p.artBuffer ?? 0) <= 0) {
+    if (!staggered && p.swingTime < 0 && (p.guardTime ?? 0) <= 0 && (p.artBuffer ?? 0) <= 0) {
       arena.run.stats.onboarding |= 1;
       startSwing(arena);
       p.attackBuffer = 0;
@@ -373,7 +384,13 @@ export function updatePlayer(arena: Arena, input: InputFrame, dt: number): void 
       }
     }
   }
-  if (p.swingTime < 0 && p.attackBuffer > 0 && !staggered && (p.artBuffer ?? 0) <= 0) {
+  if (
+    p.swingTime < 0 &&
+    p.attackBuffer > 0 &&
+    !staggered &&
+    (p.guardTime ?? 0) <= 0 &&
+    (p.artBuffer ?? 0) <= 0
+  ) {
     p.attackBuffer = 0;
     arena.run.stats.onboarding |= 1;
     startSwing(arena);
@@ -467,14 +484,20 @@ function updateDash(arena: Arena, dt: number): void {
   const knockDecay = Math.exp(-12 * dt);
   p.knockX *= knockDecay;
   p.knockY *= knockDecay;
-  arena.hitHazards(p.x, p.y, p.radius + 10, p.stats.meleeDamage * 0.35);
+  arena.hitHazards(p.x, p.y, p.radius + 10, (p.dashMelee ?? p.stats.meleeDamage) * 0.35);
   for (const enemy of arena.enemies) {
     if (enemy.state === 'spawning' || enemy.state === 'dying') continue;
     const touch = enemy.radius + p.radius;
     // Test the whole travelled segment, not just the frame endpoint: at
     // Long Stride speeds an enemy can pass through the lane mid-frame.
     const laneDist = segmentDistance(enemy.x, enemy.y, fromX, fromY, p.x, p.y);
-    if (p.stats.dashStrike && !p.dashHits.includes(enemy.id) && laneDist <= touch + 6) {
+    if (
+      p.stats.dashStrike &&
+      !p.dashHits.includes(enemy.id) &&
+      laneDist <= touch + 6 &&
+      (hasLineOfSight(arena.grid, fromX, fromY, enemy.x, enemy.y) ||
+        hasLineOfSight(arena.grid, p.x, p.y, enemy.x, enemy.y))
+    ) {
       p.dashHits.push(enemy.id);
       const hit = rollDamage(
         arena.rng,
@@ -607,7 +630,9 @@ function useWeaponArt(arena: Arena): void {
     arena.emit({ type: 'actionDenied', action: 'art' });
     return;
   }
-  const weapon = weaponDef(p.weapon);
+  const artWeapon = p.artWeapon ?? p.weapon;
+  p.artWeapon = undefined;
+  const weapon = weaponDef(artWeapon);
   let landed = 0;
   let struck = 0;
   p.artCooldown = ART_COOLDOWN[weapon.id];
@@ -620,15 +645,16 @@ function useWeaponArt(arena: Arena): void {
     const dy = Math.sin(p.aim);
     const ox = p.x;
     const oy = p.y;
-    const ex = ox + dx * 150;
-    const ey = oy + dy * 150;
+    const travel = 150 * moveScale(p.status ?? NO_STATUS);
+    const ex = ox + dx * travel;
+    const ey = oy + dy * travel;
     for (const enemy of arena.enemies) {
       if (enemy.state === 'dying' || enemy.state === 'spawning') continue;
       if (segmentDistance(enemy.x, enemy.y, ox, oy, ex, ey) > enemy.radius + 26) continue;
       if (!hasLineOfSight(arena.grid, ox, oy, enemy.x, enemy.y)) continue;
       const hit = rollDamage(
         arena.rng,
-        p.stats.meleeDamage * 1.85 * spearTipScale(Math.hypot(enemy.x - ox, enemy.y - oy), 150),
+        p.stats.meleeDamage * 1.85 * spearTipScale(Math.hypot(enemy.x - ox, enemy.y - oy), travel),
         p.stats.critChance,
         p.stats.critMultiplier
       );
@@ -637,7 +663,7 @@ function useWeaponArt(arena: Arena): void {
         enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
     }
     struck += arena.hitHazards((ox + ex) / 2, (oy + ey) / 2, 62, p.stats.meleeDamage * 1.5);
-    moveAndCollide(arena.grid, p, dx * 150, dy * 150);
+    moveAndCollide(arena.grid, p, dx * travel, dy * travel);
     // The pierce travels into the pack; grant the same i-frames as a dash —
     // but only when the walker actually travelled. A wall-hugging art that
     // moves under a body's width is a stationary attack, not an evasion.
@@ -652,7 +678,7 @@ function useWeaponArt(arena: Arena): void {
       y: oy,
       radius: 34,
       angle: p.aim,
-      length: 150,
+      length: travel,
     });
   } else {
     const heavy = weapon.id === 'greatsword';
@@ -721,6 +747,7 @@ function startSwing(arena: Arena): void {
   p.swingMelee = p.stats.meleeDamage;
   p.swingCritChance = p.stats.critChance;
   p.swingCritMultiplier = p.stats.critMultiplier;
+  p.swingLifesteal = p.stats.lifesteal;
   p.swingTime = 0;
   p.swingHitDone = false;
   p.swingLanded = 0;
@@ -782,7 +809,8 @@ function resolveSwing(arena: Arena): void {
       undefined,
       undefined,
       p.swingRage,
-      p.swingKnockScale
+      p.swingKnockScale,
+      p.swingLifesteal
     );
     if (p.aspect === 'ember' && p.combo === weapon.steps.length - 1 && enemy.health > 0)
       enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
@@ -793,7 +821,7 @@ function resolveSwing(arena: Arena): void {
     p.x,
     p.y,
     step.reach,
-    p.stats.meleeDamage * step.damage,
+    (p.swingMelee ?? p.stats.meleeDamage) * step.damage,
     aim,
     step.halfArc
   );
@@ -823,7 +851,12 @@ function resolveSwing(arena: Arena): void {
         if (p.aspect === 'ember' && enemy.health > 0)
           enemy.status = applyStatus(enemy.status ?? NO_STATUS, 'burn', 2);
       }
-      arena.hitHazards(cx, cy, SHOCKWAVE_RADIUS, Math.round(p.stats.meleeDamage * 0.7));
+      arena.hitHazards(
+        cx,
+        cy,
+        SHOCKWAVE_RADIUS,
+        Math.round((p.swingMelee ?? p.stats.meleeDamage) * 0.7)
+      );
     }
   }
   p.swingLanded = landed + struck;

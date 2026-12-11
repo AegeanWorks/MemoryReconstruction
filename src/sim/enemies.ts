@@ -7,7 +7,7 @@ import { angleBetween, circlesTouch, inArc, type Arena } from './combat';
 import { ENEMY_WINDUP_SCALE, type EnemyDef } from './content';
 import type { AttackKind, Enemy } from './entities';
 import { hasLineOfSight, moveAndCollide } from './physics';
-import { NO_STATUS, moveScale } from './status';
+import { NO_STATUS, moveScale, normalizeStatus, tickStatus, type StatusTimers } from './status';
 
 /** Windup seconds per attack kind; longer for heavier attacks. */
 const WINDUP: Record<AttackKind, number> = {
@@ -42,7 +42,7 @@ const WINDUP: Record<AttackKind, number> = {
 export const SWEEP_ACTIVE = 0.7;
 
 /** Seconds the attack phase lasts. */
-const ACTIVE: Record<AttackKind, number> = {
+export const ACTIVE: Record<AttackKind, number> = {
   strike: 0.15,
   lunge: 0.22,
   slam: 0.12,
@@ -99,7 +99,7 @@ export function sweepBeamWidth(isBoss: boolean): number {
 }
 
 export function dashStrikeRange(def: EnemyDef): number {
-  return Math.round(dashStrikeSpeed(def) * ACTIVE.dashStrike);
+  return Math.round((dashStrikeSpeed(def) * Math.ceil(ACTIVE.dashStrike * 60)) / 60);
 }
 
 /** Closing speed of a lunge; the view uses it to draw an honest lane. */
@@ -109,7 +109,7 @@ export function lungeSpeed(def: EnemyDef): number {
 
 /** How far a lunge actually travels before its attack phase ends. */
 export function lungeRange(def: EnemyDef): number {
-  return Math.round(lungeSpeed(def) * ACTIVE.lunge);
+  return Math.round((lungeSpeed(def) * Math.ceil(ACTIVE.lunge * 60)) / 60);
 }
 
 /** Lunge threat reach: centre travel plus contact radii, for the telegraph lane. */
@@ -120,6 +120,26 @@ export function lungeThreatRange(def: EnemyDef, radius: number = def.radius): nu
 /** Dash-strike threat reach: centre travel plus contact radii, for the lane. */
 export function dashStrikeThreatRange(def: EnemyDef, radius: number = def.radius): number {
   return dashStrikeRange(def) + radius + 15;
+}
+
+/** Average movement scale over a travel window, ticking status the way the sim does. */
+export function travelScaleOver(status: StatusTimers, seconds: number): number {
+  const steps = Math.max(1, Math.ceil(seconds * 60));
+  let current = normalizeStatus(status);
+  let sum = 0;
+  for (let i = 0; i < steps; i++) {
+    sum += moveScale(current);
+    current = tickStatus(current, 1 / 60).status;
+  }
+  return sum / steps;
+}
+
+/** Movement scale after `seconds` of status decay (combo step times). */
+export function moveScaleAfter(status: StatusTimers, seconds: number): number {
+  let current = normalizeStatus(status);
+  const steps = Math.round(seconds * 60);
+  for (let i = 0; i < steps; i++) current = tickStatus(current, 1 / 60).status;
+  return moveScale(current);
 }
 
 /** Bosses that fight at blade range instead of caster distance. */
@@ -424,12 +444,13 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
           break;
         }
         const signature = BEHAVIOR_ATTACK[def.behavior];
-        if (signature) {
+        if (signature && !(signature === 'bomb' && dist > 240)) {
           beginWindup(arena, enemy, signature);
           break;
         }
+        if (signature === 'bomb' && dist > 240) break;
         const kind = bomber ? 'bomb' : casterRotation(def, arena.depth, enemy.patternIndex);
-        beginWindup(arena, enemy, kind);
+        if (!(kind === 'bomb' && dist > 240)) beginWindup(arena, enemy, kind);
       }
       break;
     }
@@ -481,13 +502,12 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
           dt
         );
       if (enemy.cooldown <= 0 && sight) {
+        const threat = dashStrikeThreatRange(def, enemy.radius);
         const kind: AttackKind =
-          dist > 200
-            ? arena.rng.chance(0.55)
-              ? 'bolt'
-              : 'dashStrike'
+          dist > 118 && dist <= threat && (dist <= 200 || !arena.rng.chance(0.55))
+            ? 'dashStrike'
             : dist > 118
-              ? 'dashStrike'
+              ? 'bolt'
               : 'combo';
         beginWindup(arena, enemy, kind);
       }
@@ -555,7 +575,21 @@ function chase(arena: Arena, enemy: Enemy, dt: number): void {
                               ? phaseTuning(enemy).speed * 0.85 * ENEMY_PROJECTILE_LIFE + 19 + 30
                               : chosen === 'bomb'
                                 ? 240
-                                : undefined;
+                                : chosen === 'hook'
+                                  ? 330 + HOOK_TOLERANCE + 30
+                                  : chosen === 'spread'
+                                    ? (phaseTuning(enemy).speed + 20) * ENEMY_PROJECTILE_LIFE +
+                                      19 +
+                                      30
+                                    : chosen === 'fan'
+                                      ? (phaseTuning(enemy).speed + 10) * ENEMY_PROJECTILE_LIFE +
+                                        19 +
+                                        30
+                                      : chosen === 'volley'
+                                        ? (phaseTuning(enemy).speed + 40) * ENEMY_PROJECTILE_LIFE +
+                                          19 +
+                                          30
+                                        : undefined;
         const needsSight =
           chosen === 'beam' ||
           chosen === 'spread' ||
@@ -962,6 +996,7 @@ function launch(arena: Arena, enemy: Enemy): void {
       const reach = Math.min(330, aimDist);
       const endX = enemy.x + ((aimX - enemy.x) / aimDist) * reach;
       const endY = enemy.y + ((aimY - enemy.y) / aimDist) * reach;
+      arena.emit({ type: 'hook', x: enemy.x, y: enemy.y, toX: endX, toY: endY });
       if (
         hasLineOfSight(arena.grid, enemy.x, enemy.y, endX, endY, 'enemy') &&
         segmentDistance(p.x, p.y, enemy.x, enemy.y, endX, endY) <= HOOK_TOLERANCE
@@ -969,7 +1004,6 @@ function launch(arena: Arena, enemy: Enemy): void {
         arena.damagePlayer(Math.round(def.damage * 0.6), enemy.x, enemy.y, 40, true);
         p.knockX += (enemy.x - p.x) * 3.4;
         p.knockY += (enemy.y - p.y) * 3.4;
-        arena.emit({ type: 'hook', x: enemy.x, y: enemy.y, toX: endX, toY: endY });
       }
       break;
     }
@@ -1371,10 +1405,15 @@ export function updateBossPhase(enemy: Enemy): number[] {
   if (granted.length) {
     const base = BOSS_PATTERNS[enemy.def.id] ?? BOSS_PATTERNS.keeper;
     // Splice the unlock in as the NEXT attack so the player sees it land now,
-    // not a full cycle later.
-    const fresh = granted.filter((k) => !base.includes(k));
-    const at = Math.min(enemy.patternIndex % base.length, base.length);
-    enemy.pattern = [...base.slice(0, at), ...fresh, ...base.slice(at)];
+    // not a full cycle later. Index into the CURRENT pattern (chase reads
+    // patternIndex % pattern.length), inserting only unlocks not yet present.
+    const cur = enemy.pattern ?? base;
+    const fresh = granted.filter((k) => !cur.includes(k));
+    if (fresh.length) {
+      const newLen = cur.length + fresh.length;
+      const at = Math.min(enemy.patternIndex % newLen, cur.length);
+      enemy.pattern = [...cur.slice(0, at), ...fresh, ...cur.slice(at)];
+    }
   }
   enemy.def = {
     ...enemy.def,

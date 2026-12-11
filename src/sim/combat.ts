@@ -34,7 +34,9 @@ export interface Arena {
     /** Rage multiplier captured when the attack committed (defaults live). */
     rageScale?: number,
     /** Knockback factor captured when the attack committed (defaults to live rage). */
-    knockScale?: number
+    knockScale?: number,
+    /** Lifesteal captured when the swing committed (defaults live). */
+    lifesteal?: number
   ): number;
   /**
    * Applies damage unless the player is invulnerable; knockback points away

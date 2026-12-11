@@ -8,7 +8,7 @@ describe('lunge telegraph (the lane is the real travel)', () => {
   it('covers a fast hound, not a fixed 140px', () => {
     const hound = enemyDef('magma_hound');
     expect(lungeRange(hound)).toBeGreaterThan(140);
-    expect(lungeRange(hound)).toBe(Math.round((hound.speed * 4 + 120) * 0.22));
+    expect(lungeRange(hound)).toBe(Math.round(((hound.speed * 4 + 120) * Math.ceil(0.22 * 60)) / 60));
   });
 
   it('draws the lunge lane from the shared range helper', () => {

@@ -40,8 +40,8 @@
       "difficulty": "nightmare",
       "sample": 3,
       "killed": 0,
-      "frames": 918,
-      "shards": 108,
+      "frames": 906,
+      "shards": 95,
       "levels": 1,
       "timedOut": true
     },
@@ -51,9 +51,9 @@
       "difficulty": "normal",
       "sample": 3,
       "killed": 3,
-      "frames": 894,
-      "shards": 32,
-      "levels": 4,
+      "frames": 1057,
+      "shards": 62,
+      "levels": 5,
       "timedOut": false
     },
     {
@@ -62,9 +62,9 @@
       "difficulty": "nightmare",
       "sample": 3,
       "killed": 3,
-      "frames": 834,
-      "shards": 9,
-      "levels": 2,
+      "frames": 1105,
+      "shards": 42,
+      "levels": 5,
       "timedOut": false
     },
     {
@@ -74,7 +74,7 @@
       "sample": 3,
       "killed": 0,
       "frames": 1800,
-      "shards": 67,
+      "shards": 133,
       "levels": 5,
       "timedOut": true
     },
@@ -85,8 +85,8 @@
       "sample": 3,
       "killed": 0,
       "frames": 1800,
-      "shards": 88,
-      "levels": 6,
+      "shards": 108,
+      "levels": 5,
       "timedOut": true
     },
     {
@@ -184,8 +184,8 @@
       "sample": 3,
       "killed": 0,
       "frames": 1800,
-      "shards": 36,
-      "levels": 4,
+      "shards": 37,
+      "levels": 6,
       "timedOut": true
     },
     {
@@ -195,8 +195,8 @@
       "sample": 3,
       "killed": 0,
       "frames": 1800,
-      "shards": 180,
-      "levels": 4,
+      "shards": 29,
+      "levels": 2,
       "timedOut": true
     },
     {
@@ -204,10 +204,10 @@
       "seed": 2,
       "difficulty": "normal",
       "sample": 3,
-      "killed": 1,
+      "killed": 0,
       "frames": 1800,
-      "shards": 89,
-      "levels": 5,
+      "shards": 4,
+      "levels": 3,
       "timedOut": true
     },
     {
@@ -217,8 +217,8 @@
       "sample": 3,
       "killed": 0,
       "frames": 1800,
-      "shards": 1,
-      "levels": 2,
+      "shards": 0,
+      "levels": 0,
       "timedOut": true
     }
   ]

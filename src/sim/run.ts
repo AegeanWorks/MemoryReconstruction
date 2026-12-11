@@ -3,6 +3,7 @@
  * data, so saving a run is JSON.stringify and loading is JSON.parse plus
  * `restoreRun` (which recomputes derived stats).
  */
+import { FEAT_PERMANENT_BONUSES } from './bonuses';
 import { FINAL_DEPTH, MEMORY_FRAGMENTS } from './content';
 import type { Player } from './entities';
 import {
@@ -16,7 +17,7 @@ import {
 } from './equipment';
 import { createPlayer, refreshStats } from './player';
 import { Rng } from './rng';
-import { normalizeRage } from './rage';
+import { normalizeRage, rageDamageScale } from './rage';
 import { normalizeStatus } from './status';
 import { ENGAGEMENT_TUNING } from './tuning';
 import { computeStats, UPGRADES, upgradeExists } from './upgrades';
@@ -368,7 +369,7 @@ const RUN_COUNTERS = [
 
 /** A whole, non-negative count: a fractional, negative or non-numeric value loads as a legal integer. */
 function count(value: unknown): number {
-  return Math.floor(counter(value));
+  return Math.min(Math.floor(counter(value)), Number.MAX_SAFE_INTEGER);
 }
 
 /** A non-negative measurement: fractional values pass, anything else loads as 0. */
@@ -402,6 +403,11 @@ function idList(value: unknown): number[] {
 }
 
 /** Rebuilds derived fields after JSON.parse; returns undefined for unusable data. */
+/** Legit feat-stack maxima per upgrade (the FEATS rotation counts). */
+const FEAT_STACK_CAPS: Record<string, number> = {};
+for (const bonus of Object.values(FEAT_PERMANENT_BONUSES))
+  FEAT_STACK_CAPS[bonus.upgrade] = (FEAT_STACK_CAPS[bonus.upgrade] ?? 0) + 1;
+
 export function restoreRun(data: unknown): RunState | undefined {
   if (!data || typeof data !== 'object') return undefined;
   const run = data as RunState;
@@ -543,7 +549,10 @@ export function restoreRun(data: unknown): RunState | undefined {
   for (const def of UPGRADES) {
     const value = (run.player.upgrades as Record<string, unknown>)[def.id];
     if (typeof value === 'number' && Number.isFinite(value) && value > 0)
-      stacks[def.id] = Math.min(Math.floor(value), def.maxStacks);
+      stacks[def.id] = Math.min(
+        Math.floor(value),
+        def.featOnly ? (FEAT_STACK_CAPS[def.id] ?? 0) : def.maxStacks
+      );
   }
   run.player.upgrades = stacks;
   if (!run.player.stats || typeof run.player.stats !== 'object')
@@ -643,7 +652,12 @@ export function restoreRun(data: unknown): RunState | undefined {
           source: ['level', 'chest', 'shrine', 'wayfarer'].includes(choice.source)
             ? choice.source
             : 'level',
-          options: choice.options.filter((id) => typeof id === 'string' && upgradeExists(id)),
+          options: choice.options.filter(
+            (id) =>
+              typeof id === 'string' &&
+              upgradeExists(id) &&
+              !UPGRADES.find((u) => u.id === id)?.featOnly
+          ),
           rerolls: count(choice.rerolls),
         }))
     : [];
@@ -680,6 +694,27 @@ export function restoreRun(data: unknown): RunState | undefined {
   run.player.status = normalizeStatus(run.player.status);
   run.player.burnCarry = counter(run.player.burnCarry) % 1;
   run.player.rage = normalizeRage(run.player.rage);
+  // Captured-at-commit combat fields load as data, not trust: clamp each to
+  // the range its commit could have produced (wave55, completing wave54).
+  const clampCapture = (v: number | undefined, max: number): number | undefined =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(Math.max(0, v), max) : undefined;
+  run.player.swingMelee = clampCapture(run.player.swingMelee, caps.meleeDamage);
+  run.player.dashMelee = clampCapture(run.player.dashMelee, caps.meleeDamage);
+  run.player.swingCritChance = clampCapture(run.player.swingCritChance, 1);
+  run.player.dashCritChance = clampCapture(run.player.dashCritChance, 1);
+  run.player.swingCritMultiplier = clampCapture(
+    run.player.swingCritMultiplier,
+    caps.critMultiplier
+  );
+  run.player.dashCritMultiplier = clampCapture(run.player.dashCritMultiplier, caps.critMultiplier);
+  run.player.swingKnockScale = clampCapture(run.player.swingKnockScale, 1.5);
+  run.player.dashKnockScale = clampCapture(run.player.dashKnockScale, 1.5);
+  run.player.dashDistanceFactor = clampCapture(run.player.dashDistanceFactor, 3);
+  run.player.swingLifesteal = clampCapture(run.player.swingLifesteal, 1);
+  run.player.swingRage = rageDamageScale(run.player.rage);
+  run.player.dashRage = rageDamageScale(run.player.rage);
+  run.player.swingLanded =
+    run.player.swingTime >= 0 ? Math.min(count(run.player.swingLanded), 64) : 0;
   // A snapshot written before checkpoint banking has no bank; treat it as empty.
   run.bankedRelics = Array.isArray(run.bankedRelics)
     ? run.bankedRelics.filter((id): id is string => typeof id === 'string' && equipmentExists(id))
@@ -691,7 +726,7 @@ export function restoreRun(data: unknown): RunState | undefined {
   const section = run.deathSection;
   run.deathSection =
     typeof section === 'number' && Number.isFinite(section) && section >= 1
-      ? Math.floor(section)
+      ? Math.min(Math.floor(section), FINAL_DEPTH + 1)
       : undefined;
   return run;
 }

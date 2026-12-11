@@ -8,6 +8,7 @@
  * are permanent starting bonuses.
  */
 import { FLOOR_PLANS } from './content';
+import { isWeaponId, type WeaponId } from './weapons';
 import {
   EQUIPMENT_SLOTS,
   RELIC_SETS,
@@ -229,10 +230,10 @@ export function cairnCost(progress: SanctuaryProgress): number | undefined {
 /** Banks one offering; returns the new progress, or undefined when unaffordable/full. */
 export function purchaseOffering(progress: SanctuaryProgress): SanctuaryProgress | undefined {
   const cost = cairnCost(progress);
-  if (cost === undefined || progress.echoes < cost) return undefined;
+  if (cost === undefined || echoesOf(progress) < cost) return undefined;
   return {
     ...progress,
-    echoes: progress.echoes - cost,
+    echoes: echoesOf(progress) - cost,
     offerings: cairnOfferings(progress) + 1,
   };
 }
@@ -260,6 +261,16 @@ export function spendStarters<T extends SanctuaryProgress>(progress: T): T {
  * in stored meta degrades to the load-time default instead of poisoning currency. */
 function finiteClamp(value: number, min: number, max: number): number {
   return Number.isFinite(value) ? Math.max(min, Math.min(max, Math.floor(value))) : min;
+}
+
+/** A stance id the kit planner can read; anything else plays as sword. */
+export function normalizeWeaponId(id: unknown): WeaponId {
+  return isWeaponId(id) ? id : 'sword';
+}
+
+/** Spendable echoes: non-finite wallet reads as empty, never as affordable. */
+function echoesOf(progress: SanctuaryProgress): number {
+  return Number.isFinite(progress.echoes) ? Math.max(0, progress.echoes) : 0;
 }
 
 /** Reforge rank of a vault relic, clamped to the legal range. */
@@ -303,7 +314,7 @@ export function purchaseMasterwork(
   id: string
 ): SanctuaryProgress | undefined {
   const cost = masterworkCost(progress, id);
-  if (cost === undefined || progress.echoes < cost) return undefined;
+  if (cost === undefined || echoesOf(progress) < cost) return undefined;
   // Never sell a tier that would land void: primary and spill both saturated.
   const spillDef = RESTORATIONS.find((r) => r.id === id);
   const spill = spillDef ? MASTERWORK_SPILL[id] : undefined;
@@ -315,7 +326,7 @@ export function purchaseMasterwork(
   }
   return {
     ...progress,
-    echoes: progress.echoes - cost,
+    echoes: echoesOf(progress) - cost,
     masterwork: { ...(progress.masterwork ?? {}), [id]: 1 },
   };
 }
@@ -341,10 +352,10 @@ export function dashTrainingCost(progress: SanctuaryProgress): number | undefine
  */
 export function buyDashTraining<T extends SanctuaryProgress>(progress: T): T | undefined {
   const cost = dashTrainingCost(progress);
-  if (cost === undefined || progress.echoes < cost) return undefined;
+  if (cost === undefined || echoesOf(progress) < cost) return undefined;
   const next = {
     ...progress,
-    echoes: progress.echoes - cost,
+    echoes: echoesOf(progress) - cost,
     dashReach: dashTrainingTier(progress) + 1,
   } as T;
   return next;
@@ -367,11 +378,11 @@ export function reforgeRelic(
   defId: string
 ): SanctuaryProgress | undefined {
   const cost = reforgeCost(progress, defId);
-  if (cost === undefined || progress.echoes < cost) return undefined;
+  if (cost === undefined || echoesOf(progress) < cost) return undefined;
   const rank = relicRank(progress, defId) + 1;
   return {
     ...progress,
-    echoes: progress.echoes - cost,
+    echoes: echoesOf(progress) - cost,
     relicRanks: { ...(progress.relicRanks ?? {}), [defId]: rank },
   };
 }
@@ -388,7 +399,8 @@ export function attuneRelic(
   if (!(progress.vault ?? []).includes(defId)) return undefined;
   try {
     // A stance-dark attunement promises a worn relic that can never wear.
-    if (!weaponAllows(equipmentDef(defId), progress.startingWeapon ?? 'sword')) return undefined;
+    if (!weaponAllows(equipmentDef(defId), normalizeWeaponId(progress.startingWeapon)))
+      return undefined;
   } catch {
     return undefined;
   }
@@ -465,7 +477,7 @@ export function sellRelic(
   delete ranks[defId];
   return {
     ...progress,
-    echoes: progress.echoes + price,
+    echoes: echoesOf(progress) + price,
     vault: remaining,
     relicRanks: ranks,
     attunedRelic: progress.attunedRelic === defId ? null : (progress.attunedRelic ?? null),
@@ -563,11 +575,13 @@ export function echoBreakdown(run: RunState, won: boolean): EchoBreakdown {
     },
     {
       label: 'Depth',
-      value: Math.max(0, run.depth - (run.startDepth ?? run.depth)) * ECHO_RULES.depthPerSection,
+      value:
+        finiteClamp(run.depth - (run.startDepth ?? run.depth), 0, FLOOR_PLANS.length - 1) *
+        ECHO_RULES.depthPerSection,
     },
     {
       label: 'Grazes',
-      value: Math.min(s.grazes ?? 0, ECHO_RULES.grazeEchoCap) * ECHO_RULES.perGraze,
+      value: finiteClamp(s.grazes ?? 0, 0, ECHO_RULES.grazeEchoCap) * ECHO_RULES.perGraze,
     },
     {
       label: 'Flow peak',
@@ -620,10 +634,10 @@ export function purchaseRestoration(
   id: string
 ): SanctuaryProgress | undefined {
   const cost = nextRestorationCost(progress, id);
-  if (cost === undefined || progress.echoes < cost) return undefined;
+  if (cost === undefined || echoesOf(progress) < cost) return undefined;
   return {
     ...progress,
-    echoes: progress.echoes - cost,
+    echoes: echoesOf(progress) - cost,
     restorations: {
       ...progress.restorations,
       [id]: restorationLevel(progress, id) + 1,
@@ -653,8 +667,9 @@ export function attunedIsLive(
   weapon: string
 ): boolean {
   if (!attunedRelic || !vault.includes(attunedRelic)) return false;
+  const stance = normalizeWeaponId(weapon);
   try {
-    return weaponAllows(equipmentDef(attunedRelic), weapon);
+    return weaponAllows(equipmentDef(attunedRelic), stance);
   } catch {
     return false;
   }
@@ -758,7 +773,8 @@ export function startingKitPlan(
   }
 ): StartingKitPlan {
   const vault = [...new Set(vaultInput)];
-  const live = attunedIsLive(vault, opts.attunedRelic, opts.weapon);
+  const stance = normalizeWeaponId(opts.weapon);
+  const live = attunedIsLive(vault, opts.attunedRelic, stance);
   const attuned = live ? opts.attunedRelic! : null;
   const rankOf = (defId: string): number => clampRank(opts.relicRanks, defId);
   const bySlot: KitCandidate[][] = EQUIPMENT_SLOTS.map((slot) => {
@@ -789,7 +805,7 @@ export function startingKitPlan(
       } catch {
         return;
       }
-      if (def.slot !== slot || !weaponAllows(def, opts.weapon)) return;
+      if (def.slot !== slot || !weaponAllows(def, stance)) return;
       if (attuned && defId === attuned) return;
       cands.push({
         defId,
@@ -1028,7 +1044,9 @@ export function createExpedition(
   difficulty: Difficulty = 'normal'
 ): RunState {
   const run = createRun(seed, knownFragments, difficulty);
-  run.depth = Math.max(0, Math.min(startDepth, FLOOR_PLANS.length - 1));
+  run.depth = Number.isFinite(startDepth)
+    ? Math.max(0, Math.min(Math.floor(startDepth), FLOOR_PLANS.length - 1))
+    : 0;
   run.startDepth = run.depth;
   const p = run.player;
 
@@ -1101,13 +1119,7 @@ export function createExpedition(
   // The starting stance is set before vestige rolls so stance-filtered
   // cards (Echo Strike) are never granted dead, and pity cadence mirrors
   // the in-run twelve-offer guarantee positionally.
-  if (
-    progress.startingWeapon &&
-    (['sword', 'spear', 'greatsword'] as const).includes(
-      progress.startingWeapon as 'sword' | 'spear' | 'greatsword'
-    )
-  )
-    p.weapon = progress.startingWeapon;
+  p.weapon = normalizeWeaponId(progress.startingWeapon);
   const vestige = run.depth;
   const rng = new Rng((seed ^ 0x9e3779b9) >>> 0);
   // Planned-kit live DR for the draft gate: the worn board startingKitPlan

@@ -8,7 +8,7 @@
  */
 import { AnimatedSprite, Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import { moveAndCollide } from '../sim/physics';
-import { NO_STATUS, moveScale } from '../sim/status';
+import { NO_STATUS } from '../sim/status';
 import type {
   Enemy,
   Hazard,
@@ -43,6 +43,9 @@ import {
   zoneThreatRadius,
   ENEMY_PROJECTILE_LIFE,
   phaseTuning,
+  ACTIVE,
+  travelScaleOver,
+  moveScaleAfter,
 } from '../sim/enemies';
 import { equipmentDef } from '../sim/equipment';
 import type { WeaponId } from '../sim/weapons';
@@ -180,9 +183,8 @@ export function interactableLook(it: Interactable): { prop: string; size: number
     return { prop: building?.residentSprite ?? 'npc_smith', size: 58, glow: 0x9df3ff };
   }
   if (it.kind === 'structure') {
-    // Every restored station has its own silhouette, so the hall reads as a
-    // rebuilt place rather than ten copies of the same plinth.
-    // Keyed by StationId: a new dispatch id without art stops compiling.
+    // Keyed by StationId exhaustively: the sim only produces dispatch ids
+    // (placeBuilding gates on isStationId), so a new id without art stops compiling.
     const DISPATCH_ART: Record<StationId, string> = {
       hearth: 'station_hearth',
       armory: 'station_armory',
@@ -195,19 +197,8 @@ export function interactableLook(it: Interactable): { prop: string; size: number
       bulwark: 84,
       training: 84,
     };
-    // Restored-but-undispatched furniture still wears its own silhouette.
-    const RESTORATION_ART: Record<string, string> = {
-      infirmary: 'station_infirmary',
-      wellspring: 'station_wellspring',
-      watchtower: 'station_watchtower',
-      vault: 'station_vault',
-      meditation: 'station_meditation',
-      noticeboard: 'station_notice',
-    };
-    const prop = it.structureId
-      ? (DISPATCH_ART[it.structureId] ?? RESTORATION_ART[it.structureId] ?? 'memory_fountain')
-      : 'memory_fountain';
-    const size = it.structureId ? (STATION_SIZES[it.structureId] ?? 76) : 76;
+    const prop = it.structureId ? DISPATCH_ART[it.structureId] : 'memory_fountain';
+    const size = it.structureId ? STATION_SIZES[it.structureId] : 76;
     return { prop, size, glow: 0xffd98a };
   }
   return { prop: 'memory_fountain', size: 78, glow: 0x6fe7ff };
@@ -1661,9 +1652,9 @@ export class ActorView {
         // Replay the sim's 14px advance steps on a collision clone so
         // wall-blocked centres match where the swings actually resolve.
         const clone = { x, y, radius: e.radius };
-        const stepScale = moveScale(e.status ?? NO_STATUS);
         for (let k = 0; k < 3; k++) {
-          const a = angle + (k - 1) * 0.4;
+          const a = angle + [-0.4, 0.4, 0][k];
+          const stepScale = moveScaleAfter(e.status ?? NO_STATUS, (ACTIVE.combo * (k + 1)) / 3);
           // Fill each swing's own sector at its advancing centre (±1.0 covers
           // the contact slack); drawing the union at the origin overdraws.
           g.moveTo(clone.x, clone.y)
@@ -1698,7 +1689,8 @@ export class ActorView {
           x,
           y,
           Math.atan2(e.dirY, e.dirX),
-          (threat - (e.radius + 15)) * moveScale(e.status ?? NO_STATUS) + (e.radius + 15)
+          (threat - (e.radius + 15)) * travelScaleOver(e.status ?? NO_STATUS, ACTIVE.dashStrike) +
+            (e.radius + 15)
         );
         const w = e.radius + 15;
         const nx = -e.dirY * w;
@@ -1737,7 +1729,12 @@ export class ActorView {
           x,
           y,
           Math.atan2(e.dirY, e.dirX),
-          (laneThreat - (e.radius + 15)) * moveScale(e.status ?? NO_STATUS) + (e.radius + 15)
+          (laneThreat - (e.radius + 15)) *
+            travelScaleOver(
+              e.status ?? NO_STATUS,
+              e.attack === 'charge' ? ACTIVE.charge : ACTIVE.lunge
+            ) +
+            (e.radius + 15)
         );
         const w = e.radius + 15;
         const nx = -e.dirY * w;

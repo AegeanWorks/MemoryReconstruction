@@ -72,6 +72,7 @@ export interface Player {
   dashKnockScale?: number;
   /** Melee/crit captured when the swing committed (impact reads these, not live stats). */
   swingMelee?: number;
+  swingLifesteal?: number;
   swingCritChance?: number;
   swingCritMultiplier?: number;
   /** Melee/crit/dash-distance captured when the dash committed. */
@@ -85,6 +86,8 @@ export interface Player {
   dashBuffer: number;
   /** One-shot actions pressed mid-dash wait for the dash to land. */
   artBuffer?: number;
+  /** Weapon the buffered art was tapped with (identity survives a queued switch). */
+  artWeapon?: WeaponId;
   potionBuffer?: number;
   manaPotionBuffer?: number;
   dashTime: number;

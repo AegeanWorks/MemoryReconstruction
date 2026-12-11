@@ -194,7 +194,7 @@ describe('wave53 dispatch and Esc hardening', () => {
     expect(appSrc).toContain('isStationId(e.id)');
     expect(worldSrc).toContain('WARNED_STATIONS');
     expect(viewSrc).toContain('DISPATCH_ART: Record<StationId, string>');
-    expect(viewSrc).toContain('RESTORATION_ART');
+    expect(viewSrc).not.toContain('RESTORATION_ART');
   });
 
   it('clears stale backs in overlay openers and routes Back buttons through the hook', () => {
