@@ -6,9 +6,17 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 3
     groups:
+      typescript-eslint:
+        patterns: ["@typescript-eslint/*"]
+      vitest:
+        patterns: ["vite", "vitest", "@vitest/*"]
       npm-1:
         patterns: ["*"]
+        exclude-patterns: ["@typescript-eslint/*", "vite", "vitest", "@vitest/*"]
         update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
